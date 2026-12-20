@@ -1,4 +1,4 @@
-# Development handoff — Prehistoric Survival 1.6.0
+# Development handoff — Prehistoric Survival 1.9.0
 
 - Branch: feature/ecosystem-foundation
 - Base commit before this milestone: cfa2cdbf8c9959ac30552cb0693050607b2858cd
@@ -523,3 +523,30 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 
 ### Next step
 1.9.1 should be a focused balance / bug-fix pass based on the user's actual biome observations, followed by predator pack behaviour, prey-size selection and an illustrated expedition notebook redesign.
+
+
+## Verified Prehistoric Survival 1.9.0 build record
+
+- Source commit: `ce68ada301e94d55389f725ab52f106116855a53`.
+- Push CI run: [50660732702](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50660732702) — SUCCESS.
+- Pull-request CI run: [50660738444](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50660738444) — SUCCESS.
+- Artifact ID: `17380655625`; ZIP size 282,382 bytes; digest `sha256:9cdf0094f3b7c6c18033bb16a336b8d6c5c781538b1dc357cde8e53d03b717ad`.
+- Extracted JAR: `prehistoric_survival-1.9.0.jar`, 315,141 bytes.
+- JAR SHA-256: `c43360f9b731a5289903057d954b65ced53b2a83d89aa98afd186015221df56f`.
+- JAR integrity test passed. `META-INF/mods.toml` reports mod version `1.9.0`.
+- Verified optional dependencies `unusualprehistory` and `shineals_prehistoric_expansion` are optional; UJ / ShineaL are not required to launch the addon.
+- Verified compiled classes include `PopulationDirector`, `OptionalPrehistoricSpawnCompatibility`, `JournalData`, `JournalNetwork$StudyProgress`, `FieldJournalScreen` and `SmokedMeatItem`.
+- All 17 addon biome-modifier JSON resources parse successfully.
+- Both push and PR workflows built and uploaded the JAR. No live Minecraft runtime / dedicated-server / multiplayer gameplay test was performed.
+- PR #1 remains open and Draft, targeting `main`. Main was not modified.
+
+### Immediate playtest checklist
+1. Test the addon with only core dependencies, then ShineaL, then Unusual Prehistory, then both. Confirm no class-loading failure if either optional expansion is absent.
+2. Keep Unusual Prehistory's bundled `natural_prehistoric_mob_spawns` data pack disabled on first test so the addon's biome distribution is not doubled.
+3. In a new world, sample forests, jungle, savanna, plains, deserts, cold regions, mountains, rivers, mangroves, swamps and deep oceans. Use `/prehistoric diagnose` to check loaded populations and current spawn tables.
+4. Aim at an undiscovered animal for about three seconds. Confirm the progress bar fills, and resets after looking away, losing line of sight or moving outside Research range.
+5. Confirm discoveries and XP persist after death / reconnect.
+6. Hunt optional predators with normal weapons and TACZ projectiles; confirm shooter attribution, permits, trophy metadata and species-specific harvests.
+7. Confirm passive species do not acquire player-target AI, dangerous species track the player, and pack species call nearby members.
+8. Check deep-ocean Megalodon / Livyatan, river / swamp Purussaurus / Alligator and swamp / mangrove ShineaL Spinosaurus.
+9. Test the parchment notebook layout at common GUI scales and screen resolutions.
