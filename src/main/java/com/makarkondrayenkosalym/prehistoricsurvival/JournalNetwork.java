@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Minimal request/snapshot channel for the server-authoritative field journal. */
+/** Server-authoritative sync for the field journal and survival HUD. */
 public final class JournalNetwork {
     private static final String PROTOCOL = "1";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
@@ -22,8 +22,7 @@ public final class JournalNetwork {
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
     private static boolean registered;
 
-    private JournalNetwork() {
-    }
+    private JournalNetwork() {}
 
     public static void register() {
         if (registered) return;
@@ -32,20 +31,22 @@ public final class JournalNetwork {
                 OpenRequest::encode, OpenRequest::decode, OpenRequest::handle);
         CHANNEL.registerMessage(1, JournalSync.class,
                 JournalSync::encode, JournalSync::decode, JournalSync::handle);
+        CHANNEL.registerMessage(2, NeedsSync.class,
+                NeedsSync::encode, NeedsSync::decode, NeedsSync::handle);
     }
 
     public static void requestJournal() {
         CHANNEL.sendToServer(new OpenRequest());
     }
 
+    public static void sendNeeds(ServerPlayer player, int hydration, int stamina, int temperature) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new NeedsSync(hydration, stamina, temperature));
+    }
+
     private record OpenRequest() {
-        private static void encode(OpenRequest message, FriendlyByteBuf buffer) {
-        }
-
-        private static OpenRequest decode(FriendlyByteBuf buffer) {
-            return new OpenRequest();
-        }
-
+        private static void encode(OpenRequest message, FriendlyByteBuf buffer) {}
+        private static OpenRequest decode(FriendlyByteBuf buffer) { return new OpenRequest(); }
         private static void handle(OpenRequest message, Supplier<NetworkEvent.Context> contextSupplier) {
             NetworkEvent.Context context = contextSupplier.get();
             context.enqueueWork(() -> {
@@ -55,6 +56,23 @@ public final class JournalNetwork {
                             new JournalSync(JournalData.snapshot(player)));
                 }
             });
+            context.setPacketHandled(true);
+        }
+    }
+
+    private record NeedsSync(int hydration, int stamina, int temperature) {
+        private static void encode(NeedsSync message, FriendlyByteBuf buffer) {
+            buffer.writeVarInt(message.hydration());
+            buffer.writeVarInt(message.stamina());
+            buffer.writeVarInt(message.temperature());
+        }
+        private static NeedsSync decode(FriendlyByteBuf buffer) {
+            return new NeedsSync(buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
+        }
+        private static void handle(NeedsSync message, Supplier<NetworkEvent.Context> contextSupplier) {
+            NetworkEvent.Context context = contextSupplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> SurvivalHud.update(message.hydration(), message.stamina(), message.temperature())));
             context.setPacketHandled(true);
         }
     }
@@ -83,6 +101,9 @@ public final class JournalNetwork {
             buffer.writeLong(expedition.playerTicks());
             buffer.writeVarInt(expedition.participants());
             writeStrings(buffer, expedition.completedQuests());
+            buffer.writeVarInt(value.hydration());
+            buffer.writeVarInt(value.stamina());
+            buffer.writeVarInt(value.bodyTemperature());
         }
 
         private static JournalSync decode(FriendlyByteBuf buffer) {
@@ -94,7 +115,8 @@ public final class JournalNetwork {
                     readStrings(buffer), readStrings(buffer),
                     new ExpeditionData.Snapshot(
                             buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                            buffer.readLong(), buffer.readVarInt(), readStrings(buffer)));
+                            buffer.readLong(), buffer.readVarInt(), readStrings(buffer)),
+                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
             return new JournalSync(value);
         }
 

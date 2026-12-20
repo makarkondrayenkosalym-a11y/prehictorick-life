@@ -10,14 +10,14 @@ import java.util.List;
 
 /** Compact field notebook with bestiary, quests, skills and a first-time guide. */
 public final class FieldJournalScreen extends Screen {
-    private static final int PANEL_WIDTH = 470;
+    private static final int PANEL_WIDTH = 560;
     private static final int PANEL_HEIGHT = 270;
     private final JournalData.Snapshot snapshot;
     private Tab tab = Tab.BESTIARY;
     private int speciesPage;
 
     private enum Tab {
-        BESTIARY, QUESTS, SKILLS, EXPEDITION, GUIDE
+        BESTIARY, QUESTS, SKILLS, EXPEDITION, SURVIVAL, GUIDE
     }
 
     public FieldJournalScreen(JournalData.Snapshot snapshot) {
@@ -31,15 +31,17 @@ public final class FieldJournalScreen extends Screen {
         int top = (this.height - PANEL_HEIGHT) / 2;
         int tabY = top + 34;
         addRenderableWidget(Button.builder(Component.literal("Бестиарий"), b -> selectTab(Tab.BESTIARY))
-                .bounds(left + 10, tabY, 88, 20).build());
+                .bounds(left + 10, tabY, 84, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Задания"), b -> selectTab(Tab.QUESTS))
-                .bounds(left + 100, tabY, 88, 20).build());
+                .bounds(left + 100, tabY, 84, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Навыки"), b -> selectTab(Tab.SKILLS))
-                .bounds(left + 190, tabY, 88, 20).build());
+                .bounds(left + 190, tabY, 84, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Экспедиция"), b -> selectTab(Tab.EXPEDITION))
-                .bounds(left + 280, tabY, 88, 20).build());
+                .bounds(left + 280, tabY, 84, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Выживание"), b -> selectTab(Tab.SURVIVAL))
+                .bounds(left + 370, tabY, 84, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Справка"), b -> selectTab(Tab.GUIDE))
-                .bounds(left + 370, tabY, 88, 20).build());
+                .bounds(left + 460, tabY, 84, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
             speciesPage = Math.max(0, speciesPage - 1);
@@ -77,6 +79,7 @@ public final class FieldJournalScreen extends Screen {
             case QUESTS -> renderQuests(graphics, left, top);
             case SKILLS -> renderSkills(graphics, left, top);
             case EXPEDITION -> renderExpedition(graphics, left, top);
+            case SURVIVAL -> renderSurvival(graphics, left, top);
             case GUIDE -> renderGuide(graphics, left, top);
         }
 
@@ -216,6 +219,40 @@ public final class FieldJournalScreen extends Screen {
         }
     }
 
+    private void renderSurvival(GuiGraphics graphics, int left, int top) {
+        graphics.drawString(font, "СОСТОЯНИЕ ЭКСПЕДИЦИИ",
+                left + 16, top + 80, 0xFFE9DCC0, false);
+        drawNeedBar(graphics, left + 20, top + 111, "Вода", snapshot.hydration(),
+                snapshot.hydration() > 25 ? 0xFF4A9BC5 : 0xFFC65D4D);
+        drawNeedBar(graphics, left + 20, top + 151, "Силы", snapshot.stamina(),
+                snapshot.stamina() > 25 ? 0xFF78AD69 : 0xFFC69B4D);
+        int temp = snapshot.bodyTemperature();
+        int tempColor = temp < 20 || temp > 82 ? 0xFFC65D4D : 0xFFB88C52;
+        drawNeedBar(graphics, left + 20, top + 191, "Температура", temp, tempColor);
+
+        graphics.drawString(font, "Температура тела: " + tempState(temp),
+                left + 20, top + 220, 0xFFCFD2C7, false);
+        graphics.drawString(font, "Спринт расходует силы и ускоряет жажду. Остановка помогает восстановиться.",
+                left + 20, top + 239, 0xFFBFC0B9, false);
+    }
+
+    private void drawNeedBar(GuiGraphics graphics, int x, int y, String label, int value, int color) {
+        graphics.drawString(font, label, x, y, 0xFFE6D9B9, false);
+        int barX = x + 118;
+        graphics.fill(barX, y + 2, barX + 250, y + 11, 0xFF303A34);
+        int width = 250 * value / 100;
+        if (width > 0) graphics.fill(barX, y + 2, barX + width, y + 11, color);
+        graphics.drawString(font, value + "%", barX + 260, y, 0xFFCFD2C7, false);
+    }
+
+    private static String tempState(int value) {
+        if (value <= 10) return "опасное переохлаждение";
+        if (value <= 20) return "холодно";
+        if (value >= 92) return "опасный перегрев";
+        if (value >= 82) return "слишком жарко";
+        return "комфортно";
+    }
+
     private void renderGuide(GuiGraphics graphics, int left, int top) {
         String[] lines = {
                 "PREHISTORIC SURVIVAL — ПАМЯТКА ЭКСПЕДИЦИИ",
@@ -225,6 +262,8 @@ public final class FieldJournalScreen extends Screen {
                 "Shift + ПКМ по отпечатку — определить вид, возраст и направление движения.",
                 "Задания выдаются за исследования, охоту, следы и выживание.",
                 "Опыт повышает общий уровень и четыре направления навыков.",
+                "Вода: пей из фляги. Присядь и нажми флягой по источнику воды, чтобы наполнить её.",
+                "Кожаная броня защищает от жары и холода. Укрытие помогает стабилизировать температуру.",
                 "",
                 "Сборка: Prehistoric Fauna, Unearthed Journey, Alex's Mobs,",
                 "Terralith, Tectonic, Swampier Swamps и сам Prehistoric Survival.",

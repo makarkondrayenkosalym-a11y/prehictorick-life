@@ -215,6 +215,7 @@ public final class JournalData {
         List<String> discovered = strings(data.getList("Discovered", Tag.TAG_STRING));
         List<String> completed = strings(data.getList("CompletedQuests", Tag.TAG_STRING));
         ExpeditionData.Snapshot expedition = ExpeditionData.snapshot(player);
+        SurvivalNeeds.Stats needs = SurvivalNeeds.snapshot(player);
         int experience = data.getInt("Experience");
         return new Snapshot(
                 1 + experience / 100,
@@ -231,7 +232,10 @@ public final class JournalData {
                 1 + data.getInt("SurvivalExperience") / 100,
                 discovered,
                 completed,
-                expedition
+                expedition,
+                needs.hydration(),
+                needs.stamina(),
+                needs.temperature()
         );
     }
 
@@ -248,7 +252,8 @@ public final class JournalData {
                            int totalSpecies, int hunts, int tracksInspected, long survivalTicks,
                            int researchLevel, int trackingLevel, int huntingLevel, int survivalLevel,
                            List<String> discoveredIds, List<String> completedQuests,
-                           ExpeditionData.Snapshot expedition) {
+                           ExpeditionData.Snapshot expedition, int hydration, int stamina,
+                           int bodyTemperature) {
         public Snapshot {
             discoveredIds = List.copyOf(discoveredIds);
             completedQuests = List.copyOf(completedQuests);
