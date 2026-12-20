@@ -235,7 +235,7 @@ public final class PrehistoricSurvival {
         FLOOD_WILDLIFE_INVESTIGATORS = CONFIG_BUILDER.defineInRange("maxWildlifeInvestigatorsPerFloodNoise", 3, 1, 8);
         FLOOD_REFUGEE_GROUP_CHANCE = CONFIG_BUILDER.defineInRange("floodEdgeHerbivoreGroupChancePercent", 25, 0, 100);
         FLOOD_CROCODILE_GROUP_CHANCE = CONFIG_BUILDER.defineInRange("floodEdgeCrocodilianGroupChancePercent", 40, 0, 100);
-        FLOOD_MAX_NEARBY_WILDLIFE = CONFIG_BUILDER.defineInRange("maximumAdditionalWildlifeNearOneFloodZone", 8, 0, 32);
+        FLOOD_MAX_NEARBY_WILDLIFE = CONFIG_BUILDER.defineInRange("maximumAdditionalWildlifeNearOneFloodZone", 24, 0, 64);
         FLOOD_CROCODILE_PRESSURE = CONFIG_BUILDER.defineInRange("floodCrocodilianFollowRangeMultiplier", 1.55D, 1.0D, 2.5D);
         FLOOD_REFUGEE_IDS = CONFIG_BUILDER.defineList("floodRefugeeHerbivoreEntityIds", List.of(
                 "prehistoricfauna:edmontosaurus", "prehistoricfauna:triceratops",
@@ -730,7 +730,9 @@ public final class PrehistoricSurvival {
 
                         int connectedWater = 0;
                         for (Direction direction : Direction.Plane.HORIZONTAL) {
-                            if (level.getBlockState(cursor.relative(direction)).getFluidState().is(FluidTags.WATER)) {
+                            BlockPos neighbor = cursor.relative(direction);
+                            if (level.hasChunkAt(neighbor)
+                                    && level.getBlockState(neighbor).getFluidState().is(FluidTags.WATER)) {
                                 connectedWater++;
                             }
                         }
@@ -845,6 +847,10 @@ public final class PrehistoricSurvival {
                 if (state.getBlock() instanceof DoorBlock
                         && state.is(BlockTags.WOODEN_DOORS)
                         && !state.getValue(DoorBlock.OPEN)) {
+                    if (changes + 2 > maxChanges) {
+                        zone.pending.addFirst(packed);
+                        break;
+                    }
                     int opened = openWoodenDoor(level, data, zone, pos, state);
                     if (opened > 0) {
                         changes += opened;
@@ -1045,7 +1051,9 @@ public final class PrehistoricSurvival {
 
         private static boolean hasAdjacentWater(ServerLevel level, BlockPos pos) {
             for (Direction direction : Direction.values()) {
-                if (level.getBlockState(pos.relative(direction)).getFluidState().is(FluidTags.WATER)) return true;
+                BlockPos neighbor = pos.relative(direction);
+                if (level.hasChunkAt(neighbor)
+                        && level.getBlockState(neighbor).getFluidState().is(FluidTags.WATER)) return true;
             }
             return false;
         }
