@@ -77,9 +77,9 @@ public final class PrehistoricSurvival {
 
     static {
         CONFIG_BUILDER.push("wetlands");
-        SWAMP_WATER_FACTOR = CONFIG_BUILDER.comment("Horizontal movement multiplier while swimming in swamp and marsh biomes.")
+        SWAMP_WATER_FACTOR = CONFIG_BUILDER.comment("Horizontal movement multiplier while swimming in swamp, marsh and Pebas wetland biomes.")
                 .defineInRange("swampWaterFactor", 0.86D, 0.35D, 1.0D);
-        SWAMP_MUD_FACTOR = CONFIG_BUILDER.comment("Horizontal movement multiplier on mud-like ground in swamp and marsh biomes.")
+        SWAMP_MUD_FACTOR = CONFIG_BUILDER.comment("Horizontal movement multiplier on mud-like ground in swamp, marsh and Pebas wetland biomes.")
                 .defineInRange("swampMudFactor", 0.78D, 0.35D, 1.0D);
         CONFIG_BUILDER.pop();
 
@@ -225,7 +225,7 @@ public final class PrehistoricSurvival {
             BlockPos pos = player.blockPosition();
             boolean wetland = player.level().getBiome(pos).unwrapKey().map(key -> {
                 String path = key.location().getPath();
-                return path.contains("swamp") || path.contains("marsh") || path.contains("bog");
+                return path.contains("swamp") || path.contains("marsh") || path.contains("bog") || path.equals("pebas");
             }).orElse(false);
             if (!wetland) return;
 
