@@ -462,3 +462,27 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Continue development on `feat
 
 ### Next milestone
 1.9.0 Predator ecology: pack coordination, ambush approach, prey-size selection, broken pursuit / retreat behaviour, risk communication through sounds and fresh tracks. Preserve source-mod native attack goals unless a specific replacement is proven better.
+
+
+## Verified 1.8.0 build record
+
+- Final source commit: `bd4731fe34ee695c63070e205cc31436496eccfd`.
+- Push CI run: [50652512127](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50652512127) — SUCCESS after correcting the Snapshot packet decoder argument count.
+- Extracted JAR: `prehistoric_survival-1.8.0.jar`, 294,806 bytes.
+- JAR SHA-256: `2916358ba7bf275ee29d961dca2804525f13f99b697713140efc44cd7b46b41b`.
+- Push artifact ID: `17376469121`; ZIP size 262,317 bytes; digest `sha256:b779e3b5fe946bbae1e5d1a749fb07e4717c25f532d3bbb587a56b6b17d2a706`.
+- JAR integrity test passed. `META-INF/mods.toml` reports `1.8.0`.
+- Verified compiled classes include `PopulationDirector`, `SmokedMeatItem`, `JournalData`, `JournalNetwork$DiscoveryToast` and `HuntingProgression`.
+- Verified 17 biome modifier JSON resources parse successfully.
+- Verified dried meat, bandage, splint and waterskin icons are all RGBA 16×16 PNGs.
+- No live Minecraft runtime / dedicated-server / multiplayer gameplay test was performed.
+- PR #1 remains open and Draft, targeting `main`. Main branch head remains `b56849f68ea64397277554369b0250fb48dcedc0` and was not modified.
+
+### Immediate playtest checklist
+1. Observe a new species, close / reopen the journal, die and respawn; the discovery and skill XP should remain.
+2. Watch for the slide-in "НОВАЯ ЗАПИСЬ" panel on the first observation only.
+3. Test J journal tabs and Bestiary page arrows.
+4. Inspect tracks at Tracking levels 1, 4 and 7; compare observation distance at Research levels 1 and 5.
+5. Hunt with a bow / TACZ projectile, verify the shooter receives XP and a trophy, and confirm permit gating still applies.
+6. Kill Catfish and verify fish drops; test Caiman / Catfish populations in rivers, swamp and mangrove biomes.
+7. Test a contaminated waterskin refill with the filter in offhand, clean-water refill without filter, and boiling dirty water at a lit campfire.
