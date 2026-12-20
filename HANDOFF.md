@@ -20,10 +20,18 @@ Updated: Stage 1.3.0 — Family herds and seasonal migration.
 - Seasonal migration is a modest local waypoint circuit, not a world-scale climate simulation or a true migration between distant biomes. It only chooses positions in already loaded terrain and preserves the native creature goal set when its higher-priority actions are active.
 - The system was verified by CI compilation and packaging. In-game AI, actual third-party ageable entity coverage, herd stability and multiplayer performance still need a live test.
 
-### Validation status
+### Verified 1.3.0 build record
 
-- Code commit build: pending.
-- JAR artifact and final handoff details will be added after CI completes.
+- Final source commit: `f49e985037c0dcd14dafe2294e12d9b1bd3e9114`.
+- Push CI run: [50638094573](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50638094573) — SUCCESS; `Build mod` and `Upload JAR` completed.
+- Pull-request CI run: [50638099530](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50638099530) — SUCCESS; `Build mod` and `Upload JAR` completed.
+- Push artifact ID: `17370797611`; artifact ZIP digest: `ba5d90100033567d19571615463632101ac93f2b802ca58e6564cb11a6e826ac`.
+- JAR: `prehistoric_survival-1.3.0.jar`, 239,413 bytes.
+- JAR SHA-256: `202ebbccf6c7f6cb00434eb65ef90e953b9a1c542c2decc64d27d3f89ae0ae97`.
+- Artifact ZIP integrity and JAR ZIP integrity passed; `META-INF/mods.toml` reports mod version `1.3.0`.
+- Verified packaged classes: `HerdEcology`, `HerdParentDefenseGoal`, `HerdJuvenileFollowGoal` and `SeasonalHerdMigrationGoal`.
+- Existing Camp Cache resources remain packaged.
+- CI certifies compilation and packaging. It does NOT certify live third-party ageable entity support, parent behaviour, path stability, seasonal balance, or multiplayer performance. Those still need an in-game test.
 
 ---
 
