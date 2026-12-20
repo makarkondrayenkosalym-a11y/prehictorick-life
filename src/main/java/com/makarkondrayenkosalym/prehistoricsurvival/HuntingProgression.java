@@ -171,7 +171,8 @@ public final class HuntingProgression {
                 || mob.isPassenger() || !mob.onGround()) return;
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
-        if (species == null || species.threat() > 1 || !species.group().contains("Травоядное")) return;
+        if (species == null || species.threat() > 2 || !species.group().contains("Травоядное")
+                || mob.getBbWidth() > 1.25F || mob.getBbHeight() > 1.55F) return;
 
         CompoundTag data = mob.getPersistentData();
         if (data.getLong(SNARED_UNTIL) > level.getGameTime()) return;
@@ -182,7 +183,6 @@ public final class HuntingProgression {
         mob.getNavigation().stop();
         mob.setNoAi(true);
         mob.setDeltaMovement(Vec3.ZERO);
-        mob.hurtMarked = true;
 
         level.destroyBlock(position, false);
         level.playSound(null, position, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.8F, 0.75F);
