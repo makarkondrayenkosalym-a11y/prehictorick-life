@@ -195,31 +195,10 @@ public final class WildlifeTracking {
     private static boolean isTrackedPredator(String id) {
         if (APEX_SPECIES.contains(id) || PACK_SPECIES.contains(id)
                 || SMALL_SPECIES.contains(id) || AQUATIC_SPECIES.contains(id)) return true;
+        if (!id.startsWith("unusualprehistory:")
+                && !id.startsWith("shineals_prehistoric_expansion:")) return false;
         JournalData.Species species = JournalData.species(id);
         return species != null && species.threat() >= 5;
-    }
-
-    private static boolean isCoordinatedPackSpecies(String id) {
-        if (COORDINATED_PACK_SPECIES.contains(id)) return true;
-        JournalData.Species species = JournalData.species(id);
-        if (species == null || species.threat() < 5) return false;
-        String path = id.substring(id.indexOf(':') + 1).toLowerCase(java.util.Locale.ROOT);
-        return species.group().toLowerCase(java.util.Locale.ROOT).contains("стайный")
-                || path.contains("raptor") || path.contains("veloci");
-    }
-
-    private static boolean isShorelinePredator(String id) {
-        if (SHORELINE_SPECIES.contains(id)) return true;
-        JournalData.Species species = JournalData.species(id);
-        if (species == null || species.threat() < 5) return false;
-        String group = species.group().toLowerCase(java.util.Locale.ROOT);
-        String habitat = species.habitat().toLowerCase(java.util.Locale.ROOT);
-        String path = id.substring(id.indexOf(':') + 1).toLowerCase(java.util.Locale.ROOT);
-        return group.contains("вод") || group.contains("мор")
-                || habitat.contains("океан") || habitat.contains("река")
-                || habitat.contains("болот") || path.contains("spinosaurus")
-                || path.contains("palaeophis") || path.contains("ophiodon")
-                || path.contains("barinasuchus") || path.contains("kaprosuchus");
     }
 
     private static boolean isOptionalWildlife(String id) {
@@ -245,12 +224,7 @@ public final class WildlifeTracking {
         if (APEX_SPECIES.contains(id)) return 76;
         if (PACK_SPECIES.contains(id)) return 52;
         if (AQUATIC_SPECIES.contains(id)) return 60;
-        JournalData.Species species = JournalData.species(id);
-        if (species == null) return 36;
-        if (species.threat() >= 9) return 76;
-        if (species.group().toLowerCase(java.util.Locale.ROOT).contains("вод")
-                || species.group().toLowerCase(java.util.Locale.ROOT).contains("мор")) return 60;
-        return species.threat() >= 6 ? 52 : 36;
+        return 36;
     }
 
     private static TrackingData data(ServerLevel level) {
@@ -268,7 +242,7 @@ public final class WildlifeTracking {
 
         if (predator && HUNT_GOALS_INSTALLED.add(mob)) {
             // Keep native attack goals; only add target acquisition to catalogued predators.
-            if (isShorelinePredator(id)) {
+            if (SHORELINE_SPECIES.contains(id)) {
                 mob.targetSelector.addGoal(3, new ShorelinePlayerTargetGoal(mob));
             } else {
                 mob.targetSelector.addGoal(3, new PersistentPlayerTargetGoal(mob));
@@ -393,7 +367,7 @@ public final class WildlifeTracking {
         if (targetId.equals(persistent.getString(LAST_HUNT_ALERT))) return;
         persistent.putString(LAST_HUNT_ALERT, targetId);
 
-        if (isCoordinatedPackSpecies(id)) {
+        if (COORDINATED_PACK_SPECIES.contains(id)) {
             alertNearbyPackMembers(mob, player, id, level);
         }
 
