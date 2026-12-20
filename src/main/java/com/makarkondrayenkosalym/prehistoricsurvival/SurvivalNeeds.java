@@ -5,12 +5,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -215,13 +219,41 @@ public final class SurvivalNeeds {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isCrouching()) return;
         ItemStack held = player.getItemInHand(event.getHand());
         if (!(held.getItem() instanceof WaterskinItem)) return;
-        var fluid = event.getLevel().getFluidState(event.getPos());
-        if (!fluid.is(FluidTags.WATER) || !fluid.isSource()) return;
 
-        WaterskinItem.refill(held);
-        event.setCanceled(true);
-        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                "Фляга наполнена: 3 порции воды.").withStyle(ChatFormatting.AQUA), true);
+        var fluid = event.getLevel().getFluidState(event.getPos());
+        if (fluid.is(FluidTags.WATER) && fluid.isSource()) {
+            boolean contaminated = isContaminatedWater(event.getLevel(), event.getPos());
+            ItemStack filter = player.getOffhandItem();
+            boolean filtered = contaminated && filter.is(PrehistoricSurvival.WATER_FILTER.get());
+            if (filtered) {
+                filter.hurtAndBreak(1, player,
+                        user -> user.broadcastBreakEvent(EquipmentSlot.OFFHAND));
+            }
+            WaterskinItem.refill(held, !contaminated || filtered);
+            event.setCanceled(true);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    filtered ? "Фляга наполнена и очищена фильтром: 3 порции."
+                            : contaminated ? "Фляга наполнена болотной водой. Она загрязнена!"
+                            : "Фляга наполнена чистой водой: 3 порции.")
+                    .withStyle(filtered || !contaminated ? ChatFormatting.AQUA : ChatFormatting.RED), true);
+            return;
+        }
+
+        BlockState state = event.getLevel().getBlockState(event.getPos());
+        if (state.getBlock() instanceof CampfireBlock
+                && state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
+                && WaterskinItem.waterUnits(held) > 0 && !WaterskinItem.isWaterClean(held)) {
+            WaterskinItem.purify(held);
+            event.setCanceled(true);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Ты прокипятил воду у костра. Теперь она безопасна.")
+                    .withStyle(ChatFormatting.GREEN), true);
+        }
+    }
+
+    private static boolean isContaminatedWater(Level level, BlockPos pos) {
+        var biome = level.getBiome(pos);
+        return biome.is(BiomeTags.IS_SWAMP) || biome.is(BiomeTags.IS_JUNGLE);
     }
 
     @SubscribeEvent

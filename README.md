@@ -3,11 +3,21 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.2.0  
+**Development snapshot:** 1.2.1  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.2.1 — Water quality and field purification
+
+- Waterskins now preserve water quality in item NBT as well as remaining portions.
+- Water collected in swamp and jungle biomes is contaminated; drinking it restores less hydration and causes brief hunger / nausea.
+- Craft a durable Charcoal Water Filter and hold it in the off hand while filling a waterskin to purify a contaminated refill. One durability point filters all three portions.
+- Alternatively, crouch and right-click a lit campfire while holding a waterskin with contaminated water to boil and purify its remaining portions.
+- Existing filled waterskins from older worlds without a quality tag remain clean, preserving saved-game compatibility.
+
+**Boundary:** contamination currently uses the vanilla swamp / jungle biome tags as a practical gameplay rule; it is not a full simulation of every modded water source or real-world water safety.
 
 ## 1.2.0 — Species-based field harvest
 

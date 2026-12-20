@@ -63,12 +63,20 @@ The long-term progression is intentionally slow: early players should study smal
 - Raw Game Meat has a quality tooltip, spoils in player inventories, and can be preserved using a campfire or smoker.
 - The current knife bonus is kill-based; timed carcass carving remains a later improvement.
 
-## Next 1.2.1 — Camp economy
+## 1.2.1 — Water quality and field purification (implemented in this development snapshot)
 
-- Camp storage that pauses or slows food spoilage, with safe item-age tracking for chests / barrels.
-- Water purification and clean / unsafe water handling.
-- Trophy wall / expedition history and more hunting records.
-- Primitive bait / scent attraction and improved trap diversity.
+- Waterskins store both portion count and cleanliness in item NBT.
+- Water collected in swamp / jungle biomes is marked contaminated.
+- Drinking contaminated water restores less hydration and causes brief hunger / nausea.
+- A reusable Charcoal Water Filter in the off hand purifies an entire three-portion refill and loses one durability point.
+- Crouch + right-click a lit campfire with a filled contaminated waterskin to boil its remaining contents.
+- Old filled waterskins without a quality tag are interpreted as clean to avoid breaking older worlds.
+
+### Next 1.2.2 — Camp food storage
+
+- A real container-based camp cache with persistent item-age tracking.
+- Food ageing pauses only while items are inside that cache; ordinary chests and player inventory keep their current rules.
+- Add a camp utility / preservation loop without forcing chunk loads or scanning arbitrary world inventories.
 
 ## 1.3.x — Family herds, migration and dynamic world
 

@@ -159,6 +159,7 @@ public final class PrehistoricSurvival {
             BLOCKS.register("hunting_snare", HuntingSnareBlock::new);
     public static final RegistryObject<Item> FIELD_KNIFE = ITEMS.register("field_knife",
             () -> new SwordItem(Tiers.STONE, 0, -2.6F, new Item.Properties().durability(180)));
+    public static final RegistryObject<Item> WATER_FILTER = ITEMS.register("water_filter", WaterFilterItem::new);
     public static final RegistryObject<Item> RAW_GAME_MEAT = ITEMS.register("raw_game_meat", RawGameMeatItem::new);
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
             () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
@@ -349,6 +350,7 @@ public final class PrehistoricSurvival {
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(WATERSKIN);
+            event.accept(WATER_FILTER);
             event.accept(BANDAGE);
             event.accept(SPLINT);
             event.accept(HUNTING_SNARE);

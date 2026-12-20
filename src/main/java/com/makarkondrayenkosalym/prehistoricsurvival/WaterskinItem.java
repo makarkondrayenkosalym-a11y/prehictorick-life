@@ -1,6 +1,7 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -9,11 +10,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+
+import java.util.List;
 
 /** Reusable leather water container with three drink portions. */
 public final class WaterskinItem extends Item {
     private static final String WATER_UNITS = "WaterUnits";
+    private static final String WATER_CLEAN = "WaterClean";
     private static final int CAPACITY = 3;
 
     public WaterskinItem() {
@@ -25,7 +30,23 @@ public final class WaterskinItem extends Item {
     }
 
     public static void refill(ItemStack stack) {
-        stack.getOrCreateTag().putInt(WATER_UNITS, CAPACITY);
+        refill(stack, true);
+    }
+
+    public static void refill(ItemStack stack, boolean clean) {
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putInt(WATER_UNITS, CAPACITY);
+        tag.putBoolean(WATER_CLEAN, clean);
+    }
+
+    public static boolean isWaterClean(ItemStack stack) {
+        // Old worlds had no quality tag; preserve the behaviour of already-filled skins.
+        return !stack.hasTag() || !stack.getTag().contains(WATER_CLEAN)
+                || stack.getTag().getBoolean(WATER_CLEAN);
+    }
+
+    public static void purify(ItemStack stack) {
+        if (waterUnits(stack) > 0) stack.getOrCreateTag().putBoolean(WATER_CLEAN, true);
     }
 
     private static void setWaterUnits(ItemStack stack, int amount) {
@@ -59,12 +80,37 @@ public final class WaterskinItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer player && !level.isClientSide) {
-            SurvivalNeeds.restoreHydration(player, 35.0D);
+            boolean clean = isWaterClean(stack);
+            SurvivalNeeds.restoreHydration(player, clean ? 35.0D : 16.0D);
             setWaterUnits(stack, waterUnits(stack) - 1);
-            player.displayClientMessage(Component.literal(
-                    "Осталось воды во фляге: " + waterUnits(stack) + "/3")
-                    .withStyle(ChatFormatting.GRAY), true);
+            if (!clean) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.HUNGER, 180, 0, true, true));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.CONFUSION, 80, 0, true, true));
+                player.displayClientMessage(Component.literal(
+                        "Грязная вода вызвала недомогание! Очисти оставшуюся воду.")
+                        .withStyle(ChatFormatting.RED), true);
+            } else {
+                player.displayClientMessage(Component.literal(
+                        "Осталось чистой воды во фляге: " + waterUnits(stack) + "/3")
+                        .withStyle(ChatFormatting.AQUA), true);
+            }
+            if (waterUnits(stack) == 0) stack.getOrCreateTag().remove(WATER_CLEAN);
         }
         return stack;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Level level, List<net.minecraft.network.chat.Component> tooltip,
+                                TooltipFlag flag) {
+        super.appendHoverText(stack, level, tooltip, flag);
+        int units = waterUnits(stack);
+        tooltip.add(Component.literal("Воды: " + units + "/" + CAPACITY)
+                .withStyle(ChatFormatting.AQUA));
+        if (units > 0) {
+            tooltip.add(Component.literal(isWaterClean(stack) ? "Качество: чистая" : "Качество: загрязнённая")
+                    .withStyle(isWaterClean(stack) ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
     }
 }
