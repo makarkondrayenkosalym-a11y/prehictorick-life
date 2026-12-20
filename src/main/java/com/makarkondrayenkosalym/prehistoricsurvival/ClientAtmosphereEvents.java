@@ -28,10 +28,10 @@ public final class ClientAtmosphereEvents {
         float strength = atmosphereStrength();
         if (strength <= 0.01F) return;
 
-        float tint = Math.min(0.72F, strength * 0.72F);
-        event.setRed(lerp(event.getRed(), 0.20F, tint));
-        event.setGreen(lerp(event.getGreen(), 0.27F, tint));
-        event.setBlue(lerp(event.getBlue(), 0.31F, tint));
+        float tint = Math.min(0.88F, strength * 0.84F);
+        event.setRed(lerp(event.getRed(), 0.13F, tint));
+        event.setGreen(lerp(event.getGreen(), 0.18F, tint));
+        event.setBlue(lerp(event.getBlue(), 0.21F, tint));
     }
 
     @SubscribeEvent
@@ -47,7 +47,7 @@ public final class ClientAtmosphereEvents {
 
         // Only shorten terrain visibility. Vanilla underwater/lava/powder-snow
         // fog and other mods' already-cancelled fog events remain untouched.
-        float distanceFactor = Math.max(0.70F, 1.0F - strength * 0.48F);
+        float distanceFactor = Math.max(0.18F, 1.0F - strength * 0.82F);
         event.scaleFarPlaneDistance(distanceFactor);
         event.setCanceled(true);
     }
@@ -80,11 +80,12 @@ public final class ClientAtmosphereEvents {
                 || biomePath.contains("taiga");
 
         float strength = 0.0F;
-        if (night) strength += denseBiome ? 0.25F : 0.14F;
-        if (rain) strength += denseBiome ? 0.22F : 0.14F;
-        if (thunder) strength += 0.10F;
-        if (denseBiome) strength += 0.08F;
-        return Math.min(0.58F, strength);
+        if (night) strength += denseBiome ? 0.48F : 0.30F;
+        if (rain) strength += denseBiome ? 0.34F : 0.20F;
+        if (thunder) strength += 0.18F;
+        if (denseBiome) strength += 0.10F;
+        strength *= (float) PrehistoricSurvival.getAtmosphereFogStrength();
+        return Math.min(1.0F, strength);
     }
 
     private static float lerp(float start, float end, float amount) {
