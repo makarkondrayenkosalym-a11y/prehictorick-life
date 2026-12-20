@@ -64,7 +64,7 @@
     },
     {
       "type": "prehistoricfauna:tyrannosaurus",
-      "weight": 1,
+      "weight": 2,
       "minCount": 1,
       "maxCount": 1
     }

@@ -38,6 +38,8 @@ public final class OptionalPrehistoricSpawnCompatibility {
             var id = ForgeRegistries.ENTITY_TYPES.getKey(rawType);
             if (id == null || rawType.getCategory() == MobCategory.MISC) continue;
             if (!id.getNamespace().equals(UNUSUAL) && !id.getNamespace().equals(SHINEAL)) continue;
+            String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+            if (path.contains("slime") || path.contains("sludge") || path.equals("encrusted")) continue;
             if (id.toString().equals("unusualprehistory:iceberg_mammoth")
                     || id.toString().equals("unusualprehistory:iceberg_smilodon")) continue;
 

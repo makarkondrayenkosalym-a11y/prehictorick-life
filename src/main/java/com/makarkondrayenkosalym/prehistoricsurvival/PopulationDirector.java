@@ -44,7 +44,9 @@ public final class PopulationDirector {
             "megalodon", "livyatan", "purussaurus", "alligator");
     private static final Set<String> EXCLUDED_OPTIONAL = Set.of(
             "unusualprehistory:iceberg_mammoth",
-            "unusualprehistory:iceberg_smilodon");
+            "unusualprehistory:iceberg_smilodon",
+            "unusualprehistory:sludge",
+            "unusualprehistory:encrusted");
 
     private static final Set<String> RARE_APEX = Set.of(
             "prehistoricfauna:tyrannosaurus", "prehistoricfauna:yutyrannus",
@@ -68,6 +70,7 @@ public final class PopulationDirector {
         for (var type : ForgeRegistries.ENTITY_TYPES.getValues()) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
             if (id == null || type.getCategory() == MobCategory.MISC
+                    || isExcludedNaturalCreature(id)
                     || EXCLUDED_OPTIONAL.contains(id.toString())) continue;
             if (id.getNamespace().equals(UNUSUAL) || id.getNamespace().equals(SHINEAL)
                     || (id.getNamespace().equals(UNEARTHED)
@@ -77,6 +80,18 @@ public final class PopulationDirector {
         }
         optionalTypes = List.copyOf(found);
         return optionalTypes;
+    }
+
+    /**
+     * Optional swamp slime anomalies were accidentally included in the global
+     * creature sweep and consumed natural MONSTER spawn slots. Keep registry
+     * entries intact, but exclude these anomalies from natural spawn pools.
+     */
+    private static boolean isExcludedNaturalCreature(ResourceLocation id) {
+        String namespace = id.getNamespace();
+        if (!namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)) return false;
+        String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        return path.contains("slime") || path.contains("sludge") || path.equals("encrusted");
     }
 
     private static double densityMultiplier() {
@@ -95,11 +110,15 @@ public final class PopulationDirector {
         String biomePath = biomeId == null ? "" : biomeId.getPath().toLowerCase(java.util.Locale.ROOT);
         double multiplier = densityMultiplier();
 
+        event.getSpawnerDataList().removeIf(entry -> {
+            ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
+            return id != null && isExcludedNaturalCreature(id);
+        });
         List<MobSpawnSettings.SpawnerData> original = new ArrayList<>(event.getSpawnerDataList());
         Set<String> present = new HashSet<>();
         for (MobSpawnSettings.SpawnerData entry : original) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
-            if (id == null) continue;
+            if (id == null || isExcludedNaturalCreature(id)) continue;
             present.add(id.toString());
 
             boolean supportedNamespace = id.getNamespace().equals(FAUNA)
@@ -121,7 +140,8 @@ public final class PopulationDirector {
         for (var type : optionalTypes()) {
             if (type.getCategory() != event.getMobCategory()) continue;
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
-            if (id == null || present.contains(id.toString())
+            if (id == null || isExcludedNaturalCreature(id)
+                    || present.contains(id.toString())
                     || !habitatMatches(id, type.getCategory(), biome, biomePath)) continue;
 
             int baseWeight = baseWeight(id, type.getCategory());
@@ -160,7 +180,7 @@ public final class PopulationDirector {
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE
                 || category == MobCategory.AXOLOTLS) {
             if (name.contains("megalodon") || name.contains("livyatan")) return ocean && deepOcean;
-            if (name.contains("spinosaurus")) return swamp || river;
+            if (name.contains("spinosaurus")) return swamp || river || ocean;
             if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean && (cold || deepOcean);
             if (name.contains("hyneria") || name.contains("scau") || name.contains("eryon")
                     || name.contains("ophiodon")) return swamp || river;
@@ -180,7 +200,7 @@ public final class PopulationDirector {
         if (name.contains("ammit") || name.contains("serpopard")) return desert;
         if (name.contains("purussaurus") || name.equals("alligator")
                 || name.contains("caiman")) return swamp || river;
-        if (name.contains("spinosaurus")) return swamp || river;
+        if (name.contains("spinosaurus")) return swamp || river || savanna;
         if (name.contains("barinasuchus") || name.contains("kaprosuchus")
                 || name.contains("beelz") || name.contains("sludge")
                 || name.contains("calsoyasuchus") || name.contains("brachychampsa")
