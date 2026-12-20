@@ -392,6 +392,10 @@ public final class PrehistoricAtmosphereClient {
                 || isWetlandBiome(level, pos);
     }
 
+    static double getNearestThreatDistanceSqr() {
+        return nearestThreatDistanceSqr;
+    }
+
     private static boolean hasDenseFoliage(ClientLevel level, BlockPos pos) {
         int foliageBlocks = 0;
         for (Direction direction : Direction.Plane.HORIZONTAL) {
