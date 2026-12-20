@@ -278,7 +278,7 @@ public final class FieldJournalScreen extends Screen {
         graphics.drawString(font, harvest, textX, textY + 89, 0xFF3F5D39, false);
         graphics.drawString(font, group.contains("рыба")
                         ? "Пища: рыба; безопаснее ловить с берега."
-                        : "Пища: 5 ед. сытости за порцию сырой дичи.",
+                        : "Пища: 5 ед. голода за порцию сырой дичи.",
                 textX, textY + 103, 0xFF3F5D39, false);
         graphics.drawString(font, "Польза: " + usefulness(species),
                 textX, textY + 117, 0xFF58462F, false);
@@ -422,11 +422,11 @@ public final class FieldJournalScreen extends Screen {
         graphics.drawString(font, "СОСТОЯНИЕ ЭКСПЕДИЦИИ",
                 left + 16, top + 80, 0xFF49321F, false);
         drawNeedBar(graphics, left + 20, top + 111, "Вода", snapshot.hydration(),
-                snapshot.hydration() > 25 ? 0xFF4A9BC5 : 0xFFC65D4D);
+                snapshot.hydration() > 25 ? 0xFF568AA1 : 0xFFB85D4D);
         drawNeedBar(graphics, left + 20, top + 151, "Силы", snapshot.stamina(),
-                snapshot.stamina() > 25 ? 0xFF78AD69 : 0xFFC69B4D);
+                snapshot.stamina() > 25 ? 0xFF7E9665 : 0xFFB88C4B);
         int temp = snapshot.bodyTemperature();
-        int tempColor = temp < 20 || temp > 82 ? 0xFFC65D4D : 0xFFB88C52;
+        int tempColor = temp < 20 || temp > 82 ? 0xFFB85D4D : 0xFF9E8055;
         drawNeedBar(graphics, left + 20, top + 191, "Температура", temp, tempColor);
 
         graphics.drawString(font, "Температура тела: " + tempState(temp),
