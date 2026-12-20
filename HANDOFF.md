@@ -76,7 +76,7 @@ Updated: Stage 0.8.0 — Daily herd routines and ecology performance budget.
 
 - Source commit: `e5dbf263a748e8d497dadea3e10c2b273f8c81a8`.
 - Push CI run: [50627538144](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50627538144) — success.
-- Pull-request CI run: [50627543705](https://github.com/makarkondrayenkosalym-a11c/prehictorick-life/actions/runs/50627543705) — success.
+- Pull-request CI run: [50627543705](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50627543705) — success.
 - Push artifact ID: `17366632336`; PR artifact ID: `17366712189`; both were unexpired at verification.
 - Extracted JAR: `prehistoric_survival-0.8.0.jar`, 160,571 bytes.
 - JAR SHA-256: `22990ce0ceae9d6cd566b6431672f2ac6f2116dc8dc3d3e1340aa0bf9de4b48c`.
