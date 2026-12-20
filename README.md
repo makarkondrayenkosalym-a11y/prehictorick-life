@@ -8,7 +8,7 @@ Forge addon and modpack foundation for a dangerous prehistoric survival world.
 
 Install the same gameplay mod set on the server and every client. See [DEPENDENCIES.md](DEPENDENCIES.md) for the selected versions and compatibility caveats.
 
-## Development snapshot: 0.3.2
+## Development snapshot: 0.3.3
 
 ### Server-wide storms, local player flood zones
 - One long rainstorm event is announced server-wide. When it triggers, the mod searches near every alive online player for a suitable **already-loaded natural waterway**.
@@ -35,6 +35,13 @@ Install the same gameplay mod set on the server and every client. See [DEPENDENC
 - Client-only fog tint and shorter terrain visibility during rainy weather and at night in dense forests, jungles, swamps, marshes, taiga and Pebas-like wetlands.
 - The strongest stormy nights can reduce the terrain far-plane distance to about 18% of the normal value. Fog strength is configurable.
 - Vanilla underwater, lava and powder-snow fog is left alone. Atmosphere does not change server world state.
+
+### Animal tracks, territories and active hunting
+- Selected Prehistoric Fauna and Unearthed Journey predators leave temporary, world-saved spoor as they move across solid ground. The marks are rendered nearby as small dust prints; no real block is placed, replaced or left behind.
+- Tracks last up to 24,000 game ticks (about one Minecraft day). Shift + right-click near a mark to inspect the species, approximate age and direction of travel.
+- Tracked apex predators, pack hunters and aquatic hunters establish persistent territories. Entering one gives a single warning; inspecting a track inside the territory also reports the approximate danger radius.
+- The configured predator roster receives a player-target acquisition goal while retaining each creature's existing attack and movement goals. When a predator selects a player, that player gets a warning that the hunt has begun.
+- Track storage is bounded to 512 marks and 64 territories per dimension. Only nearby tracks are rendered, with a per-player visual cap.
 
 ### Existing survival systems
 - Configurable follow ranges for selected Prehistoric Fauna predators while keeping their original goals and attack logic.
@@ -68,5 +75,5 @@ See [ROADMAP.md](ROADMAP.md) for compatibility hardening, audio/visual atmospher
 - Floods are intentionally bounded; a full 20-block rise can hit a per-zone or global block cap before every connected space fills.
 - Rare edge wildlife spawning depends on the configured entity IDs being present in the installed creature mods and on a safe loaded shoreline/land spawn position.
 - Terralith + Swampier Swamps are selected pack components, but their combined world-generation behavior still needs a fresh-world playtest.
-- No full scent/blood/footprint system, coordinated pack hunting, seasons, injury simulation, hunting progression or fossil excavation is implemented yet.
-- A successful CI build is not the same as a tested client/server playtest.
+- Tracks are currently a first-pass visual clue system, not a fully simulated scent or blood trail. Pack members do not yet coordinate flanking attacks; nests, young-defense behavior, seasons, injuries, hunting progression and fossil excavation remain planned.
+- A successful CI build is not the same as a tested client/server playtest. New track particles, territory warnings and target selection still need single-player and dedicated-server playtesting.
