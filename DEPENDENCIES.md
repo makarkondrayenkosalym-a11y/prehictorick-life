@@ -38,7 +38,7 @@ These three mods cover the systems selected in the survey. They are optional pac
 |---|---|---|
 | [Thirst Was Taken 2](https://www.curseforge.com/minecraft/mc-mods/thirst-was-taken-2/files/9340941) | `ThirstWasTaken2-1.10.1+1.20.1-forge.jar` | Thirst and water purity |
 | [Cold Sweat](https://www.curseforge.com/minecraft/mc-mods/cold-sweat/files) | 2.4.5 · Forge 1.20.1 | Temperature, heat and cold exposure |
-| [Food Spoiling](https://www.curseforge.com/minecraft/mc-mods/food-spoiling/files/7344657) | `food_spoiling-1.0.3-forge-1.20.1.jar` | Food freshness, spoilage and preservation |
+| [Food Spoiling](https://www.curseforge.com/minecraft/mc-mods/food-spoiling/files/7344657) | `food_spoiling-1.0.3-forge-1.20.1.jar` | Optional alternative to the addon's carried-food spoilage; do not run both by default |
 
 Do not add another stamina/temperature/thirst overhaul on top without checking overlap. Prehistoric Survival's own fatigue, injuries and seasonal effects are planned as native systems; avoid stacking several mods that penalise the same action.
 
@@ -48,7 +48,7 @@ Do not add another stamina/temperature/thirst overhaul on top without checking o
 2. Install Prehistoric Fauna, Unearthed Journey, GeckoLib, Alex's Mobs, Citadel and Prehistoric Survival.
 3. Add Terralith, Tectonic and Swampier Swamps.
 4. Add True Darkness and Wick to every client.
-5. Add Thirst Was Taken 2, Cold Sweat and Food Spoiling to the server and every client for the selected survival challenge.
+5. External survival mods are alternatives: do not enable Thirst Was Taken 2 while native thirst is enabled, Cold Sweat while native body temperature is enabled, or Food Spoiling while native carried-food spoilage is enabled.
 6. Install the same gameplay and world-generation mods on the server and every client. Visual-only mods stay client-only.
 7. Generate a **new world**. World-generation changes do not regenerate existing chunks.
 
