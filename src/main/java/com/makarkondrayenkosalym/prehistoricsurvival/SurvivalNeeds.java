@@ -199,7 +199,7 @@ public final class SurvivalNeeds {
                 player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
             if (temperature <= 10.0D || temperature >= 92.0D)
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
-            if ((temperature <= 4.0D || temperature >= 97.0D) && player.tickCount % 200 == 0) {
+            if ((temperature <= 7.0D || temperature >= 93.0D) && player.tickCount % 200 == 0) {
                 player.hurt(player.damageSources().starve(), 1.0F);
             }
         }

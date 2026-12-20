@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative sync for the field journal and survival HUD. */
 public final class JournalNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PrehistoricSurvival.MOD_ID, "journal"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
