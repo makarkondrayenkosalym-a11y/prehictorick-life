@@ -255,8 +255,15 @@ public final class HerdEcology {
     private static boolean hasNearbyPredator(Mob mob, double radius) {
         AABB area = mob.getBoundingBox().inflate(radius);
         return !mob.level().getEntitiesOfClass(Mob.class, area,
-                candidate -> candidate.isAlive() && PREDATOR_SPECIES.contains(registryId(candidate))
-                        && candidate != mob).isEmpty();
+                candidate -> candidate.isAlive() && candidate != mob
+                        && isCataloguePredator(candidate)).isEmpty();
+    }
+
+    private static boolean isCataloguePredator(Mob candidate) {
+        String id = registryId(candidate);
+        if (PREDATOR_SPECIES.contains(id)) return true;
+        JournalData.Species species = JournalData.species(id);
+        return species != null && species.threat() >= 5;
     }
 
     private static final class HerdPanicGoal extends Goal {
