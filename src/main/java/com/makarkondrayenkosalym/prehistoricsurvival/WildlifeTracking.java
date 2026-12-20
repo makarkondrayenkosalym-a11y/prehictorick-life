@@ -257,7 +257,7 @@ public final class WildlifeTracking {
         player.getPersistentData().putString(CURRENT_TERRITORY, currentId);
         player.sendSystemMessage(Component.literal(
                 "Вы вошли на территорию: " + speciesName(current.speciesId)
-                        + ". Здесь могут быть свежие следы, гнездо или сам хищник."));
+                        + ". Здесь могут быть свежие следы или сам хищник."));
         player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.AMBIENT, 0.45F, 0.75F);
     }
 
