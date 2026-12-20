@@ -136,8 +136,11 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.BooleanValue THIRST_ENABLED;
     private static final ForgeConfigSpec.BooleanValue STAMINA_ENABLED;
     private static final ForgeConfigSpec.BooleanValue BODY_TEMPERATURE_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue INJURIES_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue FOOD_SPOILAGE_ENABLED;
     private static final ForgeConfigSpec.DoubleValue THIRST_DRAIN_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue TEMPERATURE_CHANGE_MULTIPLIER;
+    private static final ForgeConfigSpec.DoubleValue FOOD_SPOILAGE_MULTIPLIER;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> SMALL_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> PACK_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> APEX_IDS;
@@ -149,6 +152,11 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
             () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
+    public static final RegistryObject<Item> BANDAGE = ITEMS.register("bandage", () -> new TreatmentItem(false));
+    public static final RegistryObject<Item> SPLINT = ITEMS.register("splint", () -> new TreatmentItem(true));
+    public static final RegistryObject<Item> DRIED_MEAT = ITEMS.register("dried_meat", () ->
+            new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                    .nutrition(6).saturationMod(0.65F).meat().build())));
 
     static {
         CONFIG_BUILDER.push("wetlands");
@@ -269,6 +277,11 @@ public final class PrehistoricSurvival {
                 .define("bodyTemperatureEnabled", true);
         THIRST_DRAIN_MULTIPLIER = CONFIG_BUILDER.defineInRange("thirstDrainMultiplier", 1.0D, 0.25D, 4.0D);
         TEMPERATURE_CHANGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("temperatureChangeMultiplier", 1.0D, 0.25D, 4.0D);
+        INJURIES_ENABLED = CONFIG_BUILDER.comment("Enable bleeding and sprain injuries after dangerous damage.")
+                .define("injuriesEnabled", true);
+        FOOD_SPOILAGE_ENABLED = CONFIG_BUILDER.comment("Enable spoilage for raw and cooked meat carried in player inventories.")
+                .define("foodSpoilageEnabled", true);
+        FOOD_SPOILAGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("foodSpoilageMultiplier", 1.0D, 0.25D, 4.0D);
         CONFIG_BUILDER.pop();
         CONFIG = CONFIG_BUILDER.build();
     }
@@ -293,6 +306,9 @@ public final class PrehistoricSurvival {
     public static boolean isBodyTemperatureEnabled() { return BODY_TEMPERATURE_ENABLED.get(); }
     public static double getThirstDrainMultiplier() { return THIRST_DRAIN_MULTIPLIER.get(); }
     public static double getTemperatureChangeMultiplier() { return TEMPERATURE_CHANGE_MULTIPLIER.get(); }
+    public static boolean isInjuriesEnabled() { return INJURIES_ENABLED.get(); }
+    public static boolean isFoodSpoilageEnabled() { return FOOD_SPOILAGE_ENABLED.get(); }
+    public static double getFoodSpoilageMultiplier() { return FOOD_SPOILAGE_MULTIPLIER.get(); }
 
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -309,6 +325,11 @@ public final class PrehistoricSurvival {
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(WATERSKIN);
+            event.accept(BANDAGE);
+            event.accept(SPLINT);
+        }
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            event.accept(DRIED_MEAT);
         }
     }
 
