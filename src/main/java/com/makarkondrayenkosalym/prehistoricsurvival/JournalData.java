@@ -113,6 +113,8 @@ public final class JournalData {
         if (discoveries >= 1) completeQuest(player, data, "first_observation", "Первое наблюдение", 25);
         if (discoveries >= 5) completeQuest(player, data, "five_species", "Каталог исследователя", 60);
         if (hunts >= 1) completeQuest(player, data, "first_hunt", "Первый трофей", 35);
+        if (hunts >= 5) completeQuest(player, data, "seasoned_hunter", "Опытный охотник", 90);
+        if (hunts >= 12) completeQuest(player, data, "veteran_hunter", "Ветеран охоты", 180);
         if (tracks >= 3) completeQuest(player, data, "three_tracks", "Следопыт", 40);
         if (survival >= QUEST_SURVIVAL_TICKS) completeQuest(player, data, "one_day", "Первые сутки в дикой природе", 50);
     }
@@ -187,6 +189,9 @@ public final class JournalData {
         Species species = id == null ? null : species(id.toString());
         if (species == null) return;
 
+        if (species.threat() > 4 && !HuntingProgression.hasPermit(player, species)) {
+            return;
+        }
         CompoundTag data = data(player);
         data.putInt("Hunts", data.getInt("Hunts") + 1);
         int reward = 8 + species.threat() * 2;

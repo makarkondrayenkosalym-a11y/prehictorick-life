@@ -135,6 +135,10 @@ public final class FieldJournalScreen extends Screen {
                         "Открой пять разных видов.", snapshot.discoveries(), 5, 60),
                 new QuestView("first_hunt", "Первый трофей",
                         "Добудь одно животное из каталога.", snapshot.hunts(), 1, 35),
+                new QuestView("seasoned_hunter", "Опытный охотник",
+                        "Заверши пять успешных охот.", snapshot.hunts(), 5, 90),
+                new QuestView("veteran_hunter", "Ветеран охоты",
+                        "Заверши двенадцать успешных охот.", snapshot.hunts(), 12, 180),
                 new QuestView("three_tracks", "Следопыт",
                         "Исследуй три отпечатка следов.", snapshot.tracksInspected(), 3, 40),
                 new QuestView("one_day", "Первые сутки в дикой природе",
@@ -146,7 +150,7 @@ public final class FieldJournalScreen extends Screen {
                 left + 14, top + 80, 0xFFCFD2C7, false);
         for (int i = 0; i < quests.length; i++) {
             QuestView quest = quests[i];
-            int y = top + 101 + i * 27;
+            int y = top + 97 + i * 21;
             boolean done = snapshot.completedQuests().contains(quest.id());
             int progress = Math.min(quest.current(), quest.goal());
             graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
@@ -173,7 +177,11 @@ public final class FieldJournalScreen extends Screen {
         graphics.drawString(font, "Всего опыта: " + snapshot.totalExperience()
                         + "  •  Охота: " + snapshot.hunts()
                         + "  •  Изучено следов: " + snapshot.tracksInspected(),
-                left + 18, top + 241, 0xFFB7C7B5, false);
+                left + 18, top + 232, 0xFFB7C7B5, false);
+        graphics.drawString(font, "Допуск 5–6: охотник 3, 5 видов, 3 следа, 3 охоты и костяное копьё.",
+                left + 18, top + 239, 0xFFB7C7B5, false);
+        graphics.drawString(font, "Допуск 7+: охотник 6/11, 10/15 видов, 8/12 следов, 6/10 охот и усиленное копьё.",
+                left + 18, top + 252, 0xFFB7C7B5, false);
     }
 
     private void drawSkill(GuiGraphics graphics, int x, int y, String name, int level, String detail) {
@@ -212,9 +220,9 @@ public final class FieldJournalScreen extends Screen {
                             + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
                     left + 16, y, done ? 0xFF9CCB8D : 0xFFE0D7C4, false);
             graphics.drawString(font, quest.description(), left + 24, y + 11, 0xFFBFC0B9, false);
-            graphics.fill(left + 24, y + 22, left + PANEL_WIDTH - 22, y + 25, 0xFF303A34);
+            graphics.fill(left + 24, y + 17, left + PANEL_WIDTH - 22, y + 20, 0xFF303A34);
             int width = (int) ((PANEL_WIDTH - 46) * Math.min(1.0D, (double) progress / quest.goal()));
-            if (width > 0) graphics.fill(left + 24, y + 22, left + 24 + width, y + 25,
+            if (width > 0) graphics.fill(left + 24, y + 17, left + 24 + width, y + 20,
                     done ? 0xFF79AA70 : 0xFFB69A62);
         }
     }
@@ -268,6 +276,8 @@ public final class FieldJournalScreen extends Screen {
                 "Кожаная броня защищает от жары и холода. Укрытие помогает стабилизировать температуру.",
                 "Бинт останавливает кровотечение, шина лечит растяжение.",
                 "Сырое и приготовленное мясо портится в инвентаре. Копчёное хранится долго.",
+                "Ловушка ловит только небольших травоядных. Усиленное копьё нужно для опасной добычи.",
+                "Охота на крупных существ требует изучения видов, следов, опыта и прошлых охот.",
                 "",
                 "Сборка: Prehistoric Fauna, Unearthed Journey, Alex's Mobs,",
                 "Terralith, Tectonic, Swampier Swamps и сам Prehistoric Survival.",

@@ -168,7 +168,7 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
             () -> new SwordItem(Tiers.IRON, 3, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
-    public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare_item",
+    public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare",
             () -> new BlockItem(HUNTING_SNARE_BLOCK.get(), new Item.Properties()));
 
     static {
