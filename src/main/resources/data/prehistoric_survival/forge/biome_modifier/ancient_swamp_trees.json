@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_swamp",
+  "features": "prehistoric_survival:ancient_swamp_tree",
+  "step": "vegetal_decoration"
+}
