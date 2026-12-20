@@ -11,8 +11,8 @@ The agreed direction is a dangerous, fairly realistic prehistoric world: all maj
 ### 0.3.0 — storm warning foundation (implemented)
 - Sustained-rain detection, warning phase, persistent event state and predator pressure.
 
-### 0.3.1 — localized reversible floods + first atmosphere pass (implemented; gameplay test still required)
-- Flood source selected from a natural loaded waterway near a player. No suitable source means no flood.
+### 0.3.1 — localized reversible floods + first atmosphere pass (implementation added; gameplay test still required)
+- Flood source selected from a natural loaded waterway within 24 horizontal blocks of a player, at or slightly below their elevation. No suitable source means no artificial flood.
 - Flood rise distribution: 80% normal 1–3 blocks, 17% severe 5–9 blocks, 3% catastrophic 12–20 blocks.
 - 20 blocks is the hard ceiling, not an ordinary event.
 - 28-block radius, 12,000-block event journal cap and 12 block changes per server tick.
@@ -21,6 +21,7 @@ The agreed direction is a dangerous, fairly realistic prehistoric world: all maj
 - Temporarily open wooden doors, trapdoors and fence gates to let water enter built spaces; do not replace solid walls, iron doors or block entities.
 - Restore recorded states gradually after the danger period. Skip player-touched blocks and preserve player edits.
 - Persist queues, event phase, original/expected block states and restoration progress via Overworld SavedData.
+- During an active flood, recurring water-noise points can attract nearby configured predators to investigate; no mobs are spawned and an active attacker is not redirected.
 - Client-only fog tint/visibility for rainy nights and dense biomes; do not override submersion fog.
 
 ### 0.3.2 — flood and weather hardening (next)
@@ -28,6 +29,7 @@ The agreed direction is a dangerous, fairly realistic prehistoric world: all maj
 - Validate saving/restarting during build-up, active flooding and restoration.
 - Profile NBT size and tick cost at the 12,000-block cap.
 - Test player bucket interactions, block breaking/placing, chunk unload/reload and nearby natural rivers.
+- Verify that water-noise investigation creates a believable number of approaching predators without mob spawning or excessive pathfinding load.
 - Add storm ambience and directional distant thunder only after client-side sound behavior and other-mod compatibility are verified.
 - Tune warnings, event rarity and predator movement after playtests.
 - Verify worldgen composition for Terralith + Swampier Swamps in fresh worlds; avoid claiming full compatibility before this.

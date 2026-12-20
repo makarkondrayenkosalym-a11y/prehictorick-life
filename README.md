@@ -12,7 +12,7 @@ Install the same gameplay mod set on the server and every client. See [DEPENDENC
 
 ### Floods and storms
 - A prolonged rainstorm can trigger a flood event after a warning period.
-- A flood uses a nearby loaded natural water source; if no suitable river/lake/waterway is found, the event is skipped instead of making water appear from nowhere.
+- A flood uses a nearby loaded natural water source within 24 blocks of a player, at or slightly below their elevation. If no suitable river/lake/waterway is found, the event is skipped instead of making water appear from nowhere.
 - The usual flood rise is **1–3 blocks** (80% of flood events).
 - A severe flood rises **5–9 blocks** (17% of events).
 - A rare catastrophic flood rises **12–20 blocks** (3% of events). Twenty blocks is the configured ceiling, not the normal result.
@@ -22,6 +22,7 @@ Install the same gameplay mod set on the server and every client. See [DEPENDENC
 - Flood state and a journal of original block states are persisted in Overworld SavedData.
 - When the event ends, temporary water and changed plants are restored gradually. The system skips blocks the player breaks, places, interacts with or changes using a bucket; it does not overwrite the player's later work.
 - Unloaded chunks are never force-loaded. Restoration waits until an affected chunk is naturally loaded again.
+- During an active flood, recurring rushing-water noise points attract nearby configured predators to investigate the flooded area. This only redirects eligible idle animals; it does not spawn mobs or interrupt a mob already attacking a player.
 - Nearby configured predators receive increased detection range while the flood is active.
 
 ### Atmosphere
@@ -50,6 +51,10 @@ After first launch, tune `config/prehistoric_survival-common.toml`. Flood option
 - `floodRadiusBlocks`
 - `maximumFloodChangedBlocks`
 - `floodBlockChangesPerTick`
+- `floodAttractsNearbyWildlife`
+- `floodWildlifeAttractionRadius`
+- `floodWildlifeAttractionIntervalTicks`
+- `maxWildlifeInvestigatorsPerFloodNoise`
 - `atmosphereFogEnabled`
 
 Back up important worlds before testing a development build with physical flooding. The feature is designed to restore recorded changes, but a real modded world still needs in-game testing across blocks and mods.
