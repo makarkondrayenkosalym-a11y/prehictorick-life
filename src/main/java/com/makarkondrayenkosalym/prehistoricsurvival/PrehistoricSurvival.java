@@ -435,8 +435,7 @@ public final class PrehistoricSurvival {
 
         private static double predatorPressureMultiplier(Mob mob) {
             if (!(mob.level() instanceof ServerLevel level)
-                    || !level.dimension().equals(Level.OVERWORLD)
-                    || level.getGameTime() % 20L != 0L) {
+                    || !level.dimension().equals(Level.OVERWORLD)) {
                 return 1.0D;
             }
 
