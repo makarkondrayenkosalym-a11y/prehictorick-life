@@ -70,3 +70,16 @@ Updated: Stage 0.8.0 — Daily herd routines and ecology performance budget.
 4. Run both push and pull-request CI; inspect the actual build job.
 5. Download and verify the resulting JAR and version.
 6. Update this HANDOFF.md with current commit, CI run IDs, artifact ID, limitations and next-stage recommendation.
+
+
+## Verified 0.8.0 build record
+
+- Source commit: `e5dbf263a748e8d497dadea3e10c2b273f8c81a8`.
+- Push CI run: [50627538144](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50627538144) — success.
+- Pull-request CI run: [50627543705](https://github.com/makarkondrayenkosalym-a11c/prehictorick-life/actions/runs/50627543705) — success.
+- Push artifact ID: `17366632336`; PR artifact ID: `17366712189`; both were unexpired at verification.
+- Extracted JAR: `prehistoric_survival-0.8.0.jar`, 160,571 bytes.
+- JAR SHA-256: `22990ce0ceae9d6cd566b6431672f2ac6f2116dc8dc3d3e1340aa0bf9de4b48c`.
+- JAR ZIP integrity passed; manifest and `META-INF/mods.toml` both report version `0.8.0`.
+- JAR contains `HerdWaterSeekGoal`, `HerdGrazingGoal`, `HerdCohesionGoal`, `HerdPanicGoal`, Field Journal and Expedition Data classes, plus the bison biome modifiers.
+- CI confirms compilation and packaging. It does NOT certify live herd behaviour, water-path selection, population balance, TPS or multiplayer.
