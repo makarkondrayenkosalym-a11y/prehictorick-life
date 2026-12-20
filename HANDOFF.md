@@ -609,3 +609,34 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Verified packaged classes: DinosaurSpawnCompatibility, PopulationDirector, JournalData, JournalNetwork$StudyProgress, FieldJournalClient, HerdEcology and WildlifeTracking.
 - This build has not yet been tested by the user in a live world. Since the prior report did not include a crash report, the 1.9.2 changes are a conservative regression isolation / hotfix, not a confirmed root-cause diagnosis.
 - If the user still crashes on world entry, collect the newest `crash-reports/*.txt` plus `logs/latest.log` from the exact failed launch before further changes.
+
+
+# Prehistoric Survival 1.9.3 — Duplicate placement crash hotfix
+
+## Crash diagnosis from the user's latest log
+
+- Latest report timestamp: 2026-12-20 23:41:19.
+- This is an **initial client resource-reload crash**, before world entry (the report says reload reason `initial`, `Finished: No`, and the overlay is `ForgeLoadingOverlay`).
+- Root exceptions in the Forge deferred work queue:
+  - `IllegalStateException: Duplicate registration for type unusualprehistory:stethacanthus`.
+  - Stack: `SpawnPlacements.register` → `com.peeko32213.unusualprehistory.core.registry.UPEntityPlacement.entityPlacement` → `UnusualPrehistory.commonSetup`.
+  - `IllegalStateException: Duplicate registration for type shineals_prehistoric_expansion:mammoth`.
+  - Stack: `SpawnPlacements.register` → `net.mcreator.shinealsprehistoricexpansion.entity.MammothEntity.init` → `ShinealsPrehistoricExpansionModEntities`.
+- These are the fatal exceptions. Other log noise includes invalid resource-pack metadata and GeckoLib/Molang animation parse warnings; those are not the fatal stack shown by this crash report.
+- Source scan of this addon found no calls to `SpawnPlacements.register`; its compatibility hook uses `MobSpawnEvent.SpawnPlacementCheck`, which is a separate runtime event.
+
+## 1.9.3 code change
+
+- Added Mixin config `prehistoric_survival.mixins.json` and build-time Mixin reference-map processing.
+- Added `SpawnPlacementsMixin`: for exactly `unusualprehistory:stethacanthus` and `shineals_prehistoric_expansion:mammoth`, if an earlier placement is already present, cancel only the repeat registration.
+- The first registered spawn-placement rule remains active. All other entity IDs pass through to vanilla unchanged.
+- No mobs, species, catalogue records, natural spawn entries, flood systems, climate systems, or survival features were removed.
+- This is a compatibility workaround, not a patch to either third-party jar.
+
+## Required verification
+
+- CI must compile and package version 1.9.3 with the Mixin config/refmap present.
+- User must test startup with the same mod list. Confirm the title screen appears, then create/open a test world.
+- If the exact two duplicate errors disappear but another crash appears, inspect the new report instead of assuming it is the same failure.
+- Achievements and wider new ecosystem features remain next in the roadmap after startup stability is verified.
+
