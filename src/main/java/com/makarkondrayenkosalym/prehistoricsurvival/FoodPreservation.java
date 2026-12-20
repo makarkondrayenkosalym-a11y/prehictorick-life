@@ -79,6 +79,7 @@ public final class FoodPreservation {
     }
 
     private static long lifetimeFor(ItemStack stack) {
+        if (stack.is(PrehistoricSurvival.RAW_GAME_MEAT.get())) return RAW_MEAT_LIFETIME;
         if (stack.is(Items.COD) || stack.is(Items.SALMON) || stack.is(Items.TROPICAL_FISH)) {
             return RAW_FISH_LIFETIME;
         }

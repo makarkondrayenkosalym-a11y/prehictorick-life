@@ -55,13 +55,20 @@ The long-term progression is intentionally slow: early players should study smal
 - Species-matched cohesion and same-species alarm propagation.
 - J-key journal with Bestiary, Quests, Skills, Expedition and Survival tabs.
 
-## Next 1.2.x — Harvest and camp economy
+## 1.2.0 — Species-based field harvest (implemented in this development snapshot)
 
-- Species-based meat / hide / bone yields and harvest quality.
-- A butchering action and field knife with clear time / safety trade-offs.
-- Camp storage that pauses food spoilage, plus preservation and water purification.
+- Player kills of the 28 catalogued species generate species-scaled raw meat, leather and bones.
+- Body-size groups influence yield alongside the existing threat rating; large species such as bison are not treated like small predators.
+- A Field Knife improves meat / hide yield when held for the killing blow and loses durability after a successful harvest.
+- Raw Game Meat has a quality tooltip, spoils in player inventories, and can be preserved using a campfire or smoker.
+- The current knife bonus is kill-based; timed carcass carving remains a later improvement.
+
+## Next 1.2.1 — Camp economy
+
+- Camp storage that pauses or slows food spoilage, with safe item-age tracking for chests / barrels.
+- Water purification and clean / unsafe water handling.
 - Trophy wall / expedition history and more hunting records.
-- Add primitive bait / scent attraction and improve trap diversity.
+- Primitive bait / scent attraction and improved trap diversity.
 
 ## 1.3.x — Family herds, migration and dynamic world
 

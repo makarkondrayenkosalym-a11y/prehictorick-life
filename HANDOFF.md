@@ -1,6 +1,24 @@
 # Prehistoric Survival — handoff
 
-Updated: Stage 1.1.0 — Research-gated hunting, snares and trophies.
+Updated: Stage 1.2.0 — Species-based field harvest and Field Knife.
+
+## 1.2.0 — Species-based field harvest
+
+- Added FieldHarvesting, limited to player kills of the 28 species in the Field Journal catalogue.
+- Raw meat, leather and bones are awarded using a yield tier based on threat and body-size group; explicitly large species such as Alex's Mobs bison receive a size adjustment.
+- Added a durable Field Knife. Holding it for the final blow improves meat and hide yield; one durability point is spent per successful harvest.
+- Added Raw Game Meat with a harvest-quality tooltip and integration with existing inventory spoilage.
+- Added campfire / smoker recipes to preserve Raw Game Meat as the existing Smoked Meat item.
+- Added RU / EN names, item models, creative-tab entries and a flint-knife recipe.
+
+### 1.2.0 boundaries
+
+- Harvest yields only apply to the existing journal catalogue; unlisted third-party creatures keep their own drops.
+- The current knife bonus is checked at the killing blow. A separate timed carving interaction on a corpse is not implemented yet.
+- Raw Game Meat uses the existing food-age system while carried; safe chest / barrel storage and water purification remain future work.
+- CI compilation and resource packaging still do not replace in-game or dedicated-server testing.
+
+
 
 ## Repository
 

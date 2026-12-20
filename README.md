@@ -3,11 +3,20 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.1.0  
+**Development snapshot:** 1.2.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.2.0 — Species-based field harvest
+
+- Player kills of catalogued species now produce raw game meat, leather and bones in quantities based on threat and body-size group.
+- Added a durable Field Knife. Holding it for the killing blow improves meat and hide yield; each processed kill uses one durability point.
+- Raw Game Meat has a harvest-quality tooltip and uses the existing carried-food spoilage system.
+- Raw Game Meat can be cooked in a campfire or smoker into the existing preserved Smoked Meat item.
+
+**Current limitation:** the knife bonus is applied at the killing blow. A separate corpse-carving animation / timed carcass interaction is not implemented yet.
 
 ## 1.1.0 — Research-gated hunting, snares and trophies
 

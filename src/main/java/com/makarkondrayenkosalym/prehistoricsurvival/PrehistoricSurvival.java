@@ -157,6 +157,9 @@ public final class PrehistoricSurvival {
             DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final RegistryObject<Block> HUNTING_SNARE_BLOCK =
             BLOCKS.register("hunting_snare", HuntingSnareBlock::new);
+    public static final RegistryObject<Item> FIELD_KNIFE = ITEMS.register("field_knife",
+            () -> new SwordItem(Tiers.STONE, 0, -2.6F, new Item.Properties().durability(180)));
+    public static final RegistryObject<Item> RAW_GAME_MEAT = ITEMS.register("raw_game_meat", RawGameMeatItem::new);
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
             () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
@@ -342,6 +345,7 @@ public final class PrehistoricSurvival {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(BONE_SPEAR);
             event.accept(REINFORCED_SPEAR);
+            event.accept(FIELD_KNIFE);
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(WATERSKIN);
@@ -351,6 +355,7 @@ public final class PrehistoricSurvival {
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(DRIED_MEAT);
+            event.accept(RAW_GAME_MEAT);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(HUNT_TROPHY);
