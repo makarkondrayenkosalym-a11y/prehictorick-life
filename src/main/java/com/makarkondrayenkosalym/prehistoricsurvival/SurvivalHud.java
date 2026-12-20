@@ -29,12 +29,14 @@ public final class SurvivalHud {
         if (minecraft.player == null || minecraft.player.isCreative() || minecraft.player.isSpectator()) return;
         GuiGraphics graphics = event.getGuiGraphics();
         int x = 8, y = 8, width = 86;
-        graphics.fill(x - 3, y - 3, x + 150, y + 48, 0x990B1112);
+        graphics.fill(x - 4, y - 4, x + 151, y + 49, 0xA0080D0E);
+        graphics.fill(x - 3, y - 3, x + 150, y + 48, 0xC817201D);
+        graphics.fill(x - 3, y - 3, x + 150, y - 2, 0xB8BDA477);
         drawBar(graphics, minecraft, x, y, width, "ВОДА", hydration,
-                hydration > 30 ? 0xFF4A9BC5 : 0xFFC65D4D);
+                hydration > 30 ? 0xFF568AA1 : 0xFFB85D4D);
         drawBar(graphics, minecraft, x, y + 16, width, "СИЛЫ", stamina,
-                stamina > 25 ? 0xFF78AD69 : 0xFFC69B4D);
-        int tempColor = temperature < 20 || temperature > 82 ? 0xFFC65D4D : 0xFFB88C52;
+                stamina > 25 ? 0xFF7E9665 : 0xFFB88C4B);
+        int tempColor = temperature < 20 || temperature > 82 ? 0xFFB85D4D : 0xFF9E8055;
         drawBar(graphics, minecraft, x, y + 32, width, "ТЕМП", temperature, tempColor);
     }
 
@@ -42,7 +44,8 @@ public final class SurvivalHud {
                                 String label, int value, int fillColor) {
         graphics.drawString(minecraft.font, label, x, y, 0xFFE7E0CE, false);
         int barX = x + 42, barY = y + 2;
-        graphics.fill(barX, barY, barX + width, barY + 8, 0xFF303A39);
+        graphics.fill(barX - 1, barY - 1, barX + width + 1, barY + 9, 0xFF121A19);
+        graphics.fill(barX, barY, barX + width, barY + 8, 0xFF3A423B);
         int filled = width * value / 100;
         if (filled > 0) graphics.fill(barX, barY, barX + filled, barY + 8, fillColor);
         graphics.drawString(minecraft.font, value + "%", barX + width + 5, y, 0xFFE7E0CE, false);

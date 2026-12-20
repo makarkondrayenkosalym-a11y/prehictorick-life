@@ -45,7 +45,7 @@ import java.util.UUID;
 )
 public final class PrehistoricAtmosphereClient {
     private static final long SCAN_INTERVAL_TICKS = 10L;
-    private static final double MAX_SOUND_RADIUS = 112.0D;
+    private static final double MAX_SOUND_RADIUS = 136.0D;
     private static final Map<UUID, Long> LAST_STEP = new HashMap<>();
     private static final Map<UUID, Long> LAST_RUSTLE = new HashMap<>();
     private static final Map<UUID, Long> LAST_BREATH = new HashMap<>();
@@ -150,8 +150,8 @@ public final class PrehistoricAtmosphereClient {
 
         boolean quiet = gameTime < quietUntilTick || nearestThreatDistanceSqr < 15.0D * 15.0D;
         if (!quiet && nearestUnawareMob != null && nearestUnawareKind != null) {
-            int roarChance = night ? 170 : 420;
-            long roarCooldown = night ? 1800L : 2400L;
+            int roarChance = night ? 95 : 260;
+            long roarCooldown = night ? 900L : 1600L;
             if (gameTime - lastRoarTick >= roarCooldown && level.random.nextInt(roarChance) == 0) {
                 playDistantCall(level, nearestUnawareMob, nearestUnawareKind,
                         Math.sqrt(nearestUnawareDistanceSqr), gameTime);
@@ -175,10 +175,12 @@ public final class PrehistoricAtmosphereClient {
                                         double distance, long gameTime) {
         SoundEvent roar = findNativeSound(mob, SoundRole.ROAR);
         if (roar == null) {
-            roar = kind.apex ? SoundEvents.WARDEN_ROAR : SoundEvents.RAVAGER_ROAR;
+            roar = kind.herbivore ? SoundEvents.COW_AMBIENT
+                    : kind.apex ? SoundEvents.WARDEN_ROAR
+                    : kind.aquatic ? SoundEvents.DOLPHIN_AMBIENT : SoundEvents.RAVAGER_ROAR;
         }
 
-        float distanceVolume = (float) Math.max(1.35D, Math.min(2.8D, distance / 38.0D));
+        float distanceVolume = (float) Math.max(1.15D, Math.min(2.35D, distance / 46.0D));
         float pitch = kind.apex ? 0.66F : (kind.aquatic ? 0.76F : 0.86F);
         pitch += level.random.nextFloat() * 0.06F - 0.03F;
 
@@ -341,26 +343,37 @@ public final class PrehistoricAtmosphereClient {
         }
 
         String namespace = id.getNamespace();
-        if (!namespace.equals("prehistoricfauna") && !namespace.equals("unearthed_journey")) {
+        if (!namespace.equals("prehistoricfauna") && !namespace.equals("unearthed_journey")
+                && !namespace.equals("unusualprehistory")
+                && !namespace.equals("shineals_prehistoric_expansion")) {
             return null;
         }
 
         String path = id.getPath().toLowerCase(Locale.ROOT);
-        if (containsAny(path, "tyrannosaurus", "yutyrannus")) {
+        if (containsAny(path, "slime", "sludge", "encrusted")) return null;
+        if (containsAny(path, "tyrannosaurus", "yutyrannus", "rex", "ammit")) {
             return ThreatKind.APEX;
         }
         if (containsAny(path, "brachychampsa", "calsoyasuchus", "purussaurus",
-                "alligator", "megalodon", "livyatan")) {
+                "alligator", "caiman", "megalodon", "livyatan", "dunkleosteus",
+                "dunk", "palaeophis", "hyneria", "ophiodon")) {
             return ThreatKind.AQUATIC;
         }
         if (containsAny(path, "allosaurus", "ceratosaurus", "torvosaurus", "sinraptor",
                 "yangchuanosaurus", "herrerasaurus", "postosuchus", "saurosuchus",
-                "poposaurus", "dakotaraptor", "velociraptor")) {
+                "poposaurus", "dakotaraptor", "velociraptor", "utahraptor",
+                "carnotaurus", "barinasuchus", "kaprosuchus", "megalania",
+                "smilodon", "therizinosaurus", "phorusrhacidae", "ulughbegsaurus",
+                "majunga", "hwachavenator")) {
             return ThreatKind.PACK;
         }
         if (containsAny(path, "coelophysis", "megapnosaurus", "kayentavenator",
                 "hesperornithoides", "tanycolagreus", "macelognathus", "dilophosaurus")) {
             return ThreatKind.SMALL;
+        }
+        JournalData.Species catalogued = JournalData.species(id.toString());
+        if (catalogued != null) {
+            return catalogued.threat() >= 5 ? ThreatKind.PACK : ThreatKind.HERBIVORE;
         }
         return null;
     }
@@ -465,19 +478,22 @@ public final class PrehistoricAtmosphereClient {
     }
 
     private enum ThreatKind {
-        APEX(true, false, false),
-        AQUATIC(false, true, false),
-        PACK(false, false, false),
-        SMALL(false, false, true);
+        APEX(true, false, false, false),
+        AQUATIC(false, true, false, false),
+        PACK(false, false, false, false),
+        SMALL(false, false, true, false),
+        HERBIVORE(false, false, false, true);
 
         private final boolean apex;
         private final boolean aquatic;
         private final boolean small;
+        private final boolean herbivore;
 
-        ThreatKind(boolean apex, boolean aquatic, boolean small) {
+        ThreatKind(boolean apex, boolean aquatic, boolean small, boolean herbivore) {
             this.apex = apex;
             this.aquatic = aquatic;
             this.small = small;
+            this.herbivore = herbivore;
         }
     }
 

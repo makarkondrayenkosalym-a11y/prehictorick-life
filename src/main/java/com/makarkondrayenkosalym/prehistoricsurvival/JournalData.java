@@ -168,8 +168,9 @@ public final class JournalData {
 
     /**
      * Includes the curated core roster and every registered living creature from
-     * Prehistoric Fauna, Unusual Prehistory and ShineaL's expansion. MISC entities
-     * and Unusual Prehistory's frozen display models are not animals.
+     * Prehistoric Fauna, Unusual Prehistory, ShineaL's expansion, Alex's Mobs
+     * and vanilla non-hostile wildlife. MISC entities, vanilla monsters and
+     * excluded swamp slime anomalies are not catalogued as wildlife.
      */
     public static List<Species> species() {
         List<Species> cached = extendedSpeciesCache;
@@ -185,10 +186,16 @@ public final class JournalData {
             String namespace = id.getNamespace();
             if (!namespace.equals("prehistoricfauna")
                     && !namespace.equals("unusualprehistory")
-                    && !namespace.equals("shineals_prehistoric_expansion")) continue;
+                    && !namespace.equals("shineals_prehistoric_expansion")
+                    && !namespace.equals("alexsmobs")
+                    && !namespace.equals("minecraft")) continue;
             String key = id.toString();
+            String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
             if (key.equals("unusualprehistory:iceberg_mammoth")
                     || key.equals("unusualprehistory:iceberg_smilodon")
+                    || path.contains("slime") || path.contains("sludge")
+                    || path.equals("encrusted")
+                    || (namespace.equals("minecraft") && type.getCategory() == MobCategory.MONSTER)
                     || !known.add(key)) continue;
 
             Species curated = OPTIONAL_SPECIES.get(key);

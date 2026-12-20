@@ -65,7 +65,11 @@ public final class FieldJournalClient {
 
         graphics.fill(x, y, x + width, y + 42, 0xD91B211D);
         graphics.fill(x, y, x + 3, y + 42, 0xFFD4A65F);
-        graphics.drawCenteredString(mc.font, "ИЗУЧЕНИЕ: " + studyName,
+        int revealed = Math.max(1, Math.min(studyName.length(),
+                (int) Math.ceil(studyName.length() * studyPercent / 100.0D)));
+        String progressiveName = studyName.substring(0, revealed)
+                + "·".repeat(Math.max(0, studyName.length() - revealed));
+        graphics.drawCenteredString(mc.font, "ИЗУЧЕНИЕ: " + progressiveName,
                 screenWidth / 2, y + 5, 0xFFF0E4C8);
         graphics.fill(x + 10, y + 21, x + width - 10, y + 29, 0xFF3B433C);
         int fill = (width - 20) * studyPercent / 100;
