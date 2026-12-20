@@ -1,10 +1,8 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
-import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,9 +15,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -121,7 +118,7 @@ public final class PrehistoricAtmosphereClient {
             double distance = Math.sqrt(distanceSqr);
             nearestThreatDistanceSqr = Math.min(nearestThreatDistanceSqr, distanceSqr);
 
-            boolean huntingPlayer = mob.getTarget() == player;
+            boolean huntingPlayer = mob.getTarget() == player || isVisiblyLockedOnPlayer(mob, player, distance);
             if (huntingPlayer && kind.apex && distance < 52.0D) {
                 // A close apex predator makes local wildlife fall silent.
                 quietUntilTick = Math.max(quietUntilTick, gameTime + 200L);
@@ -172,86 +169,6 @@ public final class PrehistoricAtmosphereClient {
         }
 
         pruneOldEntries(gameTime);
-    }
-
-    @SubscribeEvent
-    public static void onRenderFog(ViewportEvent.RenderFog event) {
-        if (event.getMode() != FogRenderer.FogMode.FOG_TERRAIN
-                || event.getCamera().getFluidInCamera() != FogType.NONE) {
-            return;
-        }
-
-        FogProfile profile = currentFogProfile();
-        if (profile == null || profile.farDistance >= event.getFarPlaneDistance()) {
-            return;
-        }
-
-        event.setNearPlaneDistance(0.0F);
-        event.setFarPlaneDistance(profile.farDistance);
-        event.setFogShape(FogShape.SPHERE);
-        event.setCanceled(true);
-    }
-
-    @SubscribeEvent
-    public static void onComputeFogColor(ViewportEvent.ComputeFogColor event) {
-        if (event.getCamera().getFluidInCamera() != FogType.NONE) {
-            return;
-        }
-
-        FogProfile profile = currentFogProfile();
-        if (profile == null) {
-            return;
-        }
-
-        event.setRed(lerp(event.getRed(), profile.red, profile.darkness));
-        event.setGreen(lerp(event.getGreen(), profile.green, profile.darkness));
-        event.setBlue(lerp(event.getBlue(), profile.blue, profile.darkness));
-    }
-
-    private static FogProfile currentFogProfile() {
-        Minecraft minecraft = Minecraft.getInstance();
-        ClientLevel level = minecraft.level;
-        LocalPlayer player = minecraft.player;
-        if (level == null || player == null || !PrehistoricSurvival.isAtmosphereEnabled()) {
-            return null;
-        }
-
-        long time = Math.floorMod(level.getDayTime(), 24000L);
-        boolean night = isNight(time);
-        boolean dense = isDenseBiome(level, player.blockPosition());
-        boolean rain = level.isRaining();
-
-        if (!night && !(dense && rain)) {
-            return null;
-        }
-
-        // At night the visible horizon is deliberately short; dense canopy is darkest.
-        float far = night ? (dense ? 13.0F : 24.0F) : 46.0F;
-        if (rain) {
-            far *= dense ? 0.72F : 0.86F;
-        }
-        if (nearestThreatDistanceSqr < 42.0D * 42.0D) {
-            far = Math.min(far, dense ? 9.0F : 15.0F);
-        }
-
-        float strength = (float) Math.max(0.75D, PrehistoricSurvival.getAtmosphereFogStrength());
-        far = Math.max(7.0F, far / strength);
-
-        float darkness = night ? (dense ? 0.90F : 0.76F) : 0.44F;
-        if (rain) {
-            darkness = Math.min(0.97F, darkness + 0.10F);
-        }
-        if (nearestThreatDistanceSqr < 34.0D * 34.0D) {
-            darkness = Math.min(0.98F, darkness + 0.07F);
-        }
-
-        return new FogProfile(
-                far,
-                0.006F,
-                dense ? 0.014F : 0.018F,
-                dense ? 0.016F : 0.022F,
-                darkness
-        );
     }
 
     private static void playDistantCall(ClientLevel level, Mob mob, ThreatKind kind,
@@ -334,7 +251,7 @@ public final class PrehistoricAtmosphereClient {
             return;
         }
 
-        SoundEvent rustle = level.getBiome(mob.blockPosition()).is(BiomeTags.IS_SWAMP)
+        SoundEvent rustle = isWetlandBiome(level, mob.blockPosition())
                 ? SoundEvents.WET_GRASS_STEP : SoundEvents.GRASS_STEP;
         float volume = distance < 20.0D ? 0.20F : 0.36F;
         if (huntingPlayer) {
@@ -455,11 +372,24 @@ public final class PrehistoricAtmosphereClient {
         return false;
     }
 
+    private static boolean isVisiblyLockedOnPlayer(Mob mob, LocalPlayer player, double distance) {
+        if (distance > 38.0D || !mob.hasLineOfSight(player)) return false;
+        Vec3 towardPlayer = player.getEyePosition().subtract(mob.getEyePosition());
+        if (towardPlayer.lengthSqr() < 1.0E-6D) return true;
+        return mob.getViewVector(1.0F).dot(towardPlayer.normalize()) > 0.48D;
+    }
+
+    private static boolean isWetlandBiome(ClientLevel level, BlockPos pos) {
+        String path = level.getBiome(pos).unwrapKey()
+                .map(key -> key.location().getPath().toLowerCase(Locale.ROOT)).orElse("");
+        return containsAny(path, "swamp", "mangrove", "marsh", "bog", "fen", "pebas");
+    }
+
     private static boolean isDenseBiome(ClientLevel level, BlockPos pos) {
         var biome = level.getBiome(pos);
         return biome.is(BiomeTags.IS_JUNGLE)
-                || biome.is(BiomeTags.IS_SWAMP)
-                || biome.is(BiomeTags.IS_FOREST);
+                || biome.is(BiomeTags.IS_FOREST)
+                || isWetlandBiome(level, pos);
     }
 
     private static boolean hasDenseFoliage(ClientLevel level, BlockPos pos) {
@@ -510,6 +440,8 @@ public final class PrehistoricAtmosphereClient {
         lastScanTick = Long.MIN_VALUE;
         nearestThreatDistanceSqr = Double.POSITIVE_INFINITY;
         quietUntilTick = Long.MIN_VALUE;
+        lastRoarTick = Long.MIN_VALUE / 2L;
+        lastBirdFlushTick = Long.MIN_VALUE / 2L;
         LAST_STEP.clear();
         LAST_RUSTLE.clear();
         LAST_BREATH.clear();
@@ -527,16 +459,18 @@ public final class PrehistoricAtmosphereClient {
     }
 
     private enum ThreatKind {
-        APEX(true, false),
-        AQUATIC(false, false),
-        PACK(false, false),
-        SMALL(false, true);
+        APEX(true, false, false),
+        AQUATIC(false, true, false),
+        PACK(false, false, false),
+        SMALL(false, false, true);
 
         private final boolean apex;
+        private final boolean aquatic;
         private final boolean small;
 
-        ThreatKind(boolean apex, boolean small) {
+        ThreatKind(boolean apex, boolean aquatic, boolean small) {
             this.apex = apex;
+            this.aquatic = aquatic;
             this.small = small;
         }
     }
@@ -545,6 +479,4 @@ public final class PrehistoricAtmosphereClient {
                                 float volume, float pitch) {
     }
 
-    private record FogProfile(float farDistance, float red, float green, float blue, float darkness) {
-    }
 }
