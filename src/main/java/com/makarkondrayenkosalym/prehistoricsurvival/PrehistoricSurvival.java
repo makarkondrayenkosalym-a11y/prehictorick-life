@@ -110,6 +110,11 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.IntValue FLOOD_SEARCH_RADIUS;
     private static final ForgeConfigSpec.IntValue FLOOD_MAX_BLOCKS;
     private static final ForgeConfigSpec.IntValue FLOOD_WORK_PER_TICK;
+    private static final ForgeConfigSpec.BooleanValue FLOOD_WILDLIFE_ATTRACTION_ENABLED;
+    private static final ForgeConfigSpec.IntValue FLOOD_WILDLIFE_ATTRACTION_RADIUS;
+    private static final ForgeConfigSpec.IntValue FLOOD_WILDLIFE_ATTRACTION_INTERVAL;
+    private static final ForgeConfigSpec.IntValue FLOOD_WILDLIFE_ATTRACTION_DURATION;
+    private static final ForgeConfigSpec.IntValue FLOOD_WILDLIFE_INVESTIGATORS;
     private static final ForgeConfigSpec.BooleanValue ATMOSPHERE_ENABLED;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> SMALL_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> PACK_IDS;
@@ -198,6 +203,12 @@ public final class PrehistoricSurvival {
                 .defineInRange("maximumFloodChangedBlocks", 12000, 256, 40000);
         FLOOD_WORK_PER_TICK = CONFIG_BUILDER.comment("Maximum flood or restoration block changes processed per server tick.")
                 .defineInRange("floodBlockChangesPerTick", 12, 1, 64);
+        FLOOD_WILDLIFE_ATTRACTION_ENABLED = CONFIG_BUILDER.comment("Let nearby configured predators investigate recurring flood-water noise. This does not spawn mobs or redirect an active attacker.")
+                .define("floodAttractsNearbyWildlife", true);
+        FLOOD_WILDLIFE_ATTRACTION_RADIUS = CONFIG_BUILDER.defineInRange("floodWildlifeAttractionRadius", 56, 16, 128);
+        FLOOD_WILDLIFE_ATTRACTION_INTERVAL = CONFIG_BUILDER.defineInRange("floodWildlifeAttractionIntervalTicks", 1200, 200, 6000);
+        FLOOD_WILDLIFE_ATTRACTION_DURATION = CONFIG_BUILDER.defineInRange("floodWildlifeAttractionDurationTicks", 1800, 200, 10000);
+        FLOOD_WILDLIFE_INVESTIGATORS = CONFIG_BUILDER.defineInRange("maxWildlifeInvestigatorsPerFloodNoise", 3, 1, 8);
         ATMOSPHERE_ENABLED = CONFIG_BUILDER.comment("Enable local client fog during stormy nights, forests and wetlands.")
                 .define("atmosphereFogEnabled", true);
         CONFIG_BUILDER.pop();
@@ -459,6 +470,13 @@ public final class PrehistoricSurvival {
             }
 
             if (data.stage == ACTIVE) {
+                if (FLOOD_WILDLIFE_ATTRACTION_ENABLED.get()
+                        && now % FLOOD_WILDLIFE_ATTRACTION_INTERVAL.get() == 0L) {
+                    NoiseStore.add(level, Vec3.atCenterOf(BlockPos.of(data.floodOrigin)),
+                            FLOOD_WILDLIFE_ATTRACTION_RADIUS.get(),
+                            FLOOD_WILDLIFE_ATTRACTION_DURATION.get(),
+                            FLOOD_WILDLIFE_INVESTIGATORS.get());
+                }
                 processFloodFront(level, data);
                 if (now >= data.eventEndsAt) {
                     beginRestoration(level, data, "Вода начинает отступать. Растительность и временно затопленные места будут постепенно восстановлены.");
