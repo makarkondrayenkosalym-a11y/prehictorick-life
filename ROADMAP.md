@@ -8,78 +8,80 @@ Design: densely populated but regionally plausible prehistoric wilderness; speci
 
 The long-term progression is intentionally slow: early players should study small or accessible wildlife, make primitive equipment, establish a camp and learn animal behaviour. Large-game hunts must require preparation, suitable gear and several hours of meaningful progression rather than an easy first-day activity.
 
+## 0.9.0 — Survival needs foundation
+
+- Add server-persisted hydration, stamina and body temperature.
+- Drain hydration over time and faster when sprinting, overheated or burning.
+- Spend stamina while sprinting and recover while resting; exhaustion disables sprint and slows work.
+- Model temperature from biome climate, night, rain, water, fire, shelter and leather armour.
+- Add a reusable three-portion Leather Waterskin. Refill it at a source water block while crouching; drink from it in the normal use action.
+- Add compact live HUD bars and a Survival tab in the Field Journal.
+- Keep all values server-authoritative and persist them across reconnects / respawn.
+- Provide separate common-config toggles and multipliers so the needs can coexist with optional survival mods.
+
 ## 0.8.0 — Daily herd routines and ecology performance budget
 
-- Occasional grazing / rest pauses on natural ground, visible through subtle compost particles.
+- Occasional grazing / rest pauses on natural ground.
 - Periodic water-bank seeking for selected herbivores and Alex's Mobs bison.
 - Avoid water searches when the animal has a target, a nearby predator or an active herd alarm.
-- Stagger decisions by entity ID to avoid all herd members scanning on the same tick.
-- Shared per-dimension budget limits expensive herd-centre and water-path searches to three per tick.
+- Stagger decisions and cap expensive searches per dimension per tick.
 - All searches are local and loaded-only. Native creature AI remains installed.
-- This stage adds ambient routines, not actual thirst, nutrition, migration or family simulation.
 
 ## 0.7.1 — Cooperative expedition board
 
 - Fifth Field Journal tab for server-wide expedition objectives.
 - Overworld SavedData holds team discoveries, hunts, track inspections, aggregate player-survival time, contributors and completed objectives.
-- Shared goals: discover 10 unique species, hunt 5 catalogued creatures, inspect 10 tracks and accumulate 120,000 player-ticks (five player-days).
-- XP is granted to every recorded contributor when an objective completes.
-- Offline contributors receive a pending reward on their next login.
-- Personal bestiary, quests and skills remain individually stored.
+- Shared goals: discover 10 species, hunt 5 catalogued creatures, inspect 10 tracks and accumulate five player-days.
+- XP goes to contributors; offline rewards are pending until their next login.
 
 ## 0.7.0 — Herd cohesion and alarm response
 
-- Species-matched cohesion for selected herbivore species and Alex's Mobs bison.
-- Same-species alarm propagation when one herd member is hurt by an entity.
-- Affected herd members flee from the remembered threat position for a short duration.
-- Loaded-entity-only searches and bounded nearby group sizes; no chunk forcing.
+- Species-matched cohesion for selected herbivores and Alex's Mobs bison.
+- Same-species alarm propagation when one herd member is hurt.
+- Affected herd members flee from the remembered threat position.
 
 ## 0.6.0 — Field Journal and progression foundation
 
-- J-key journal screen with Bestiary, Quests, Skills and Expedition Guide tabs.
-- 28 curated animal entries, including the Alex's Mobs bison.
-- Server-authoritative discovery within 22 blocks and clear line of sight.
-- Per-player persistent discoveries, global experience, level and four action-based skills.
+- J-key journal with Bestiary, Quests, Skills and Expedition Guide.
+- Curated animal catalogue, per-player discoveries, global XP and action-based skills.
 - Five introductory quests, track-inspection rewards and survival-time progression.
 - Increased prehistoric spawn weights and natural group sizes across key habitat families.
-- Added bison spawn supplements for plains and meadows.
+- Bison spawn supplements for plains and meadows.
 
-## 0.9.x — Hunting and survival systems
+## 1.0.x — Injuries, food and expedition preparation
 
-- Gate dangerous hunts through knowledge, tools and preparation rather than arbitrary level walls.
-- Add primitive hunting tools, traps, decoys, careful shots and clean-harvest quality.
-- Add blood / scent trails, carcass attraction and realistic harvesting.
-- Add custom fatigue/stamina, moderate injuries, bandages and recovery.
-- Add balanced thirst, temperature and food preservation without duplicating installed survival mods.
-- Build camp progression: shelter, storage, fire, cooking, drying / smoking and expedition supplies.
+- Bleeding, sprains, limping, bandages and recovery with clear counterplay.
+- Food spoilage, drying / smoking, storage and water purification.
+- Camp structures, shelters, bedrolls, cooking and supply preparation.
+- Better field treatment and medical recipes.
 
-## 0.10.x — Shared co-op, seasons and dynamic world
+## 1.1.x — Hunting progression and harvest
 
-- Shared party / expedition quest board with server-authoritative contribution tracking.
-- Saved seasonal clock and biome-specific seasonal changes.
-- Migrations, drought, wildfire, ash storms, floods and severe weather.
-- Temporary shelters, camp protection and environmental preparation.
-- Performance budgets for large herds and multiplayer servers.
+- Primitive weapons, traps, decoys and tracking tools.
+- Gate large-animal hunting through research, equipment and preparation rather than artificial level walls.
+- Species-based harvest quality, meat / hide / bone yields and trophy records.
+- Blood / scent trails and carcass attraction.
+- Apex hunting should be a late-game expedition, not a first-day activity.
 
-## 0.11.x — Expeditions and exploration
+## 1.2.x — Family herds, migration and dynamic world
 
-- Abandoned camps, scientific outposts, expedition supply caches, fossil layers and excavation sites.
-- Nests, eggs, juvenile animals and species-specific nest defence.
-- Region maps, discovered habitat ranges and expedition contracts.
-- More journal entries unlocked by tracks, observation, nests and remains.
+- Grazing, watering, age-aware family groups and parent defence.
+- Saved seasonal clock and biome-specific migrations.
+- Drought, wildfire, ash storms, floods and severe weather.
+- Expedition sites, abandoned camps, scientific outposts, fossil layers and nests.
 
-## 1.0.x — Release hardening
+## Release hardening
 
 - Dedicated-server, multiplayer and large-population performance tests.
 - Config migration, fresh-world generation matrix and compatibility tests.
-- Verify every catalogue entity ID against the exact dependency builds.
-- Publish release JAR and installation / server notes only after gameplay validation.
+- Verify every catalogue entity ID against exact dependency builds.
+- Publish a release JAR only after gameplay validation.
 
 ## Engineering rules
 
 1. Keep Forge 1.20.1 / Forge 47.2.0 / Java 17 unless migration is deliberate.
 2. Keep development on `feature/ecosystem-foundation`; do not modify `main` or merge PR without explicit permission.
-3. Keep player progression and quest state server-authoritative.
-4. Preserve third-party creature attack goals unless a species-specific replacement is proven better.
+3. Keep player progression and survival values server-authoritative.
+4. Preserve third-party creature AI unless a species-specific replacement is proven better.
 5. Avoid force-loading chunks and unbounded entity searches.
-6. CI build success is not a substitute for in-game AI, population and multiplayer validation.
+6. CI build success is not a substitute for in-game AI, balance, performance and multiplayer validation.
