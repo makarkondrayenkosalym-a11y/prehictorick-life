@@ -69,8 +69,7 @@ public final class PopulationDirector {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
             if (id == null || type.getCategory() == MobCategory.MISC
                     || EXCLUDED_OPTIONAL.contains(id.toString())) continue;
-            if (id.getNamespace().equals(FAUNA)
-                    || id.getNamespace().equals(UNUSUAL) || id.getNamespace().equals(SHINEAL)
+            if (id.getNamespace().equals(UNUSUAL) || id.getNamespace().equals(SHINEAL)
                     || (id.getNamespace().equals(UNEARTHED)
                     && UNEARTHED_NATURAL_SPECIES.contains(id.getPath()))) {
                 found.add(type);
