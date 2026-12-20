@@ -103,6 +103,7 @@ public final class SurvivalNeeds {
         if (values.getDouble(TEMPERATURE) >= 75.0D) loss += 0.025D;
         if (player.isOnFire()) loss += 0.05D;
         loss *= PrehistoricSurvival.getThirstDrainMultiplier();
+        loss *= ClimateEcology.thirstMultiplier(player);
         double next = clamp(values.getDouble(HYDRATION) - loss, 0.0D, 100.0D);
         values.putDouble(HYDRATION, next);
         values.putLong(DEHYDRATION_TICKS, next <= 0.0D

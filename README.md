@@ -3,11 +3,24 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.3.0  
+**Development snapshot:** 1.4.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.4.0 — Seasonal forage and local drought
+
+- Added a persistent local drought event for warm, dry grassland and open-woodland regions. A qualifying area must have three consecutive in-game dry-day checks; after that, each qualifying dry day has an 18% default chance to start an event.
+- A drought is announced 2,400 ticks before it becomes active. It affects one bounded area at a time (80-block default radius), lasts 2–4 in-game days and has a 12-day default cooldown.
+- Exposed players inside the active drought area lose hydration faster. Players underground or in water are not given the outdoor thirst penalty.
+- Herds in an active drought area seek water more frequently. Grazing pauses use a biome / season forage-quality score, and seasonal migration compares up to five reachable local waypoints before choosing the better-forage option.
+- Forage quality reflects biome family, seasonal phase, temperature, local rain and the active drought area.
+- Climate event state is stored in Overworld SavedData. No weather is globally changed, no blocks are removed, no mobs are spawned and no chunks are force-loaded.
+
+**Configuration:** `droughtEventsEnabled`, `droughtChancePercentPerDryDay`, `dryDaysBeforeDrought`, duration, warning, cooldown, radius and outdoor thirst multiplier are available under `climate_ecology`.
+
+**Boundary:** forage quality is a bounded biome-and-climate heuristic; this stage does not simulate individual plant biomass, permanently dry rivers, or wildfire damage.
 
 ## 1.3.0 — Family herds and seasonal migration
 

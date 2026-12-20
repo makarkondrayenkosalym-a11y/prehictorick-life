@@ -299,7 +299,9 @@ public final class HerdEcology {
             CompoundTag data = mob.getPersistentData();
             long now = level.getGameTime();
             if (!data.contains(NEXT_WATER_CHECK)) {
-                data.putLong(NEXT_WATER_CHECK, now + 500L + mob.getRandom().nextInt(700));
+                long baseDelay = 500L + mob.getRandom().nextInt(700);
+                data.putLong(NEXT_WATER_CHECK,
+                        now + Math.max(120L, Math.round(baseDelay * ClimateEcology.waterSeekingMultiplier(mob))));
                 return false;
             }
             if (now < data.getLong(NEXT_WATER_CHECK)) return false;
@@ -345,6 +347,7 @@ public final class HerdEcology {
                 long delay = arrived
                         ? 900L + mob.getRandom().nextInt(700)
                         : 280L + mob.getRandom().nextInt(220);
+                delay = Math.max(100L, Math.round(delay * ClimateEcology.waterSeekingMultiplier(mob)));
                 mob.getPersistentData().putLong(NEXT_WATER_CHECK, level.getGameTime() + delay);
             }
             path = null;
@@ -500,6 +503,11 @@ public final class HerdEcology {
                 data.putLong(NEXT_GRAZE_CHECK, now + 100L + mob.getRandom().nextInt(160));
                 return false;
             }
+            double forageQuality = ClimateEcology.forageQuality(mob.level(), mob.blockPosition());
+            if (forageQuality < 0.22D) {
+                data.putLong(NEXT_GRAZE_CHECK, now + 220L + mob.getRandom().nextInt(220));
+                return false;
+            }
             if (hasNearbyPredator(mob, 14.0D)) {
                 data.putLong(NEXT_GRAZE_CHECK, now + 120L + mob.getRandom().nextInt(120));
                 return false;
@@ -516,7 +524,9 @@ public final class HerdEcology {
         @Override
         public void start() {
             elapsed = 0;
-            duration = 45 + mob.getRandom().nextInt(76);
+            double forageQuality = ClimateEcology.forageQuality(mob.level(), mob.blockPosition());
+            int baseDuration = 45 + mob.getRandom().nextInt(76);
+            duration = Math.max(25, (int) Math.round(baseDuration * (0.55D + forageQuality * 0.65D)));
             mob.getNavigation().stop();
             scheduleNext();
         }
@@ -524,7 +534,8 @@ public final class HerdEcology {
         @Override
         public void tick() {
             elapsed++;
-            if (elapsed % 30 == 0 && mob.level() instanceof ServerLevel level) {
+            if (elapsed % 30 == 0 && mob.level() instanceof ServerLevel level
+                    && ClimateEcology.forageQuality(level, mob.blockPosition()) >= 0.55D) {
                 level.sendParticles(ParticleTypes.COMPOSTER,
                         mob.getX(), mob.getY() + 0.25D, mob.getZ(),
                         1, 0.18D, 0.06D, 0.18D, 0.01D);
@@ -722,8 +733,7 @@ public final class HerdEcology {
                 return false;
             }
 
-            long overworldDay = Math.max(0L, level.getServer().overworld().getDayTime() / 24000L);
-            season = (int) ((overworldDay / 24L) % 4L);
+            season = ClimateEcology.season(level);
             if (data.getInt(MIGRATION_SEASON) == season || !consumeSpatialBudget(level)
                     || hasNearbyPredator(mob, 18.0D)) return false;
 
@@ -828,18 +838,28 @@ public final class HerdEcology {
             int[] lateralOffsets = {-8, 0, 8};
             int checkedPaths = 0;
 
+            Path bestPath = null;
+            double bestScore = -Double.MAX_VALUE;
             for (int travel : distances) {
                 for (int lateral : lateralOffsets) {
                     int x = (int) Math.round(center.x + direction.x * travel + sideways.x * lateral);
                     int z = (int) Math.round(center.z + direction.z * travel + sideways.z * lateral);
                     BlockPos candidate = findSafeSurface(mob, level, x, z, BlockPos.containing(center).getY());
                     if (candidate == null) continue;
-                    if (++checkedPaths > 5) return null;
+                    if (++checkedPaths > 5) return bestPath;
                     Path path = mob.getNavigation().createPath(candidate, 0);
-                    if (path != null && path.canReach()) return path;
+                    if (path == null || !path.canReach()) continue;
+                    double forage = ClimateEcology.forageQuality(level, candidate);
+                    double travelPenalty = Math.abs(travel - distance) * 0.004D
+                            + Math.abs(lateral) * 0.002D;
+                    double score = forage - travelPenalty;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestPath = path;
+                    }
                 }
             }
-            return null;
+            return bestPath;
         }
 
         private static BlockPos findSafeSurface(Mob mob, ServerLevel level,

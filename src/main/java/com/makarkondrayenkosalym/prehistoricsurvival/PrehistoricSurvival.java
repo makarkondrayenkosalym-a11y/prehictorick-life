@@ -144,6 +144,15 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.BooleanValue HERD_FAMILIES_ENABLED;
     private static final ForgeConfigSpec.BooleanValue SEASONAL_HERD_MIGRATION_ENABLED;
     private static final ForgeConfigSpec.IntValue HERD_MIGRATION_DISTANCE;
+    private static final ForgeConfigSpec.BooleanValue DROUGHT_EVENTS_ENABLED;
+    private static final ForgeConfigSpec.IntValue DROUGHT_CHANCE_PERCENT;
+    private static final ForgeConfigSpec.IntValue DROUGHT_DRY_DAYS;
+    private static final ForgeConfigSpec.IntValue DROUGHT_MIN_DURATION_DAYS;
+    private static final ForgeConfigSpec.IntValue DROUGHT_MAX_DURATION_DAYS;
+    private static final ForgeConfigSpec.IntValue DROUGHT_WARNING_TICKS;
+    private static final ForgeConfigSpec.IntValue DROUGHT_COOLDOWN_DAYS;
+    private static final ForgeConfigSpec.IntValue DROUGHT_RADIUS;
+    private static final ForgeConfigSpec.DoubleValue DROUGHT_THIRST_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue THIRST_DRAIN_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue TEMPERATURE_CHANGE_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue FOOD_SPOILAGE_MULTIPLIER;
@@ -318,6 +327,22 @@ public final class PrehistoricSurvival {
                 "Approximate distance in blocks to a seasonal herd waypoint. Destinations must already be in loaded chunks.")
                 .defineInRange("herdMigrationDistance", 56, 24, 96);
         CONFIG_BUILDER.pop();
+
+        CONFIG_BUILDER.push("climate_ecology");
+        DROUGHT_EVENTS_ENABLED = CONFIG_BUILDER.comment(
+                "Enable local dry-spell and drought events in warm grassland / open woodland areas.")
+                .define("droughtEventsEnabled", true);
+        DROUGHT_CHANCE_PERCENT = CONFIG_BUILDER.comment(
+                "Chance each qualifying dry day to start a drought after the configured dry-spell length.")
+                .defineInRange("droughtChancePercentPerDryDay", 18, 0, 100);
+        DROUGHT_DRY_DAYS = CONFIG_BUILDER.defineInRange("dryDaysBeforeDrought", 3, 1, 10);
+        DROUGHT_MIN_DURATION_DAYS = CONFIG_BUILDER.defineInRange("minimumDroughtDurationDays", 2, 1, 10);
+        DROUGHT_MAX_DURATION_DAYS = CONFIG_BUILDER.defineInRange("maximumDroughtDurationDays", 4, 1, 10);
+        DROUGHT_WARNING_TICKS = CONFIG_BUILDER.defineInRange("droughtWarningLeadTimeTicks", 2400, 200, 24000);
+        DROUGHT_COOLDOWN_DAYS = CONFIG_BUILDER.defineInRange("droughtCooldownDays", 12, 1, 60);
+        DROUGHT_RADIUS = CONFIG_BUILDER.defineInRange("droughtRadiusBlocks", 80, 32, 192);
+        DROUGHT_THIRST_MULTIPLIER = CONFIG_BUILDER.defineInRange("droughtOutdoorThirstMultiplier", 1.30D, 1.0D, 2.5D);
+        CONFIG_BUILDER.pop();
         CONFIG = CONFIG_BUILDER.build();
     }
 
@@ -349,6 +374,15 @@ public final class PrehistoricSurvival {
     public static boolean isHerdFamiliesEnabled() { return HERD_FAMILIES_ENABLED.get(); }
     public static boolean isSeasonalHerdMigrationEnabled() { return SEASONAL_HERD_MIGRATION_ENABLED.get(); }
     public static int getHerdMigrationDistance() { return HERD_MIGRATION_DISTANCE.get(); }
+    public static boolean isDroughtEventsEnabled() { return DROUGHT_EVENTS_ENABLED.get(); }
+    public static int getDroughtChancePercent() { return DROUGHT_CHANCE_PERCENT.get(); }
+    public static int getDroughtDryDays() { return DROUGHT_DRY_DAYS.get(); }
+    public static int getDroughtMinDurationDays() { return DROUGHT_MIN_DURATION_DAYS.get(); }
+    public static int getDroughtMaxDurationDays() { return DROUGHT_MAX_DURATION_DAYS.get(); }
+    public static int getDroughtWarningTicks() { return DROUGHT_WARNING_TICKS.get(); }
+    public static int getDroughtCooldownDays() { return DROUGHT_COOLDOWN_DAYS.get(); }
+    public static int getDroughtRadius() { return DROUGHT_RADIUS.get(); }
+    public static double getDroughtThirstMultiplier() { return DROUGHT_THIRST_MULTIPLIER.get(); }
 
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -503,6 +537,7 @@ public final class PrehistoricSurvival {
             if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level) {
                 NoiseStore.tick(level);
                 FloodEventManager.tick(level);
+                ClimateEcology.tick(level);
             }
         }
 

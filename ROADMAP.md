@@ -89,11 +89,21 @@ The long-term progression is intentionally slow: early players should study smal
 - Config toggles control family behaviour / seasonal migration; waypoint distance is configurable from 24 to 96 blocks.
 - Searches share the existing per-level spatial budget; no chunk forcing, teleportation or artificial offspring spawning.
 
-## Next 1.4.x — Dynamic world and deeper ecology
+## 1.4.0 — Seasonal forage and local drought (implemented in this development snapshot)
 
-- Biome-sensitive forage quality and longer-range migration between suitable loaded regions.
-- Drought, wildfire, ash storms, floods and severe weather.
-- Expedition sites, abandoned camps, scientific outposts, fossil layers and nests.
+- Persistent local drought events in warm grassland / open-woodland areas after a configurable dry-spell threshold.
+- Warning phase, bounded radius, multi-day duration and cooldown; event state survives world reloads.
+- Outdoor hydration loss increases inside the active region; herd water-seeking checks become more frequent.
+- A biome / season / temperature / rainfall / drought forage score influences grazing pauses and seasonal migration waypoint selection.
+- All climate calculations are local and bounded. No global weather changes, forced chunk loads, block destruction or artificial mob spawns.
+
+## Next 1.5.x — Wildfire and deeper ecology
+
+- Fire-front warnings and bounded natural-fire interactions with safe restoration rules.
+- Plant biomass / forage regeneration and longer-range migration between suitable loaded regions.
+- Ashfall, severe storms and expedition sites.
+
+
 
 ## Release hardening
 

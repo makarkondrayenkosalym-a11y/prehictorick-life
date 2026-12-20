@@ -1,6 +1,32 @@
 # Prehistoric Survival — handoff
 
-Updated: Stage 1.3.0 — Family herds and seasonal migration.
+Updated: Stage 1.4.0 — Seasonal forage and local drought.
+
+## 1.4.0 — Seasonal forage and local drought
+
+- Added `ClimateEcology`, a server-side climate layer with Overworld `SavedData` persistence.
+- Drought candidates are online non-creative players in warm, non-raining plains / savanna / steppe / grassland / meadow / open forest biomes. Swamp, jungle, desert, badlands and snowy biome IDs are excluded.
+- Three consecutive eligible dry-day checks are required by default; each later qualifying dry day has an 18% chance to initiate one local event.
+- Default drought lifecycle: 2,400-tick warning, one 80-block radius, 2–4 active days, 12-day cooldown. Only one drought zone is active in the dimension at once.
+- During an active drought, outdoor players inside the zone lose hydration faster (default multiplier 1.30; stronger events scale the penalty). Underground and in-water players do not receive the outdoor penalty.
+- Herd water-seeking intervals are shortened inside the affected zone. The existing spatial-search budget and local loaded-only route checks remain in place.
+- Added a forage-quality heuristic using biome registry path, season (24-day season length), base temperature, local rain and drought severity. It changes grazing pause duration / visibility and makes seasonal waypoint selection compare a maximum of five reachable local paths.
+- Config section `climate_ecology`: `droughtEventsEnabled`, `droughtChancePercentPerDryDay`, `dryDaysBeforeDrought`, `minimumDroughtDurationDays`, `maximumDroughtDurationDays`, `droughtWarningLeadTimeTicks`, `droughtCooldownDays`, `droughtRadiusBlocks`, `droughtOutdoorThirstMultiplier`.
+
+### 1.4.0 boundaries
+
+- Drought is a local gameplay pressure, not a change to vanilla global weather. It does not remove water, wither crops, destroy blocks, or spawn / teleport wildlife.
+- Forage quality is a heuristic score, not a block-by-block plant biomass or nutritional system. Third-party biome registry names may need additional classification markers.
+- Drought is checked around currently online eligible players; it does not simulate unseen remote regions or force-load chunks. One zone is active at a time.
+- CI compilation / packaging must pass before publishing the build. Live drought pacing, water-seeking AI, navigation and multiplayer behaviour still require in-game testing.
+
+### 1.4.0 build record
+
+- Source commit: pending final CI.
+- Push / PR checks: pending final CI.
+- JAR artifact and hash: to be recorded after artifact inspection.
+
+---
 
 ## 1.3.0 — Family herds and seasonal migration
 
