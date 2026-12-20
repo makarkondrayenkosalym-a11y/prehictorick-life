@@ -353,6 +353,9 @@ public final class WildlifeTracking {
         TrackingData data = data(level);
         AnimalTrack track = data.nearestTrack(event.getPos(), level.getGameTime());
         if (track == null) return;
+        if (event.getEntity() instanceof ServerPlayer journalPlayer) {
+            JournalData.registerTrackInspection(journalPlayer);
+        }
 
         long age = Math.max(0L, level.getGameTime() - track.createdAt);
         String ageText = age < FRESH_TRACK_TICKS ? "очень свежие"

@@ -276,6 +276,7 @@ public final class PrehistoricSurvival {
         ITEMS.register(modBus);
         modBus.addListener(this::addCreativeItems);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CONFIG);
+        JournalNetwork.register();
         MinecraftForge.EVENT_BUS.register(new GameplayEvents());
     }
 
