@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,6 +19,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Server-authoritative hydration, stamina and body temperature. */
@@ -252,8 +252,14 @@ public final class SurvivalNeeds {
     }
 
     private static boolean isContaminatedWater(Level level, BlockPos pos) {
-        var biome = level.getBiome(pos);
-        return biome.is(BiomeTags.IS_SWAMP) || biome.is(BiomeTags.IS_JUNGLE);
+        // Registry-path matching works for vanilla and modded swamp / wetland biome IDs.
+        var biomeId = ForgeRegistries.BIOMES.getKey(level.getBiome(pos).value());
+        if (biomeId == null) return false;
+        String path = biomeId.getPath().toLowerCase(java.util.Locale.ROOT);
+        return path.contains("swamp") || path.contains("mangrove")
+                || path.contains("marsh") || path.contains("bog")
+                || path.contains("fen") || path.contains("jungle")
+                || path.contains("pebas");
     }
 
     @SubscribeEvent
