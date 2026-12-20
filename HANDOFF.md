@@ -18,6 +18,22 @@ Updated: Stage 1.2.1 — Water quality and field purification.
 - Campfire boiling works on an already-filled dirty waterskin; it does not consume fuel or water portions.
 - In-game testing across third-party biomes and multiplayer still required.
 
+### Verified 1.2.1 build record
+
+- Final source commit: `2cb0febfbe72cf28025150e148e97b9ed87c8321`.
+- Push CI run: [50635992374](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50635992374) — SUCCESS.
+- Pull-request CI run: [50635995834](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50635995834) — SUCCESS.
+- Push artifact ID: `17370396013`.
+- JAR: `prehistoric_survival-1.2.1.jar`, 218,336 bytes.
+- JAR SHA-256: `d300a619967c34d51c974576c009bf2dc857292a585d36ebe977901e6956bced`.
+- ZIP archive integrity passed; JAR `testzip` passed; `META-INF/mods.toml` reports mod version `1.2.1`.
+- Verified packaged classes: `WaterFilterItem`, `WaterskinItem`, `SurvivalNeeds`.
+- Verified packaged resources: water-filter recipe, item model and RU / EN translations.
+- JSON resources for both translations, recipe and model parse successfully.
+- The first 1.2.1 compile exposed that Forge 1.20.1 does not define `BiomeTags.IS_SWAMP`; this was replaced with biome registry-path matching for common wetland IDs. Final push and PR builds passed.
+- CI verifies compilation and packaging. It does NOT certify in-game water balance, every third-party biome, or dedicated-server gameplay.
+
+
 
 
 ## 1.2.0 — Species-based field harvest
