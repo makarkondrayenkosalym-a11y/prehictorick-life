@@ -170,7 +170,7 @@ public final class WildlifeTracking {
         if (HUNT_GOALS_INSTALLED.add(mob)) {
             // Keep the creature mod's own attack goals. This only ensures that
             // configured predators can select a non-creative player as a target.
-            mob.targetSelector.addGoal(1,
+            mob.targetSelector.addGoal(3,
                     new PersistentPlayerTargetGoal(mob));
         }
 
