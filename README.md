@@ -227,3 +227,15 @@ See [ROADMAP.md](ROADMAP.md) for the next stages.
 - /prehistoric diagnose now reports loaded nearby species from all integrated creature namespaces.
 
 Validation boundary: source changes are prepared for CI compilation. Spawn distribution, entity-specific navigation, hunting AI, HUD progress timing and multiplayer behaviour still require in-game testing with the complete optional modpack.
+
+
+## 1.9.3 — Duplicate spawn-placement compatibility hotfix
+
+- Added a narrowly scoped Mixin guard for two duplicate spawn-placement registrations found in the user's full startup crash report: `unusualprehistory:stethacanthus` and `shineals_prehistoric_expansion:mammoth`.
+- The guard checks whether a placement rule already exists. It skips only a repeat registration for those exact two entity IDs and preserves the first rule; it does not remove either creature, its catalogue entry, or its natural spawn-table entry.
+- All other entity registrations retain the original vanilla/Forge path.
+- Added the Mixin configuration and reference-map build setup to the mod jar.
+
+**Crash diagnosis:** the report shows the game crashing during the initial resource reload, before a world is entered. Forge's deferred work queue fails because both expansion mods call `SpawnPlacements.register` for an entity type that already has a placement registered. The report's duplicate-registration stack traces point into Unusual Prehistory's `UPEntityPlacement` and ShineaL's `MammothEntity.init`; Prehistoric Survival itself did not call `SpawnPlacements.register` for either entity.
+
+**Validation boundary:** a successful CI build verifies compilation and packaging only. The exact modpack must still be launched to verify that the duplicate-registration workaround allows startup and world loading.
