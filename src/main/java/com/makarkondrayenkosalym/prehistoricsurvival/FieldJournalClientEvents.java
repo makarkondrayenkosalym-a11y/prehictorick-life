@@ -17,6 +17,7 @@ public final class FieldJournalClientEvents {
     @SubscribeEvent
     public static void onGuiRender(RenderGuiEvent.Post event) {
         if (Minecraft.getInstance().player == null) return;
+        FieldJournalClient.renderStudyProgress(event.getGuiGraphics());
         FieldJournalClient.renderDiscoveryToast(event.getGuiGraphics());
     }
 

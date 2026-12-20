@@ -84,21 +84,36 @@ public final class WildlifeTracking {
             "prehistoricfauna:velociraptor",
             "prehistoricfauna:byronosaurus",
             "prehistoricfauna:dilong",
-            "prehistoricfauna:halszkaraptor"
+            "prehistoricfauna:halszkaraptor",
+            "shineals_prehistoric_expansion:utahraptor",
+            "shineals_prehistoric_expansion:phorusrhacidae",
+            "shineals_prehistoric_expansion:carnotaurus",
+            "unusualprehistory:veloci",
+            "unusualprehistory:austroraptor"
     );
     private static final Set<String> COORDINATED_PACK_SPECIES = Set.of(
             "prehistoricfauna:dakotaraptor",
             "prehistoricfauna:velociraptor",
             "prehistoricfauna:coelophysis",
             "prehistoricfauna:megapnosaurus",
-            "prehistoricfauna:sinraptor"
+            "prehistoricfauna:sinraptor",
+            "shineals_prehistoric_expansion:utahraptor",
+            "unusualprehistory:veloci",
+            "unusualprehistory:austroraptor"
     );
     private static final Set<String> SHORELINE_SPECIES = Set.of(
             "unearthed_journey:purussaurus",
             "unearthed_journey:alligator",
             "alexsmobs:caiman",
             "prehistoricfauna:brachychampsa",
-            "prehistoricfauna:calsoyasuchus"
+            "prehistoricfauna:calsoyasuchus",
+            "shineals_prehistoric_expansion:spinosaurus",
+            "unusualprehistory:barinasuchus",
+            "unusualprehistory:kaprosuchus",
+            "unusualprehistory:hyneria",
+            "unusualprehistory:palaeophis",
+            "unusualprehistory:ophiodon_ozymandias",
+            "unusualprehistory:beelz"
     );
     private static final Set<String> SMALL_SPECIES = Set.of(
             "prehistoricfauna:coelophysis",
@@ -146,7 +161,19 @@ public final class WildlifeTracking {
             Map.entry("macelognathus", "Мацелогнат"),
             Map.entry("dilophosaurus", "Дилофозавр"),
             Map.entry("brachychampsa", "Брахихампса"),
-            Map.entry("calsoyasuchus", "Калсоязух")
+            Map.entry("calsoyasuchus", "Калсоязух"),
+            Map.entry("spinosaurus", "Спинозавр"),
+            Map.entry("utahraptor", "Ютараптор"),
+            Map.entry("carnotaurus", "Карнотавр"),
+            Map.entry("dunkleosteus", "Дунклеостей"),
+            Map.entry("barinasuchus", "Бариназух"),
+            Map.entry("kaprosuchus", "Капрозух"),
+            Map.entry("megalania", "Мегалания"),
+            Map.entry("phorusrhacidae", "Фороракос"),
+            Map.entry("hyneria", "Гинерия"),
+            Map.entry("palaeophis", "Палеофис"),
+            Map.entry("austroraptor", "Австрораптор"),
+            Map.entry("sludge", "Болотная слизь")
     );
 
     private static final String[] DIRECTIONS = {
@@ -166,8 +193,22 @@ public final class WildlifeTracking {
     }
 
     private static boolean isTrackedPredator(String id) {
-        return APEX_SPECIES.contains(id) || PACK_SPECIES.contains(id)
-                || SMALL_SPECIES.contains(id) || AQUATIC_SPECIES.contains(id);
+        if (APEX_SPECIES.contains(id) || PACK_SPECIES.contains(id)
+                || SMALL_SPECIES.contains(id) || AQUATIC_SPECIES.contains(id)) return true;
+        if (!id.startsWith("unusualprehistory:")
+                && !id.startsWith("shineals_prehistoric_expansion:")) return false;
+        JournalData.Species species = JournalData.species(id);
+        return species != null && species.threat() >= 5;
+    }
+
+    private static boolean isOptionalWildlife(String id) {
+        return (id.startsWith("unusualprehistory:")
+                || id.startsWith("shineals_prehistoric_expansion:"))
+                && JournalData.species(id) != null;
+    }
+
+    private static boolean isTrackableWildlife(String id) {
+        return isTrackedPredator(id) || isOptionalWildlife(id);
     }
 
     private static String speciesName(String id) {
@@ -196,10 +237,11 @@ public final class WildlifeTracking {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) return;
 
         String id = registryId(mob);
-        if (!isTrackedPredator(id)) return;
+        boolean predator = isTrackedPredator(id);
+        if (!predator && !isOptionalWildlife(id)) return;
 
-        if (HUNT_GOALS_INSTALLED.add(mob)) {
-            // Keep native attack goals; only alter target acquisition.
+        if (predator && HUNT_GOALS_INSTALLED.add(mob)) {
+            // Keep native attack goals; only add target acquisition to catalogued predators.
             if (SHORELINE_SPECIES.contains(id)) {
                 mob.targetSelector.addGoal(3, new ShorelinePlayerTargetGoal(mob));
             } else {
@@ -208,8 +250,10 @@ public final class WildlifeTracking {
         }
 
         if (mob.level() instanceof ServerLevel level) {
-            TrackingData data = data(level);
-            data.ensureTerritory(mob.getUUID(), id, mob.blockPosition(), territoryRadius(id), level.getGameTime());
+            if (predator) {
+                TrackingData data = data(level);
+                data.ensureTerritory(mob.getUUID(), id, mob.blockPosition(), territoryRadius(id), level.getGameTime());
+            }
             mob.getPersistentData().putDouble(LAST_X, mob.getX());
             mob.getPersistentData().putDouble(LAST_Z, mob.getZ());
             mob.getPersistentData().putBoolean(LAST_POS_SET, true);
@@ -222,7 +266,7 @@ public final class WildlifeTracking {
                 || mob.tickCount % 10 != 0 || !mob.isAlive()) return;
 
         String id = registryId(mob);
-        if (!isTrackedPredator(id) || !(mob.level() instanceof ServerLevel level)) return;
+        if (!isTrackableWildlife(id) || !(mob.level() instanceof ServerLevel level)) return;
         if (mob.isNoAi() || mob.isPassenger() || mob.isInWaterOrBubble()) return;
 
         CompoundTag persistent = mob.getPersistentData();

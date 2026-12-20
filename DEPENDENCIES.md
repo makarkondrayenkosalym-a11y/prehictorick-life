@@ -11,7 +11,20 @@ Target: **Minecraft 1.20.1 · Forge 47.2.0 · Java 17**.
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Required by Unearthed Journey |
 | [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Bison, crocodiles and a small set of modern wildlife |
 | [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel/files/7476570) | 2.6.3 · Forge 1.20.1 | Required library for Alex's Mobs |
-| Prehistoric Survival | 1.8.0 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
+| Prehistoric Survival | 1.9.0 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
+
+
+## Optional prehistoric expansions — server and every client
+
+These two mods are optional at the code level, but install them on both the server and every joining client to use their creatures. Prehistoric Survival detects their registered living mobs at runtime and adds them to its ecosystem systems.
+
+| Mod | Selected version / loader | Purpose |
+|---|---|---|
+| [ShineaL's Prehistoric Expansion](https://www.curseforge.com/minecraft/mc-mods/shineals-prehistoric-expansion) | 1.5.2 · Forge 1.20.1 | Spinosaurus in swamps / mangroves, Utahraptor packs, Carnotaurus, Ammit, mammoths, Therizinosaurus, marine and flying species |
+| [Unusual Prehistory](https://www.curseforge.com/minecraft/mc-mods/unusual-prehistory) | 1.5.0.3 · Forge 1.20.1 | Additional land, flying, wetland and aquatic prehistoric species |
+| [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Animation library required by the creature expansions |
+
+Unusual Prehistory's own built-in natural_prehistoric_mob_spawns data pack is disabled by default. Keep it disabled initially: Prehistoric Survival 1.9.0 supplies its own curated natural spawn entries for compatible U.P. creatures. Enabling both systems can add extra duplicates or species outside the addon's biome distribution.
 
 ## World generation — server and every client
 
@@ -46,11 +59,12 @@ Do not add another stamina/temperature/thirst overhaul on top without checking o
 
 1. Create Minecraft **1.20.1 Forge 47.2.0** and use Java 17.
 2. Install Prehistoric Fauna, Unearthed Journey, GeckoLib, Alex's Mobs, Citadel and Prehistoric Survival.
-3. Add Terralith, Tectonic and Swampier Swamps.
-4. Add True Darkness and Wick to every client.
-5. External survival mods are alternatives: do not enable Thirst Was Taken 2 while native thirst is enabled, Cold Sweat while native body temperature is enabled, or Food Spoiling while native carried-food spoilage is enabled.
-6. Install the same gameplay and world-generation mods on the server and every client. Visual-only mods stay client-only.
-7. Generate a **new world**. World-generation changes do not regenerate existing chunks.
+3. Add ShineaL's Prehistoric Expansion 1.5.2 and Unusual Prehistory 1.5.0.3 if you want their creature rosters; keep U.P.'s built-in natural-spawn pack disabled at first.
+4. Add Terralith, Tectonic and Swampier Swamps.
+5. Add True Darkness and Wick to every client.
+6. External survival mods are alternatives: do not enable Thirst Was Taken 2 while native thirst is enabled, Cold Sweat while native body temperature is enabled, or Food Spoiling while native carried-food spoilage is enabled.
+7. Install the same gameplay and world-generation mods on the server and every client. Visual-only mods stay client-only.
+8. Generate a **new world** if you want the new terrain and vegetation. Spawn tables themselves apply to loaded biomes after the world is reloaded.
 
 ## Compatibility and balance notes
 
@@ -82,7 +96,16 @@ These are not hard dependencies of Prehistoric Survival. Add them to a copy of t
 
 | Mod | Minecraft / loader | What it adds | Notes |
 |---|---|---|---|
-| [Basic Spinosaurus](https://www.curseforge.com/minecraft/mc-mods/basic-spinosaurus) | 1.20.1 Forge file: `spinoremodel.jar` | Semi-aquatic, neutral Spinosaurus that naturally appears rarely in rivers; it can swim and has its own attacks / animations. | Requires GeckoLib, which is already present for Unearthed Journey. Test its AI and spawn behaviour before adding the entity to our hunt progression. |
 | [Exline's Fishing](https://modrinth.com/mod/exlines-fishing) | 1.20.1; Forge listed | A broad fish roster, including river fish, Arapaima, Piranha and Giant Catfish. | Client and server mod. It expands fishing / aquatic wildlife rather than adding dangerous crocodile AI. |
 
-The current dependency set already contains Alex's Mobs 1.22.9, which supplies the Caiman and Catfish. Prehistoric Survival 1.8.0 supplements their river / swamp spawn weights. Exact natural-spawn availability still depends on the source mod's spawn predicates, biome tags and the natural mob cap.
+The current dependency set already contains Alex's Mobs 1.22.9, which supplies the Caiman and Catfish. Prehistoric Survival 1.9.0 supplements their river / swamp spawn weights and integrates the selected Unearthed Journey crocodilians / marine megafauna. Exact natural-spawn availability still depends on biome suitability and the natural mob cap.
+
+
+## 1.9.0 ecosystem integration notes
+
+- The addon dynamically discovers living entity types in the unusualprehistory and shineals_prehistoric_expansion registries. MISC objects such as projectiles / eggs and U.P.'s frozen iceberg display models are excluded.
+- Land placement checks require clear feet / head space and natural solid ground. Aquatic placement checks require actual water. Both are restricted to natural / chunk-generation spawning, and vanilla biome attempts and mob caps continue to apply.
+- The default population profile is very_abundant (2.4× weight); abundant is 1.8× and balanced is 1×. Existing user config files retain their selected profile until changed in config/prehistoric_survival-common.toml.
+- Aim at an undiscovered animal for about three seconds to study it. The on-screen research meter resets when aim, line of sight or range is lost.
+- Megalodon / Livyatan are biased toward deep oceans; U.J. Purussaurus / Alligator are biased toward rivers and wetlands. The addon does not force marine megafauna into narrow freshwater rivers.
+- The same expansion versions must be present on server and clients. The addon itself remains loadable without either optional mod.

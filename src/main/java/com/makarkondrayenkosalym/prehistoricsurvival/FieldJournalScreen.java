@@ -75,14 +75,28 @@ public final class FieldJournalScreen extends Screen {
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
 
-        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF0171A19);
-        graphics.fill(left + 2, top + 2, left + PANEL_WIDTH - 2, top + 3, 0xFFB99A68);
-        graphics.drawString(font, "ПОЛЕВОЙ ЖУРНАЛ ИССЛЕДОВАТЕЛЯ",
-                left + 14, top + 12, 0xFFE9DCC0, false);
+        // Leather cover, parchment pages and a narrow bound spine.
+        graphics.fill(left - 5, top - 5, left + PANEL_WIDTH + 5, top + PANEL_HEIGHT + 5, 0xA0000000);
+        graphics.fill(left - 3, top - 3, left + PANEL_WIDTH + 3, top + PANEL_HEIGHT + 3, 0xFF352217);
+        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xFF6D482B);
+        graphics.fill(left + 7, top + 5, left + PANEL_WIDTH - 7, top + PANEL_HEIGHT - 5, 0xFFB88C58);
+        graphics.fill(left + 11, top + 7, left + PANEL_WIDTH - 11, top + PANEL_HEIGHT - 7, 0xFFE7D6B2);
+        graphics.fill(left + PANEL_WIDTH / 2 - 3, top + 8,
+                left + PANEL_WIDTH / 2 + 3, top + PANEL_HEIGHT - 9, 0xFFB18A5D);
+        graphics.fill(left + PANEL_WIDTH / 2 - 1, top + 8,
+                left + PANEL_WIDTH / 2 + 1, top + PANEL_HEIGHT - 9, 0xFFD8C39C);
+        // Faint ruled lines make the inner sheets read like a field notebook.
+        for (int lineY = top + 72; lineY < top + PANEL_HEIGHT - 31; lineY += 16) {
+            graphics.fill(left + 16, lineY, left + PANEL_WIDTH / 2 - 8, lineY + 1, 0x35A58C68);
+            graphics.fill(left + PANEL_WIDTH / 2 + 8, lineY, left + PANEL_WIDTH - 16, lineY + 1, 0x35A58C68);
+        }
+        graphics.fill(left + 15, top + 8, left + PANEL_WIDTH - 15, top + 28, 0xFFCFB98F);
+        graphics.drawString(font, "ПОЛЕВОЙ ДНЕВНИК • ЭКСПЕДИЦИОННЫЙ БЕСТИАРИЙ",
+                left + 19, top + 12, 0xFF49321F, false);
         graphics.drawString(font, "Уровень " + snapshot.level()
                         + "  •  Опыт " + snapshot.xpProgress() + "/100"
                         + "  •  Изучено " + snapshot.discoveries() + "/" + snapshot.totalSpecies(),
-                left + 14, top + 59, 0xFFB7C7B5, false);
+                left + 19, top + 59, 0xFF60452C, false);
 
         switch (tab) {
             case BESTIARY -> renderBestiary(graphics, left, top);
@@ -103,8 +117,10 @@ public final class FieldJournalScreen extends Screen {
         speciesPage = Math.max(0, Math.min(speciesPage, pages - 1));
         int start = speciesPage * pageSize;
 
-        graphics.drawString(font, "Виды открываются, когда ты замечаешь животное рядом с собой.",
-                left + 14, top + 78, 0xFFCFD2C7, false);
+        graphics.drawString(font, "Наведи прицел на незнакомое животное и удерживай взгляд около 3 секунд.",
+                left + 14, top + 78, 0xFF624E36, false);
+        graphics.drawString(font, "Полоса изучения появится под прицелом. Прогресс засчитывается только при прямом обзоре.",
+                left + 14, top + 90, 0xFF806744, false);
 
         for (int i = 0; i < pageSize && start + i < all.size(); i++) {
             JournalData.Species species = all.get(start + i);
@@ -114,27 +130,28 @@ public final class FieldJournalScreen extends Screen {
             int x = left + 14 + column * 204;
             int y = top + 101 + row * 37;
 
-            graphics.fill(x, y - 3, x + 196, y + 31, 0x70464A43);
+            graphics.fill(x, y - 3, x + 196, y + 31, discovered ? 0xD6F1E2C2 : 0xD1D8C6A7);
+            graphics.fill(x, y - 3, x + 3, y + 31, discovered ? 0xFF82905D : 0xFF9A8664);
             if (discovered) {
                 graphics.drawString(font, species.name() + "  •  " + species.group(),
-                        x + 5, y, 0xFFE6D9B9, false);
+                        x + 5, y, 0xFF4A3624, false);
                 graphics.drawString(font, trim(species.habitat(), 31),
-                        x + 5, y + 11, 0xFFB2C7A8, false);
+                        x + 5, y + 11, 0xFF68583F, false);
                 graphics.drawString(font, trim(species.behaviour(), 31),
-                        x + 5, y + 22, 0xFFBFC0B9, false);
+                        x + 5, y + 22, 0xFF75664E, false);
             } else {
                 graphics.drawString(font, "Неизвестный вид №" + (start + i + 1),
-                        x + 5, y, 0xFF9B9D98, false);
+                        x + 5, y, 0xFF8A765A, false);
                 graphics.drawString(font, "Среда: " + trim(species.habitat(), 27),
-                        x + 5, y + 12, 0xFF858E82, false);
+                        x + 5, y + 12, 0xFF9A8465, false);
                 graphics.drawString(font, "Найди животное, чтобы изучить его.",
-                        x + 5, y + 23, 0xFF858E82, false);
+                        x + 5, y + 23, 0xFF9A8465, false);
             }
         }
 
         graphics.drawString(font, "Страница " + (speciesPage + 1) + "/" + pages
                         + "   •   " + snapshot.discoveries() + " открытий",
-                left + 78, top + PANEL_HEIGHT - 22, 0xFFB7C7B5, false);
+                left + 78, top + PANEL_HEIGHT - 22, 0xFF5C452C, false);
     }
 
     private void renderQuests(GuiGraphics graphics, int left, int top) {
@@ -157,7 +174,7 @@ public final class FieldJournalScreen extends Screen {
         };
 
         graphics.drawString(font, "Задания выполняются автоматически. Прогресс общий для каждого игрока.",
-                left + 14, top + 80, 0xFFCFD2C7, false);
+                left + 14, top + 80, 0xFF624E36, false);
         for (int i = 0; i < quests.length; i++) {
             QuestView quest = quests[i];
             int y = top + 97 + i * 21;
@@ -175,7 +192,7 @@ public final class FieldJournalScreen extends Screen {
 
     private void renderSkills(GuiGraphics graphics, int left, int top) {
         graphics.drawString(font, "Навыки улучшаются действиями. Уровень и опыт сохраняются за игроком.",
-                left + 14, top + 80, 0xFFCFD2C7, false);
+                left + 14, top + 80, 0xFF624E36, false);
         drawSkill(graphics, left + 18, top + 103, "Исследователь", snapshot.researchLevel(),
                 snapshot.researchXpProgress(), "Замечает животных дальше: +1 блок за каждые 2 уровня.");
         drawSkill(graphics, left + 18, top + 133, "Следопыт", snapshot.trackingLevel(),
@@ -185,15 +202,16 @@ public final class FieldJournalScreen extends Screen {
         drawSkill(graphics, left + 18, top + 193, "Выживальщик", snapshot.survivalLevel(),
                 snapshot.survivalXpProgress(), "Каждый уровень после первого снижает расход воды и сил.");
         graphics.drawString(font, "Допуск: крупная добыча — охотник ур.3 + костяное; опасная — ур.6 + усиленное; апекс — ур.11.",
-                left + 18, top + 228, 0xFFB7C7B5, false);
+                left + 18, top + 228, 0xFF806744, false);
     }
 
     private void drawSkill(GuiGraphics graphics, int x, int y, String name, int level,
                            int xpProgress, String effect) {
-        graphics.fill(x, y - 2, x + 390, y + 29, 0x70464A43);
+        graphics.fill(x, y - 2, x + 390, y + 29, 0xD6D7C39F);
+        graphics.fill(x, y - 2, x + 3, y + 29, 0xFF98744B);
         graphics.drawString(font, name + "  •  уровень " + level
-                + "  •  опыт " + xpProgress + "/100", x + 6, y, 0xFFE6D9B9, false);
-        graphics.drawString(font, effect, x + 6, y + 11, 0xFFBFC0B9, false);
+                + "  •  опыт " + xpProgress + "/100", x + 6, y, 0xFF4A3624, false);
+        graphics.drawString(font, effect, x + 6, y + 11, 0xFF6B583D, false);
         graphics.fill(x + 6, y + 23, x + 376, y + 27, 0xFF303A34);
         int width = 370 * Math.max(0, Math.min(100, xpProgress)) / 100;
         if (width > 0) graphics.fill(x + 6, y + 23, x + 6 + width, y + 27, 0xFFB69A62);
@@ -202,11 +220,11 @@ public final class FieldJournalScreen extends Screen {
     private void renderExpedition(GuiGraphics graphics, int left, int top) {
         ExpeditionData.Snapshot expedition = snapshot.expedition();
         graphics.drawString(font, "ОБЩАЯ ЭКСПЕДИЦИЯ СЕРВЕРА",
-                left + 14, top + 80, 0xFFE9DCC0, false);
+                left + 14, top + 80, 0xFF49321F, false);
         graphics.drawString(font, "Общие цели выполняются всеми игроками. Награда сохраняется даже для вышедших участников.",
-                left + 14, top + 94, 0xFFCFD2C7, false);
+                left + 14, top + 94, 0xFF624E36, false);
         graphics.drawString(font, "Участников экспедиции: " + expedition.participants(),
-                left + 14, top + 107, 0xFFB7C7B5, false);
+                left + 14, top + 107, 0xFF806744, false);
 
         TeamQuestView[] quests = {
                 new TeamQuestView("team_discovery", "Общая разведка",
@@ -228,7 +246,7 @@ public final class FieldJournalScreen extends Screen {
             graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
                             + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
                     left + 16, y, done ? 0xFF9CCB8D : 0xFFE0D7C4, false);
-            graphics.drawString(font, quest.description(), left + 24, y + 11, 0xFFBFC0B9, false);
+            graphics.drawString(font, quest.description(), left + 24, y + 11, 0xFF796347, false);
             graphics.fill(left + 24, y + 17, left + PANEL_WIDTH - 22, y + 20, 0xFF303A34);
             int width = (int) ((PANEL_WIDTH - 46) * Math.min(1.0D, (double) progress / quest.goal()));
             if (width > 0) graphics.fill(left + 24, y + 17, left + 24 + width, y + 20,
@@ -238,7 +256,7 @@ public final class FieldJournalScreen extends Screen {
 
     private void renderSurvival(GuiGraphics graphics, int left, int top) {
         graphics.drawString(font, "СОСТОЯНИЕ ЭКСПЕДИЦИИ",
-                left + 16, top + 80, 0xFFE9DCC0, false);
+                left + 16, top + 80, 0xFF49321F, false);
         drawNeedBar(graphics, left + 20, top + 111, "Вода", snapshot.hydration(),
                 snapshot.hydration() > 25 ? 0xFF4A9BC5 : 0xFFC65D4D);
         drawNeedBar(graphics, left + 20, top + 151, "Силы", snapshot.stamina(),
@@ -248,11 +266,11 @@ public final class FieldJournalScreen extends Screen {
         drawNeedBar(graphics, left + 20, top + 191, "Температура", temp, tempColor);
 
         graphics.drawString(font, "Температура тела: " + tempState(temp),
-                left + 20, top + 220, 0xFFCFD2C7, false);
+                left + 20, top + 220, 0xFF624E36, false);
         graphics.drawString(font, "Бинт останавливает кровотечение, шина лечит растяжение.",
-                left + 20, top + 234, 0xFFBFC0B9, false);
+                left + 20, top + 234, 0xFF796347, false);
         graphics.drawString(font, "Фильтр в левой руке очищает болотную воду при наполнении фляги.",
-                left + 20, top + 247, 0xFFBFC0B9, false);
+                left + 20, top + 247, 0xFF796347, false);
     }
 
     private void drawNeedBar(GuiGraphics graphics, int x, int y, String label, int value, int color) {
@@ -261,7 +279,7 @@ public final class FieldJournalScreen extends Screen {
         graphics.fill(barX, y + 2, barX + 250, y + 11, 0xFF303A34);
         int width = 250 * value / 100;
         if (width > 0) graphics.fill(barX, y + 2, barX + width, y + 11, color);
-        graphics.drawString(font, value + "%", barX + 260, y, 0xFFCFD2C7, false);
+        graphics.drawString(font, value + "%", barX + 260, y, 0xFF624E36, false);
     }
 
     private static String tempState(int value) {
@@ -289,7 +307,7 @@ public final class FieldJournalScreen extends Screen {
         };
         for (int i = 0; i < lines.length; i++) {
             graphics.drawString(font, lines[i], left + 16, top + 82 + i * 13,
-                    i == 0 ? 0xFFE9DCC0 : 0xFFCFD2C7, false);
+                    i == 0 ? 0xFF49321F : 0xFF624E36, false);
         }
     }
 

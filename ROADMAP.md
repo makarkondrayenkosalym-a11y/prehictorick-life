@@ -221,3 +221,21 @@ The density profile is applied during Forge's `LevelEvent.PotentialSpawns` for t
 
 ## 1.8.0 implementation notes
 Basic Spinosaurus remains an optional modpack add-on rather than a hard dependency: confirm its registry ID and interaction with the complete dependency set before adding it to the native journal or hunt gates. The existing Alex's Mobs 1.22.9 already supplies Caiman and Catfish; this addon only supplements their natural-biome weights and catalogue integration.
+
+
+## 1.9.0 — Integrated prehistoric expansions and gaze research (implemented in this development snapshot)
+
+- [x] Dynamically include registered living mobs from ShineaL's Prehistoric Expansion and Unusual Prehistory in the field journal, hunt progression and trophies.
+- [x] Exclude projectile / egg / MISC types and frozen U.P. display models from natural ecosystem integration.
+- [x] Add safe natural land / water spawn placement for optional expansion mobs without force-spawn or mob-cap bypass.
+- [x] Add biome-aware weighted spawns for forest, jungle, savanna, plains, desert, mountain, cold, beach, river, swamp / mangrove and ocean habitats.
+- [x] Set very_abundant as the default population profile (2.4×); keep abundant (1.8×) and balanced.
+- [x] Add a three-second crosshair study with server-owned progress and a visible client meter; reset progress when the player loses aim, line of sight or range.
+- [x] Add optional expansion predators to predator territories / pack pursuit and allow all integrated land wildlife to leave spoor.
+- [x] Add water-ambient fish handling; integrate ShineaL and U.P. species names / descriptions into the journal catalogue.
+- [x] Expand Unearthed Journey megafauna / crocodilian spawn weights in the correct ocean / river habitats.
+- [ ] Playtest every optional mob family, especially swimming, flight, navigation, night behaviour and crowded biomes.
+- [ ] Balance population weights using real in-game /prehistoric diagnose observations in the user's Tectonic / Terralith world.
+
+### 1.9.0 integration notes
+The addon's registry sweep operates only on live Mob-category entity types and is guarded by namespace, so either optional expansion can be absent without class-loading failure. Biome rules are based on registry paths plus confirmed Minecraft biome tags. U.P.'s bundled natural spawn pack is intentionally not required; enabling it alongside this addon's curated additions can raise duplicate weights. Marine apex species remain ocean-only and rare.

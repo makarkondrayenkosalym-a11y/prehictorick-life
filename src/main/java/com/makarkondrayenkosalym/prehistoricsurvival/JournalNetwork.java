@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative sync for the field journal and survival HUD. */
 public final class JournalNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PrehistoricSurvival.MOD_ID, "journal"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -35,6 +35,8 @@ public final class JournalNetwork {
                 NeedsSync::encode, NeedsSync::decode, NeedsSync::handle);
         CHANNEL.registerMessage(3, DiscoveryToast.class,
                 DiscoveryToast::encode, DiscoveryToast::decode, DiscoveryToast::handle);
+        CHANNEL.registerMessage(4, StudyProgress.class,
+                StudyProgress::encode, StudyProgress::decode, StudyProgress::handle);
     }
 
     public static void requestJournal() {
@@ -49,6 +51,34 @@ public final class JournalNetwork {
     public static void sendDiscoveryToast(ServerPlayer player, String name, String group, String habitat) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new DiscoveryToast(name, group, habitat));
+    }
+
+    public static void sendStudyProgress(ServerPlayer player, String name, int percent, boolean active) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new StudyProgress(name, Math.max(0, Math.min(100, percent)), active));
+    }
+
+    private record StudyProgress(String name, int percent, boolean active) {
+        private static void encode(StudyProgress message, FriendlyByteBuf buffer) {
+            buffer.writeBoolean(message.active());
+            buffer.writeUtf(message.name(), 64);
+            buffer.writeVarInt(message.percent());
+        }
+
+        private static StudyProgress decode(FriendlyByteBuf buffer) {
+            boolean active = buffer.readBoolean();
+            String name = buffer.readUtf(64);
+            int percent = buffer.readVarInt();
+            return new StudyProgress(name, percent, active);
+        }
+
+        private static void handle(StudyProgress message, Supplier<NetworkEvent.Context> contextSupplier) {
+            NetworkEvent.Context context = contextSupplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> FieldJournalClient.updateStudyProgress(
+                            message.name(), message.percent(), message.active())));
+            context.setPacketHandled(true);
+        }
     }
 
     private record DiscoveryToast(String name, String group, String habitat) {

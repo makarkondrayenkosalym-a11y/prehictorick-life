@@ -9,6 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -17,7 +20,11 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Server-authoritative field journal, discovery, quest and skill progress.
@@ -62,15 +69,180 @@ public final class JournalData {
             new Species("alexsmobs:catfish", "Сом", "Водная рыба", "Реки, болота и мангровые заросли", "Донная рыба. В болотах встречаются особенно крупные особи.", 1)
     );
 
+    private static final Map<String, Species> OPTIONAL_SPECIES = Map.ofEntries(
+            Map.entry("shineals_prehistoric_expansion:spinosaurus",
+                    new Species("shineals_prehistoric_expansion:spinosaurus", "Спинозавр", "Полуводный хищник", "Болота и мангровые заросли", "Охотится на рыбу у воды; опасен возле берега.", 8)),
+            Map.entry("shineals_prehistoric_expansion:utahraptor",
+                    new Species("shineals_prehistoric_expansion:utahraptor", "Ютараптор", "Стайный хищник", "Равнины и открытые редколесья", "Чем больше стая, тем смелее и опаснее охота.", 7)),
+            Map.entry("shineals_prehistoric_expansion:carnotaurus",
+                    new Species("shineals_prehistoric_expansion:carnotaurus", "Карнотавр", "Крупный хищник", "Саванны, равнины и сухие леса", "Быстрый агрессивный теропод.", 7)),
+            Map.entry("shineals_prehistoric_expansion:ammit",
+                    new Species("shineals_prehistoric_expansion:ammit", "Аммит", "Верховный хищник", "Пустыни", "Очень редкий и смертельно опасный монстр пустыни.", 10)),
+            Map.entry("shineals_prehistoric_expansion:amargasaurus",
+                    new Species("shineals_prehistoric_expansion:amargasaurus", "Амаргазавр", "Крупное травоядное", "Саванны", "Крупный травоядный, объедает листву с деревьев.", 3)),
+            Map.entry("shineals_prehistoric_expansion:anurognathus",
+                    new Species("shineals_prehistoric_expansion:anurognathus", "Анурогнат", "Маленький летун", "Леса", "Небольшой летающий птерозавр, питается насекомыми.", 1)),
+            Map.entry("shineals_prehistoric_expansion:dimorphodon",
+                    new Species("shineals_prehistoric_expansion:dimorphodon", "Диморфодон", "Прибрежный летун", "Пляжи и каменистые берега", "Летает над водой и охотится на рыбу.", 2)),
+            Map.entry("shineals_prehistoric_expansion:diplocaulus",
+                    new Species("shineals_prehistoric_expansion:diplocaulus", "Диплокаул", "Полуводное животное", "Болота, реки и пляжи", "Хорошо чувствует себя и на суше, и в воде.", 2)),
+            Map.entry("shineals_prehistoric_expansion:dodo",
+                    new Species("shineals_prehistoric_expansion:dodo", "Додо", "Птица", "Можжевеловые леса", "Нелетающая птица, держится небольшими группами.", 1)),
+            Map.entry("shineals_prehistoric_expansion:dunkleosteus",
+                    new Species("shineals_prehistoric_expansion:dunkleosteus", "Дунклеостей", "Морская рыба-хищник", "Холодные и глубокие океаны", "Крупная опасная рыба с мощной атакой.", 9)),
+            Map.entry("shineals_prehistoric_expansion:harpy",
+                    new Species("shineals_prehistoric_expansion:harpy", "Гарпия", "Летающий хищник", "Горные пики", "Нападает сверху и преследует тех, кто подходит близко.", 7)),
+            Map.entry("shineals_prehistoric_expansion:hippocampus",
+                    new Species("shineals_prehistoric_expansion:hippocampus", "Гиппокамп", "Водное животное", "Тёплые океаны и побережья", "Редкое морское существо, которое можно приручить.", 2)),
+            Map.entry("shineals_prehistoric_expansion:jaekelopterus",
+                    new Species("shineals_prehistoric_expansion:jaekelopterus", "Йекелоптерус", "Морской хищник", "Тёплые океаны", "Крупный древний морской скорпион.", 6)),
+            Map.entry("shineals_prehistoric_expansion:mammoth",
+                    new Species("shineals_prehistoric_expansion:mammoth", "Мамонт", "Стадное травоядное", "Холодные и снежные биомы", "Медленный, но сильный; обычно появляется большими группами.", 4)),
+            Map.entry("shineals_prehistoric_expansion:opabinia",
+                    new Species("shineals_prehistoric_expansion:opabinia", "Опабиния", "Морское животное", "Холодные и умеренно тёплые океаны", "Мирный древний обитатель открытой воды.", 1)),
+            Map.entry("shineals_prehistoric_expansion:phorusrhacidae",
+                    new Species("shineals_prehistoric_expansion:phorusrhacidae", "Фороракос", "Быстрый хищник", "Саванны и равнины", "Очень быстрая хищная птица, охотится на животных.", 6)),
+            Map.entry("shineals_prehistoric_expansion:pteranodon",
+                    new Species("shineals_prehistoric_expansion:pteranodon", "Птеранодон", "Летающий хищник", "Джунгли", "Крупный летающий птерозавр.", 3)),
+            Map.entry("shineals_prehistoric_expansion:serpopard",
+                    new Species("shineals_prehistoric_expansion:serpopard", "Серпопард", "Пустынный хищник", "Пустыни", "Редкий хищник с опасной атакой.", 7)),
+            Map.entry("shineals_prehistoric_expansion:therizinosaurus",
+                    new Species("shineals_prehistoric_expansion:therizinosaurus", "Теризинозавр", "Крупное опасное животное", "Джунгли", "Быстрый и сильный; не провоцируй без подготовки.", 7)),
+            Map.entry("shineals_prehistoric_expansion:triceratops",
+                    new Species("shineals_prehistoric_expansion:triceratops", "Трицератопс", "Крупное травоядное", "Равнины", "Может защищаться и быть опасным при нападении.", 4)),
+            Map.entry("unusualprehistory:barinasuchus",
+                    new Species("unusualprehistory:barinasuchus", "Бариназух", "Наземный крокодиловый хищник", "Болота, реки и тёплые низины", "Сильный засадный хищник.", 8)),
+            Map.entry("unusualprehistory:kaprosuchus",
+                    new Species("unusualprehistory:kaprosuchus", "Капрозух", "Полуводный хищник", "Болота, саванны и берега", "Крупный крокодиловый охотник.", 7)),
+            Map.entry("unusualprehistory:megalania",
+                    new Species("unusualprehistory:megalania", "Мегалания", "Крупный хищник", "Саванны и сухие биомы", "Гигантская хищная ящерица.", 7)),
+            Map.entry("unusualprehistory:dunk",
+                    new Species("unusualprehistory:dunk", "Дунклеостей", "Морская рыба-хищник", "Холодные океаны", "Древняя бронированная рыба, опасна для пловца.", 9)),
+            Map.entry("unusualprehistory:hyneria",
+                    new Species("unusualprehistory:hyneria", "Гинерия", "Хищная пресноводная рыба", "Реки и озёра", "Крупная хищная рыба пресных вод.", 6)),
+            Map.entry("unusualprehistory:palaeophis",
+                    new Species("unusualprehistory:palaeophis", "Палеофис", "Водный хищник", "Тёплые реки, болота и побережья", "Длинная древняя водная змея.", 7)),
+            Map.entry("unusualprehistory:leedsichthys",
+                    new Species("unusualprehistory:leedsichthys", "Лидсихтис", "Гигантская морская рыба", "Открытые океаны", "Огромный обитатель открытой воды.", 2)),
+            Map.entry("unusualprehistory:protosphyraena",
+                    new Species("unusualprehistory:protosphyraena", "Протосфирена", "Морская рыба-хищник", "Океаны", "Быстрая рыба древних морей.", 5)),
+            Map.entry("unusualprehistory:ophiodon_ozymandias",
+                    new Species("unusualprehistory:ophiodon_ozymandias", "Офиодон", "Речная рыба-хищник", "Реки и болота", "Хищник мелководья.", 6)),
+            Map.entry("unusualprehistory:smilodon",
+                    new Species("unusualprehistory:smilodon", "Смилодон", "Крупный хищник", "Холодные леса и равнины", "Саблезубый хищник, опасен на близкой дистанции.", 7)),
+            Map.entry("unusualprehistory:veloci",
+                    new Species("unusualprehistory:veloci", "Велоцираптор", "Стайный хищник", "Леса, джунгли и равнины", "Быстрый охотник, особенно опасен группой.", 6)),
+            Map.entry("unusualprehistory:rex",
+                    new Species("unusualprehistory:rex", "Тираннозавр", "Верховный хищник", "Леса, равнины и саванны", "Редкий хищник вершины пищевой цепи.", 10)),
+            Map.entry("unusualprehistory:ulughbegsaurus",
+                    new Species("unusualprehistory:ulughbegsaurus", "Улугбегзавр", "Крупный хищник", "Саванны и открытые леса", "Крупный активный теропод.", 7)),
+            Map.entry("unusualprehistory:mammoth",
+                    new Species("unusualprehistory:mammoth", "Мамонт", "Стадное травоядное", "Холодные и снежные биомы", "Мощное стадное животное.", 4)),
+            Map.entry("unusualprehistory:megatherium",
+                    new Species("unusualprehistory:megatherium", "Мегатерий", "Крупное травоядное", "Леса и равнины", "Гигантский наземный ленивец.", 3)),
+            Map.entry("unusualprehistory:paraceratherium",
+                    new Species("unusualprehistory:paraceratherium", "Парацератерий", "Крупное травоядное", "Саванны и открытые леса", "Огромное мирное животное.", 3)),
+            Map.entry("unusualprehistory:gigantopithicus",
+                    new Species("unusualprehistory:gigantopithicus", "Гигантопитек", "Крупное животное", "Джунгли и густые леса", "Крупный примат, держится лесных районов.", 3)),
+            Map.entry("unusualprehistory:anuro",
+                    new Species("unusualprehistory:anuro", "Анурогнат", "Маленький летун", "Леса и опушки", "Мелкий летающий птерозавр.", 1)),
+            Map.entry("unusualprehistory:trike",
+                    new Species("unusualprehistory:trike", "Трицератопс", "Крупное травоядное", "Равнины и саванны", "Может дать отпор хищнику.", 4)),
+            Map.entry("unusualprehistory:beelz",
+                    new Species("unusualprehistory:beelz", "Бельзебуфо", "Болотный хищник", "Болота и мангровые заросли", "Гигантская древняя лягушка.", 5)),
+            Map.entry("unusualprehistory:sludge",
+                    new Species("unusualprehistory:sludge", "Болотная слизь", "Болотный монстр", "Топи и заболоченные пещеры", "Редкая опасная аномалия.", 7)),
+            Map.entry("unusualprehistory:encrusted",
+                    new Species("unusualprehistory:encrusted", "Энкрустед", "Опасный болотный монстр", "Болота и затопленные пещеры", "Редкая хищная аномалия, не подходи без подготовки.", 7)),
+            Map.entry("unusualprehistory:austroraptor",
+                    new Species("unusualprehistory:austroraptor", "Австрораптор", "Стайный хищник", "Леса и открытые равнины", "Подвижный раптор, опаснее в группе.", 6)),
+            Map.entry("unusualprehistory:hwachavenator",
+                    new Species("unusualprehistory:hwachavenator", "Хвачавенатор", "Крупный хищник", "Леса и равнины", "Агрессивный теропод, держи дистанцию.", 7)),
+            Map.entry("unusualprehistory:majunga",
+                    new Species("unusualprehistory:majunga", "Маджунгазавр", "Крупный хищник", "Тёплые леса и равнины", "Активный хищник средних размеров.", 6))
+    );
+    private static volatile List<Species> extendedSpeciesCache;
+
     private JournalData() {
     }
 
+    /**
+     * Includes every registered living mob from the two optional ecosystem mods.
+     * MISC entities and Unusual Prehistory's frozen display models are not animals.
+     */
     public static List<Species> species() {
-        return SPECIES;
+        List<Species> cached = extendedSpeciesCache;
+        if (cached != null) return cached;
+
+        List<Species> all = new ArrayList<>(SPECIES);
+        Set<String> known = new HashSet<>();
+        for (Species entry : all) known.add(entry.id());
+
+        for (var type : ForgeRegistries.ENTITY_TYPES.getValues()) {
+            ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+            if (id == null || type.getCategory() == MobCategory.MISC) continue;
+            String namespace = id.getNamespace();
+            if (!namespace.equals("unusualprehistory")
+                    && !namespace.equals("shineals_prehistoric_expansion")) continue;
+            String key = id.toString();
+            if (key.equals("unusualprehistory:iceberg_mammoth")
+                    || key.equals("unusualprehistory:iceberg_smilodon")
+                    || !known.add(key)) continue;
+
+            Species curated = OPTIONAL_SPECIES.get(key);
+            all.add(curated != null ? curated : dynamicSpecies(id, type.getCategory()));
+        }
+
+        extendedSpeciesCache = List.copyOf(all);
+        return extendedSpeciesCache;
+    }
+
+    private static Species dynamicSpecies(ResourceLocation id, MobCategory category) {
+        String path = id.getPath();
+        String name = java.util.Arrays.stream(path.split("_"))
+                .filter(part -> !part.isBlank())
+                .map(part -> Character.toUpperCase(part.charAt(0)) + part.substring(1))
+                .reduce((first, second) -> first + " " + second).orElse(path);
+        boolean fish = category == MobCategory.WATER_AMBIENT || category == MobCategory.AXOLOTLS
+                || path.contains("fish") || path.contains("dunk") || path.contains("hyneria")
+                || path.contains("leedsichthys") || path.contains("protosphyraena")
+                || path.contains("opabinia") || path.contains("scau") || path.contains("stethacanthus")
+                || path.contains("tartuosteus") || path.contains("hippocampus");
+        boolean aquatic = fish || category == MobCategory.WATER_CREATURE
+                || category == MobCategory.UNDERGROUND_WATER_CREATURE;
+        boolean hostile = category == MobCategory.MONSTER;
+        String group = fish ? "Доисторическая рыба"
+                : aquatic ? "Водный хищник"
+                : hostile ? "Опасный хищник" : "Доисторическое животное";
+        String habitat = aquatic ? "Океаны, реки и водоёмы — зависит от вида"
+                : "Подходящие леса, равнины и открытые биомы";
+        String behaviour = aquatic ? "Изучай с берега или на безопасной глубине."
+                : "Новый обитатель экосистемы. Сначала изучи его поведение.";
+        int threat = threatFor(path, category);
+        return new Species(id.toString(), name, group, habitat, behaviour, threat);
+    }
+
+    private static int threatFor(String path, MobCategory category) {
+        if (path.contains("ammit") || path.contains("tyrannosaurus") || path.equals("rex")
+                || path.contains("dunk") || path.contains("spinosaurus")
+                || path.contains("megalodon") || path.contains("livyatan")) return 10;
+        if (path.contains("utahraptor") || path.contains("carnotaurus")
+                || path.contains("therizino") || path.contains("allosaurus")
+                || path.contains("smilodon") || path.contains("serpopard")
+                || path.contains("barinasuchus") || path.contains("kaprosuchus")
+                || path.contains("palaeophis") || path.contains("jaekelopterus")
+                || path.contains("phorusrhacidae") || path.contains("austroraptor")
+                || path.contains("hwachavenator") || path.contains("majunga")
+                || path.contains("hyneria") || path.contains("ophiodon")
+                || path.contains("stethacanthus") || path.contains("protosphyraena")
+                || path.contains("encrusted")) return 6;
+        if (category == MobCategory.MONSTER) return 7;
+        if (category == MobCategory.WATER_CREATURE) return 3;
+        return 2;
     }
 
     public static Species species(String id) {
-        for (Species species : SPECIES) {
+        for (Species species : species()) {
             if (species.id().equals(id)) return species;
         }
         return null;
@@ -179,26 +351,84 @@ public final class JournalData {
         return 22 + Math.min(8, Math.max(0, (skillLevel(player, "ResearchExperience") - 1) / 2));
     }
 
-    private static double observationRange(ServerLevel level, Mob mob) {
-        // The entity's bounding box only provides the broad-phase search; each
-        // player is checked against their own research skill in the predicate.
-        return 30.0D;
+    private static Mob findStudyTarget(ServerPlayer player, CompoundTag journal) {
+        int range = observationRange(player);
+        Vec3 look = player.getLookAngle();
+        Mob best = null;
+        double bestScore = -Double.MAX_VALUE;
+
+        for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class,
+                player.getBoundingBox().inflate(range),
+                candidate -> candidate.isAlive() && candidate.isPickable()
+                        && candidate.distanceToSqr(player) <= (double) range * range)) {
+            ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
+            if (id == null || species(id.toString()) == null) continue;
+            if (contains(journal.getList("Discovered", Tag.TAG_STRING), id.toString())) continue;
+            if (!player.hasLineOfSight(mob)) continue;
+
+            Vec3 toMob = mob.getBoundingBox().getCenter().subtract(player.getEyePosition());
+            if (toMob.lengthSqr() < 0.001D) continue;
+            double dot = look.dot(toMob.normalize());
+            if (dot < 0.985D) continue; // approximately a 10-degree cone around the crosshair
+
+            double score = dot * 2.0D - mob.distanceToSqr(player) / ((double) range * range) * 0.25D;
+            if (score > bestScore) {
+                bestScore = score;
+                best = mob;
+            }
+        }
+        return best;
+    }
+
+    private static void clearStudy(ServerPlayer player, CompoundTag journal) {
+        boolean wasStudying = !journal.getString("StudyTarget").isEmpty()
+                || journal.getInt("StudyTicks") > 0;
+        journal.remove("StudyTarget");
+        journal.remove("StudySpecies");
+        journal.remove("StudyTicks");
+        journal.remove("StudyLastSync");
+        if (wasStudying) JournalNetwork.sendStudyProgress(player, "", 0, false);
     }
 
     @SubscribeEvent
-    public static void onObserveCreature(LivingEvent.LivingTickEvent event) {
-        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()
-                || !mob.isAlive() || mob.tickCount % 40 != 0
-                || !(mob.level() instanceof ServerLevel level)) return;
+    public static void onStudyTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END
+                || !(event.player instanceof ServerPlayer player)
+                || !player.isAlive() || player.isSpectator()) return;
 
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
-        if (id == null || species(id.toString()) == null) return;
+        CompoundTag journal = data(player);
+        Mob target = findStudyTarget(player, journal);
+        if (target == null) {
+            clearStudy(player, journal);
+            return;
+        }
 
-        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class,
-                mob.getBoundingBox().inflate(observationRange(level, mob)),
-                candidate -> candidate.isAlive() && candidate.hasLineOfSight(mob)
-                        && candidate.distanceToSqr(mob) <= observationRange(candidate) * observationRange(candidate))) {
-            discover(player, id.toString());
+        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(target.getType());
+        Species entry = id == null ? null : species(id.toString());
+        if (entry == null) {
+            clearStudy(player, journal);
+            return;
+        }
+
+        String targetUuid = target.getUUID().toString();
+        if (!targetUuid.equals(journal.getString("StudyTarget"))) {
+            journal.putString("StudyTarget", targetUuid);
+            journal.putString("StudySpecies", entry.id());
+            journal.putInt("StudyTicks", 0);
+        }
+
+        int ticks = journal.getInt("StudyTicks") + 1;
+        journal.putInt("StudyTicks", ticks);
+        long now = player.serverLevel().getGameTime();
+        long lastSync = journal.getLong("StudyLastSync");
+        if (now - lastSync >= 2L || ticks >= 60) {
+            journal.putLong("StudyLastSync", now);
+            JournalNetwork.sendStudyProgress(player, entry.name(), Math.min(100, ticks * 100 / 60), true);
+        }
+
+        if (ticks >= 60) {
+            discover(player, entry.id());
+            clearStudy(player, journal);
         }
     }
 
@@ -260,7 +490,7 @@ public final class JournalData {
                 experience % 100,
                 experience,
                 data.getInt("Discoveries"),
-                SPECIES.size(),
+                species().size(),
                 data.getInt("Hunts"),
                 data.getInt("TracksInspected"),
                 data.getLong("SurvivalTicks"),

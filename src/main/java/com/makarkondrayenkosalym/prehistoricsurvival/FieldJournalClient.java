@@ -25,6 +25,9 @@ public final class FieldJournalClient {
     private static volatile String discoveryGroup = "";
     private static volatile String discoveryHabitat = "";
     private static volatile long discoveryStartedAt;
+    private static volatile String studyName = "";
+    private static volatile int studyPercent;
+    private static volatile boolean studyActive;
 
     private FieldJournalClient() {
     }
@@ -43,6 +46,32 @@ public final class FieldJournalClient {
         discoveryGroup = group;
         discoveryHabitat = habitat;
         discoveryStartedAt = System.currentTimeMillis();
+    }
+
+    public static void updateStudyProgress(String name, int percent, boolean active) {
+        studyName = active ? name : "";
+        studyPercent = Math.max(0, Math.min(100, percent));
+        studyActive = active;
+    }
+
+    public static void renderStudyProgress(GuiGraphics graphics) {
+        if (!studyActive || Minecraft.getInstance().player == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
+        int width = 224;
+        int x = (screenWidth - width) / 2;
+        int y = screenHeight / 2 + 34;
+
+        graphics.fill(x, y, x + width, y + 42, 0xD91B211D);
+        graphics.fill(x, y, x + 3, y + 42, 0xFFD4A65F);
+        graphics.drawCenteredString(mc.font, "ИЗУЧЕНИЕ: " + studyName,
+                screenWidth / 2, y + 5, 0xFFF0E4C8);
+        graphics.fill(x + 10, y + 21, x + width - 10, y + 29, 0xFF3B433C);
+        int fill = (width - 20) * studyPercent / 100;
+        if (fill > 0) graphics.fill(x + 10, y + 21, x + 10 + fill, y + 29, 0xFFC59A56);
+        graphics.drawCenteredString(mc.font, studyPercent + "%",
+                screenWidth / 2, y + 31, 0xFFD8D0BF);
     }
 
     public static void renderDiscoveryToast(GuiGraphics graphics) {

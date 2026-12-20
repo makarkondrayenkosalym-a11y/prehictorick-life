@@ -3,8 +3,9 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.8.0  
+**Development snapshot:** 1.9.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
+**Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
@@ -188,3 +189,19 @@ See [ROADMAP.md](ROADMAP.md) for the next stages.
 - Replaced the Smoked Meat item class with a dedicated tooltip-enabled shelf-stable food item and updated its 16×16 pixel texture.
 
 **Validation boundary:** source / resource changes are prepared for CI. Player-death data transfer, GUI notification timing, natural river spawns, water cleansing, skill balance and multiplayer behaviour still require an in-game test.
+
+
+## 1.9.0 — Expanded prehistoric ecosystems and gaze research
+
+- Added optional-registry integration for all living Mob-category entities from Unusual Prehistory and ShineaL's Prehistoric Expansion. Their MISC projectiles, eggs, and U.P. frozen display models are intentionally excluded.
+- Added safe natural land / water placement checks for these optional mobs; only natural and chunk-generation placement is accepted. No forced spawning, chunk loads or mob-cap bypass.
+- Added biome-aware, weighted spawns for forests, jungles, savannas, plains, deserts, mountains, cold regions, beaches, rivers, mangroves, swamps and oceans. Apex creatures remain scarce while packs, herbivores and smaller predators occur more often.
+- New default population profile is very_abundant (weight multiplier 2.4); abundant remains a strong 1.8 profile and balanced preserves baseline weights.
+- Added ShineaL Spinosaurus, Utahraptor, Carnotaurus, Ammit, mammoth, Therizinosaurus, aquatic species and other registered creatures to the journal. U.P. species are discovered dynamically from the entity registry.
+- Gaze study is now a three-second action: aim at an undiscovered creature, keep it in sight and watch the progress bar fill. Looking away, losing line of sight or moving out of research range resets the study. Research skill increases range.
+- Newly integrated land creatures can leave tracks; only catalogued dangerous species receive predator territories / player-target behaviour. Pack species can alert nearby members.
+- Hunt permits, trophies and harvesting use the expanded catalogue. Water-ambient species are handled as fish rather than ordinary land carcasses.
+- Unearthed Journey's Megalodon and Livyatan receive stronger deep-ocean weights; its Purussaurus and Alligator are added to wetlands / river habitat entries.
+- /prehistoric diagnose now reports loaded nearby species from all integrated creature namespaces.
+
+Validation boundary: source changes are prepared for CI compilation. Spawn distribution, entity-specific navigation, hunting AI, HUD progress timing and multiplayer behaviour still require in-game testing with the complete optional modpack.

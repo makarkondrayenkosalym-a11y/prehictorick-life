@@ -194,7 +194,8 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
     public static final RegistryObject<Item> BANDAGE = ITEMS.register("bandage", () -> new TreatmentItem(false));
     public static final RegistryObject<Item> SPLINT = ITEMS.register("splint", () -> new TreatmentItem(true));
-    public static final RegistryObject<Item> DRIED_MEAT = ITEMS.register("dried_meat", SmokedMeatItem::new);
+    public static final RegistryObject<Item> DRIED_MEAT = ITEMS.register("dried_meat", () ->
+            SmokedMeatItem::new);
     public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
             () -> new SwordItem(Tiers.IRON, 3, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
@@ -382,8 +383,8 @@ public final class PrehistoricSurvival {
 
         CONFIG_BUILDER.push("population_director");
         POPULATION_DENSITY_PROFILE = CONFIG_BUILDER
-                .comment("Natural Prehistoric Fauna population profile: balanced, abundant or very_abundant. This changes spawn weights only; it never creates mobs directly.")
-                .define("populationDensityProfile", "abundant",
+                .comment("Natural population profile for Prehistoric Fauna, Unusual Prehistory and ShineaL's Prehistoric Expansion. Very Abundant is intentionally dangerous; natural spawn caps still apply.")
+                .define("populationDensityProfile", "very_abundant",
                         value -> value instanceof String text
                                 && (text.equalsIgnoreCase("balanced")
                                 || text.equalsIgnoreCase("abundant")

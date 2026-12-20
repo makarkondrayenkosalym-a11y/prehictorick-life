@@ -486,3 +486,40 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Continue development on `feat
 5. Hunt with a bow / TACZ projectile, verify the shooter receives XP and a trophy, and confirm permit gating still applies.
 6. Kill Catfish and verify fish drops; test Caiman / Catfish populations in rivers, swamp and mangrove biomes.
 7. Test a contaminated waterskin refill with the filter in offhand, clean-water refill without filter, and boiling dirty water at a lit campfire.
+
+
+## 1.9.0 — Expanded ecosystems and gaze study (development snapshot)
+
+Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosystem-foundation. Never alter main or merge PR #1 without explicit user approval.
+
+### Runtime integration
+- Optional mod IDs: unusualprehistory (selected Forge 1.20.1 release 1.5.0.3) and shineals_prehistoric_expansion (selected Forge 1.20.1 release 1.5.2). They are optional dependencies in mods.toml, loaded after the addon where present. GeckoLib is required by the creature packs.
+- JournalData.species() creates a lazy, cached catalogue from all live non-MISC entity types in both namespaces, with curated names / habitats / threat ratings for known species and safe generic fallback for new registered mobs. The two U.P. iceberg display entities are deliberately excluded.
+- PopulationDirector applies a population profile to existing PF / U.P. / ShineaL entries and adds each missing optional creature to its matching category in the current biome. Land and aquatic categories stay separate. Profile defaults to very_abundant 2.4×, with abundant 1.8× and balanced 1×.
+- Biome matching uses path checks plus confirmed 1.20.1 tags: forests, jungles, savannas, mountains / hills, taiga, beaches, rivers, oceans / deep oceans and named swamp / mangrove / desert / plains paths.
+- Special habitats: ShineaL Spinosaurus — wetlands / mangroves; Utahraptor and Phorusrhacidae — packs on open country; Ammit / Serpopard — desert; Harpy — mountain; Mammoth — cold regions; Dunkleosteus — cold / deep ocean; U.P. Barinasuchus / Kaprosuchus / Beelzebufo — swamp / river; U.P. Mammoth / Smilodon — cold; U.P. aquatic line — water. Apex remains rare.
+- U.P. own natural-spawn datapack is OFF by default upstream; the addon supplies its own U.P. entries. Recommend leaving that U.P. built-in pack disabled to avoid duplicate / out-of-habitat weights.
+- Unearthed Journey adds selected U.J. species into this population director: Megalodon / Livyatan are biased to deep ocean; Purussaurus / Alligator to river / wetland.
+- OptionalPrehistoricSpawnCompatibility listens to Forge SpawnPlacementRegisterEvent at LOWEST priority and replaces placement for optional living mob types only. Land requires loaded chunks, safe clear feet/head, natural solid ground, no fluid and brightness >7. Aquatic requires water at current and lower block. Only NATURAL / CHUNK_GENERATION reasons are allowed. Vanilla natural attempts, biome tables and mob caps remain in force.
+- WildlifeTracking records spoor for all integrated optional land mobs. Only catalogue threats rated 5+ receive player-target / territory logic; pack species add nearby allies. Aquatic mobs do not leave ground footprints.
+- Gaze study: server tick chooses the best undiscovered visible Mob within Research range when the player's look vector is within ~10 degrees of its center. Sixty ticks (about three seconds) unlock a species. Looking away, losing line of sight, changing target or leaving range resets progress. JournalNetwork protocol is 4; packet ID 4 syncs study progress. Client HUD displays a centered meter.
+- Existing hunt progression / trophy code now receives these entities through dynamic JournalData.species(id). FieldHarvesting gets fish-specific handling when the catalogue group contains fish; water-ambient creatures are classified as fish. Threat permits still apply to danger ratings above 4.
+
+### Compatibility / balance boundaries
+- Do not install Basic Spinosaurus for this design: ShineaL's Prehistoric Expansion supplies the wanted swamp / mangrove Spinosaurus.
+- ShineaL / U.P. are optional in the addon code but must be installed on both client and server for their mobs to exist.
+- Very abundant alters natural weights only. It cannot exceed category mob caps, create creatures in unsuitable category / fluids, or guarantee a particular animal in every tiny stream.
+- No live Minecraft runtime / dedicated-server / multiplayer test has been performed by the coding environment.
+
+### Required validation
+1. CI compile and package the JAR.
+2. Launch with only core mods, then with ShineaL, then with U.P., then with both.
+3. Check no missing-class errors when either optional mod is absent.
+4. Verify at least one species from every category is naturally attempted in intended biomes: land CREATURE, MONSTER, WATER_CREATURE and WATER_AMBIENT.
+5. Observe the study bar, move / turn / hide behind a block and confirm progress resets; complete a discovery and confirm it persists after death.
+6. Hunt optional predators with normal weapons / TACZ projectiles; confirm shooter, permits, drops and trophy metadata.
+7. Verify passive species do not attack the player; verify Utahraptor / ShineaL pack members coordinate and croc / Spinosaurus shoreline behaviour stays stable.
+8. Test mob caps and server performance in dense Tectonic / Terralith regions using /prehistoric diagnose.
+
+### Next step
+1.9.1 should be a focused balance / bug-fix pass based on the user's actual biome observations, followed by predator pack behaviour, prey-size selection and an illustrated expedition notebook redesign.
