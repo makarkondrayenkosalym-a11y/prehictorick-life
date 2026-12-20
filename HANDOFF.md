@@ -564,3 +564,14 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Build validation: see the 1.9.1 GitHub Actions run linked from the current branch head. The successful run compiles and packages the mod JAR.
 - Not yet verified in a live Minecraft world or dedicated multiplayer server. Specifically test new-world spawn variety across forest, jungle, savanna, plains, desert, cold regions, mountains, wetlands, rivers and deep oceans; study progress; pack pursuit; passive-herd reactions; and performance under full mob caps.
 - Population remains subject to Minecraft's natural mob caps. Very Abundant increases spawn weights and species group sizes; it does not guarantee a larger total global mob count when the creature cap is already full.
+
+## Verified Prehistoric Survival 1.9.1 build record
+
+- Source commit: `6df0e7ba33e059f2ac8bae700b0ec660d7f97a5e`.
+- Successful GitHub Actions run: [50662386874](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50662386874).
+- Artifact ID: `17380508714`; ZIP size 283,492 bytes; digest `sha256:83ce5b85837827e6df26a28774a55d1bb83a016803a35bd55b2fdb64c8a1c147`.
+- Extracted JAR: `prehistoric_survival-1.9.1.jar`, 316,339 bytes.
+- JAR SHA-256: `7f992a11b548184595bee2b86eaedd018803e9ea491c5a9139dc59d4ee770a1d`.
+- ZIP integrity check passed. `META-INF/mods.toml` reports mod version `1.9.1`.
+- Checked compiled classes: PopulationDirector, DinosaurSpawnCompatibility, JournalData, WildlifeTracking, HerdEcology, FieldJournalClient and JournalNetwork study-progress packet.
+- CI compiled and uploaded the JAR. No live Minecraft runtime, dedicated-server or multiplayer playtest was performed.
