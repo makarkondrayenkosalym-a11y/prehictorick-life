@@ -243,9 +243,9 @@ public final class PopulationDirector {
                 || name.contains("majunga") || name.contains("hwachavenator")) {
             return forest || jungle || plains || savanna || desert;
         }
-        // Unknown optional land mobs are spread across terrestrial biomes rather than orphaned.
+        // Unknown optional land mobs stay on land; never treat rivers or oceans as generic terrain.
         return landCommon || biome.is(BiomeTags.IS_BADLANDS)
-                || biome.is(BiomeTags.IS_TAIGA) || (!ocean && !swamp);
+                || biome.is(BiomeTags.IS_TAIGA) || (!ocean && !swamp && !river);
     }
 
     private static boolean isRareApex(ResourceLocation id) {

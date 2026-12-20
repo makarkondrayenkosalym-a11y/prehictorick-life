@@ -116,7 +116,9 @@ public final class PrehistoricAtmosphereClient {
 
             double distanceSqr = mob.distanceToSqr(player);
             double distance = Math.sqrt(distanceSqr);
-            nearestThreatDistanceSqr = Math.min(nearestThreatDistanceSqr, distanceSqr);
+            if (!kind.herbivore) {
+                nearestThreatDistanceSqr = Math.min(nearestThreatDistanceSqr, distanceSqr);
+            }
 
             boolean huntingPlayer = mob.getTarget() == player || isVisiblyLockedOnPlayer(mob, player, distance);
             if (huntingPlayer && kind.apex && distance < 52.0D) {
@@ -175,7 +177,7 @@ public final class PrehistoricAtmosphereClient {
                                         double distance, long gameTime) {
         SoundEvent roar = findNativeSound(mob, SoundRole.ROAR);
         if (roar == null) {
-            roar = kind.herbivore ? SoundEvents.COW_AMBIENT
+            roar = kind.herbivore ? SoundEvents.RAVAGER_AMBIENT
                     : kind.apex ? SoundEvents.WARDEN_ROAR
                     : kind.aquatic ? SoundEvents.DOLPHIN_AMBIENT : SoundEvents.RAVAGER_ROAR;
         }
