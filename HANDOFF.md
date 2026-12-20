@@ -699,3 +699,33 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 
 - CI verifies compilation and JAR packaging, not runtime behaviour in the user's exact mod list.
 - Required runtime checks: title screen; load an existing test world; Shift + right-click source river / clean water; Shift + right-click swamp water with and without the filter in the opposite hand; drink from the waterskin; boil dirty water at a lit campfire; sprint at night / crouch / mine / fight and watch whether nearby predators investigate.
+
+# Prehistoric Survival 1.9.5 — general spawn-placement duplicate protection
+
+## Crash report diagnosis
+
+- Latest user log: 2026-12-20 23:59:07, Forge 47.4.23, Minecraft 1.20.1, Java 17, mod prehistoric_survival 1.9.4.
+- Fatal deferred-work exceptions are `Duplicate registration for type unusualprehistory:majunga` and `Duplicate registration for type shineals_prehistoric_expansion:dunkleosteus`.
+- The stack traces point to `UPEntityPlacement.entityPlacement` in Unusual Prehistory and `DunkleosteusEntity.init` / expansion entity initialization in ShineaL. Both are calls to vanilla `SpawnPlacements.register` after a placement already exists.
+- The 1.9.4 Mixin was too narrowly limited to the previous Stethacanthus and Mammoth IDs, so it did not catch these additional entity types.
+- A separate Citadel `WebHelper` ClassLoader NPE occurs during its contributor/perks web task, followed by a warning that contributor perks failed to load; it is not the synchronous fatal cause shown in the crash report.
+- GeckoLib / MoLang malformed-curve warnings, missing third-party models, and invalid resource-pack metadata appear earlier; they are not the fatal stack causing this crash.
+
+## 1.9.5 change
+
+- `SpawnPlacementsMixin` now checks every entity type. If `SpawnPlacements.getPlacementType(entityType)` is already non-null, it logs the entity registry ID and cancels that repeat registration.
+- The first placement rule is preserved for each entity. No entity is removed from the registry, journal, biome lists or mob caps.
+- The Mixin retains no static fields and only accesses the placement table after resolving the entity registry ID.
+- `mod_version` is 1.9.5.
+
+## Known flood / river implementation already present
+
+- Flood events already exist in `FloodEventManager`: sustained rain accumulation, a warning stage, local flood-zone creation near players and water, bounded water rise / spread, a restoration queue, event cooldown, and wildlife attraction / displacement hooks.
+- Existing swamp / river biome modifiers include crocodilians and fish such as Alex's Mobs Caiman and Catfish, plus Prehistoric Fauna crocodilians. Flood zones can spawn additional shoreline wildlife and increase predator pressure.
+- These features were present before 1.9.5; their frequency, crocodile ambush behaviour and actual visual water-flow quality have not yet been playtested in the user's world.
+- The next feature pass should make river crossing dangerous through species-specific ambush / warning behaviour, improve flood-edge predator events and add achievements. Do not mix those gameplay changes into this startup hotfix.
+
+## Validation
+
+- CI build confirms compilation and packaging, not runtime startup with the complete modpack.
+- Required test: launch the exact Forge 47.4.23 pack with only one Prehistoric Survival jar (1.9.5), confirm the title screen and a test world. Inspect any new report for another fatal exception before adding further features.

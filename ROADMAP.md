@@ -280,3 +280,11 @@ The addon's registry sweep operates only on live Mob-category entity types and i
 - [ ] Verify title-screen startup and world loading on the full modpack after the 1.9.3 Mixin regression.
 - [ ] Playtest waterskin filling / drinking / filtering / boiling, night sound response, crowd density and performance in a new world and in multiplayer.
 - [ ] Add the planned achievement set after stability and ecosystem pacing have been checked in-game.
+
+## 1.9.5 — General duplicate spawn-placement protection
+
+- [x] Diagnose the 1.9.4 client crash: additional duplicate registrations for Unusual Prehistory Majunga and ShineaL Dunkleosteus.
+- [x] Replace the previous two-ID allowlist with a generic already-registered check for every EntityType.
+- [x] Preserve the first placement predicate and cancel only a later duplicate registration; do not remove or disable any creature.
+- [ ] Verify on the exact client pack that startup reaches the title screen and a world loads.
+- [ ] After startup is stable, continue river hazard / flood playtesting and add achievements without combining unrelated startup-risk changes.

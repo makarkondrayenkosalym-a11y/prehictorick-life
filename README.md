@@ -3,12 +3,19 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.9.4  
+**Development snapshot:** 1.9.5  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.9.5 — General duplicate-placement crash hotfix
+
+- The latest 1.9.4 crash report exposed two more duplicate registrations: `unusualprehistory:majunga` and `shineals_prehistoric_expansion:dunkleosteus`.
+- Replaced the two-ID filter with a generic duplicate check: if an EntityType already has a placement rule, a later registration attempt is cancelled and logged. The first predicate is kept; no species are removed.
+- The Mixin has no static fields and does not change any non-duplicate registration.
+- This is a startup-compatibility patch only. Confirm the full modpack reaches the title screen and opens a world before adding more spawn or behaviour hooks.
 
 ## 1.9.4 — Crash hotfix, field survival and night sound ecology
 
@@ -242,7 +249,7 @@ Validation boundary: source changes are prepared for CI compilation. Spawn distr
 ## 1.9.3 — Duplicate spawn-placement compatibility hotfix
 
 - Added a narrowly scoped Mixin guard for two duplicate spawn-placement registrations found in the user's full startup crash report: `unusualprehistory:stethacanthus` and `shineals_prehistoric_expansion:mammoth`.
-- The guard checks whether a placement rule already exists. It skips only a repeat registration for those exact two entity IDs and preserves the first rule; it does not remove either creature, its catalogue entry, or its natural spawn-table entry.
+- The guard checks the existing placement for every registered EntityType. It skips only a repeat registration and preserves the first rule; it does not remove creatures, catalogue entries, or natural spawn-table entries.
 - All other entity registrations retain the original vanilla/Forge path.
 - Added the Mixin configuration and reference-map build setup to the mod jar.
 

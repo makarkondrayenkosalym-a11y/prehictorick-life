@@ -13,15 +13,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Compatibility guard for the two duplicate placement registrations found
- * in the user's 1.20.1 modpack. This mixin deliberately declares no static
- * fields: SpawnPlacements invokes register from its own class initializer,
- * so injected static fields are unsafe during that early phase.
+ * Compatibility guard for duplicate spawn-placement registrations from
+ * optional creature mods. Minecraft only supports one placement definition
+ * per EntityType, so a second registration is invalid regardless of namespace.
+ * The first registered predicate is preserved; only the duplicate call is skipped.
+ * This mixin deliberately declares no static fields because SpawnPlacements
+ * may invoke register during its own early class initialization.
  */
 @Mixin(SpawnPlacements.class)
 public abstract class SpawnPlacementsMixin {
     @Inject(method = "register", at = @At("HEAD"), cancellable = true)
-    private static <T extends Mob> void prehistoricSurvival$skipKnownDuplicate(
+    private static <T extends Mob> void prehistoricSurvival$skipDuplicatePlacement(
             EntityType<T> entityType,
             SpawnPlacements.Type placementType,
             Heightmap.Types heightmapType,
@@ -31,15 +33,11 @@ public abstract class SpawnPlacementsMixin {
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entityType);
         if (id == null) return;
 
-        boolean affected = (id.getNamespace().equals("unusualprehistory")
-                && id.getPath().equals("stethacanthus"))
-                || (id.getNamespace().equals("shineals_prehistoric_expansion")
-                && id.getPath().equals("mammoth"));
-        if (!affected) return;
-
+        // getPlacementType returns null for an unregistered type. If a value
+        // already exists, vanilla would throw IllegalStateException on register.
         if (SpawnPlacements.getPlacementType(entityType) != null) {
             LogUtils.getLogger().warn(
-                    "[Prehistoric Survival] Ignored duplicate spawn-placement registration for {}. "
+                    "[Prehistoric Survival] Skipped duplicate spawn-placement registration for {}. "
                             + "The first registered placement remains active.", id);
             callbackInfo.cancel();
         }
