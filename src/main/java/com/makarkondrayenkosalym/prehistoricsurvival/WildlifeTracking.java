@@ -138,7 +138,6 @@ public final class WildlifeTracking {
             Map.entry("macelognathus", "Мацелогнат"),
             Map.entry("dilophosaurus", "Дилофозавр"),
             Map.entry("brachychampsa", "Брахихампса"),
-            Map.entry("thoracosaurus", "Торакозавр"),
             Map.entry("calsoyasuchus", "Калсоязух")
     );
 
@@ -426,7 +425,7 @@ public final class WildlifeTracking {
 
     private static boolean isNearWater(Level level, BlockPos center, int radius) {
         BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
-        int step = 2;
+        int step = 4;
         for (int dx = -radius; dx <= radius; dx += step) {
             for (int dz = -radius; dz <= radius; dz += step) {
                 if (dx * dx + dz * dz > radius * radius) continue;
@@ -444,9 +443,12 @@ public final class WildlifeTracking {
     private static final class ShorelinePlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
         private final Mob predator;
         private int unseenTicks;
+        private int nextWaterCheckTick = Integer.MIN_VALUE;
+        private boolean targetNearWater;
+        private boolean predatorNearWater;
 
         private ShorelinePlayerTargetGoal(Mob predator) {
-            super(predator, Player.class, 10, false, false,
+            super(predator, Player.class, 10, true, false,
                     entity -> entity instanceof Player target
                             && !target.isCreative() && !target.isSpectator()
                             && isNearWater(target.level(), target.blockPosition(), 16)
@@ -465,9 +467,13 @@ public final class WildlifeTracking {
             if (!(predator.getTarget() instanceof Player target)
                     || !target.isAlive() || target.isCreative() || target.isSpectator()
                     || target.level() != predator.level()) return false;
-            if (!isNearWater(target.level(), target.blockPosition(), 18)
-                    || !isNearWater(predator.level(), predator.blockPosition(), 24)
-                    || predator.distanceToSqr(target) > 40.0D * 40.0D) return false;
+            if (predator.distanceToSqr(target) > 40.0D * 40.0D) return false;
+            if (predator.tickCount >= nextWaterCheckTick) {
+                targetNearWater = isNearWater(target.level(), target.blockPosition(), 18);
+                predatorNearWater = isNearWater(predator.level(), predator.blockPosition(), 24);
+                nextWaterCheckTick = predator.tickCount + 10;
+            }
+            if (!targetNearWater || !predatorNearWater) return false;
 
             if (predator.hasLineOfSight(target)) unseenTicks = 0;
             else unseenTicks++;
@@ -478,6 +484,7 @@ public final class WildlifeTracking {
         public void stop() {
             super.stop();
             unseenTicks = 0;
+            nextWaterCheckTick = Integer.MIN_VALUE;
         }
     }
 

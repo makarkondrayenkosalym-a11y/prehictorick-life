@@ -346,14 +346,16 @@ public final class PrehistoricAtmosphereClient {
         }
 
         String path = id.getPath().toLowerCase(Locale.ROOT);
-        if (containsAny(path, "tyrannosaurus", "yutyrannus", "purussaurus")) {
+        if (containsAny(path, "tyrannosaurus", "yutyrannus")) {
             return ThreatKind.APEX;
         }
-        if (containsAny(path, "brachychampsa", "thoracosaurus", "calsoyasuchus", "alligator")) {
+        if (containsAny(path, "brachychampsa", "calsoyasuchus", "purussaurus",
+                "alligator", "megalodon", "livyatan")) {
             return ThreatKind.AQUATIC;
         }
         if (containsAny(path, "allosaurus", "ceratosaurus", "torvosaurus", "sinraptor",
-                "yangchuanosaurus", "herrerasaurus", "postosuchus", "saurosuchus", "poposaurus")) {
+                "yangchuanosaurus", "herrerasaurus", "postosuchus", "saurosuchus",
+                "poposaurus", "dakotaraptor", "velociraptor")) {
             return ThreatKind.PACK;
         }
         if (containsAny(path, "coelophysis", "megapnosaurus", "kayentavenator",
