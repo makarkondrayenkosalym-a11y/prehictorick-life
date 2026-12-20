@@ -223,22 +223,37 @@ public final class JournalData {
     }
 
     private static int threatFor(String path, MobCategory category) {
-        if (path.contains("ammit") || path.contains("tyrannosaurus") || path.equals("rex")
-                || path.contains("dunk") || path.contains("spinosaurus")
-                || path.contains("megalodon") || path.contains("livyatan")) return 10;
-        if (path.contains("utahraptor") || path.contains("carnotaurus")
-                || path.contains("therizino") || path.contains("allosaurus")
-                || path.contains("smilodon") || path.contains("serpopard")
-                || path.contains("barinasuchus") || path.contains("kaprosuchus")
-                || path.contains("palaeophis") || path.contains("jaekelopterus")
-                || path.contains("phorusrhacidae") || path.contains("austroraptor")
-                || path.contains("hwachavenator") || path.contains("majunga")
-                || path.contains("hyneria") || path.contains("ophiodon")
-                || path.contains("stethacanthus") || path.contains("protosphyraena")
-                || path.contains("encrusted")) return 6;
+        // Registry names are not standardized across creature packs, so keep a
+        // conservative taxonomy for common carnivore families as a fallback.
+        // Curated entries above still take precedence over this generic matcher.
+        if (containsAny(path, "ammit", "tyrannosaurus", "rex", "dunk",
+                "spinosaurus", "megalodon", "livyatan")) return 10;
+
+        if (containsAny(path, "utahraptor", "velociraptor", "veloci", "austroraptor",
+                "carnotaurus", "allosaurus", "ceratosaurus", "torvosaurus",
+                "giganotosaurus", "carcharodontosaurus", "mapusaurus", "megaraptor",
+                "smilodon", "serpopard", "therizino", "barinasuchus", "kaprosuchus",
+                "purussaurus", "alligator", "caiman", "palaeophis", "jaekelopterus",
+                "phorusrhacidae", "hwachavenator", "majunga", "hyneria", "ophiodon",
+                "stethacanthus", "protosphyraena", "encrusted", "sludge",
+                "saurosuchus", "postosuchus", "herrerasaurus", "sinraptor",
+                "yangchuanosaurus", "poposaurus", "byronosaurus", "dilong",
+                "halszkaraptor", "baryonyx", "suchomimus")) return 7;
+
+        if (containsAny(path, "dilophosaurus", "coelophysis", "megapnosaurus",
+                "kayentavenator", "hesperornithoides", "tanycolagreus",
+                "macelognathus")) return 5;
+
         if (category == MobCategory.MONSTER) return 7;
         if (category == MobCategory.WATER_CREATURE) return 3;
         return 2;
+    }
+
+    private static boolean containsAny(String value, String... fragments) {
+        for (String fragment : fragments) {
+            if (value.contains(fragment)) return true;
+        }
+        return false;
     }
 
     public static Species species(String id) {
@@ -393,10 +408,14 @@ public final class JournalData {
     @SubscribeEvent
     public static void onStudyTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END
-                || !(event.player instanceof ServerPlayer player)
-                || !player.isAlive() || player.isSpectator()) return;
+                || !(event.player instanceof ServerPlayer player)) return;
 
         CompoundTag journal = data(player);
+        if (!player.isAlive() || player.isSpectator()) {
+            clearStudy(player, journal);
+            return;
+        }
+
         Mob target = findStudyTarget(player, journal);
         if (target == null) {
             clearStudy(player, journal);
