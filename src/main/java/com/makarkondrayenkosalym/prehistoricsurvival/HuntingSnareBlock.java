@@ -24,6 +24,12 @@ public final class HuntingSnareBlock extends Block {
     }
 
     @Override
+    public VoxelShape getCollisionShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+                                       BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!level.isClientSide && entity instanceof net.minecraft.world.entity.Mob mob) {
             HuntingProgression.tryTriggerSnare(mob, pos);

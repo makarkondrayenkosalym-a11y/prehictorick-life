@@ -174,14 +174,16 @@ public final class FieldJournalScreen extends Screen {
                 "Охота и добыча животных");
         drawSkill(graphics, left + 18, top + 211, "Выживание", snapshot.survivalLevel(),
                 "Время, проведённое в опасном мире");
-        graphics.drawString(font, "Всего опыта: " + snapshot.totalExperience()
-                        + "  •  Охота: " + snapshot.hunts()
-                        + "  •  Изучено следов: " + snapshot.tracksInspected(),
-                left + 18, top + 232, 0xFFB7C7B5, false);
-        graphics.drawString(font, "Допуск 5–6: охотник 3, 5 видов, 3 следа, 3 охоты и костяное копьё.",
-                left + 18, top + 239, 0xFFB7C7B5, false);
-        graphics.drawString(font, "Допуск 7+: охотник 6/11, 10/15 видов, 8/12 следов, 6/10 охот и усиленное копьё.",
-                left + 18, top + 252, 0xFFB7C7B5, false);
+        graphics.drawString(font, "Опыт: " + snapshot.totalExperience()
+                        + "  •  Охотник: " + snapshot.huntingLevel()
+                        + "  •  Виды: " + snapshot.discoveries()
+                        + "  •  Следы: " + snapshot.tracksInspected()
+                        + "  •  Охоты: " + snapshot.hunts(),
+                left + 18, top + 231, 0xFFB7C7B5, false);
+        graphics.drawString(font, "Угроза 5–6: уровень 3, 5 видов, 3 следа, 3 охоты + костяное копьё.",
+                left + 18, top + 244, 0xFFB7C7B5, false);
+        graphics.drawString(font, "Угроза 7–8: уровень 6, 10 видов, 8 следов, 6 охот; апекс 9–10: уровень 11 и 15/12/10 + усиленное копьё.",
+                left + 18, top + 257, 0xFFB7C7B5, false);
     }
 
     private void drawSkill(GuiGraphics graphics, int x, int y, String name, int level, String detail) {
