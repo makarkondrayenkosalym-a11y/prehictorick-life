@@ -114,3 +114,16 @@ Updated: Stage 1.0.0 — Injuries, treatment and food preservation.
 4. Run both push and pull-request CI; inspect the actual build job.
 5. Download and verify the resulting JAR and version.
 6. Update this HANDOFF.md with current commit, CI run IDs, artifact ID, limitations and next-stage recommendation.
+
+
+## Final 1.0.0 artifact verification
+
+- Code commit: `3cc9711fb64e3484274f9723a4cc8e5e84332e8d`; final handoff / PR metadata commit at verification: `5b9dd04aceb78d676bf04b19d506982c0b388f51`.
+- Final push CI run: [50631193887](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50631193887) — SUCCESS.
+- Final pull-request CI run: [50631200605](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50631200605) — SUCCESS.
+- Final artifact ID: `17367923090`.
+- Final downloaded JAR: `prehistoric_survival-1.0.0.jar`, 190,722 bytes.
+- Final JAR SHA-256: `231ef97c7b58aead28cd25356acfecaa7c58e473a17fa88311bd0e28a59ce2dc`.
+- ZIP and JAR integrity checks passed; metadata reports version `1.0.0`.
+- All 18 recipe JSON resources in the JAR parse successfully, including the 16 new medical / smoked-meat recipes. Smoker and campfire recipe results are item-ID strings as required by those cooking serializers.
+- The branch after this final handoff metadata write differs only in `HANDOFF.md`; Java source, resources and compiled JAR are unchanged.
