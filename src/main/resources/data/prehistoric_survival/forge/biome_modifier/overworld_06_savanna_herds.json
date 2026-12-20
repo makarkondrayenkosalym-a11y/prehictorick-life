@@ -4,21 +4,21 @@
   "spawners": [
     {
       "type": "prehistoricfauna:edmontosaurus",
-      "weight": 6,
-      "minCount": 2,
-      "maxCount": 4
+      "weight": 10,
+      "minCount": 3,
+      "maxCount": 6
     },
     {
       "type": "prehistoricfauna:camptosaurus",
-      "weight": 6,
-      "minCount": 2,
-      "maxCount": 4
+      "weight": 10,
+      "minCount": 3,
+      "maxCount": 6
     },
     {
       "type": "prehistoricfauna:triceratops",
-      "weight": 3,
+      "weight": 5,
       "minCount": 2,
-      "maxCount": 3
+      "maxCount": 4
     }
   ]
 }
