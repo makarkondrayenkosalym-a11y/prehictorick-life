@@ -762,12 +762,8 @@ public final class PrehistoricSurvival {
 
         private static void tickZones(ServerLevel level, FloodData data, long now) {
             if (data.zones.isEmpty()) return;
-            int perZoneBudget = Math.max(1, FLOOD_WORK_PER_TICK.get() / data.zones.size());
             List<FloodZone> snapshot = new ArrayList<>(data.zones);
-
             for (FloodZone zone : snapshot) {
-                if (!data.zones.contains(zone)) continue;
-
                 if (zone.stage == ACTIVE) {
                     if (FLOOD_WILDLIFE_ATTRACTION_ENABLED.get()
                             && now - zone.lastWildlifeNoiseAt >= FLOOD_WILDLIFE_ATTRACTION_INTERVAL.get()) {
@@ -778,17 +774,27 @@ public final class PrehistoricSurvival {
                         zone.lastWildlifeNoiseAt = now;
                         data.setDirty();
                     }
-
                     if (now >= zone.eventEndsAt) {
                         beginRestoration(level, data, zone,
                                 "Вода начинает отступать. Растительность и временно затопленные места будут постепенно восстановлены.");
-                        continue;
                     }
-                    if (zone.floodBuilding) {
-                        processFloodFront(level, data, zone, perZoneBudget);
-                    }
+                }
+            }
+
+            int zoneCount = data.zones.size();
+            int globalBudget = FLOOD_WORK_PER_TICK.get();
+            int zonesThisTick = Math.min(zoneCount, globalBudget);
+            if (zonesThisTick <= 0) return;
+            int startIndex = (int) (now % Math.max(1, zoneCount));
+
+            for (int i = 0; i < zonesThisTick; i++) {
+                FloodZone zone = data.zones.get((startIndex + i) % zoneCount);
+                int zoneBudget = globalBudget / zonesThisTick
+                        + (i < globalBudget % zonesThisTick ? 1 : 0);
+                if (zone.stage == ACTIVE && zone.floodBuilding) {
+                    processFloodFront(level, data, zone, zoneBudget);
                 } else if (zone.stage == RESTORING) {
-                    processRestoration(level, data, zone, perZoneBudget);
+                    processRestoration(level, data, zone, zoneBudget);
                     if (zone.changedBlocks.isEmpty() && zone.restorationQueue.isEmpty()) {
                         finishRestoration(level, data, zone);
                     }
@@ -959,15 +965,16 @@ public final class PrehistoricSurvival {
             if (level.getEntitiesOfClass(Mob.class, nearbyBox).size() >= FLOOD_MAX_NEARBY_WILDLIFE.get()) return;
 
             List<String> shuffledIds = new ArrayList<>(entityIds);
-            Collections.shuffle(shuffledIds, level.random);
             int spawned = 0;
-            for (String idText : shuffledIds) {
+            while (!shuffledIds.isEmpty() && spawned == 0) {
+                int choice = level.random.nextInt(shuffledIds.size());
+                String idText = shuffledIds.remove(choice);
                 ResourceLocation id = ResourceLocation.tryParse(idText);
                 if (id == null) continue;
                 EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(id);
                 if (type == null) continue;
 
-                for (int i = 0; i < requestedCount && spawned < requestedCount; i++) {
+                for (int i = 0; i < requestedCount; i++) {
                     Entity entity = type.create(level);
                     if (!(entity instanceof Mob mob)) {
                         if (entity != null) entity.discard();
@@ -991,7 +998,6 @@ public final class PrehistoricSurvival {
                     }
                     spawned++;
                 }
-                if (spawned >= requestedCount) break;
             }
         }
 
@@ -1015,7 +1021,7 @@ public final class PrehistoricSurvival {
                 int preferredY = zone.sourceY + level.random.nextInt(7) - 3;
                 for (int dy = 6; dy >= -8; dy--) {
                     cursor.set(x, preferredY + dy, z);
-                    if (!level.hasChunkAt(cursor) || !cursor.below().closerThan(cursor, 3.0D)) continue;
+                    if (!level.hasChunkAt(cursor)) continue;
 
                     BlockState feet = level.getBlockState(cursor);
                     BlockState head = level.getBlockState(cursor.above());
@@ -1131,8 +1137,7 @@ public final class PrehistoricSurvival {
 
         private static void processRestoration(ServerLevel level, FloodData data, FloodZone zone, int maxChanges) {
             if (zone.restorationQueue.isEmpty()) {
-                if (zone.changedBlocks.isEmpty()) finishRestoration(level, data, zone);
-                else rebuildRestorationQueue(data, zone);
+                if (!zone.changedBlocks.isEmpty()) rebuildRestorationQueue(data, zone);
                 return;
             }
 
@@ -1168,9 +1173,6 @@ public final class PrehistoricSurvival {
             }
 
             if (inspected > 0) data.setDirty();
-            if (zone.restorationQueue.isEmpty() && zone.changedBlocks.isEmpty()) {
-                finishRestoration(level, data, zone);
-            }
         }
 
         private static void rebuildRestorationQueue(FloodData data, FloodZone zone) {
@@ -1354,9 +1356,11 @@ public final class PrehistoricSurvival {
                     if (!feet.isAir() || !head.isAir() || !ground.getFluidState().isEmpty()
                             || !ground.isFaceSturdy(level, cursor.below(), Direction.UP)) continue;
 
-                    mob.moveTo(cursor.getX() + 0.5D, cursor.getY(), cursor.getZ() + 0.5D,
-                            mob.getYRot(), mob.getXRot());
-                    if (level.noCollision(mob)) return cursor.immutable();
+                    double moveX = cursor.getX() + 0.5D - mob.getX();
+                    double moveY = cursor.getY() - mob.getY();
+                    double moveZ = cursor.getZ() + 0.5D - mob.getZ();
+                    AABB candidateBox = mob.getBoundingBox().move(moveX, moveY, moveZ);
+                    if (level.noCollision(mob, candidateBox)) return cursor.immutable();
                 }
             }
             return null;
