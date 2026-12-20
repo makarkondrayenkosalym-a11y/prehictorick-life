@@ -272,10 +272,6 @@ public final class PrehistoricSurvival {
         return ATMOSPHERE_FOG_STRENGTH.get();
     }
 
-    public static boolean isAtmosphereEnabled() {
-        return ATMOSPHERE_ENABLED.get();
-    }
-
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
