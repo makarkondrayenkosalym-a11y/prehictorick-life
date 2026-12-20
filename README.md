@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.9.5  
+**Development snapshot:** 1.9.6  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -256,3 +256,15 @@ Validation boundary: source changes are prepared for CI compilation. Spawn distr
 **Crash diagnosis:** the report shows the game crashing during the initial resource reload, before a world is entered. Forge's deferred work queue fails because both expansion mods call `SpawnPlacements.register` for an entity type that already has a placement registered. The report's duplicate-registration stack traces point into Unusual Prehistory's `UPEntityPlacement` and ShineaL's `MammothEntity.init`; Prehistoric Survival itself did not call `SpawnPlacements.register` for either entity.
 
 **Validation boundary:** a successful CI build verifies compilation and packaging only. The exact modpack must still be launched to verify that the duplicate-registration workaround allows startup and world loading.
+
+## 1.9.6 — Ecosystem, field journal and atmosphere
+
+- Excluded optional swamp slime anomalies from natural spawn selection so they no longer compete with dinosaurs for monster spawn slots; the entities remain registered.
+- Removed land-herbivore entries from the river spawn table. Added rare semi-aquatic Spinosaurus presence in rivers and swamps, increased the rare savanna Tyrannosaurus weight slightly, and added a meadow herd profile.
+- Expanded the catalogue to cover Alex's Mobs and vanilla non-hostile wildlife. Research continues to use the existing crosshair hold mechanic, now revealing the species name progressively.
+- Discovered bestiary cards open an animated detail page with a live creature model, threat rating, habitat, behaviour and field-harvest estimate.
+- Improved quest / expedition / survival panel contrast and reduced text overflow.
+- Expanded distant positional wildlife calls to both optional prehistoric expansions and made the ambient call cadence more noticeable without using external game audio.
+- Added chase-only foliage breaking and limited natural-tree trunk damage for selected large-bodied species. Requires mobGriefing and does not load chunks.
+
+**Validation boundary:** CI verifies compilation and packaging. Spawn balance, model preview rendering, sound selection and tree interaction still require in-game testing with the full modpack.

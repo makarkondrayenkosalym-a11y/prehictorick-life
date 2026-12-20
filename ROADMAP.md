@@ -288,3 +288,15 @@ The addon's registry sweep operates only on live Mob-category entity types and i
 - [x] Preserve the first placement predicate and cancel only a later duplicate registration; do not remove or disable any creature.
 - [ ] Verify on the exact client pack that startup reaches the title screen and a world loads.
 - [ ] After startup is stable, continue river hazard / flood playtesting and add achievements without combining unrelated startup-risk changes.
+
+
+## 1.9.6 — Ecosystem and immersion pass
+
+- [x] Exclude swamp slime anomalies from optional natural-spawn expansion.
+- [x] Remove terrestrial megafauna from the river spawn modifier; add semi-aquatic Spinosaurus and a meadow ecosystem.
+- [x] Extend the bestiary to vanilla wildlife and Alex's Mobs; add progressive research lettering.
+- [x] Add an animated detailed entry for researched bestiary cards, including a live model preview and hunting/food notes.
+- [x] Improve quest, expedition and survival panel contrast.
+- [x] Expand distant ambient calls to optional prehistoric expansions using their own registered sounds where available.
+- [x] Add conservative chase foliage / megafauna tree interaction behind mobGriefing.
+- [ ] Verify all changes in the user's Forge 47.4.23 world and tune spawn weights / performance from the results.

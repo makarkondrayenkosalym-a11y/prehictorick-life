@@ -729,3 +729,21 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 
 - CI build confirms compilation and packaging, not runtime startup with the complete modpack.
 - Required test: launch the exact Forge 47.4.23 pack with only one Prehistoric Survival jar (1.9.5), confirm the title screen and a test world. Inspect any new report for another fatal exception before adding further features.
+
+
+# Prehistoric Survival 1.9.6 — ecosystem and immersion pass
+
+## Changes
+- Natural spawn director now filters optional swamp slime anomalies (sludge, encrusted, and slime/sludge-named optional entities) from natural spawn lists. Registry entries remain intact.
+- River spawn modifier no longer directly adds Edmontosaurus, Triceratops or Placerias; Spinosaurus is added as a rare semi-aquatic river/swamp presence. Savanna Tyrannosaurus weight increased from 1 to 2. A meadow ecosystem modifier adds herbivore herds and a low-weight Dakotaraptor presence.
+- Optional spawn placement skips excluded slime-like anomaly types. Existing land placement checks still reject fluid spawn positions.
+- Journal catalogue now includes Alex's Mobs and vanilla non-hostile wildlife while excluding vanilla monsters and swamp slime anomalies.
+- Existing eye-contact research is unchanged; the overlay progressively reveals letters as study progress increases.
+- Discovered bestiary entries now open a sliding detail page with a live model preview, threat meter, habitat, behaviour and estimated harvest/food information.
+- Quest, expedition and survival panels received darker text / contrast tuning; shortened an overflowing expedition instruction.
+- Ambient sound logic now recognizes Unusual Prehistory and ShineaL's Prehistoric Expansion; distant creature calls happen more often and prefer registered species sounds, with vanilla fallback sounds only.
+- New MegafaunaTrampling event breaks natural foliage while a mob is actively chasing a nearby player; selected megafauna can damage two trunk blocks only when a naturally generated leaf canopy is detected. Requires mobGriefing and checks loaded chunks.
+
+## Verification boundary
+- GitHub Actions build checks compile and JAR packaging, not runtime behaviour.
+- In-game checks still needed: slime suppression in fresh chunks, actual water/shoreline placement, bestiary model rendering for several entity namespaces, sound volume and cadence, chase foliage/tree damage, FPS and multiplayer behaviour.
