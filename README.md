@@ -6,7 +6,7 @@ Required companion mods: Prehistoric Fauna 2.3.3 and Unearthed Journey 2.2.3, pl
 
 ## Implemented in 0.2.0
 - Increases follow range for configured Prehistoric Fauna predators while keeping their original goals and attack logic.
-- Gives configured predators sharper senses at night.
+- Gives configured predators sharper senses at night and gradually increases their detection range over the first 40 in-game days (configurable).
 - Snowballs create temporary investigation points. Nearby configured predators without an active target may investigate; the snowball does not steal a predator away from an active attack.
 - Swamp, marsh and Unearthed Journey's Pebas wetland water slow horizontal movement; mud-like wetland ground slows movement and blocks sprinting.
 - Adds a craftable Bone Spear.
