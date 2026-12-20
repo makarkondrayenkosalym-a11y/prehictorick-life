@@ -140,7 +140,7 @@ public final class JournalNetwork {
             JournalData.Snapshot value = new JournalData.Snapshot(
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                    buffer.readVarInt(), buffer.readLong(), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readLong(),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     readStrings(buffer), readStrings(buffer),
