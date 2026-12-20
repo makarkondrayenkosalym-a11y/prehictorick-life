@@ -133,6 +133,11 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> FLOOD_REFUGEE_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> FLOOD_CROCODILIAN_IDS;
     private static final ForgeConfigSpec.BooleanValue ATMOSPHERE_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue THIRST_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue STAMINA_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue BODY_TEMPERATURE_ENABLED;
+    private static final ForgeConfigSpec.DoubleValue THIRST_DRAIN_MULTIPLIER;
+    private static final ForgeConfigSpec.DoubleValue TEMPERATURE_CHANGE_MULTIPLIER;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> SMALL_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> PACK_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> APEX_IDS;
@@ -143,6 +148,7 @@ public final class PrehistoricSurvival {
             DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
             () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
+    public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
 
     static {
         CONFIG_BUILDER.push("wetlands");
@@ -253,6 +259,17 @@ public final class PrehistoricSurvival {
         ATMOSPHERE_ENABLED = CONFIG_BUILDER.comment("Enable local client fog during stormy nights, forests and wetlands.")
                 .define("atmosphereFogEnabled", true);
         CONFIG_BUILDER.pop();
+
+        CONFIG_BUILDER.push("survival_needs");
+        THIRST_ENABLED = CONFIG_BUILDER.comment("Enable the addon hydration system. Disable this when another mod already handles thirst.")
+                .define("thirstEnabled", true);
+        STAMINA_ENABLED = CONFIG_BUILDER.comment("Enable sprint stamina and recovery.")
+                .define("staminaEnabled", true);
+        BODY_TEMPERATURE_ENABLED = CONFIG_BUILDER.comment("Enable biome, weather and clothing-based body temperature.")
+                .define("bodyTemperatureEnabled", true);
+        THIRST_DRAIN_MULTIPLIER = CONFIG_BUILDER.defineInRange("thirstDrainMultiplier", 1.0D, 0.25D, 4.0D);
+        TEMPERATURE_CHANGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("temperatureChangeMultiplier", 1.0D, 0.25D, 4.0D);
+        CONFIG_BUILDER.pop();
         CONFIG = CONFIG_BUILDER.build();
     }
 
@@ -271,6 +288,12 @@ public final class PrehistoricSurvival {
         return ATMOSPHERE_FOG_STRENGTH.get();
     }
 
+    public static boolean isThirstEnabled() { return THIRST_ENABLED.get(); }
+    public static boolean isStaminaEnabled() { return STAMINA_ENABLED.get(); }
+    public static boolean isBodyTemperatureEnabled() { return BODY_TEMPERATURE_ENABLED.get(); }
+    public static double getThirstDrainMultiplier() { return THIRST_DRAIN_MULTIPLIER.get(); }
+    public static double getTemperatureChangeMultiplier() { return TEMPERATURE_CHANGE_MULTIPLIER.get(); }
+
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
@@ -283,6 +306,9 @@ public final class PrehistoricSurvival {
     private void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(BONE_SPEAR);
+        }
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(WATERSKIN);
         }
     }
 
