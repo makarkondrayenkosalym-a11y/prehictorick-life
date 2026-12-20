@@ -5,7 +5,7 @@ Updated: Stage 1.2.1 — Water quality and field purification.
 ## 1.2.1 — Water quality and field purification
 
 - Waterskins now store quality (clean / contaminated) alongside remaining portions.
-- Filling in vanilla swamp or jungle biome tags marks water contaminated.
+- Filling in biome IDs whose registry paths identify swamp, mangrove, marsh, bog, fen, jungle or Pebas wetlands marks water contaminated.
 - Drinking contaminated water restores 16 hydration instead of 35 and applies brief Hunger / Nausea.
 - Added a reusable Charcoal Water Filter (32 durability). Hold it in the off hand while filling a waterskin to purify all three portions at a cost of one durability.
 - Crouch + right-click a lit campfire while holding a waterskin with contaminated water to boil and purify its remaining portions.
@@ -14,7 +14,7 @@ Updated: Stage 1.2.1 — Water quality and field purification.
 
 ### 1.2.1 boundaries
 
-- Contamination currently uses vanilla swamp / jungle biome tags as a gameplay approximation. Unusual third-party biome tags and other contaminants are not exhaustively modelled.
+- Contamination currently checks common biome registry-path markers (`swamp`, `mangrove`, `marsh`, `bog`, `fen`, `jungle`, `pebas`). Some unusual modded wetland IDs may need to be added; this is a gameplay heuristic, not exhaustive water chemistry.
 - Campfire boiling works on an already-filled dirty waterskin; it does not consume fuel or water portions.
 - In-game testing across third-party biomes and multiplayer still required.
 

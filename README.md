@@ -17,7 +17,7 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation
 - Alternatively, crouch and right-click a lit campfire while holding a waterskin with contaminated water to boil and purify its remaining portions.
 - Existing filled waterskins from older worlds without a quality tag remain clean, preserving saved-game compatibility.
 
-**Boundary:** contamination currently uses the vanilla swamp / jungle biome tags as a practical gameplay rule; it is not a full simulation of every modded water source or real-world water safety.
+**Boundary:** contamination is detected from biome registry IDs using common wetland markers (`swamp`, `mangrove`, `marsh`, `bog`, `fen`, `jungle`, `pebas`). This catches common modded wetland names, but remains a gameplay heuristic rather than a full water-safety simulation.
 
 ## 1.2.0 — Species-based field harvest
 
