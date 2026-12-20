@@ -5,7 +5,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -15,6 +14,8 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.Set;
 
 /**
  * Compatibility bridge for Prehistoric Fauna's land dinosaurs.
@@ -30,6 +31,47 @@ import net.minecraftforge.registries.ForgeRegistries;
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class DinosaurSpawnCompatibility {
+    private static final Set<String> COMPATIBLE_LAND_DINOSAURS = Set.of(
+            "prehistoricfauna:ankylosaurus", "prehistoricfauna:anzu",
+            "prehistoricfauna:dakotaraptor", "prehistoricfauna:edmontosaurus",
+            "prehistoricfauna:ornithomimus", "prehistoricfauna:pachycephalosaurus",
+            "prehistoricfauna:thescelosaurus", "prehistoricfauna:triceratops",
+            "prehistoricfauna:tyrannosaurus", "prehistoricfauna:aepyornithomimus",
+            "prehistoricfauna:byronosaurus", "prehistoricfauna:citipati",
+            "prehistoricfauna:goyocephale", "prehistoricfauna:halszkaraptor",
+            "prehistoricfauna:oviraptor", "prehistoricfauna:pinacosaurus",
+            "prehistoricfauna:plesiohadros", "prehistoricfauna:protoceratops",
+            "prehistoricfauna:udanoceratops", "prehistoricfauna:telmasaurus",
+            "prehistoricfauna:velociraptor", "prehistoricfauna:beipiaosaurus",
+            "prehistoricfauna:dilong", "prehistoricfauna:incisivosaurus",
+            "prehistoricfauna:jinzhousaurus", "prehistoricfauna:psittacosaurus",
+            "prehistoricfauna:ruixinia", "prehistoricfauna:sinosauropteryx",
+            "prehistoricfauna:yutyrannus", "prehistoricfauna:dilophosaurus",
+            "prehistoricfauna:kayentavenator", "prehistoricfauna:megapnosaurus",
+            "prehistoricfauna:sarahsaurus", "prehistoricfauna:scelidosaurus",
+            "prehistoricfauna:scutellosaurus", "prehistoricfauna:allosaurus",
+            "prehistoricfauna:brachiosaurus", "prehistoricfauna:brontosaurus",
+            "prehistoricfauna:camptosaurus", "prehistoricfauna:camarasaurus",
+            "prehistoricfauna:ceratosaurus", "prehistoricfauna:dryosaurus",
+            "prehistoricfauna:eilenodon", "prehistoricfauna:gargoyleosaurus",
+            "prehistoricfauna:hesperornithoides", "prehistoricfauna:stegosaurus",
+            "prehistoricfauna:suuwassea", "prehistoricfauna:tanycolagreus",
+            "prehistoricfauna:torvosaurus", "prehistoricfauna:abrosaurus",
+            "prehistoricfauna:agilisaurus", "prehistoricfauna:bashanosaurus",
+            "prehistoricfauna:chuandongocoelurus", "prehistoricfauna:gigantspinosaurus",
+            "prehistoricfauna:huayangosaurus", "prehistoricfauna:mamenchisaurus",
+            "prehistoricfauna:omeisaurus", "prehistoricfauna:sinraptor",
+            "prehistoricfauna:shunosaurus", "prehistoricfauna:tuojiangosaurus",
+            "prehistoricfauna:yandusaurus", "prehistoricfauna:yangchuanosaurus",
+            "prehistoricfauna:coelophysis", "prehistoricfauna:desmatosuchus",
+            "prehistoricfauna:placerias", "prehistoricfauna:poposaurus",
+            "prehistoricfauna:postosuchus", "prehistoricfauna:trilophosaurus",
+            "prehistoricfauna:typothorax", "prehistoricfauna:chromogisaurus",
+            "prehistoricfauna:exaeretodon", "prehistoricfauna:herrerasaurus",
+            "prehistoricfauna:hyperodapedon", "prehistoricfauna:ischigualastia",
+            "prehistoricfauna:saurosuchus", "prehistoricfauna:sillosuchus"
+    );
+
     private DinosaurSpawnCompatibility() {
     }
 
@@ -42,11 +84,7 @@ public final class DinosaurSpawnCompatibility {
         }
 
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(event.getEntityType());
-        if (id == null || !id.getNamespace().equals("prehistoricfauna")) return;
-        var entityType = ForgeRegistries.ENTITY_TYPES.getValue(id);
-        if (entityType == null
-                || (entityType.getCategory() != MobCategory.CREATURE
-                && entityType.getCategory() != MobCategory.MONSTER)) return;
+        if (id == null || !COMPATIBLE_LAND_DINOSAURS.contains(id.toString())) return;
 
         ServerLevel level = event.getLevel().getLevel();
         if (!level.dimension().equals(Level.OVERWORLD)) return;
