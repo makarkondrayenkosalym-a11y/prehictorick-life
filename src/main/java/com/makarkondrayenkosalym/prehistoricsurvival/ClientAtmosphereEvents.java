@@ -3,7 +3,6 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ViewportEvent;
@@ -43,7 +42,7 @@ public final class ClientAtmosphereEvents {
         if (!PrehistoricSurvival.isAtmosphereEnabled()) return null;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null
-                || !minecraft.level.dimension().equals(Level.OVERWORLD)) return null;
+                || !minecraft.level.dimensionType().hasSkyLight()) return null;
 
         long time = Math.floorMod(minecraft.level.getDayTime(), 24000L);
         boolean night = time >= 13000L && time < 23000L;
