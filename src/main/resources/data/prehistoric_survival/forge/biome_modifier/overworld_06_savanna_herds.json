@@ -46,19 +46,19 @@
     },
     {
       "type": "prehistoricfauna:dakotaraptor",
-      "weight": 8,
+      "weight": 10,
       "minCount": 2,
       "maxCount": 4
     },
     {
       "type": "prehistoricfauna:allosaurus",
-      "weight": 3,
+      "weight": 5,
       "minCount": 1,
       "maxCount": 2
     },
     {
       "type": "prehistoricfauna:torvosaurus",
-      "weight": 2,
+      "weight": 3,
       "minCount": 1,
       "maxCount": 2
     },

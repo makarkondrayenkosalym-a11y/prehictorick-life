@@ -28,25 +28,25 @@
     },
     {
       "type": "prehistoricfauna:coelophysis",
-      "weight": 8,
+      "weight": 9,
       "minCount": 2,
       "maxCount": 4
     },
     {
       "type": "prehistoricfauna:velociraptor",
-      "weight": 12,
+      "weight": 15,
       "minCount": 2,
       "maxCount": 5
     },
     {
       "type": "prehistoricfauna:dilophosaurus",
-      "weight": 8,
+      "weight": 10,
       "minCount": 1,
       "maxCount": 3
     },
     {
       "type": "prehistoricfauna:megapnosaurus",
-      "weight": 8,
+      "weight": 10,
       "minCount": 2,
       "maxCount": 4
     },
@@ -58,7 +58,7 @@
     },
     {
       "type": "prehistoricfauna:byronosaurus",
-      "weight": 3,
+      "weight": 4,
       "minCount": 1,
       "maxCount": 2
     }

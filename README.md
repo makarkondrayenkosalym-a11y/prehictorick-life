@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.6.0  
+**Development snapshot:** 1.7.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
@@ -164,3 +164,14 @@ See [ROADMAP.md](ROADMAP.md) for the next stages.
 **Portal boundary:** structure-set overrides affect only newly generated chunks, and another higher-priority datapack can supersede them. Existing worlds do not have their old structures removed.
 
 **Arena boundary:** the port uses the original Arena item geometry and textures. Weapon stats and crafting are adapted to Prehistoric Survival; Arena-specific combat abilities are not copied as a dependency.
+
+## 1.7.0 — Population director, spawn diagnostics and predator pressure
+
+- Added three natural population profiles in the common config: `balanced`, `abundant` (default) and `very_abundant`. The director adds weighted entries to the existing Prehistoric Fauna creature spawn table; it never directly creates mobs and does not bypass biome checks or the natural mob cap.
+- Added the read-only `/prehistoric diagnose` command. It reports the current biome, nearby loaded Prehistoric Fauna species, predator count, and the biome's base spawn entries and weights. The local mob count is not the global mob cap.
+- Increased selected small / pack predator weights moderately in forests, jungles, plains, deserts, savannas and badlands. Tyrannosaurus and Yutyrannus remain rare.
+- Allosaurus now has a longer target range, a modest attack-damage increase and a stronger night range. Its native attack goals are preserved.
+- A chasing Allosaurus can break leaves and small plants in its path when `mobGriefing` is enabled. It does not break logs, trunks, fences, doors or other solid / player-built blocks; foliage is removed without drops.
+- Replaced the Bandage and Leather Waterskin 16×16 item icons with supplied artwork, and added a matching original Splint icon.
+
+**Validation boundary:** source and resource changes are prepared for CI compilation. Spawn pacing, Allosaurus pursuit / foliage pathing and multiplayer performance still require a real in-game test with the full modpack.

@@ -35,6 +35,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
@@ -163,6 +164,11 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.IntValue WILDFIRE_RECOVERY_DAYS;
     private static final ForgeConfigSpec.IntValue WILDFIRE_HERD_FLEE_RADIUS;
     private static final ForgeConfigSpec.BooleanValue DINOSAUR_SPAWN_COMPATIBILITY_ENABLED;
+    private static final ForgeConfigSpec.ConfigValue<String> POPULATION_DENSITY_PROFILE;
+    private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_FOLLOW_RANGE;
+    private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_NIGHT_MULTIPLIER;
+    private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_ATTACK_DAMAGE_MULTIPLIER;
+    private static final ForgeConfigSpec.BooleanValue ALLOSAURUS_FOLIAGE_BREAKING_ENABLED;
     private static final ForgeConfigSpec.DoubleValue THIRST_DRAIN_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue TEMPERATURE_CHANGE_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue FOOD_SPOILAGE_MULTIPLIER;
@@ -374,11 +380,39 @@ public final class PrehistoricSurvival {
         DINOSAUR_SPAWN_COMPATIBILITY_ENABLED = CONFIG_BUILDER.comment("Allow selected Prehistoric Fauna land dinosaurs to use safe natural stone / gravel surfaces in the Overworld. This relaxes only the mod's restrictive soil check; light, collision, liquid and natural-spawn checks remain.")
                 .define("dinosaurSpawnCompatibilityEnabled", true);
         CONFIG_BUILDER.pop();
+
+        CONFIG_BUILDER.push("population_director");
+        POPULATION_DENSITY_PROFILE = CONFIG_BUILDER
+                .comment("Natural Prehistoric Fauna population profile: balanced, abundant or very_abundant. This changes spawn weights only; it never creates mobs directly.")
+                .define("populationDensityProfile", "abundant",
+                        value -> value instanceof String text
+                                && (text.equalsIgnoreCase("balanced")
+                                || text.equalsIgnoreCase("abundant")
+                                || text.equalsIgnoreCase("very_abundant")));
+        CONFIG_BUILDER.pop();
+
+        CONFIG_BUILDER.push("allosaurus");
+        ALLOSAURUS_FOLLOW_RANGE = CONFIG_BUILDER
+                .comment("Allosaurus target detection distance. Its original attack AI is preserved.")
+                .defineInRange("allosaurusFollowRange", 72.0D, 24.0D, 128.0D);
+        ALLOSAURUS_NIGHT_MULTIPLIER = CONFIG_BUILDER
+                .comment("Additional Allosaurus follow-range multiplier during the night.")
+                .defineInRange("allosaurusNightFollowRangeMultiplier", 1.38D, 1.0D, 2.0D);
+        ALLOSAURUS_ATTACK_DAMAGE_MULTIPLIER = CONFIG_BUILDER
+                .comment("Multiplier for the Allosaurus base attack damage.")
+                .defineInRange("allosaurusAttackDamageMultiplier", 1.15D, 1.0D, 1.5D);
+        ALLOSAURUS_FOLIAGE_BREAKING_ENABLED = CONFIG_BUILDER
+                .comment("Allow a chasing Allosaurus to push through leaves and small plants. Requires mobGriefing and never breaks logs or player-built blocks.")
+                .define("allosaurusFoliageBreakingEnabled", true);
+        CONFIG_BUILDER.pop();
+
         CONFIG = CONFIG_BUILDER.build();
     }
 
     private static final String BASE_RANGE_KEY = "prehistoric_survival_base_follow_range";
     private static final String PROFILE_RANGE_KEY = "prehistoric_survival_profile_follow_range";
+    private static final String BASE_ATTACK_DAMAGE_KEY = "prehistoric_survival_allosaurus_base_attack_damage";
+    private static final String ALLOSAURUS_ID = "prehistoricfauna:allosaurus";
     private static final String BREAKING_BLOCK_KEY = "prehistoric_survival_breaking_block";
     private static final String BREAK_PROGRESS_KEY = "prehistoric_survival_break_progress";
     private static final Set<Mob> NOISE_GOALS_INSTALLED = Collections.newSetFromMap(new WeakHashMap<>());
@@ -424,6 +458,12 @@ public final class PrehistoricSurvival {
     public static int getWildfireRecoveryDays() { return WILDFIRE_RECOVERY_DAYS.get(); }
     public static int getWildfireHerdFleeRadius() { return WILDFIRE_HERD_FLEE_RADIUS.get(); }
     public static boolean isDinosaurSpawnCompatibilityEnabled() { return DINOSAUR_SPAWN_COMPATIBILITY_ENABLED.get(); }
+    public static String getPopulationDensityProfile() {
+        String profile = POPULATION_DENSITY_PROFILE.get();
+        if (profile == null) return "balanced";
+        String normalized = profile.toLowerCase(java.util.Locale.ROOT);
+        return normalized.equals("abundant") || normalized.equals("very_abundant") ? normalized : "balanced";
+    }
 
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -462,6 +502,9 @@ public final class PrehistoricSurvival {
     }
 
     private static PredatorProfile profileFor(String registryId) {
+        if (ALLOSAURUS_ID.equals(registryId)) {
+            return new PredatorProfile(ALLOSAURUS_FOLLOW_RANGE.get(), ALLOSAURUS_NIGHT_MULTIPLIER.get());
+        }
         if (APEX_IDS.get().contains(registryId)) return new PredatorProfile(APEX_RANGE.get(), APEX_NIGHT.get());
         if (AQUATIC_IDS.get().contains(registryId)) return new PredatorProfile(AQUATIC_RANGE.get(), AQUATIC_NIGHT.get());
         if (PACK_IDS.get().contains(registryId)) return new PredatorProfile(PACK_RANGE.get(), PACK_NIGHT.get());
@@ -489,6 +532,18 @@ public final class PrehistoricSurvival {
             if (id == null) return;
 
             String registryId = id.toString();
+            if (ALLOSAURUS_ID.equals(registryId)) {
+                AttributeInstance attackDamage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+                if (attackDamage != null) {
+                    CompoundTag data = mob.getPersistentData();
+                    if (!data.contains(BASE_ATTACK_DAMAGE_KEY)) {
+                        data.putDouble(BASE_ATTACK_DAMAGE_KEY, attackDamage.getBaseValue());
+                    }
+                    attackDamage.setBaseValue(data.getDouble(BASE_ATTACK_DAMAGE_KEY)
+                            * ALLOSAURUS_ATTACK_DAMAGE_MULTIPLIER.get());
+                }
+            }
+
             if (FLOOD_REFUGEE_IDS.get().contains(registryId)
                     && FLOOD_ESCAPE_GOALS_INSTALLED.add(mob)) {
                 mob.goalSelector.addGoal(1, new FloodEscapeGoal(mob));
@@ -525,6 +580,10 @@ public final class PrehistoricSurvival {
             if (id == null) return;
             PredatorProfile profile = profileFor(id.toString());
             if (profile == null) return;
+
+            if (ALLOSAURUS_ID.equals(id.toString()) && ALLOSAURUS_FOLIAGE_BREAKING_ENABLED.get()) {
+                tryBreakFoliageObstacle(mob);
+            }
 
             if (APEX_IDS.get().contains(id.toString())) {
                 tryBreakWoodenObstacle(mob);
@@ -632,6 +691,39 @@ public final class PrehistoricSurvival {
                 mob.level().destroyBlock(blockPos, true, mob);
                 data.remove(BREAKING_BLOCK_KEY);
                 data.remove(BREAK_PROGRESS_KEY);
+            }
+        }
+
+        /**
+         * A pursuing Allosaurus can force a narrow path through foliage.
+         * The ray is checked once per second by onLivingTick. Logs, trunks,
+         * doors, fences and all other solid blocks are left untouched.
+         */
+        private static void tryBreakFoliageObstacle(Mob mob) {
+            if (!(mob.getTarget() instanceof Player target)
+                    || !target.isAlive()
+                    || mob.distanceToSqr(target) > 576.0D
+                    || !mob.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                return;
+            }
+
+            BlockHitResult hit = mob.level().clip(new ClipContext(
+                    mob.getEyePosition(), target.getEyePosition(),
+                    ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mob));
+            if (hit.getType() != HitResult.Type.BLOCK) return;
+
+            BlockPos blockPos = hit.getBlockPos();
+            if (!mob.level().hasChunkAt(blockPos)) return;
+
+            BlockState state = mob.level().getBlockState(blockPos);
+            boolean foliage = state.is(BlockTags.LEAVES)
+                    || state.getBlock() instanceof BushBlock
+                    || state.is(Blocks.VINE);
+            if (!foliage) return;
+
+            if (mob.level().destroyBlock(blockPos, false, mob)) {
+                mob.level().playSound(null, blockPos, state.getSoundType().getBreakSound(),
+                        SoundSource.BLOCKS, 0.65F, 0.78F + mob.getRandom().nextFloat() * 0.22F);
             }
         }
 

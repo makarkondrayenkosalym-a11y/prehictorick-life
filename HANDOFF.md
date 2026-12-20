@@ -382,3 +382,30 @@ Hunting requirements are based on the existing per-player Field Journal NBT:
 - All 10 new 1.1 JSON resources parse successfully.
 - CI confirms compilation and packaging. It does NOT certify in-game hunt balance, trap collision/size filtering, trophy drop behavior or dedicated-server gameplay.
 
+
+
+
+## 1.7.0 — Population director and Allosaurus field behaviour (current development snapshot)
+
+Target remains Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Development remains on `feature/ecosystem-foundation`; do not modify `main` or merge PR #1 without explicit user approval.
+
+### Implemented in source for this snapshot
+- Three common-config natural population profiles: `balanced`, `abundant` (default) and `very_abundant`. A Forge `LevelEvent.PotentialSpawns` listener adds unique weighted entries to the existing Prehistoric Fauna CREATURE list. It does not call entity constructors, force-spawn mobs, bypass spawn placement, ignore biome lists or override the natural mob cap. Tyrannosaurus and Yutyrannus are excluded from the density multiplier.
+- Read-only `/prehistoric diagnose`: current biome ID, nearby loaded Prehistoric Fauna count, predator count, species breakdown, and current biome's base creature spawn weights / pack sizes. The local 64-block snapshot is not the global mob cap.
+- Modestly raised selected pack / small predator weights in forest, jungle, plains, desert, savanna and badlands spawn modifiers. Apex weights remain unchanged.
+- Allosaurus receives configurable target range (default 72), night range multiplier (1.38) and attack-damage multiplier (1.15). Its native Prehistoric Fauna goals are not replaced.
+- While targeting a player within 24 blocks, Allosaurus can clear foliage / small plant obstruction on the eye-to-player ray. It requires `mobGriefing`, removes no logs / trunks / doors / fences / solid blocks, and creates no drops.
+- Supplied user artwork is converted into Minecraft-ready 16×16 RGBA PNGs: Bandage and Leather Waterskin. Splint uses a new original matching pixel icon rather than copying another mod's art.
+
+### Must validate before calling this release-tested
+- CI compilation and artifact packaging.
+- Fresh-world natural spawn tests with all modpack dependencies and density profiles.
+- Verify Allosaurus does not destroy modded decorative foliage unexpectedly, and that line-of-sight / navigation remain sensible.
+- Check 16×16 item icons in inventory, hotbar, JEI and creative tab.
+- Dedicated-server and multiplayer checks; no full gameplay test has been performed by the coding environment.
+
+### Next work
+1. Inspect CI result and fix compile issues before preparing a JAR.
+2. In-game compare Balanced / Abundant / Very Abundant in several biome families using `/prehistoric diagnose`.
+3. Continue 1.8.0 predator ecology: pack coordination, ambush spacing, prey selection, retreat, and species-specific tuning.
+4. Only then add deeper prey / herd behaviours and refine biome-by-biome species distribution from the user's observations.

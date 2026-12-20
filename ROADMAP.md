@@ -154,9 +154,12 @@ The long-term progression is intentionally slow: early players should study smal
 The sequence below is a staged plan, not a promise that every feature is already implemented. Each stage stays compatible with Minecraft 1.20.1 / Forge 47.2.0 unless the project explicitly starts a future port.
 
 ### 1.7.0 — Population director and spawn diagnostics
-- Add configurable density profiles (Balanced / Abundant / Very Abundant) without force-spawning mobs.
-- Add a debug report for loaded nearby dinosaur counts, mob-cap pressure and active biome modifiers.
-- Tune modern wildlife reductions so bison remain visible and polar bears are not removed.
+- [x] Add configurable density profiles (Balanced / Abundant / Very Abundant) by modifying natural spawn weights; no forced entities.
+- [x] Add `/prehistoric diagnose` for nearby loaded dinosaur counts, local predator counts and the current biome's base creature spawn table.
+- [x] Increase selected non-apex predator weights across several biome families while keeping Tyrannosaurus and Yutyrannus rare.
+- [x] Add dedicated Allosaurus pursuit range / damage tuning and bounded foliage clearing during a chase.
+- [x] Replace the Bandage and Waterskin icons with supplied art and add a matching original Splint icon.
+- [ ] Validate actual population profiles, Allosaurus pathing, item display and multiplayer performance in a fresh world.
 
 ### 1.8.0 — Predator ecology
 - Improve pack coordination, ambush spacing, prey selection and retreat after failed hunts.
@@ -205,3 +208,7 @@ The sequence below is a staged plan, not a promise that every feature is already
 
 ### Asset work from the user
 No extra model is required for 1.6.0: the three Arena-derived weapons and the four missing item icons are included. For later versions, I will request a specific PNG / model only when a planned feature needs a new visual, with exact filename, resolution and reference. Do not make generic placeholder textures in advance.
+
+
+## 1.7.0 implementation notes
+The density profile is applied during Forge's `LevelEvent.PotentialSpawns` for the CREATURE category and adds fresh weighted entries only for Prehistoric Fauna. Apex species are excluded from the multiplier. The diagnostic command reads only already-loaded entities within 64 blocks and the current biome's natural creature table; it does not calculate the server-wide cap or force chunks to load. Allosaurus keeps its source-mod attack AI and receives only separate range / damage tuning plus no-drop foliage clearing while pursuing a player.
