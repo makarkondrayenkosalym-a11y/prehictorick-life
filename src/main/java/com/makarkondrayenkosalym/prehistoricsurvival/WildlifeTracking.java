@@ -13,7 +13,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,8 +30,6 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -174,7 +171,7 @@ public final class WildlifeTracking {
             // configured predators can select a non-creative player as a target.
             mob.targetSelector.addGoal(1,
                     new NearestAttackableTargetGoal<>(mob, Player.class, 10, true, false,
-                            player -> !player.isCreative() && !player.isSpectator()));
+                            entity -> entity instanceof Player target && !target.isCreative() && !target.isSpectator()));
         }
 
         if (mob.level() instanceof ServerLevel level) {
