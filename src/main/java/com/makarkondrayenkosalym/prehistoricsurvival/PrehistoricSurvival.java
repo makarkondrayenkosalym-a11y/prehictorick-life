@@ -193,7 +193,7 @@ public final class PrehistoricSurvival {
         FLOOD_RADIUS = CONFIG_BUILDER.comment("Maximum horizontal radius of the temporary flood front around its chosen water source.")
                 .defineInRange("floodRadiusBlocks", 28, 8, 64);
         FLOOD_SEARCH_RADIUS = CONFIG_BUILDER.comment("How far from an online player a natural water source may be selected as the flood origin.")
-                .defineInRange("floodSourceSearchRadius", 32, 8, 64);
+                .defineInRange("floodSourceSearchRadius", 24, 8, 64);
         FLOOD_MAX_BLOCKS = CONFIG_BUILDER.comment("Safety cap on the number of blocks journaled and changed by one flood. Limits lag and save-file growth.")
                 .defineInRange("maximumFloodChangedBlocks", 12000, 256, 40000);
         FLOOD_WORK_PER_TICK = CONFIG_BUILDER.comment("Maximum flood or restoration block changes processed per server tick.")
@@ -596,7 +596,7 @@ public final class PrehistoricSurvival {
                 if (!player.isAlive()) continue;
 
                 BlockPos origin = player.blockPosition();
-                int minY = Math.max(level.getMinBuildHeight() + 1, origin.getY() - 24);
+                int minY = Math.max(level.getMinBuildHeight() + 1, origin.getY() - 12);
                 int maxY = Math.min(level.getMaxBuildHeight() - 2, origin.getY() + 2);
                 BlockPos best = null;
                 double bestScore = Double.MAX_VALUE;
@@ -616,7 +616,8 @@ public final class PrehistoricSurvival {
                             BlockState state = level.getBlockState(cursor);
                             if (!state.getFluidState().is(FluidTags.WATER)
                                     || !state.getFluidState().isSource()
-                                    || !level.getBlockState(cursor.above()).isAir()) {
+                                    || (!level.getBlockState(cursor.above()).isAir()
+                                    && !level.getBlockState(cursor.above()).canBeReplaced())) {
                                 continue;
                             }
 
@@ -684,6 +685,21 @@ public final class PrehistoricSurvival {
 
                 BlockState state = level.getBlockState(pos);
                 if (state.getFluidState().is(FluidTags.WATER)) {
+                    enqueueNeighbors(data, pos);
+                    continue;
+                }
+
+                if (state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN)) {
+                    enqueueNeighbors(data, pos);
+                    continue;
+                }
+
+                if (state.getBlock() instanceof TrapDoorBlock && state.getValue(TrapDoorBlock.OPEN)) {
+                    enqueueNeighbors(data, pos);
+                    continue;
+                }
+
+                if (state.getBlock() instanceof FenceGateBlock && state.getValue(FenceGateBlock.OPEN)) {
                     enqueueNeighbors(data, pos);
                     continue;
                 }
@@ -870,7 +886,8 @@ public final class PrehistoricSurvival {
                 BlockState current = level.getBlockState(pos);
                 boolean playerTouched = data.playerTouched.contains(packed);
                 boolean stillFloodOwned = current.equals(record.expectedState)
-                        || (record.expectedState.getFluidState().is(FluidTags.WATER)
+                        || (current.getBlock() == record.expectedState.getBlock()
+                        && record.expectedState.getFluidState().is(FluidTags.WATER)
                         && current.getFluidState().is(FluidTags.WATER));
 
                 if (!playerTouched && stillFloodOwned) {
