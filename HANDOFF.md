@@ -409,3 +409,21 @@ Target remains Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Development remains on
 2. In-game compare Balanced / Abundant / Very Abundant in several biome families using `/prehistoric diagnose`.
 3. Continue 1.8.0 predator ecology: pack coordination, ambush spacing, prey selection, retreat, and species-specific tuning.
 4. Only then add deeper prey / herd behaviours and refine biome-by-biome species distribution from the user's observations.
+
+
+## 1.7.0 build verification record
+
+- Source commit: `7e95be2205e37ae95e9be63fe351450b383115b9`.
+- Push CI run: [50649871178](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50649871178) — SUCCESS.
+- Pull-request CI run: [50649875553](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50649875553) — SUCCESS.
+- Push artifact ID: `17374944869` (ZIP digest `sha256:264a0379e9c600304c87527e8eabbd554f1aa6e8c359bd3ceb97215e9c294e63`, 254,015 bytes).
+- Extracted JAR: `prehistoric_survival-1.7.0.jar`, 286,320 bytes.
+- JAR SHA-256: `d91a6cafff3bfb9373eb0c22497c95a0dd2f765742bfdb76f6298571279513d1`.
+- Verified `META-INF/mods.toml` reports mod version `1.7.0`.
+- Verified compiled classes include `PopulationDirector` and `PrehistoricSurvival`.
+- Verified all three item textures are 16×16 RGBA PNGs and all 17 biome modifier JSON resources parse successfully.
+- Build and packaging are verified by both CI runs. No live Minecraft runtime / multiplayer gameplay test was performed.
+- PR #1 remains open and Draft, targeting `main`. `main` was not modified.
+
+### Immediate next step
+Test the JAR in the full 1.20.1 / Forge 47.2.0 modpack, run `/prehistoric diagnose` in representative biomes, compare the three density profiles and confirm Allosaurus foliage clearing does not affect decorative modded plants unexpectedly.
