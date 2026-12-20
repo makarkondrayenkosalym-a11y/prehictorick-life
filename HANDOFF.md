@@ -596,3 +596,16 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Retained 1.9.1 `JournalData` with the full PF species catalogue, improved dynamic threat names, three-second study progress and study HUD reset on death/spectator.
 - CI run and artifact checksum will be appended after successful build and artifact verification.
 - The user should test world entry before continuing with additional population changes. If this version still crashes, request `crash-reports/<latest>.txt` or `logs/latest.log` from the exact failed launch.
+
+
+## Verified Prehistoric Survival 1.9.2 stability hotfix build
+
+- Source commit: `4d59b33a24216560453782395a5332d429a25da0`.
+- GitHub Actions push run: [50663095667](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50663095667) — SUCCESS; Java 17 setup, Gradle setup, build and artifact upload all completed.
+- Artifact ID: `17380309563`; ZIP size 282,965 bytes; digest `sha256:bdb28b91a2cf077a4dbac3eabdab54a63b1cb0570031ccc68bf198a69bdb2be4`.
+- Extracted JAR: `prehistoric_survival-1.9.2.jar`, 315,760 bytes.
+- JAR SHA-256: `a8b9c2aac6d094a714f2a803bc1253461c694429fb97e6f687a0b0402cf53bf3`.
+- ZIP integrity and JAR integrity checks passed. `META-INF/mods.toml` reports mod ID `prehistoric_survival`, version `1.9.2`, Minecraft 1.20.1 / Forge 47.
+- Verified packaged classes: DinosaurSpawnCompatibility, PopulationDirector, JournalData, JournalNetwork$StudyProgress, FieldJournalClient, HerdEcology and WildlifeTracking.
+- This build has not yet been tested by the user in a live world. Since the prior report did not include a crash report, the 1.9.2 changes are a conservative regression isolation / hotfix, not a confirmed root-cause diagnosis.
+- If the user still crashes on world entry, collect the newest `crash-reports/*.txt` plus `logs/latest.log` from the exact failed launch before further changes.
