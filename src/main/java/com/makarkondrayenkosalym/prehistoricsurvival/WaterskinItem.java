@@ -59,7 +59,7 @@ public final class WaterskinItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (waterUnits(stack) <= 0) {
             if (!level.isClientSide) player.displayClientMessage(Component.literal(
-                    "Фляга пуста. Присядь и нажми ей по источнику воды.")
+                    "Фляга пуста. Shift + ПКМ по источнику воды — наполнить.")
                     .withStyle(ChatFormatting.GRAY), true);
             return InteractionResultHolder.pass(stack);
         }
@@ -111,7 +111,7 @@ public final class WaterskinItem extends Item {
         tooltip.add(Component.literal("Вместимость: 3 глотка. ПКМ — выпить один глоток.")
                 .withStyle(ChatFormatting.GRAY));
         if (units == 0) {
-            tooltip.add(Component.literal("Присядь и нажми флягой по источнику воды, чтобы наполнить.")
+            tooltip.add(Component.literal("Shift + ПКМ по источнику воды — наполнить.")
                     .withStyle(ChatFormatting.AQUA));
             tooltip.add(Component.literal("Фильтр во второй руке очистит болотную воду.")
                     .withStyle(ChatFormatting.DARK_GRAY));

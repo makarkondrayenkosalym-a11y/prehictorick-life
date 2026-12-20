@@ -82,7 +82,7 @@ public final class PopulationDirector {
     private static double densityMultiplier() {
         return switch (PrehistoricSurvival.getPopulationDensityProfile()) {
             case "abundant" -> 1.80D;
-            case "very_abundant" -> 2.40D;
+            case "very_abundant" -> 3.00D;
             default -> 1.0D;
         };
     }
@@ -265,7 +265,12 @@ public final class PopulationDirector {
                 || name.contains("megalodon") || name.contains("livyatan")
                 || name.contains("harpy") || name.contains("serpopard")) return new int[]{1, 1};
         if (PACK_PREDATORS.contains(id.toString()) || name.contains("utahraptor")
-                || name.contains("phorusrhacidae")) return new int[]{2, 4};
+                || name.contains("phorusrhacidae")) return new int[]{3, 5};
+        if (name.contains("carnotaurus") || name.contains("barinasuchus")
+                || name.contains("kaprosuchus") || name.contains("smilodon")
+                || name.contains("megalania") || name.contains("allosaurus")
+                || name.contains("ceratosaurus") || name.contains("sinraptor")
+                || name.contains("dilophosaurus")) return new int[]{1, 3};
         if (category == MobCategory.WATER_CREATURE || category == MobCategory.WATER_AMBIENT
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE || category == MobCategory.AXOLOTLS) {
             return new int[]{2, 4};
@@ -273,7 +278,7 @@ public final class PopulationDirector {
         if (name.contains("mammoth") || name.contains("edmontosaurus")
                 || name.contains("amargasaurus") || name.contains("triceratops")
                 || name.contains("brachiosaurus")) return new int[]{2, 4};
-        return new int[]{2, 5};
+        return new int[]{3, 6};
     }
 
     @SubscribeEvent

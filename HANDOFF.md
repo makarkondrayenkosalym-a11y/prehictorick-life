@@ -653,3 +653,49 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Inspected packaged `META-INF/mods.toml`: mod ID `prehistoric_survival`, version `1.9.3`, Minecraft 1.20.1 / Forge 47.
 - Inspected packaged Mixin integration: `MixinConfigs: prehistoric_survival.mixins.json` in manifest; mixin config and `prehistoric_survival.refmap.json` present; the refmap remaps `SpawnPlacements.register` to `m_21754_`; `SpawnPlacementsMixin.class` present.
 - CI verifies compile/package only. Exact startup and world-entry behaviour remains to be verified on the user's full modpack.
+
+# Prehistoric Survival 1.9.4 — startup regression, waterskin and night ecology
+
+## Crash diagnosis and correction
+
+- User's 2026-12-20 23:48:22 crash report shows a NullPointerException inside SpawnPlacementsMixin.prehistoricSurvival$skipKnownDuplicate while SpawnPlacements.<clinit> was running.
+- The null value was the mixin-added static DUPLICATE_REGISTRATION_IDS field. A static field declared in a mixin targeting a class with an active static initializer is not safe to read at that point.
+- Reworked the mixin to declare no fields. It compares namespace and path inline, and only checks the already-initialized placement map for the two affected IDs. No other registrations are intercepted.
+- The new log confirms this failure is caused by Prehistoric Survival 1.9.3's compatibility mixin, not Alex's Mobs. Do not install 1.9.3 again; use 1.9.4 once its CI artifact is available.
+
+## Waterskin interaction correction
+
+- Kept the server-authoritative PlayerInteractEvent.RightClickBlock path.
+- Changed the waterskin refill handler to EventPriority.LOWEST with receiveCanceled = true. This lets it see the click even when another mod has already cancelled normal block interaction.
+- Shift + right-click a source water block fills all three portions. Ordinary right-click in the air with a filled waterskin starts the drinking animation and consumes one portion.
+- A water filter in the hand opposite the waterskin consumes durability when it cleans contaminated wetland water. Lit campfires still purify dirty water when crouching.
+- The interaction only fills from source water, not flowing water.
+
+## Sound attraction and population pacing
+
+- Sprinting while not crouching creates periodic noise points. Night sprinting uses a larger radius, longer lifetime and allows more predators to investigate.
+- Breaking and placing blocks create action noise; player-caused combat damage creates a stronger sound point.
+- Predators with the existing NoiseDiversionGoal investigate these sound points if they do not already have a target. Their normal attack AI, target rules and pathfinding remain in control after they find a target.
+- Investigating predators move faster at night. Crouching suppresses movement noise only. Mining and fighting remain loud.
+- Changed very_abundant density multiplier from 2.4× to 3.0×. Optional pack-predator groups now use 3–5; selected medium carnivores 1–3; optional non-apex land groups 3–6; rare apex species remain solitary.
+- The system does not bypass natural mob caps, force-spawn mobs or load chunks.
+
+## Research controls
+
+- No G key exists or is required for study. Aim the crosshair at an undiscovered catalogued animal and keep it in direct sight for about three seconds.
+- J remains the Field Journal key.
+
+## Changed source files
+
+- SpawnPlacementsMixin.java
+- WaterskinItem.java
+- SurvivalNeeds.java
+- PrehistoricSurvival.java
+- PopulationDirector.java
+- FieldJournalScreen.java
+- gradle.properties
+
+## Validation boundary
+
+- CI verifies compilation and JAR packaging, not runtime behaviour in the user's exact mod list.
+- Required runtime checks: title screen; load an existing test world; Shift + right-click source river / clean water; Shift + right-click swamp water with and without the filter in the opposite hand; drink from the waterskin; boil dirty water at a lit campfire; sprint at night / crouch / mine / fight and watch whether nearby predators investigate.

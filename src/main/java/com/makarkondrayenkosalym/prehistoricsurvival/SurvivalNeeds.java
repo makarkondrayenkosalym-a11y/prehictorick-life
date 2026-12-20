@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -219,7 +220,7 @@ public final class SurvivalNeeds {
                 rounded(values.getDouble(STAMINA)), rounded(values.getDouble(TEMPERATURE)));
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onWaterskinFill(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isCrouching()) return;
         ItemStack held = player.getItemInHand(event.getHand());
@@ -228,11 +229,17 @@ public final class SurvivalNeeds {
         var fluid = event.getLevel().getFluidState(event.getPos());
         if (fluid.is(FluidTags.WATER) && fluid.isSource()) {
             boolean contaminated = isContaminatedWater(event.getLevel(), event.getPos());
-            ItemStack filter = player.getOffhandItem();
+            net.minecraft.world.InteractionHand filterHand =
+                    event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                            ? net.minecraft.world.InteractionHand.OFF_HAND
+                            : net.minecraft.world.InteractionHand.MAIN_HAND;
+            EquipmentSlot filterSlot = filterHand == net.minecraft.world.InteractionHand.MAIN_HAND
+                    ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+            ItemStack filter = player.getItemInHand(filterHand);
             boolean filtered = contaminated && filter.is(PrehistoricSurvival.WATER_FILTER.get());
             if (filtered) {
                 filter.hurtAndBreak(1, player,
-                        user -> user.broadcastBreakEvent(EquipmentSlot.OFFHAND));
+                        user -> user.broadcastBreakEvent(filterSlot));
             }
             WaterskinItem.refill(held, !contaminated || filtered);
             event.setCanceled(true);

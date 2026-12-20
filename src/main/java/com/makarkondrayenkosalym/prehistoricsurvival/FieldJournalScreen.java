@@ -117,9 +117,9 @@ public final class FieldJournalScreen extends Screen {
         speciesPage = Math.max(0, Math.min(speciesPage, pages - 1));
         int start = speciesPage * pageSize;
 
-        graphics.drawString(font, "Наведи прицел на незнакомое животное и удерживай взгляд около 3 секунд.",
+        graphics.drawString(font, "Клавиша G не нужна: наведи прицел на незнакомое животное и смотри около 3 секунд.",
                 left + 14, top + 78, 0xFF624E36, false);
-        graphics.drawString(font, "Полоса изучения появится под прицелом. Прогресс засчитывается только при прямом обзоре.",
+        graphics.drawString(font, "Полоса появится под прицелом; J открывает журнал. Нужен прямой обзор.",
                 left + 14, top + 90, 0xFF806744, false);
 
         for (int i = 0; i < pageSize && start + i < all.size(); i++) {

@@ -571,6 +571,7 @@ public final class PrehistoricSurvival {
             if (event.getEntity().level().isClientSide()) return;
             if (event.getEntity() instanceof Player player) {
                 applyWetlandMovement(player);
+                if (player.tickCount % 10 == 0) recordMovementNoise(player);
                 return;
             }
             if (!(event.getEntity() instanceof Mob mob) || mob.tickCount % 20 != 0) return;
@@ -594,6 +595,33 @@ public final class PrehistoricSurvival {
             }
         }
 
+        private static void recordMovementNoise(Player player) {
+            if (!player.isSprinting() || player.isCrouching()) return;
+            Vec3 velocity = player.getDeltaMovement();
+            double horizontalSpeedSqr = velocity.x * velocity.x + velocity.z * velocity.z;
+            if (horizontalSpeedSqr < 0.0025D) return;
+            createPlayerNoise(player, "prehistoric_survival_movement_noise", 80L,
+                    30, 56, 90, 190, 1, 2);
+        }
+
+        private static void createPlayerNoise(Player player, String cooldownKey, long cooldown,
+                                              int dayRadius, int nightRadius,
+                                              int dayDuration, int nightDuration,
+                                              int dayInvestigators, int nightInvestigators) {
+            if (!(player.level() instanceof ServerLevel level)
+                    || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
+            CompoundTag persistent = player.getPersistentData();
+            long now = level.getGameTime();
+            if (persistent.contains(cooldownKey)
+                    && now - persistent.getLong(cooldownKey) < cooldown) return;
+            long time = Math.floorMod(level.getDayTime(), 24000L);
+            boolean night = time >= 13000L && time < 23000L;
+            NoiseStore.add(level, player.position(),
+                    night ? nightRadius : dayRadius,
+                    night ? nightDuration : dayDuration,
+                    night ? nightInvestigators : dayInvestigators);
+            persistent.putLong(cooldownKey, now);
+        }
         @SubscribeEvent
         public void onFloodFluidPlacement(BlockEvent.FluidPlaceBlockEvent event) {
             FloodEventManager.onFluidPlacement(event);
@@ -612,8 +640,11 @@ public final class PrehistoricSurvival {
 
         @SubscribeEvent
         public void onPlayerBreakFloodBlock(BlockEvent.BreakEvent event) {
-            if (event.getPlayer().level() instanceof ServerLevel level) {
+            Player player = event.getPlayer();
+            if (player.level() instanceof ServerLevel level) {
                 FloodEventManager.markPlayerBlockChange(level, event.getPos());
+                createPlayerNoise(player, "prehistoric_survival_mining_noise", 24L,
+                        40, 64, 110, 190, 1, 3);
             }
         }
 
@@ -621,9 +652,18 @@ public final class PrehistoricSurvival {
         public void onPlayerPlaceFloodBlock(BlockEvent.EntityPlaceEvent event) {
             if (event.getEntity() instanceof Player player && player.level() instanceof ServerLevel level) {
                 FloodEventManager.markPlayerBlockChange(level, event.getPos());
+                createPlayerNoise(player, "prehistoric_survival_build_noise", 35L,
+                        30, 48, 80, 130, 1, 2);
             }
         }
 
+        @SubscribeEvent
+        public void onPlayerCombatNoise(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+            if (event.getEntity().level().isClientSide()
+                    || !(event.getSource().getEntity() instanceof Player player)) return;
+            createPlayerNoise(player, "prehistoric_survival_combat_noise", 30L,
+                    46, 72, 140, 230, 2, 4);
+        }
         @SubscribeEvent
         public void onSnowballImpact(ProjectileImpactEvent event) {
             if (!(event.getProjectile() instanceof Snowball snowball)
@@ -1986,7 +2026,9 @@ public final class PrehistoricSurvival {
 
         private void moveToNoise() {
             if (destination != null && mob.getTarget() == null) {
-                mob.getNavigation().moveTo(destination.x, destination.y, destination.z, speed);
+                long time = Math.floorMod(mob.level().getDayTime(), 24000L);
+                double nightSpeed = time >= 13000L && time < 23000L ? 1.22D : 1.0D;
+                mob.getNavigation().moveTo(destination.x, destination.y, destination.z, speed * nightSpeed);
             }
         }
     }
