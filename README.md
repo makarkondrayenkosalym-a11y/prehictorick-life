@@ -3,11 +3,21 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.2.1  
+**Development snapshot:** 1.2.2  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.2.2 — Camp food storage
+
+- Added a craftable Camp Cache with a persistent 27-slot inventory and the standard chest interface.
+- Raw meat, fish and cooked meat age four times more slowly while stored inside the Camp Cache.
+- Spoilage time is saved per stack, so moving food between player inventory and camp storage does not repeatedly count the same interval.
+- The cache applies elapsed ageing when its chunk is loaded again; no chunk forcing or scans of ordinary chests / barrels are used.
+- Ordinary chests and barrels are unchanged. Smoked Meat remains preserved and does not spoil.
+
+**Boundary:** only the dedicated Camp Cache slows spoilage. Player inventory keeps the normal spoilage rate; other containers remain untouched.
 
 ## 1.2.1 — Water quality and field purification
 

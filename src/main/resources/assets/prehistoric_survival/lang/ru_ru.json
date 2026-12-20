@@ -11,5 +11,7 @@
   "item.prehistoric_survival.hunt_trophy": "Охотничий трофей",
   "block.prehistoric_survival.hunting_snare": "Примитивная ловушка",
   "key.prehistoric_survival.open_journal": "Открыть полевой журнал",
-  "key.categories.prehistoric_survival": "Prehistoric Survival"
+  "key.categories.prehistoric_survival": "Prehistoric Survival",
+  "block.prehistoric_survival.camp_cache": "Походный тайник",
+  "container.prehistoric_survival.camp_cache": "Походный тайник"
 }

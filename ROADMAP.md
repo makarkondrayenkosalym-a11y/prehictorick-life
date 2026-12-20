@@ -72,13 +72,15 @@ The long-term progression is intentionally slow: early players should study smal
 - Crouch + right-click a lit campfire with a filled contaminated waterskin to boil its remaining contents.
 - Old filled waterskins without a quality tag are interpreted as clean to avoid breaking older worlds.
 
-### Next 1.2.2 — Camp food storage
+## 1.2.2 — Camp food storage (implemented in this development snapshot)
 
-- A real container-based camp cache with persistent item-age tracking.
-- Food ageing pauses only while items are inside that cache; ordinary chests and player inventory keep their current rules.
-- Add a camp utility / preservation loop without forcing chunk loads or scanning arbitrary world inventories.
+- Added a craftable Camp Cache block with a persistent 27-slot inventory and a standard chest-style menu.
+- Perishable raw meat, fish and cooked meat age at 25% of the normal rate while stored in the dedicated cache.
+- Per-stack ageing timestamps follow food between player inventory and cache storage; offline elapsed time is applied when a cache chunk is loaded again.
+- The system only ticks its own loaded block entities. Ordinary chests / barrels are unchanged and no chunks are force-loaded.
 
-## 1.3.x — Family herds, migration and dynamic world
+
+## Next 1.3.x — Family herds, migration and dynamic world
 
 - Grazing, watering, age-aware family groups and parent defence.
 - Saved seasonal clock and biome-specific migrations.

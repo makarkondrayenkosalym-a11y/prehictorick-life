@@ -11,5 +11,7 @@
   "item.prehistoric_survival.hunt_trophy": "Hunting Trophy",
   "block.prehistoric_survival.hunting_snare": "Primitive Snare",
   "key.prehistoric_survival.open_journal": "Open Field Journal",
-  "key.categories.prehistoric_survival": "Prehistoric Survival"
+  "key.categories.prehistoric_survival": "Prehistoric Survival",
+  "block.prehistoric_survival.camp_cache": "Camp Cache",
+  "container.prehistoric_survival.camp_cache": "Camp Cache"
 }
