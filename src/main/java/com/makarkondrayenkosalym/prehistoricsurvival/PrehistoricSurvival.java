@@ -35,6 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -901,7 +902,9 @@ public final class PrehistoricSurvival {
                         continue;
                     }
                 } else if (state.isAir()
-                        || (state.canBeReplaced() && !state.is(BlockTags.TALL_FLOWERS))
+                        || (state.canBeReplaced()
+                        && !state.is(BlockTags.TALL_FLOWERS)
+                        && !(state.getBlock() instanceof DoublePlantBlock))
                         || state.is(BlockTags.SAPLINGS)
                         || state.is(BlockTags.SMALL_FLOWERS)
                         || state.getBlock() instanceof CropBlock) {
