@@ -135,3 +135,73 @@ The long-term progression is intentionally slow: early players should study smal
 - Gradual return of ground cover after fire and drought without forcing chunks or replacing modded vegetation.
 - Herds should prefer recovered forage patches and avoid recently scorched ground when a healthy local route is available.
 - Add optional visual assets only after the mechanics prove useful; no model or texture is required for 1.5.0.
+
+
+## 1.6.0 — Dinosaur population and missing assets (implementation)
+
+- [x] Raise species spawn weights and pack sizes across multiple Overworld biome families.
+- [x] Add a natural-spawn compatibility bridge for selected Prehistoric Fauna land dinosaurs on safe exposed stone / gravel / mud surfaces used by Tectonic-style terrain.
+- [x] Expand supported herd and predator species in ecology behaviour lists.
+- [x] Prevent stale predator-territory warnings when the recorded mob is no longer loaded and alive nearby.
+- [x] Reduce Prehistoric Fauna portal chamber and time-temple placement frequency in new chunks using structure-set overrides.
+- [x] Port Arena-derived club, machete and hunting spear models / textures; add recipes and tuned item stats.
+- [x] Add missing 16×16 icons for Smoked Meat, Bandage, Splint and Waterskin.
+- [x] Add subtle red damage vignette.
+- [ ] Verify actual species density, model display, portal structure priority and multiplayer performance in a new world with the complete modpack.
+
+## Next 10 version milestones
+
+The sequence below is a staged plan, not a promise that every feature is already implemented. Each stage stays compatible with Minecraft 1.20.1 / Forge 47.2.0 unless the project explicitly starts a future port.
+
+### 1.7.0 — Population director and spawn diagnostics
+- Add configurable density profiles (Balanced / Abundant / Very Abundant) without force-spawning mobs.
+- Add a debug report for loaded nearby dinosaur counts, mob-cap pressure and active biome modifiers.
+- Tune modern wildlife reductions so bison remain visible and polar bears are not removed.
+
+### 1.8.0 — Predator ecology
+- Improve pack coordination, ambush spacing, prey selection and retreat after failed hunts.
+- Keep apex predators rare and make tracks / sounds communicate risk before contact.
+- Add per-species encounter tuning without replacing native attack AI unnecessarily.
+
+### 1.9.0 — Herd life
+- Improve herd cohesion, juvenile protection, grazing / drinking site selection and migration route persistence.
+- Add group-size-aware alert calls and more natural spread / regroup behaviour.
+- Avoid fake juvenile entities where the source mod does not implement AgeableMob.
+
+### 1.10.0 — Habitat and Tectonic integration
+- Improve biome-family classification for Terralith, Tectonic, Swampier Swamps and selected modded ecosystems.
+- Add local habitat suitability scoring and report unknown biome IDs for later tuning.
+- Keep every search bounded to loaded chunks.
+
+### 1.11.0 — Hunting equipment
+- Expand field weapons, spear variants, bait, snares and careful carcass processing.
+- Add weapon-specific harvesting bonuses and balanced durability.
+- New 2D assets: only item textures for genuinely new tools that do not reuse existing Arena assets.
+
+### 1.12.0 — Research and fossils
+- Add more field journal research tasks, fossil / track discoveries, specimen records and camp display rewards.
+- Make research progression explain why the player can safely approach or hunt each species.
+- Add a compact museum / expedition board presentation.
+
+### 1.13.0 — Aquatic and shoreline ecosystems
+- Improve crocodilian, fish and shoreline predator habitats across rivers, lakes, swamps and coastlines.
+- Add safe-bank interactions and species-specific aquatic population controls.
+- No new aquatic model until a supported third-party entity is missing a required visual.
+
+### 1.14.0 — World events
+- Expand the drought / wildfire / flood event family with recovery, forage shifts and wildlife displacement.
+- Keep events rare, saved and bounded; no uncontrolled terrain destruction or chunk forcing.
+- Add clear warning stages and co-op notifications.
+
+### 1.15.0 — Expeditions and camps
+- Improve co-op expedition objectives, campsite quality-of-life, storage and field preparation.
+- Add a light expedition progression loop rather than a large unrelated technology tree.
+- Candidate assets: small camp props / icons only after the mechanics are stable.
+
+### 2.0.0 — Ecosystem release
+- Consolidate spawn profiles, species behaviour, research, hunting and world events into a coherent difficulty curve.
+- Add an in-game compatibility / diagnostics page and complete dedicated-server testing.
+- Freeze feature scope, fix edge cases and publish a documented modpack compatibility profile.
+
+### Asset work from the user
+No extra model is required for 1.6.0: the three Arena-derived weapons and the four missing item icons are included. For later versions, I will request a specific PNG / model only when a planned feature needs a new visual, with exact filename, resolution and reference. Do not make generic placeholder textures in advance.

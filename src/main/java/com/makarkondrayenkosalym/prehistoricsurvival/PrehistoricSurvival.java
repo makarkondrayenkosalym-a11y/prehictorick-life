@@ -162,6 +162,7 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.IntValue WILDFIRE_BLOCKS_PER_STEP;
     private static final ForgeConfigSpec.IntValue WILDFIRE_RECOVERY_DAYS;
     private static final ForgeConfigSpec.IntValue WILDFIRE_HERD_FLEE_RADIUS;
+    private static final ForgeConfigSpec.BooleanValue DINOSAUR_SPAWN_COMPATIBILITY_ENABLED;
     private static final ForgeConfigSpec.DoubleValue THIRST_DRAIN_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue TEMPERATURE_CHANGE_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue FOOD_SPOILAGE_MULTIPLIER;
@@ -195,6 +196,12 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
     public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare",
             () -> new BlockItem(HUNTING_SNARE_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CLUB = ITEMS.register("club",
+            () -> new SwordItem(Tiers.WOOD, 3, -2.45F, new Item.Properties().durability(300)));
+    public static final RegistryObject<Item> MACHETE = ITEMS.register("machete",
+            () -> new SwordItem(Tiers.STONE, 3, -1.90F, new Item.Properties().durability(500)));
+    public static final RegistryObject<Item> FIELD_SPEAR = ITEMS.register("field_spear",
+            () -> new SwordItem(Tiers.IRON, 3, -3.10F, new Item.Properties().durability(650)));
 
     static {
         CONFIG_BUILDER.push("wetlands");
@@ -362,6 +369,11 @@ public final class PrehistoricSurvival {
         WILDFIRE_RECOVERY_DAYS = CONFIG_BUILDER.defineInRange("wildfireSoilRecoveryDays", 3, 1, 10);
         WILDFIRE_HERD_FLEE_RADIUS = CONFIG_BUILDER.defineInRange("wildfireHerdFleeRadius", 40, 12, 96);
         CONFIG_BUILDER.pop();
+
+        CONFIG_BUILDER.push("dinosaur_spawns");
+        DINOSAUR_SPAWN_COMPATIBILITY_ENABLED = CONFIG_BUILDER.comment("Allow selected Prehistoric Fauna land dinosaurs to use safe natural stone / gravel surfaces in the Overworld. This relaxes only the mod's restrictive soil check; light, collision, liquid and natural-spawn checks remain.")
+                .define("dinosaurSpawnCompatibilityEnabled", true);
+        CONFIG_BUILDER.pop();
         CONFIG = CONFIG_BUILDER.build();
     }
 
@@ -411,6 +423,7 @@ public final class PrehistoricSurvival {
     public static int getWildfireBlocksPerStep() { return WILDFIRE_BLOCKS_PER_STEP.get(); }
     public static int getWildfireRecoveryDays() { return WILDFIRE_RECOVERY_DAYS.get(); }
     public static int getWildfireHerdFleeRadius() { return WILDFIRE_HERD_FLEE_RADIUS.get(); }
+    public static boolean isDinosaurSpawnCompatibilityEnabled() { return DINOSAUR_SPAWN_COMPATIBILITY_ENABLED.get(); }
 
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -428,6 +441,9 @@ public final class PrehistoricSurvival {
             event.accept(BONE_SPEAR);
             event.accept(REINFORCED_SPEAR);
             event.accept(FIELD_KNIFE);
+            event.accept(CLUB);
+            event.accept(MACHETE);
+            event.accept(FIELD_SPEAR);
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(WATERSKIN);

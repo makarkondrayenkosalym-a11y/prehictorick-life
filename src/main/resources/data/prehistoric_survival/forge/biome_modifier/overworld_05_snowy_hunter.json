@@ -4,9 +4,15 @@
   "spawners": [
     {
       "type": "prehistoricfauna:yutyrannus",
-      "weight": 1,
+      "weight": 3,
       "minCount": 1,
-      "maxCount": 1
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:thescelosaurus",
+      "weight": 2,
+      "minCount": 2,
+      "maxCount": 3
     }
   ]
 }

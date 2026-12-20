@@ -4,33 +4,81 @@
   "spawners": [
     {
       "type": "prehistoricfauna:edmontosaurus",
-      "weight": 16,
+      "weight": 24,
       "minCount": 4,
       "maxCount": 8
     },
     {
       "type": "prehistoricfauna:triceratops",
-      "weight": 7,
+      "weight": 12,
       "minCount": 2,
       "maxCount": 4
     },
     {
-      "type": "prehistoricfauna:ankylosaurus",
-      "weight": 4,
-      "minCount": 1,
-      "maxCount": 3
-    },
-    {
       "type": "prehistoricfauna:camptosaurus",
-      "weight": 10,
+      "weight": 16,
       "minCount": 3,
       "maxCount": 6
     },
     {
       "type": "prehistoricfauna:dryosaurus",
-      "weight": 5,
+      "weight": 10,
+      "minCount": 3,
+      "maxCount": 5
+    },
+    {
+      "type": "prehistoricfauna:ankylosaurus",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "prehistoricfauna:stegosaurus",
+      "weight": 8,
       "minCount": 2,
       "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:ornithomimus",
+      "weight": 9,
+      "minCount": 2,
+      "maxCount": 5
+    },
+    {
+      "type": "prehistoricfauna:anzu",
+      "weight": 5,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "prehistoricfauna:pachycephalosaurus",
+      "weight": 7,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:dakotaraptor",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:allosaurus",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:brachiosaurus",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "prehistoricfauna:tyrannosaurus",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
     }
   ]
 }

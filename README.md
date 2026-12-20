@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.4.0  
+**Development snapshot:** 1.6.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
@@ -146,3 +146,21 @@ See [ROADMAP.md](ROADMAP.md) for the next stages.
 - Selected herd species move away from an active fire. Recently scorched ground temporarily reduces forage quality, then recovers.
 - Settings are grouped under `climate_ecology` in the common config.
 - Turning off the mob-griefing gamerule prevents ignition / plant removal. Live in-game pacing and modded-biome coverage still require testing.
+
+
+## 1.6.0 — Dinosaur population, terrain compatibility and field weapons
+
+- Raised prehistoric creature spawn weights and pack sizes across forests, jungles, plains, deserts, savannas, swamps, rivers, badlands and taiga. Apex predators remain rare.
+- Added a guarded compatibility bridge for selected Prehistoric Fauna land dinosaurs. On natural Overworld spawns only, it allows safe exposed stone / gravel / mud surfaces when Prehistoric Fauna's default soil check rejects them. Light, fluids, collision, vanilla spawn caps and natural biome spawn tables still apply.
+- Added many additional herbivore and small-predator IDs to herd / predator ecology routines so more of the configured species use grazing, cohesion, alarm and tracking logic where supported.
+- Fixed misleading stale territory alerts: the warning now requires the actual living predator entity to be loaded nearby.
+- Reduced Prehistoric Fauna portal_chamber and time_temple structure-set frequency for newly generated chunks by overriding their spacing / separation values. Already generated terrain is unchanged.
+- Added Arena-derived club, machete and hunting spear models / textures, with new crafting recipes and conservative Prehistoric Survival stats.
+- Added missing item models and 16×16 pixel textures for Smoked Meat, Bandage, Splint and Leather Waterskin.
+- Added a brief red edge vignette when the player takes damage.
+
+**Spawn compatibility boundary:** the bridge only relaxes Prehistoric Fauna's ground-material predicate for its explicit supported land-dinosaur ID list. It does not force-spawn entities, bypass natural mob caps, ignore biome spawn entries or load chunks. Actual density still depends on the loaded modpack, biome modifiers and in-game natural spawn cycles.
+
+**Portal boundary:** structure-set overrides affect only newly generated chunks, and another higher-priority datapack can supersede them. Existing worlds do not have their old structures removed.
+
+**Arena boundary:** the port uses the original Arena item geometry and textures. Weapon stats and crafting are adapted to Prehistoric Survival; Arena-specific combat abilities are not copied as a dependency.

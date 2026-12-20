@@ -4,9 +4,33 @@
   "spawners": [
     {
       "type": "prehistoricfauna:yutyrannus",
-      "weight": 1,
+      "weight": 2,
       "minCount": 1,
-      "maxCount": 1
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:ankylosaurus",
+      "weight": 4,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "prehistoricfauna:thescelosaurus",
+      "weight": 7,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:pachycephalosaurus",
+      "weight": 4,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "prehistoricfauna:dakotaraptor",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 2
     }
   ]
 }

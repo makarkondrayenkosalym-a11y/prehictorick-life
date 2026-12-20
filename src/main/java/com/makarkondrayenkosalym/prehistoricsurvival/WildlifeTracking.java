@@ -81,7 +81,10 @@ public final class WildlifeTracking {
             "prehistoricfauna:saurosuchus",
             "prehistoricfauna:poposaurus",
             "prehistoricfauna:dakotaraptor",
-            "prehistoricfauna:velociraptor"
+            "prehistoricfauna:velociraptor",
+            "prehistoricfauna:byronosaurus",
+            "prehistoricfauna:dilong",
+            "prehistoricfauna:halszkaraptor"
     );
     private static final Set<String> COORDINATED_PACK_SPECIES = Set.of(
             "prehistoricfauna:dakotaraptor",
@@ -103,7 +106,9 @@ public final class WildlifeTracking {
             "prehistoricfauna:hesperornithoides",
             "prehistoricfauna:tanycolagreus",
             "prehistoricfauna:macelognathus",
-            "prehistoricfauna:dilophosaurus"
+            "prehistoricfauna:dilophosaurus",
+            "prehistoricfauna:byronosaurus",
+            "prehistoricfauna:dilong"
     );
     private static final Set<String> AQUATIC_SPECIES = Set.of(
             "prehistoricfauna:brachychampsa",
@@ -276,12 +281,23 @@ public final class WildlifeTracking {
             return;
         }
 
+        // Saved territory records can outlive an unloaded / despawned mob.
+        // Never tell the player a predator is guarding the area unless its owner
+        // is actually loaded, alive and within the territory's immediate vicinity.
+        if (!(level.getEntity(current.ownerId) instanceof Mob owner)
+                || !owner.isAlive() || owner.level() != level
+                || owner.distanceToSqr(player) > (current.radius + 12.0D) * (current.radius + 12.0D)) {
+            player.getPersistentData().remove(CURRENT_TERRITORY);
+            return;
+        }
+
         String currentId = current.ownerId.toString();
         if (currentId.equals(previousId)) return;
 
         player.getPersistentData().putString(CURRENT_TERRITORY, currentId);
         player.sendSystemMessage(Component.literal(
-                "В этой местности кто-то охраняет свою территорию. Прислушивайтесь к звукам и следите за следами."));
+                "Поблизости держится " + speciesName(registryId(owner))
+                        + ". Следите за звуками, следами и направлением ветра."));
         player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.AMBIENT, 0.45F, 0.75F);
     }
 

@@ -1,3 +1,57 @@
+# Development handoff — Prehistoric Survival 1.6.0
+
+- Branch: feature/ecosystem-foundation
+- Base commit before this milestone: cfa2cdbf8c9959ac30552cb0693050607b2858cd
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.6.0 (build validation pending)
+- Main remains unchanged. PR #1 stays open / Draft and must not be merged without explicit user approval.
+
+## 1.6.0 implementation
+
+### Dinosaur population
+- Reworked ten Overworld Forge biome modifiers for Prehistoric Fauna with higher natural spawn weights and larger group sizes in forests, jungle, plains, deserts, savanna, swamp, rivers, badlands and taiga.
+- Apex tyrannosaur remains rare; ordinary herbivores and smaller / mid predators are more common.
+- Added DinosaurSpawnCompatibility, a logical-server Forge spawn-placement listener. It applies only to explicit supported Prehistoric Fauna land-dinosaur registry IDs, MobSpawnType.NATURAL and the Overworld.
+- It only relaxes the source mod's default ground predicate when that predicate fails and the candidate position is safe: loaded chunk, exposed natural solid ground, clear feet / head space, empty fluids and the source mod's original light threshold. No forced entity spawning, chunk loads or bypass of natural biome spawner / mob-cap logic.
+- Expanded selected Prehistoric Fauna species in the herd, predator and spoor lists so the new spawns can use existing behaviour where applicable.
+
+### Territory warning correction
+- Saved territory records can remain after a predator unloads or despawns. The player alert now checks that the recorded owner is a live loaded Mob nearby before displaying a territory warning.
+
+### Arena-derived weapons
+- Ported Arena model geometry and textures for bat / club, machete and spear into the Prehistoric Survival namespace.
+- Registered Wooden Club, Machete and Hunting Spear with adapted damage, attack speed and durability.
+- Added recipes and Russian / English names. These are native items; Arena is not a runtime dependency. Arena-specific bleed / reach abilities are not included in this stage.
+
+### Missing item visuals
+- Added item models and PNG textures for Smoked Meat, Bandage, Splint and Waterskin.
+- The model files use generated-item presentation for inventory icons. Weapon models use the ported Arena geometry.
+
+### Damage response
+- Added a subtle red edge vignette while the vanilla player hurt-time animation is active. It is client-side and uses GUI fills rather than a new texture.
+
+### Portal structures
+- Added data overrides for Prehistoric Fauna portal_chamber and time_temple structure sets, increasing spacing and separation to 180 / 120 from their upstream defaults. This only influences new chunks and may be superseded by a higher-priority datapack.
+
+## Settings / limits
+- New common config flag: dinosaurSpawnCompatibilityEnabled (true).
+- Natural spawn density remains subject to natural mob caps, biome eligibility, player distance, light, collision, mod versions and other spawn modifiers.
+- The spawn bridge is deliberately limited to a curated explicit registry-ID set. It does not create missing species or add cross-version compatibility.
+- The spawn compatibility should be tested in a newly generated world with the exact Prehistoric Fauna 2.3.3, Tectonic 3.0.6, Terralith 2.5.1 and other listed dependencies.
+- Structure overrides affect new chunks only and resource priority must be verified with the assembled modpack.
+- Visuals must be checked in-game; CI validates that files compile / package and JSON parses but cannot judge icon appearance or first-person model orientation.
+
+## Validation status
+- Source / resource commit: pending.
+- Push and PR CI: pending.
+- JAR artifact ID, size, SHA-256 and packaged class / resource verification: pending.
+- No live in-game playtest has been performed by this development process.
+
+## Next milestone
+1.7.0: population director and diagnostics: configurable density profiles, nearby loaded-creature counts, mob-cap pressure reports and modern wildlife balance. Avoid force-spawning mobs or unbounded world scans.
+
+---
+
 # Verified milestone — Prehistoric Survival 1.5.0
 
 - Branch: `feature/ecosystem-foundation`
