@@ -86,7 +86,7 @@ public final class MegafaunaTrampling {
             return !state.hasProperty(LeavesBlock.PERSISTENT)
                     || !state.getValue(LeavesBlock.PERSISTENT);
         }
-        return state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS)
+        return state.is(Blocks.GRASS) || state.is(Blocks.TALL_GRASS)
                 || state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN)
                 || state.is(Blocks.DEAD_BUSH) || state.is(Blocks.VINE);
     }
