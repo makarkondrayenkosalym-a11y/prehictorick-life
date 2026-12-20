@@ -29,7 +29,7 @@ The agreed direction is a dangerous, fairly realistic prehistoric world: all maj
 - Stronger aquatic predator detection range during floods.
 - Stronger client-only night/rain fog, without overriding water/lava/powder-snow fog.
 
-### 0.3.3 — compatibility and event hardening (next)
+### 0.3.3 — predator tracks, territories and hunting (implementation added; gameplay test still required)
 - Test two and four players in separated locations; verify zones are independent and overlapping areas merge.
 - Test restart/save while multiple zones are building, active and restoring.
 - Test block journals on fences, doors, crops, tall plants, leaves, waterlogged blocks, modded plants, farms, houses, caves and flowing water.
@@ -38,13 +38,17 @@ The agreed direction is a dangerous, fairly realistic prehistoric world: all maj
 - Profile worst-case 4-zone and 12-zone server tick cost, pathfinding and SavedData size.
 - Validate strong fog on client and ensure client-only classes never load on a dedicated server.
 - Run a fresh-world compatibility matrix for Terralith + Swampier Swamps + both creature mods.
+- Confirm Shift + right-click track inspection, particle visibility, saved-data reload and expiration after one Minecraft day.
+- Confirm territory warning only fires once per entry, is removed when its owner dies, and does not spam when territories overlap.
+- Confirm every configured predator can acquire a non-creative player and still uses its companion mod's own attack behavior.
+- Check target-goal priority and pathfinding for each species; a target selection alone does not prove that every creature has a working melee attack goal.
 
-## 0.4.x — Animal ecology and intelligence
+## 0.4.x — Deeper animal ecology and intelligence
 - Habitat registry mapping each known creature to climate/biome family, elevation, water proximity and time of day.
-- Separate sensory model: line of sight, hearing/noise investigation and a later scent/track layer.
-- Track persistence and decay, with different clues for heavy and small animals.
-- Pack coordination for selected species, not every predator.
-- Territory, nest areas and parent defense around young.
+- Separate sensory model: line of sight, hearing/noise investigation, scent and blood trails that can be followed after line of sight is lost.
+- Better physical track shapes and different persistence/clarity for heavy, small, aquatic and muddy-ground species.
+- Pack coordination for selected species, including circling/flanking and shared target memory, not every predator.
+- Dynamic territory patrols, nest areas and parent defense around young; current persistent territory circles are only a first pass.
 - Ambush behavior for large aquatic predators near banks.
 - Limited wooden barrier destruction for apex predators; stone damage is a separate balance decision.
 - Keep companion-mod attack goals wherever possible; add behavior instead of replacing existing AI.
