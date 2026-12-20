@@ -575,3 +575,24 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - ZIP integrity check passed. `META-INF/mods.toml` reports mod version `1.9.1`.
 - Checked compiled classes: PopulationDirector, DinosaurSpawnCompatibility, JournalData, WildlifeTracking, HerdEcology, FieldJournalClient and JournalNetwork study-progress packet.
 - CI compiled and uploaded the JAR. No live Minecraft runtime, dedicated-server or multiplayer playtest was performed.
+
+
+# Prehistoric Survival 1.9.2 — stability hotfix
+
+## 1.9.2 — Stability hotfix after 1.9.1 world-entry crash
+
+- Restored the 1.9.0 curated allow-list for Prehistoric Fauna spawn-placement compatibility. The bridge no longer overrides failed placement checks for every registered PF land mob.
+- Restored the 1.9.0 population director's separation between the original Prehistoric Fauna biome spawn tables and optional expansion creatures. PF creatures keep their existing natural entries and density multiplier; U.P. / ShineaL / selected Unearthed Journey additions keep the controlled habitat injection.
+- Restored the 1.9.0 predator profile, herd-danger and wildlife-tracking handlers while isolating the new dynamic threat expansion from world-entry entity hooks.
+- Kept the expanded Prehistoric Fauna bestiary, dynamic species records and three-second gaze research from 1.9.1.
+- Kept server-authoritative research progress and the fix that clears the study HUD on death / spectator mode.
+
+**Reason:** 1.9.1 crashed while entering a world in the user's test. The crash report was not attached, so the exact exception is not confirmed. These changes roll back the broadest untested spawn and entity-join hooks while retaining the journal feature.
+
+**Validation boundary:** CI build success only confirms compilation and packaging. A real world-entry test is still required before calling this hotfix confirmed.
+
+- Source code rollback commits: `704de7f`, `c7c3585`, `8691592`, `a1c8844`, `9d14a70`.
+- Restored the spawn placement, population injection, entity-join predator profile, herd predator matching and wildlife tracking behaviour from the verified 1.9.0 source baseline (`ce68ada301e94d55389f725ab52f106116855a53`).
+- Retained 1.9.1 `JournalData` with the full PF species catalogue, improved dynamic threat names, three-second study progress and study HUD reset on death/spectator.
+- CI run and artifact checksum will be appended after successful build and artifact verification.
+- The user should test world entry before continuing with additional population changes. If this version still crashes, request `crash-reports/<latest>.txt` or `logs/latest.log` from the exact failed launch.

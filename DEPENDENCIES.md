@@ -11,7 +11,7 @@ Target: **Minecraft 1.20.1 · Forge 47.2.0 · Java 17**.
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Required by Unearthed Journey |
 | [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Bison, crocodiles and a small set of modern wildlife |
 | [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel/files/7476570) | 2.6.3 · Forge 1.20.1 | Required library for Alex's Mobs |
-| Prehistoric Survival | 1.9.1 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
+| Prehistoric Survival | 1.9.2 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
 
 
 ## Optional prehistoric expansions — server and every client
@@ -24,7 +24,7 @@ These two mods are optional at the code level, but install them on both the serv
 | [Unusual Prehistory](https://www.curseforge.com/minecraft/mc-mods/unusual-prehistory) | 1.5.0.3 · Forge 1.20.1 | Additional land, flying, wetland and aquatic prehistoric species |
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Animation library required by the creature expansions |
 
-Unusual Prehistory's own built-in natural_prehistoric_mob_spawns data pack is disabled by default. Keep it disabled initially: Prehistoric Survival 1.9.1 supplies its own curated natural spawn entries for compatible U.P. creatures. Enabling both systems can add extra duplicates or species outside the addon's biome distribution.
+Unusual Prehistory's own built-in natural_prehistoric_mob_spawns data pack is disabled by default. Keep it disabled initially: Prehistoric Survival 1.9.2 retains curated natural spawn entries for compatible U.P. creatures. Enabling both systems can add extra duplicates or species outside the addon's biome distribution.
 
 ## World generation — server and every client
 

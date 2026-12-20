@@ -3,12 +3,24 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.9.1  
+**Development snapshot:** 1.9.2  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.9.2 — Stability hotfix after 1.9.1 world-entry crash
+
+- Restored the 1.9.0 curated allow-list for Prehistoric Fauna spawn-placement compatibility. The bridge no longer overrides failed placement checks for every registered PF land mob.
+- Restored the 1.9.0 population director's separation between the original Prehistoric Fauna biome spawn tables and optional expansion creatures. PF creatures keep their existing natural entries and density multiplier; U.P. / ShineaL / selected Unearthed Journey additions keep the controlled habitat injection.
+- Restored the 1.9.0 predator profile, herd-danger and wildlife-tracking handlers while isolating the new dynamic threat expansion from world-entry entity hooks.
+- Kept the expanded Prehistoric Fauna bestiary, dynamic species records and three-second gaze research from 1.9.1.
+- Kept server-authoritative research progress and the fix that clears the study HUD on death / spectator mode.
+
+**Reason:** 1.9.1 crashed while entering a world in the user's test. The crash report was not attached, so the exact exception is not confirmed. These changes roll back the broadest untested spawn and entity-join hooks while retaining the journal feature.
+
+**Validation boundary:** CI build success only confirms compilation and packaging. A real world-entry test is still required before calling this hotfix confirmed.
 
 ## 1.9.1 — Full dinosaur roster and dynamic threat pass
 

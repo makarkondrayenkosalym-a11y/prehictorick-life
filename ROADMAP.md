@@ -251,3 +251,12 @@ The addon's registry sweep operates only on live Mob-category entity types and i
 - [x] Clear active research progress when a player dies or enters spectator mode.
 - [ ] Test actual spawn frequency, all creature categories and performance in a new Terralith / Tectonic world.
 - [ ] Verify all optional expansion combinations on client and dedicated server.
+
+## 1.9.2 — Stability hotfix
+
+- [x] Restore curated natural-spawn placement allow-list for Prehistoric Fauna.
+- [x] Stop injecting every registered Prehistoric Fauna entity into all matching biome spawn attempts; retain original PF spawn tables and density tuning.
+- [x] Restore stable 1.9.0 predator entity-join, herd-danger and wildlife tracking hooks.
+- [x] Preserve full PF journal catalogue and gaze research from 1.9.1.
+- [ ] Verify actual world entry on the user's modpack and inspect crash report if still failing.
+- [ ] Reintroduce additional PF populations only through incremental, species-tested habitat rules.
