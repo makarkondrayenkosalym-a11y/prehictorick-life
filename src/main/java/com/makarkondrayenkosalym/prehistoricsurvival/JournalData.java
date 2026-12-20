@@ -147,7 +147,8 @@ public final class JournalData {
 
     @SubscribeEvent
     public static void onPlayerTick(LivingEvent.LivingTickEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0
+                || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
         CompoundTag data = data(player);
         long previous = data.getLong("SurvivalTicks");
         long next = previous + 20L;

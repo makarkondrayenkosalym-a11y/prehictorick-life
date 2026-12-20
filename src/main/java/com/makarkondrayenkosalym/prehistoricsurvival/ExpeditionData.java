@@ -103,7 +103,7 @@ public final class ExpeditionData extends SavedData {
     }
 
     public static void recordSurvival(ServerPlayer player, long ticks) {
-        if (ticks <= 0L) return;
+        if (ticks <= 0L || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
         ExpeditionData data = get(player);
         data.registerParticipant(player);
         data.playerTicks += ticks;
