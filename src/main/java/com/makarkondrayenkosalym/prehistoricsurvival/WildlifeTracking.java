@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
@@ -170,8 +171,7 @@ public final class WildlifeTracking {
             // Keep the creature mod's own attack goals. This only ensures that
             // configured predators can select a non-creative player as a target.
             mob.targetSelector.addGoal(1,
-                    new NearestAttackableTargetGoal<>(mob, Player.class, 10, true, false,
-                            entity -> entity instanceof Player target && !target.isCreative() && !target.isSpectator()));
+                    new PersistentPlayerTargetGoal(mob));
         }
 
         if (mob.level() instanceof ServerLevel level) {
@@ -362,6 +362,48 @@ public final class WildlifeTracking {
                 level.sendParticles(dust, x + forwardX, y, z + forwardZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 shown++;
             }
+        }
+    }
+
+    private static final class PersistentPlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
+        private final Mob predator;
+        private int unseenTicks;
+
+        private PersistentPlayerTargetGoal(Mob predator) {
+            super(predator, Player.class, 10, true, false,
+                    entity -> entity instanceof Player target
+                            && !target.isCreative() && !target.isSpectator());
+            this.predator = predator;
+        }
+
+        @Override
+        public boolean canUse() {
+            unseenTicks = 0;
+            return super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (!(predator.getTarget() instanceof Player target)
+                    || !target.isAlive() || target.isCreative() || target.isSpectator()
+                    || target.level() != predator.level()) return false;
+
+            if (predator.hasLineOfSight(target)) {
+                unseenTicks = 0;
+            } else {
+                unseenTicks++;
+            }
+
+            double followRange = predator.getAttributeValue(Attributes.FOLLOW_RANGE);
+            double memoryDistance = Math.max(24.0D, followRange * 1.5D);
+            return unseenTicks <= 160
+                    && predator.distanceToSqr(target) <= memoryDistance * memoryDistance;
+        }
+
+        @Override
+        public void stop() {
+            super.stop();
+            unseenTicks = 0;
         }
     }
 
