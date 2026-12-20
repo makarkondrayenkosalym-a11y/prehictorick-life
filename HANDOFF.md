@@ -427,3 +427,38 @@ Target remains Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Development remains on
 
 ### Immediate next step
 Test the JAR in the full 1.20.1 / Forge 47.2.0 modpack, run `/prehistoric diagnose` in representative biomes, compare the three density profiles and confirm Allosaurus foliage clearing does not affect decorative modded plants unexpectedly.
+
+
+
+## 1.8.0 — Journal, hunting skills, water items and river life (development snapshot)
+
+Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Continue development on `feature/ecosystem-foundation`; do not modify `main` or merge PR #1 without explicit user approval.
+
+### Changes in source
+- Journal clone handler copies the `prehistoric_survival_field_journal` compound to the replacement ServerPlayer on respawn. This covers discoveries, skill experience, completed quests, hunt counters and personal journal stats.
+- New protocol 3 discovery-toast packet. On first discovery, client receives species name / group / habitat and renders a slide-in, timed notification.
+- Bestiary pagination arrows hide outside the Bestiary tab. Skills tab now shows progress toward the next level and documents the actual effects.
+- Skill effects: Research extends automatic observation radius by 1 block per two levels (up to +8); Tracking extends footprint inspection radius (up to +3 blocks); Hunting grants +1 meat / fish per three skill levels (capped at +3); Survival reduces hydration and sprint-stamina costs by 2% per level after level 1 (capped at 18%).
+- Added `alexsmobs:caiman` and `alexsmobs:catfish` to the personal catalogue. Catfish is treated as fish for field-harvest drops; it does not receive land-animal leather / bone drops.
+- Swamp and river biome modifiers now add more Alex's Mobs Caiman and Catfish entries. This only supplements natural spawn tables; it does not force mobs or bypass natural spawn caps.
+- Water Filter, Waterskin, Bandage, Splint and Smoked Meat now explain their exact usage in tooltips. Filter durability is spent only on a contaminated refill; dirty water can also be boiled at a lit campfire.
+- Added dedicated `SmokedMeatItem` class; it preserves existing 6 nutrition / 0.65 saturation and remains excluded from the spoilage lifetime list, so it is shelf-stable. New 16×16 smoked-meat texture is an original pixel sprite.
+
+### External mod research
+- Basic Spinosaurus has a Forge 1.20.1 file named `spinoremodel.jar` (CurseForge page lists Mar 13, 2026); the author describes a rare, neutral, semi-aquatic river-spawning Spinosaurus. It requires GeckoLib. Registry ID and in-pack AI still need confirmation before adding it to our journal or hunt gates.
+- Exline's Fishing lists 1.20.1 and Forge support and adds numerous fish including river fish and Giant Catfish. Optional only.
+- Existing Alex's Mobs 1.22.9 contains Caiman and Catfish, so no additional crocodile mod is required for the first water-ecology pass.
+
+### Must verify before calling gameplay-tested
+- CI compilation and packaged JAR.
+- Die / respawn and verify all catalogue, quest, XP and skill values remain.
+- First discovery slide appears once; reconnect and multiplayer checks.
+- Track inspection range and observation range at several skill levels.
+- Hunt yield bonus and Catfish fish-only harvest.
+- Caiman and Catfish natural populations in rivers, vanilla swamps and mangrove swamps.
+- Filter offhand use, durability, boiling at a lit campfire, dirty-water effects and clean-water refill.
+- Item icons / tooltips in inventory, hotbar, JEI and creative tabs.
+- No live Minecraft gameplay test has been performed by the coding environment.
+
+### Next milestone
+1.9.0 Predator ecology: pack coordination, ambush approach, prey-size selection, broken pursuit / retreat behaviour, risk communication through sounds and fresh tracks. Preserve source-mod native attack goals unless a specific replacement is proven better.

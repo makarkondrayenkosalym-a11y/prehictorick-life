@@ -108,9 +108,22 @@ public final class WaterskinItem extends Item {
         int units = waterUnits(stack);
         tooltip.add(Component.literal("Воды: " + units + "/" + CAPACITY)
                 .withStyle(ChatFormatting.AQUA));
-        if (units > 0) {
+        tooltip.add(Component.literal("Вместимость: 3 глотка. ПКМ — выпить один глоток.")
+                .withStyle(ChatFormatting.GRAY));
+        if (units == 0) {
+            tooltip.add(Component.literal("Присядь и нажми флягой по источнику воды, чтобы наполнить.")
+                    .withStyle(ChatFormatting.AQUA));
+            tooltip.add(Component.literal("Фильтр во второй руке очистит болотную воду.")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        } else {
             tooltip.add(Component.literal(isWaterClean(stack) ? "Качество: чистая" : "Качество: загрязнённая")
                     .withStyle(isWaterClean(stack) ? ChatFormatting.GREEN : ChatFormatting.RED));
+            if (!isWaterClean(stack)) {
+                tooltip.add(Component.literal("Грязная вода слабее утоляет жажду и может вызвать недомогание.")
+                        .withStyle(ChatFormatting.RED));
+                tooltip.add(Component.literal("Прокипяти её на горящем костре или используй фильтр при наполнении.")
+                        .withStyle(ChatFormatting.GRAY));
+            }
         }
     }
 }

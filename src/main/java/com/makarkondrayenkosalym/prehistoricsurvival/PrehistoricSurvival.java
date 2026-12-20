@@ -194,9 +194,7 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
     public static final RegistryObject<Item> BANDAGE = ITEMS.register("bandage", () -> new TreatmentItem(false));
     public static final RegistryObject<Item> SPLINT = ITEMS.register("splint", () -> new TreatmentItem(true));
-    public static final RegistryObject<Item> DRIED_MEAT = ITEMS.register("dried_meat", () ->
-            new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
-                    .nutrition(6).saturationMod(0.65F).meat().build())));
+    public static final RegistryObject<Item> DRIED_MEAT = ITEMS.register("dried_meat", SmokedMeatItem::new);
     public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
             () -> new SwordItem(Tiers.IRON, 3, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
@@ -255,6 +253,7 @@ public final class PrehistoricSurvival {
         AQUATIC_IDS = CONFIG_BUILDER.defineList("aquaticPredatorEntityIds", List.of(
                 "prehistoricfauna:brachychampsa", "prehistoricfauna:calsoyasuchus",
                 "unearthed_journey:purussaurus", "unearthed_journey:alligator",
+                "alexsmobs:caiman",
                 "unearthed_journey:megalodon", "unearthed_journey:livyatan"
         ), value -> value instanceof String text && text.contains(":"));
         CONFIG_BUILDER.pop();

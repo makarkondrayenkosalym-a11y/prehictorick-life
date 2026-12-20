@@ -57,7 +57,9 @@ public final class JournalData {
             new Species("unearthed_journey:alligator", "Аллигатор", "Водный хищник", "Болота и тихие водоёмы", "Скрывается у воды и атакует внезапно.", 4),
             new Species("unearthed_journey:megalodon", "Мегалодон", "Морской хищник", "Глубокие океаны", "Морской хищник, опасен в открытой воде.", 10),
             new Species("unearthed_journey:livyatan", "Ливьятан", "Морской хищник", "Открытые океаны", "Крупный морской хищник.", 9),
-            new Species("alexsmobs:bison", "Бизон", "Крупное современное травоядное", "Луга, равнины и снежные равнины", "Крупное животное. Может атаковать, если подойти слишком близко.", 2)
+            new Species("alexsmobs:bison", "Бизон", "Крупное современное травоядное", "Луга, равнины и снежные равнины", "Крупное животное. Может атаковать, если подойти слишком близко.", 2),
+            new Species("alexsmobs:caiman", "Кайман", "Болотный хищник", "Мангровые болота, тёплые реки и мелководье", "Небольшой бронированный крокодил. Не путай спокойствие с безопасностью.", 3),
+            new Species("alexsmobs:catfish", "Сом", "Водная рыба", "Реки, болота и мангровые заросли", "Донная рыба. В болотах встречаются особенно крупные особи.", 1)
     );
 
     private JournalData() {
@@ -80,6 +82,15 @@ public final class JournalData {
             persistent.put(ROOT, new CompoundTag());
         }
         return persistent.getCompound(ROOT);
+    }
+
+    /** Skill levels are server-authoritative and persist with the journal NBT. */
+    public static int skillLevel(ServerPlayer player, String skillKey) {
+        return 1 + Math.max(0, data(player).getInt(skillKey)) / 100;
+    }
+
+    public static int skillProgress(ServerPlayer player, String skillKey) {
+        return Math.floorMod(Math.max(0, data(player).getInt(skillKey)), 100);
     }
 
     private static boolean contains(ListTag list, String value) {
@@ -122,16 +133,17 @@ public final class JournalData {
     private static void discover(ServerPlayer player, String id) {
         Species species = species(id);
         if (species == null) return;
-        ExpeditionData.recordDiscovery(player, id);
         CompoundTag data = data(player);
         ListTag discovered = data.getList("Discovered", Tag.TAG_STRING);
         if (contains(discovered, id)) return;
 
+        ExpeditionData.recordDiscovery(player, id);
         discovered.add(StringTag.valueOf(id));
         data.put("Discovered", discovered);
         data.putInt("Discoveries", data.getInt("Discoveries") + 1);
         addExperience(data, 20, 30, "ResearchExperience");
         player.sendSystemMessage(Component.literal("Новая запись в полевом журнале: " + species.name()));
+        JournalNetwork.sendDiscoveryToast(player, species.name(), species.group(), species.habitat());
         updateQuests(player, data);
     }
 
@@ -163,6 +175,16 @@ public final class JournalData {
         ExpeditionData.recordSurvival(player, 20L);
     }
 
+    private static int observationRange(ServerPlayer player) {
+        return 22 + Math.min(8, Math.max(0, (skillLevel(player, "ResearchExperience") - 1) / 2));
+    }
+
+    private static double observationRange(ServerLevel level, Mob mob) {
+        // The entity's bounding box only provides the broad-phase search; each
+        // player is checked against their own research skill in the predicate.
+        return 30.0D;
+    }
+
     @SubscribeEvent
     public static void onObserveCreature(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()
@@ -173,9 +195,9 @@ public final class JournalData {
         if (id == null || species(id.toString()) == null) return;
 
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class,
-                mob.getBoundingBox().inflate(22.0D),
+                mob.getBoundingBox().inflate(observationRange(level, mob)),
                 candidate -> candidate.isAlive() && candidate.hasLineOfSight(mob)
-                        && candidate.distanceToSqr(mob) <= 22.0D * 22.0D)) {
+                        && candidate.distanceToSqr(mob) <= observationRange(candidate) * observationRange(candidate))) {
             discover(player, id.toString());
         }
     }
@@ -183,7 +205,8 @@ public final class JournalData {
     @SubscribeEvent
     public static void onCreatureKilled(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()) return;
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
+        ServerPlayer player = HuntingProgression.responsiblePlayer(event.getSource());
+        if (player == null) return;
 
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         Species species = id == null ? null : species(id.toString());
@@ -198,6 +221,16 @@ public final class JournalData {
         addExperience(data, reward, 20 + species.threat() * 4, "HuntingExperience");
         updateQuests(player, data);
         ExpeditionData.recordHunt(player);
+    }
+
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        if (!(event.getOriginal() instanceof ServerPlayer original)
+                || !(event.getEntity() instanceof ServerPlayer replacement)) return;
+        CompoundTag oldData = original.getPersistentData();
+        if (oldData.contains(ROOT, Tag.TAG_COMPOUND)) {
+            replacement.getPersistentData().put(ROOT, oldData.getCompound(ROOT).copy());
+        }
     }
 
     @SubscribeEvent
@@ -235,6 +268,10 @@ public final class JournalData {
                 1 + data.getInt("TrackingExperience") / 100,
                 1 + data.getInt("HuntingExperience") / 100,
                 1 + data.getInt("SurvivalExperience") / 100,
+                Math.floorMod(Math.max(0, data.getInt("ResearchExperience")), 100),
+                Math.floorMod(Math.max(0, data.getInt("TrackingExperience")), 100),
+                Math.floorMod(Math.max(0, data.getInt("HuntingExperience")), 100),
+                Math.floorMod(Math.max(0, data.getInt("SurvivalExperience")), 100),
                 discovered,
                 completed,
                 expedition,
@@ -256,7 +293,8 @@ public final class JournalData {
     public record Snapshot(int level, int xpProgress, int totalExperience, int discoveries,
                            int totalSpecies, int hunts, int tracksInspected, long survivalTicks,
                            int researchLevel, int trackingLevel, int huntingLevel, int survivalLevel,
-                           List<String> discoveredIds, List<String> completedQuests,
+                           int researchXpProgress, int trackingXpProgress, int huntingXpProgress,
+                           int survivalXpProgress, List<String> discoveredIds, List<String> completedQuests,
                            ExpeditionData.Snapshot expedition, int hydration, int stamina,
                            int bodyTemperature) {
         public Snapshot {

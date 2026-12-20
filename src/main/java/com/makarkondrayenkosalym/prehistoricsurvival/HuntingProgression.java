@@ -3,6 +3,9 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +37,20 @@ public final class HuntingProgression {
     private static final String NEXT_GATE_MESSAGE = "prehistoric_survival_next_hunt_gate_message";
 
     private HuntingProgression() {}
+
+    /**
+     * Resolve the real player responsible for a hit. For indirect damage,
+     * getEntity() is normally the shooter; the direct projectile owner is a
+     * fallback for weapon mods that only populate the direct entity.
+     */
+    public static ServerPlayer responsiblePlayer(DamageSource source) {
+        if (source.getEntity() instanceof ServerPlayer player) return player;
+        Entity direct = source.getDirectEntity();
+        if (direct instanceof ServerPlayer player) return player;
+        if (direct instanceof Projectile projectile
+                && projectile.getOwner() instanceof ServerPlayer player) return player;
+        return null;
+    }
 
     public record Permit(int requiredHuntingXp, int requiredDiscoveries, int requiredTracks,
                          int requiredHunts, boolean reinforcedWeapon, String tierName) {}
@@ -117,8 +134,9 @@ public final class HuntingProgression {
     public static void onLargeAnimalHurt(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide()
                 || !(event.getEntity() instanceof Mob mob)
-                || !(event.getSource().getEntity() instanceof ServerPlayer player)
                 || !mob.isAlive()) return;
+        ServerPlayer player = responsiblePlayer(event.getSource());
+        if (player == null) return;
 
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
@@ -149,8 +167,9 @@ public final class HuntingProgression {
 
     @SubscribeEvent
     public static void onTrophyDrop(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()
-                || !(event.getSource().getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()) return;
+        ServerPlayer player = responsiblePlayer(event.getSource());
+        if (player == null) return;
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
         if (species == null) return;

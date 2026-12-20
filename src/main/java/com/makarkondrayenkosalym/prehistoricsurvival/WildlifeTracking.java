@@ -96,6 +96,7 @@ public final class WildlifeTracking {
     private static final Set<String> SHORELINE_SPECIES = Set.of(
             "unearthed_journey:purussaurus",
             "unearthed_journey:alligator",
+            "alexsmobs:caiman",
             "prehistoricfauna:brachychampsa",
             "prehistoricfauna:calsoyasuchus"
     );
@@ -115,6 +116,7 @@ public final class WildlifeTracking {
             "prehistoricfauna:calsoyasuchus",
             "unearthed_journey:purussaurus",
             "unearthed_journey:alligator",
+            "alexsmobs:caiman",
             "unearthed_journey:megalodon",
             "unearthed_journey:livyatan"
     );
@@ -135,6 +137,7 @@ public final class WildlifeTracking {
             Map.entry("dakotaraptor", "Дакотараптор"),
             Map.entry("velociraptor", "Велоцираптор"),
             Map.entry("alligator", "Аллигатор"),
+            Map.entry("caiman", "Кайман"),
             Map.entry("coelophysis", "Целофизис"),
             Map.entry("megapnosaurus", "Мегапнозавр"),
             Map.entry("kayentavenator", "Кайентавенатор"),
@@ -367,7 +370,10 @@ public final class WildlifeTracking {
                 || !(event.getEntity().level() instanceof ServerLevel level)) return;
 
         TrackingData data = data(level);
-        AnimalTrack track = data.nearestTrack(event.getPos(), level.getGameTime());
+        int trackingLevel = event.getEntity() instanceof ServerPlayer serverPlayer
+                ? JournalData.skillLevel(serverPlayer, "TrackingExperience") : 1;
+        double inspectionRadius = 2.5D + Math.min(3.0D, Math.max(0, trackingLevel - 1) * 0.25D);
+        AnimalTrack track = data.nearestTrack(event.getPos(), level.getGameTime(), inspectionRadius);
         if (track == null) return;
         if (event.getEntity() instanceof ServerPlayer journalPlayer) {
             JournalData.registerTrackInspection(journalPlayer);
@@ -672,9 +678,9 @@ public final class WildlifeTracking {
             setDirty();
         }
 
-        private AnimalTrack nearestTrack(BlockPos clicked, long now) {
+        private AnimalTrack nearestTrack(BlockPos clicked, long now, double inspectionRadius) {
             AnimalTrack best = null;
-            double bestDistance = 6.25D;
+            double bestDistance = inspectionRadius * inspectionRadius;
             for (int i = tracks.size() - 1; i >= 0; i--) {
                 AnimalTrack track = tracks.get(i);
                 if (now - track.createdAt >= TRACK_LIFETIME_TICKS

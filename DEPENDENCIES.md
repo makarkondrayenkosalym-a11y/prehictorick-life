@@ -11,7 +11,7 @@ Target: **Minecraft 1.20.1 · Forge 47.2.0 · Java 17**.
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Required by Unearthed Journey |
 | [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Bison, crocodiles and a small set of modern wildlife |
 | [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel/files/7476570) | 2.6.3 · Forge 1.20.1 | Required library for Alex's Mobs |
-| Prehistoric Survival | 1.6.0 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
+| Prehistoric Survival | 1.8.0 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
 
 ## World generation — server and every client
 
@@ -73,3 +73,16 @@ Do not add another stamina/temperature/thirst overhaul on top without checking o
 - The jar includes data overrides for Prehistoric Fauna portal_chamber and time_temple structure sets, increasing spacing / separation for newly generated chunks. Prehistoric Survival declares an optional load-order dependency after Prehistoric Fauna 2.3.3 so its same-namespace overrides are applied later when that version is installed. A higher-priority external datapack may still supersede these values. Existing chunks are unchanged.
 - Arena-derived weapon models / textures are embedded in Prehistoric Survival; the Arena mod itself is not a runtime dependency.
 - Keep the same gameplay mod versions on the server and every client. Client-only shader / lighting mods remain optional.
+
+
+
+## Optional aquatic additions to test
+
+These are not hard dependencies of Prehistoric Survival. Add them to a copy of the pack first, and install the same gameplay mod on every client and the server.
+
+| Mod | Minecraft / loader | What it adds | Notes |
+|---|---|---|---|
+| [Basic Spinosaurus](https://www.curseforge.com/minecraft/mc-mods/basic-spinosaurus) | 1.20.1 Forge file: `spinoremodel.jar` | Semi-aquatic, neutral Spinosaurus that naturally appears rarely in rivers; it can swim and has its own attacks / animations. | Requires GeckoLib, which is already present for Unearthed Journey. Test its AI and spawn behaviour before adding the entity to our hunt progression. |
+| [Exline's Fishing](https://modrinth.com/mod/exlines-fishing) | 1.20.1; Forge listed | A broad fish roster, including river fish, Arapaima, Piranha and Giant Catfish. | Client and server mod. It expands fishing / aquatic wildlife rather than adding dangerous crocodile AI. |
+
+The current dependency set already contains Alex's Mobs 1.22.9, which supplies the Caiman and Catfish. Prehistoric Survival 1.8.0 supplements their river / swamp spawn weights. Exact natural-spawn availability still depends on the source mod's spawn predicates, biome tags and the natural mob cap.

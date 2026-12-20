@@ -27,11 +27,11 @@ public final class FieldHarvesting {
     @SubscribeEvent
     public static void onAnimalDrops(LivingDropsEvent event) {
         if (event.getEntity().level().isClientSide()
-                || !(event.getEntity() instanceof Mob mob)
-                || !(event.getSource().getEntity() instanceof ServerPlayer hunter)
-                || hunter.isCreative() || hunter.isSpectator()) {
+                || !(event.getEntity() instanceof Mob mob)) {
             return;
         }
+        ServerPlayer hunter = HuntingProgression.responsiblePlayer(event.getSource());
+        if (hunter == null || hunter.isCreative() || hunter.isSpectator()) return;
 
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
@@ -53,8 +53,22 @@ public final class FieldHarvesting {
             bodyTier = Math.min(5, bodyTier + 1);
         }
 
+        int huntingLevel = JournalData.skillLevel(hunter, "HuntingExperience");
+        int skillYieldBonus = Math.min(3, Math.max(0, (huntingLevel - 1) / 3));
         boolean cleanHarvest = hunter.getMainHandItem().is(PrehistoricSurvival.FIELD_KNIFE.get());
-        int meatCount = bodyTier + random.nextInt(2);
+        if (group.contains("рыба")) {
+            int fishCount = 1 + random.nextInt(2) + skillYieldBonus + (cleanHarvest ? 1 : 0);
+            addDrop(event, mob, new ItemStack(Items.COD, fishCount));
+            if (cleanHarvest) {
+                hunter.getMainHandItem().hurtAndBreak(1, hunter,
+                        player -> player.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            }
+            hunter.displayClientMessage(Component.literal(
+                    "Улов: " + fishCount + " рыбы. Навык охотника " + huntingLevel + ".")
+                    .withStyle(ChatFormatting.AQUA), true);
+            return;
+        }
+        int meatCount = bodyTier + random.nextInt(2) + skillYieldBonus;
         int hideCount = bodyTier >= 3
                 ? 1 + (bodyTier - 2) / 2 + random.nextInt(2)
                 : random.nextInt(100) < 40 ? 1 : 0;

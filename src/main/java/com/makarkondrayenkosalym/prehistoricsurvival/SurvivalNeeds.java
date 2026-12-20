@@ -104,6 +104,9 @@ public final class SurvivalNeeds {
         if (player.isOnFire()) loss += 0.05D;
         loss *= PrehistoricSurvival.getThirstDrainMultiplier();
         loss *= ClimateEcology.thirstMultiplier(player);
+        double survivalEfficiency = Math.min(0.18D,
+                Math.max(0, JournalData.skillLevel(player, "SurvivalExperience") - 1) * 0.02D);
+        loss *= 1.0D - survivalEfficiency;
         double next = clamp(values.getDouble(HYDRATION) - loss, 0.0D, 100.0D);
         values.putDouble(HYDRATION, next);
         values.putLong(DEHYDRATION_TICKS, next <= 0.0D
@@ -116,9 +119,11 @@ public final class SurvivalNeeds {
             return;
         }
         double stamina = values.getDouble(STAMINA);
+        double survivalEfficiency = Math.min(0.18D,
+                Math.max(0, JournalData.skillLevel(player, "SurvivalExperience") - 1) * 0.02D);
         if (player.isSprinting()) {
-            stamina -= 1.0D;
-            if (player.isInWater()) stamina -= 0.35D;
+            stamina -= 1.0D - survivalEfficiency;
+            if (player.isInWater()) stamina -= 0.35D * (1.0D - survivalEfficiency);
         } else if (player.isSleeping()) {
             stamina += 1.25D;
         } else if (player.onGround()) {

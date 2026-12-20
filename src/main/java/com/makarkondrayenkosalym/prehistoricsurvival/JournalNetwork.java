@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative sync for the field journal and survival HUD. */
 public final class JournalNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PrehistoricSurvival.MOD_ID, "journal"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -33,6 +33,8 @@ public final class JournalNetwork {
                 JournalSync::encode, JournalSync::decode, JournalSync::handle);
         CHANNEL.registerMessage(2, NeedsSync.class,
                 NeedsSync::encode, NeedsSync::decode, NeedsSync::handle);
+        CHANNEL.registerMessage(3, DiscoveryToast.class,
+                DiscoveryToast::encode, DiscoveryToast::decode, DiscoveryToast::handle);
     }
 
     public static void requestJournal() {
@@ -42,6 +44,30 @@ public final class JournalNetwork {
     public static void sendNeeds(ServerPlayer player, int hydration, int stamina, int temperature) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new NeedsSync(hydration, stamina, temperature));
+    }
+
+    public static void sendDiscoveryToast(ServerPlayer player, String name, String group, String habitat) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new DiscoveryToast(name, group, habitat));
+    }
+
+    private record DiscoveryToast(String name, String group, String habitat) {
+        private static void encode(DiscoveryToast message, FriendlyByteBuf buffer) {
+            buffer.writeUtf(message.name(), 64);
+            buffer.writeUtf(message.group(), 64);
+            buffer.writeUtf(message.habitat(), 128);
+        }
+
+        private static DiscoveryToast decode(FriendlyByteBuf buffer) {
+            return new DiscoveryToast(buffer.readUtf(64), buffer.readUtf(64), buffer.readUtf(128));
+        }
+
+        private static void handle(DiscoveryToast message, Supplier<NetworkEvent.Context> contextSupplier) {
+            NetworkEvent.Context context = contextSupplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> FieldJournalClient.showDiscovery(message.name(), message.group(), message.habitat())));
+            context.setPacketHandled(true);
+        }
     }
 
     private record OpenRequest() {
@@ -92,6 +118,10 @@ public final class JournalNetwork {
             buffer.writeVarInt(value.trackingLevel());
             buffer.writeVarInt(value.huntingLevel());
             buffer.writeVarInt(value.survivalLevel());
+            buffer.writeVarInt(value.researchXpProgress());
+            buffer.writeVarInt(value.trackingXpProgress());
+            buffer.writeVarInt(value.huntingXpProgress());
+            buffer.writeVarInt(value.survivalXpProgress());
             writeStrings(buffer, value.discoveredIds());
             writeStrings(buffer, value.completedQuests());
             ExpeditionData.Snapshot expedition = value.expedition();
@@ -111,7 +141,8 @@ public final class JournalNetwork {
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readLong(), buffer.readVarInt(),
-                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     readStrings(buffer), readStrings(buffer),
                     new ExpeditionData.Snapshot(
                             buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),

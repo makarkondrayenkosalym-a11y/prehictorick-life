@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.7.0  
+**Development snapshot:** 1.8.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
@@ -175,3 +175,16 @@ See [ROADMAP.md](ROADMAP.md) for the next stages.
 - Replaced the Bandage and Leather Waterskin 16×16 item icons with supplied artwork, and added a matching original Splint icon.
 
 **Validation boundary:** source and resource changes are prepared for CI compilation. Spawn pacing, Allosaurus pursuit / foliage pathing and multiplayer performance still require a real in-game test with the full modpack.
+
+## 1.8.0 — Field journal, hunting skills and wetland wildlife
+
+- Preserved the personal field-journal NBT during player death / respawn cloning. Discoveries, quest completion, hunting history and all four skill experience pools now move to the replacement player instead of being lost.
+- Added a sliding discovery card with species name, group and habitat whenever a new catalogue animal is first observed.
+- The journal now shows progress bars for all four skills and explains their gameplay perks. Page arrows are visible only in the Bestiary tab.
+- Research skill expands automatic observation range. Tracking skill expands the radius from which footprints can be inspected. Hunting skill adds a capped meat / fish-yield bonus. Survival skill reduces hydration and sprint-stamina costs (up to 18%).
+- Added Alex's Mobs Caiman and Catfish to the field catalogue. The catfish is harvested as fish instead of receiving land-animal hide / bone drops.
+- Increased Caiman / Catfish natural spawn weights in the addon's river and swamp biome modifiers; vanilla natural spawn rules and mob caps still apply.
+- Added clear tooltips for the charcoal water filter, leather waterskin, bandage, splint and smoked meat. The filter only loses durability when it purifies a contaminated refill; a lit campfire can also boil dirty water.
+- Replaced the Smoked Meat item class with a dedicated tooltip-enabled shelf-stable food item and updated its 16×16 pixel texture.
+
+**Validation boundary:** source / resource changes are prepared for CI. Player-death data transfer, GUI notification timing, natural river spawns, water cleansing, skill balance and multiplayer behaviour still require an in-game test.

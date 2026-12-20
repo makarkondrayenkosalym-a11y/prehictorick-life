@@ -161,12 +161,17 @@ The sequence below is a staged plan, not a promise that every feature is already
 - [x] Replace the Bandage and Waterskin icons with supplied art and add a matching original Splint icon.
 - [ ] Validate actual population profiles, Allosaurus pathing, item display and multiplayer performance in a fresh world.
 
-### 1.8.0 — Predator ecology
-- Improve pack coordination, ambush spacing, prey selection and retreat after failed hunts.
-- Keep apex predators rare and make tracks / sounds communicate risk before contact.
-- Add per-species encounter tuning without replacing native attack AI unnecessarily.
+### 1.8.0 — Field journal, hunting skills and river ecology
+- [x] Copy journal progress during player death / respawn cloning so discoveries, quests and skills are preserved.
+- [x] Add an animated slide-in card for new species discoveries.
+- [x] Show skill XP bars and explain real gameplay effects for Research, Tracking, Hunting and Survival.
+- [x] Expand research observation range, track inspection radius, hunting harvest yield and survival efficiency as skills level up.
+- [x] Give the Alex's Mobs Catfish fish-specific harvesting and add Caiman / Catfish to the Bestiary.
+- [x] Improve Caiman / Catfish spawn weights in swamp and river biome modifiers.
+- [x] Add practical item tooltips and improve the Smoked Meat icon / item description.
+- [ ] Validate respawn cloning, notification animation, spawn density, water quality and skill balance in a fresh multiplayer world.
 
-### 1.9.0 — Herd life
+### 1.9.0 — Predator ecology and herd life
 - Improve herd cohesion, juvenile protection, grazing / drinking site selection and migration route persistence.
 - Add group-size-aware alert calls and more natural spread / regroup behaviour.
 - Avoid fake juvenile entities where the source mod does not implement AgeableMob.
@@ -212,3 +217,7 @@ No extra model is required for 1.6.0: the three Arena-derived weapons and the fo
 
 ## 1.7.0 implementation notes
 The density profile is applied during Forge's `LevelEvent.PotentialSpawns` for the CREATURE category and adds fresh weighted entries only for Prehistoric Fauna. Apex species are excluded from the multiplier. The diagnostic command reads only already-loaded entities within 64 blocks and the current biome's natural creature table; it does not calculate the server-wide cap or force chunks to load. Allosaurus keeps its source-mod attack AI and receives only separate range / damage tuning plus no-drop foliage clearing while pursuing a player.
+
+
+## 1.8.0 implementation notes
+Basic Spinosaurus remains an optional modpack add-on rather than a hard dependency: confirm its registry ID and interaction with the complete dependency set before adding it to the native journal or hunt gates. The existing Alex's Mobs 1.22.9 already supplies Caiman and Catfish; this addon only supplements their natural-biome weights and catalogue integration.

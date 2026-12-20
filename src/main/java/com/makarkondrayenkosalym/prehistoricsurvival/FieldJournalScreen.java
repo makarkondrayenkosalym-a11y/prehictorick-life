@@ -15,6 +15,8 @@ public final class FieldJournalScreen extends Screen {
     private final JournalData.Snapshot snapshot;
     private Tab tab = Tab.BESTIARY;
     private int speciesPage;
+    private Button previousPageButton;
+    private Button nextPageButton;
 
     private enum Tab {
         BESTIARY, QUESTS, SKILLS, EXPEDITION, SURVIVAL, GUIDE
@@ -43,13 +45,14 @@ public final class FieldJournalScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Справка"), b -> selectTab(Tab.GUIDE))
                 .bounds(left + 460, tabY, 84, 20).build());
 
-        addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
+        previousPageButton = addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
             speciesPage = Math.max(0, speciesPage - 1);
         }).bounds(left + 12, top + PANEL_HEIGHT - 27, 24, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("▶"), b -> {
+        nextPageButton = addRenderableWidget(Button.builder(Component.literal("▶"), b -> {
             int pages = Math.max(1, (JournalData.species().size() + 7) / 8);
             speciesPage = Math.min(pages - 1, speciesPage + 1);
         }).bounds(left + 40, top + PANEL_HEIGHT - 27, 24, 18).build());
+        updatePageButtonVisibility();
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
                 .bounds(left + PANEL_WIDTH - 82, top + PANEL_HEIGHT - 27, 70, 18).build());
     }
@@ -57,6 +60,13 @@ public final class FieldJournalScreen extends Screen {
     private void selectTab(Tab next) {
         tab = next;
         speciesPage = 0;
+        updatePageButtonVisibility();
+    }
+
+    private void updatePageButtonVisibility() {
+        boolean visible = tab == Tab.BESTIARY;
+        if (previousPageButton != null) previousPageButton.visible = visible;
+        if (nextPageButton != null) nextPageButton.visible = visible;
     }
 
     @Override
@@ -164,30 +174,29 @@ public final class FieldJournalScreen extends Screen {
     }
 
     private void renderSkills(GuiGraphics graphics, int left, int top) {
-        graphics.drawString(font, "Опыт растёт за реальные действия, а не за простое нажатие кнопки.",
+        graphics.drawString(font, "Навыки улучшаются действиями. Уровень и опыт сохраняются за игроком.",
                 left + 14, top + 80, 0xFFCFD2C7, false);
-        drawSkill(graphics, left + 18, top + 112, "Исследование", snapshot.researchLevel(),
-                "Открытие новых видов и изучение мира");
-        drawSkill(graphics, left + 18, top + 145, "Следопыт", snapshot.trackingLevel(),
-                "Изучение следов и направлений движения");
-        drawSkill(graphics, left + 18, top + 178, "Охотник", snapshot.huntingLevel(),
-                "Охота и добыча животных");
-        drawSkill(graphics, left + 18, top + 211, "Выживание", snapshot.survivalLevel(),
-                "Время, проведённое в опасном мире");
-        graphics.drawString(font, "Опыт " + snapshot.totalExperience() + " • Охотник " + snapshot.huntingLevel()
-                        + " • Виды " + snapshot.discoveries() + " • Следы " + snapshot.tracksInspected()
-                        + " • Охоты " + snapshot.hunts(),
-                left + 18, top + 231, 0xFFB7C7B5, false);
-        graphics.drawString(font, "Угроза 5–6: ур.3, 5 видов, 3 следа, 3 охоты + костяное копьё.",
-                left + 18, top + 244, 0xFFB7C7B5, false);
-        graphics.drawString(font, "7–8: ур.6, 10/8/6; апекс 9–10: ур.11, 15/12/10 + усиленное копьё.",
-                left + 18, top + 257, 0xFFB7C7B5, false);
+        drawSkill(graphics, left + 18, top + 103, "Исследователь", snapshot.researchLevel(),
+                snapshot.researchXpProgress(), "Замечает животных дальше: +1 блок за каждые 2 уровня.");
+        drawSkill(graphics, left + 18, top + 133, "Следопыт", snapshot.trackingLevel(),
+                snapshot.trackingXpProgress(), "Может изучать следы с большего расстояния.");
+        drawSkill(graphics, left + 18, top + 163, "Охотник", snapshot.huntingLevel(),
+                snapshot.huntingXpProgress(), "Каждые 3 уровня дают +1 единицу добычи.");
+        drawSkill(graphics, left + 18, top + 193, "Выживальщик", snapshot.survivalLevel(),
+                snapshot.survivalXpProgress(), "Каждый уровень после первого снижает расход воды и сил.");
+        graphics.drawString(font, "Допуск: крупная добыча — охотник ур.3 + костяное; опасная — ур.6 + усиленное; апекс — ур.11.",
+                left + 18, top + 228, 0xFFB7C7B5, false);
     }
 
-    private void drawSkill(GuiGraphics graphics, int x, int y, String name, int level, String detail) {
-        graphics.fill(x, y - 3, x + 390, y + 27, 0x70464A43);
-        graphics.drawString(font, name + "  •  уровень " + level, x + 6, y, 0xFFE6D9B9, false);
-        graphics.drawString(font, detail, x + 6, y + 12, 0xFFBFC0B9, false);
+    private void drawSkill(GuiGraphics graphics, int x, int y, String name, int level,
+                           int xpProgress, String effect) {
+        graphics.fill(x, y - 2, x + 390, y + 29, 0x70464A43);
+        graphics.drawString(font, name + "  •  уровень " + level
+                + "  •  опыт " + xpProgress + "/100", x + 6, y, 0xFFE6D9B9, false);
+        graphics.drawString(font, effect, x + 6, y + 11, 0xFFBFC0B9, false);
+        graphics.fill(x + 6, y + 23, x + 376, y + 27, 0xFF303A34);
+        int width = 370 * Math.max(0, Math.min(100, xpProgress)) / 100;
+        if (width > 0) graphics.fill(x + 6, y + 23, x + 6 + width, y + 27, 0xFFB69A62);
     }
 
     private void renderExpedition(GuiGraphics graphics, int left, int top) {
@@ -242,7 +251,7 @@ public final class FieldJournalScreen extends Screen {
                 left + 20, top + 220, 0xFFCFD2C7, false);
         graphics.drawString(font, "Бинт останавливает кровотечение, шина лечит растяжение.",
                 left + 20, top + 234, 0xFFBFC0B9, false);
-        graphics.drawString(font, "Коптите мясо на костре или в коптильне, чтобы сохранить добычу.",
+        graphics.drawString(font, "Фильтр в левой руке очищает болотную воду при наполнении фляги.",
                 left + 20, top + 247, 0xFFBFC0B9, false);
     }
 
@@ -266,23 +275,17 @@ public final class FieldJournalScreen extends Screen {
     private void renderGuide(GuiGraphics graphics, int left, int top) {
         String[] lines = {
                 "PREHISTORIC SURVIVAL — ПАМЯТКА ЭКСПЕДИЦИИ",
-                "",
-                "J — открыть этот полевой журнал.",
-                "Подойди к животному и держи его в поле зрения: запись откроется автоматически.",
-                "Shift + ПКМ по отпечатку — определить вид, возраст и направление движения.",
-                "Задания выдаются за исследования, охоту, следы и выживание.",
-                "Опыт повышает общий уровень и четыре направления навыков.",
-                "Вода: пей из фляги. Присядь и нажми флягой по источнику воды, чтобы наполнить её.",
-                "Кожаная броня защищает от жары и холода. Укрытие помогает стабилизировать температуру.",
-                "Бинт останавливает кровотечение, шина лечит растяжение.",
-                "Сырое и приготовленное мясо портится в инвентаре. Копчёное хранится долго.",
-                "Ловушка ловит только небольших травоядных. Усиленное копьё нужно для опасной добычи.",
-                "Охота на крупных существ требует изучения видов, следов, опыта и прошлых охот.",
-                "",
-                "Сборка: Prehistoric Fauna, Unearthed Journey, Alex's Mobs,",
-                "Terralith, Tectonic, Swampier Swamps и сам Prehistoric Survival.",
-                "",
-                "В мультиплеере прогресс и открытия сохраняются отдельно у каждого игрока."
+                "J — открыть журнал. Подойди к животному и изучи его взглядом.",
+                "Открытая запись сохраняется у игрока, даже после смерти.",
+                "Shift + ПКМ по следу — вид, свежесть и направление движения.",
+                "Задания и навыки растут за исследования, охоту, следы и выживание.",
+                "Фляга: присядь и ПКМ по источнику воды, чтобы наполнить 3 порции.",
+                "Фильтр во второй руке очистит болотную воду при наполнении фляги.",
+                "Грязную воду можно также прокипятить у горящего костра.",
+                "Бинт останавливает кровотечение; шина лечит растяжение.",
+                "Сырое мясо портится. Копчёное мясо не портится в походе.",
+                "Ловушка ловит небольших травоядных; для опасной добычи нужен допуск.",
+                "Крупная охота требует открытий, изученных следов, опыта и подходящего копья."
         };
         for (int i = 0; i < lines.length; i++) {
             graphics.drawString(font, lines[i], left + 16, top + 82 + i * 13,
