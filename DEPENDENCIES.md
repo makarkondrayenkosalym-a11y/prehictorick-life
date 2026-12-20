@@ -9,10 +9,11 @@ Target: **Minecraft 1.20.1 · Forge 47.2.0 · Java 17**.
 | [Prehistoric Fauna](https://www.curseforge.com/minecraft/mc-mods/prehistoric-fauna) | 2.3.3 · Forge 1.20.1 | Main dinosaur roster and prehistoric creatures |
 | [Unearthed Journey](https://www.curseforge.com/minecraft/mc-mods/unearthed-journey) | 2.2.3 · Forge 1.20.1 | Additional prehistoric creatures and Pebas wetland biome; project is marked discontinued, so keep a backup |
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Required by Unearthed Journey |
-| [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files) | 1.22.9 · Forge 1.20.1 | Crocodiles and a small selection of modern wildlife |
+| [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Crocodiles and a small selection of modern wildlife; requires Citadel |
+| [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel/files/7476570) | 2.6.3 · Forge 1.20.1 | Required library for Alex's Mobs |
 | Prehistoric Survival | 0.5.0 development JAR from this repository | Overworld dinosaur spawns, predator behavior, atmosphere and survival systems |
 | [Terralith](https://www.curseforge.com/minecraft/mc-mods/terralith/files/5351328) | 2.5.1 · Forge 1.20.1 | Large variety of terrain, biomes and caves |
-| [Tectonic](https://modrinth.com/mod/tectonic/version/rPf6mMAn) | 3.0.6 · Forge 1.20.1 | Much larger terrain features, mountain ranges and valleys; use the mod JAR |
+| [Tectonic](https://www.curseforge.com/minecraft/mc-mods/tectonic/files/6845552) | `tectonic-3.0.6-forge-1.20.1.jar` | Much larger terrain features, mountain ranges and valleys; use the mod JAR |
 | [Swampier Swamps](https://www.curseforge.com/minecraft/mc-mods/swampier-swamps/files/4578599) | 4.0.0 · Forge 1.20.1 | More substantial swamps and wetland features |
 
 ## Recommended client-side atmosphere
@@ -22,7 +23,7 @@ Install these on every player client. They do not need to be on the dedicated se
 | Mod | Selected file / target | Purpose |
 |---|---|---|
 | [True Darkness — Forge updated fork](https://www.curseforge.com/minecraft/mc-mods/true-darkness-forge-updated-fork/files/5080314) | `darkness-forge-1.20.1-2.0.103-fork.jar` | Dark unlit nights and caves without lowering the render-distance setting |
-| [Wick](https://modrinth.com/mod/wick-lights) | Forge 1.20.1 | Handheld and dropped torches/lanterns emit dynamic light |
+| [Wick](https://www.curseforge.com/minecraft/mc-mods/wick-lights/files/10356514) | `wick-forge-1.1.2-mc1.20.1.jar` · Forge 1.20.1 | Handheld and dropped torches/lanterns emit dynamic light |
 
 When using Oculus shaders, add [True Darkness Compat](https://www.curseforge.com/minecraft/mc-mods/true-darkness-compat). Otherwise it is not needed. Test the darkness mod with your shader pack before committing to it.
 
