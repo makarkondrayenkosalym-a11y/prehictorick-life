@@ -174,15 +174,13 @@ public final class FieldJournalScreen extends Screen {
                 "Охота и добыча животных");
         drawSkill(graphics, left + 18, top + 211, "Выживание", snapshot.survivalLevel(),
                 "Время, проведённое в опасном мире");
-        graphics.drawString(font, "Опыт: " + snapshot.totalExperience()
-                        + "  •  Охотник: " + snapshot.huntingLevel()
-                        + "  •  Виды: " + snapshot.discoveries()
-                        + "  •  Следы: " + snapshot.tracksInspected()
-                        + "  •  Охоты: " + snapshot.hunts(),
+        graphics.drawString(font, "Опыт " + snapshot.totalExperience() + " • Охотник " + snapshot.huntingLevel()
+                        + " • Виды " + snapshot.discoveries() + " • Следы " + snapshot.tracksInspected()
+                        + " • Охоты " + snapshot.hunts(),
                 left + 18, top + 231, 0xFFB7C7B5, false);
-        graphics.drawString(font, "Угроза 5–6: уровень 3, 5 видов, 3 следа, 3 охоты + костяное копьё.",
+        graphics.drawString(font, "Угроза 5–6: ур.3, 5 видов, 3 следа, 3 охоты + костяное копьё.",
                 left + 18, top + 244, 0xFFB7C7B5, false);
-        graphics.drawString(font, "Угроза 7–8: уровень 6, 10 видов, 8 следов, 6 охот; апекс 9–10: уровень 11 и 15/12/10 + усиленное копьё.",
+        graphics.drawString(font, "7–8: ур.6, 10/8/6; апекс 9–10: ур.11, 15/12/10 + усиленное копьё.",
                 left + 18, top + 257, 0xFFB7C7B5, false);
     }
 
