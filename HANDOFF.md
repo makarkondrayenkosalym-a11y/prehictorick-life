@@ -1,3 +1,55 @@
+# Verified milestone — Prehistoric Survival 1.5.0
+
+- Branch: `feature/ecosystem-foundation`
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Code commit: `2e5b788982b33dcd68705f32f74aba232eafe20b`
+- PR #1: open and Draft; not merged.
+- Main branch remains unchanged at `b56849f68ea64397277554369b0250fb48dcedc0`.
+
+## 1.5.0 mechanics
+
+- Rare wildfire warnings are evaluated only for online players currently inside an active local drought and in eligible dry wooded / grassland biome families.
+- Fire ignition requires `mobGriefing=true`. No vanilla fire blocks are placed and no uncontrolled fire spread is possible.
+- The front performs a capped number of surface checks per step and removes only selected small surface plants: grass, ferns, flowers, dead bushes and vines. Logs, crops, leaves, containers and block entities are excluded.
+- Event state and progress are stored in Overworld SavedData: warning, active front, recovery, cooldown and ring cursor.
+- Selected herd species flee an active front via loaded local navigation destinations. No chunk forcing.
+- A temporary forage penalty applies in the scorched radius while the fire burns and during the configured recovery window.
+- New messages have Russian and English translations. No custom model or texture is needed; the effect uses vanilla flame and smoke particles.
+
+## 1.5.0 configuration
+
+All settings are under common config section `climate_ecology`:
+- `wildfireEventsEnabled` (true)
+- `wildfireChancePercentPerDroughtDay` (8)
+- `wildfireWarningLeadTimeTicks` (1200)
+- `wildfireCooldownDays` (18)
+- `wildfireMaximumRadiusBlocks` (18)
+- `wildfireMaximumBurnedBlocks` (110)
+- `wildfireSurfaceBlocksPerStep` (4)
+- `wildfireSoilRecoveryDays` (3)
+- `wildfireHerdFleeRadius` (40)
+
+## Verified 1.5.0 build
+
+- Push CI run: [50639986765](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50639986765) — SUCCESS.
+- Pull-request CI run: [50639992388](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50639992388) — SUCCESS.
+- Push artifact ID: `17371244527`; artifact ZIP size: 232,039 bytes; digest: `sha256:deabfd28922f487dc0eb3fc8e09508d0505e65007014a50d0da10bb27d64f781`.
+- JAR: `prehistoric_survival-1.5.0.jar`, 259,808 bytes.
+- JAR SHA-256: `aecbc3e85a94eeb04deec07633417ca3483811f392053c41d0172850ac345ea9`.
+- JAR ZIP integrity passed; `META-INF/mods.toml` reports version `1.5.0`.
+- Verified packaged classes: `WildfireEcology`, `WildfireEcology$FireData`, `HerdEcology$HerdWildfireEscapeGoal`, `ClimateEcology` and `PrehistoricSurvival`.
+- RU / EN translation JSON files parse successfully.
+
+## Honest limits and next checks
+
+- The fire is a controlled low brushfire simulation, not full tree / log combustion. It removes only the allowed small plant blocks and never damages structures or creates real flame blocks.
+- Biome eligibility uses registry-name heuristics. Modded biome paths may need tuning.
+- The forage penalty represents a local recovery window, not real ash blocks, soil chemistry or vegetation regrowth.
+- CI certifies compilation and packaging. Wildfire frequency, visible particle effect, herd navigation, long-session server performance and multiplayer behaviour still need in-game testing.
+- Next: 1.6.0 ecological regrowth, using existing vanilla vegetation first. Only request visual assets when a real item / block needs them.
+
+---
+
 # Prehistoric Survival — handoff
 
 Updated: Stage 1.4.0 — Seasonal forage and local drought.
