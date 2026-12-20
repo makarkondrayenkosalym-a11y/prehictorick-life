@@ -1,6 +1,38 @@
 # Prehistoric Survival — handoff
 
-Updated: Stage 1.2.1 — Water quality and field purification.
+Updated: Stage 1.2.2 — Camp food storage.
+
+## 1.2.2 — Camp food storage
+
+- Added a craftable Camp Cache block with a persistent 27-slot inventory and the standard three-row chest menu.
+- Recipe: a vanilla barrel, leather and string. Added RU / EN names, blockstate, barrel-textured block/item models, recipe and block loot table.
+- Perishable raw game meat, raw fish, vanilla raw meats and cooked meats age at 25% of the normal spoilage rate while inside the Camp Cache.
+- Each food stack stores its last spoilage timestamp in `PrehistoricLastSpoilageTime`. That timestamp moves with the stack, preventing the same elapsed interval from being counted once in a player inventory and again in storage.
+- For older food without a per-stack timestamp, the existing player-wide `LastSpoilageTime` is used as a fallback when carried by a player.
+- The cache advances stored food server-side while its chunk is loaded, and when opened, saved or removed. It uses Overworld game time consistently with player inventory spoilage.
+- No chunk forcing or scans of arbitrary chest / barrel inventories are used. Ordinary containers are unchanged; Smoked Meat remains non-perishable.
+
+### 1.2.2 boundaries
+
+- Only the dedicated Camp Cache slows spoilage. Existing vanilla chests and barrels do not receive this behaviour.
+- The perishable-food catalogue remains the types explicitly handled by `FoodPreservation`; arbitrary third-party food items are not automatically perishable.
+- The cache uses a vanilla chest-style menu; no custom client-only screen was added.
+- GitHub Actions verifies compilation and packaged resources. Live client/server, multiplayer, shift-click edge cases, and spoilage balance still require in-game testing.
+
+### Verified 1.2.2 build record
+
+- Source commit: `ccf54cdff1c2dc5487a7f3f3ce8171bbd2bf89ba`.
+- Push CI run: [50637122369](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50637122369) — SUCCESS; Build mod and Upload JAR succeeded.
+- Pull-request CI run: [50637125630](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50637125630) — SUCCESS; Build mod and Upload JAR succeeded.
+- Push artifact ID: `17370557645`; artifact ZIP digest: `fb4a84b2aa3340786746f539ca9a95b84efc01d4008496af56f6290417132438`.
+- JAR: `prehistoric_survival-1.2.2.jar`, 227,563 bytes.
+- JAR SHA-256: `1c3e2cd68611258c8c6ffb4e9427523e5cf694a79f21226fac783ec20b5dad28`.
+- Artifact ZIP integrity and JAR ZIP integrity passed; `META-INF/mods.toml` reports mod version `1.2.2`.
+- Verified classes: `CampCacheRegistry`, `CampCacheBlock`, `CampCacheBlockEntity`, `FoodPreservation`.
+- Verified packaged resources: Camp Cache blockstate, block/item model, recipe, loot table and RU / EN translations. Camp Cache JSON resources parsed successfully.
+- These checks certify the compiled and packaged build, not a live playtest.
+
+---
 
 ## 1.2.1 — Water quality and field purification
 
