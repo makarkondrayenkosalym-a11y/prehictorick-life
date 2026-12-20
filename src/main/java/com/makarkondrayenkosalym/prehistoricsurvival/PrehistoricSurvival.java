@@ -29,6 +29,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -304,8 +305,24 @@ public final class PrehistoricSurvival {
         public void onBucketInteraction(PlayerInteractEvent.RightClickBlock event) {
             if (!(event.getEntity().level() instanceof ServerLevel level)) return;
             if (!event.getItemStack().is(Items.BUCKET) && !event.getItemStack().is(Items.WATER_BUCKET)) return;
+            Direction face = event.getFace();
+            if (face == null) return;
             BlockPos clicked = event.getPos();
-            FloodEventManager.markPlayerBucketInteraction(level, clicked, clicked.relative(event.getFace()));
+            FloodEventManager.markPlayerBucketInteraction(level, clicked, clicked.relative(face));
+        }
+
+        @SubscribeEvent
+        public void onPlayerBreakFloodBlock(BlockEvent.BreakEvent event) {
+            if (event.getPlayer().level() instanceof ServerLevel level) {
+                FloodEventManager.markPlayerBlockChange(level, event.getPos());
+            }
+        }
+
+        @SubscribeEvent
+        public void onPlayerPlaceFloodBlock(BlockEvent.EntityPlaceEvent event) {
+            if (event.getEntity() instanceof Player player && player.level() instanceof ServerLevel level) {
+                FloodEventManager.markPlayerBlockChange(level, event.getPos());
+            }
         }
 
         @SubscribeEvent
@@ -678,8 +695,11 @@ public final class PrehistoricSurvival {
                         enqueueNeighbors(data, pos);
                         continue;
                     }
-                } else if (state.isAir() || state.canBeReplaced()
-                        || state.is(BlockTags.SAPLINGS) || state.is(BlockTags.FLOWERS)) {
+                } else if (state.isAir()
+                        || (state.canBeReplaced() && !state.is(BlockTags.TALL_FLOWERS))
+                        || state.is(BlockTags.SAPLINGS)
+                        || state.is(BlockTags.SMALL_FLOWERS)
+                        || state.getBlock() instanceof CropBlock) {
                     floodedState = Blocks.WATER.defaultBlockState();
                 }
 
@@ -859,6 +879,15 @@ public final class PrehistoricSurvival {
             BlockState original = event.getOriginalState();
             data.changedBlocks.put(pos.asLong(), new FloodBlockRecord(original, event.getNewState()));
             data.setDirty();
+        }
+
+        private static void markPlayerBlockChange(ServerLevel level, BlockPos pos) {
+            FloodData data = data(level);
+            if (data.stage != ACTIVE && data.stage != RESTORING) return;
+            long packed = pos.asLong();
+            if (data.changedBlocks.containsKey(packed) && data.playerTouched.add(packed)) {
+                data.setDirty();
+            }
         }
 
         private static void markPlayerBucketInteraction(ServerLevel level, BlockPos first, BlockPos second) {
