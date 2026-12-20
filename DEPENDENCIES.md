@@ -11,7 +11,7 @@ Target: **Minecraft 1.20.1 · Forge 47.2.0 · Java 17**.
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Required by Unearthed Journey |
 | [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Bison, crocodiles and a small set of modern wildlife |
 | [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel/files/7476570) | 2.6.3 · Forge 1.20.1 | Required library for Alex's Mobs |
-| Prehistoric Survival | 0.9.0 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
+| Prehistoric Survival | 1.0.0 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
 
 ## World generation — server and every client
 
@@ -60,4 +60,6 @@ Do not add another stamina/temperature/thirst overhaul on top without checking o
 - Alex's Mobs adds many modern creatures. Disable unwanted species in its config and keep bison, crocodiles and a small number of ambient animals.
 - Common vanilla cows, pigs, sheep, chickens, horses and donkeys are reduced by this addon.
 - Unearthed Journey is marked discontinued upstream. Keep a clean backup of the instance and world before changing its version.
+- If using this addon's native carried-food spoilage, disable the Food Spoiling mod or its overlapping meat rules; otherwise meat may be penalised twice.
+- If using this addon's native thirst and temperature systems, disable the overlapping Thirst Was Taken 2 / Cold Sweat modules as described in the common config.
 - Do not mix Forge, Fabric and NeoForge files.

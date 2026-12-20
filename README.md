@@ -3,11 +3,26 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 0.9.0  
+**Development snapshot:** 1.0.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.0.0 — Injuries, medical treatment and food preservation
+
+- Creature attacks can cause bleeding; heavy falls can cause a sprain. Both are stored in player persistent data and survive reconnects / respawn.
+- Bleeding applies weakness and small periodic damage. A crafted Bandage stops bleeding.
+- A sprain prevents sprinting and slows movement. A crafted Splint treats it.
+- Injury chances have a cooldown, so repeated hits do not stack new injuries continuously.
+- Raw meat and raw fish carried in player inventory spoil faster than cooked meat. Spoiled food becomes rotten flesh.
+- Smoked Meat is a preserved food, crafted by cooking seven kinds of raw meat or fish in a smoker or campfire.
+- Food age is stored on the individual stack. Carried food continues ageing while the player is offline, based on Overworld game time.
+- Common config toggles let server owners disable injuries or carried-food spoilage, and tune the spoilage rate.
+
+### Current food-storage boundary
+
+Only meat carried in player inventories is aged. Items inside chests / barrels are not yet tracked. Smoked Meat is exempt from spoilage; there is no dedicated storage block or water purification in this stage.
 
 ## 0.9.0 — Survival needs foundation
 

@@ -232,8 +232,10 @@ public final class FieldJournalScreen extends Screen {
 
         graphics.drawString(font, "Температура тела: " + tempState(temp),
                 left + 20, top + 220, 0xFFCFD2C7, false);
-        graphics.drawString(font, "Спринт расходует силы и ускоряет жажду. Остановка помогает восстановиться.",
-                left + 20, top + 239, 0xFFBFC0B9, false);
+        graphics.drawString(font, "Бинт останавливает кровотечение, шина лечит растяжение.",
+                left + 20, top + 234, 0xFFBFC0B9, false);
+        graphics.drawString(font, "Коптите мясо на костре или в коптильне, чтобы сохранить добычу.",
+                left + 20, top + 247, 0xFFBFC0B9, false);
     }
 
     private void drawNeedBar(GuiGraphics graphics, int x, int y, String label, int value, int color) {
@@ -264,6 +266,8 @@ public final class FieldJournalScreen extends Screen {
                 "Опыт повышает общий уровень и четыре направления навыков.",
                 "Вода: пей из фляги. Присядь и нажми флягой по источнику воды, чтобы наполнить её.",
                 "Кожаная броня защищает от жары и холода. Укрытие помогает стабилизировать температуру.",
+                "Бинт останавливает кровотечение, шина лечит растяжение.",
+                "Сырое и приготовленное мясо портится в инвентаре. Копчёное хранится долго.",
                 "",
                 "Сборка: Prehistoric Fauna, Unearthed Journey, Alex's Mobs,",
                 "Terralith, Tectonic, Swampier Swamps и сам Prehistoric Survival.",

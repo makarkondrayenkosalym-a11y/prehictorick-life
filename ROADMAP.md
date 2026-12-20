@@ -48,12 +48,16 @@ The long-term progression is intentionally slow: early players should study smal
 - Increased prehistoric spawn weights and natural group sizes across key habitat families.
 - Bison spawn supplements for plains and meadows.
 
-## 1.0.x — Injuries, food and expedition preparation
+## 1.0.0 — Injuries and food preservation (implemented)
 
-- Bleeding, sprains, limping, bandages and recovery with clear counterplay.
-- Food spoilage, drying / smoking, storage and water purification.
-- Camp structures, shelters, bedrolls, cooking and supply preparation.
-- Better field treatment and medical recipes.
+- Bleeding after some creature hits; sprains after heavy falls.
+- Bandages stop bleeding; splints treat sprains.
+- Injury effects are gradual and have a cooldown to avoid repeated stacking.
+- Raw meat / fish and cooked meat spoil at different rates while carried in a player's inventory.
+- Spoiled carried food becomes rotten flesh.
+- Smoked Meat is crafted from seven raw meat / fish types using a smoker or campfire and does not spoil.
+- Food spoilage and injuries have separate config switches.
+- Food in chests / barrels is not tracked yet; water purification and true food storage are future work.
 
 ## 1.1.x — Hunting progression and harvest
 

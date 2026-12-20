@@ -1,6 +1,9 @@
 {
   "item.prehistoric_survival.bone_spear": "Bone Spear",
   "item.prehistoric_survival.waterskin": "Leather Waterskin",
+  "item.prehistoric_survival.bandage": "Bandage",
+  "item.prehistoric_survival.splint": "Splint",
+  "item.prehistoric_survival.dried_meat": "Smoked Meat",
   "key.prehistoric_survival.open_journal": "Open Field Journal",
   "key.categories.prehistoric_survival": "Prehistoric Survival"
 }

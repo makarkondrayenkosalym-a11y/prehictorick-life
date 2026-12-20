@@ -38,7 +38,7 @@ public final class FoodPreservation {
     }
 
     private static void updateInventory(ServerPlayer player) {
-        if (!player.isAlive() || player.isCreative() || player.isSpectator()) return;
+        if (!player.isAlive()) return;
         CompoundTag persistent = player.getPersistentData();
         if (!persistent.contains(ROOT, Tag.TAG_COMPOUND)) persistent.put(ROOT, new CompoundTag());
         CompoundTag foodData = persistent.getCompound(ROOT);
@@ -46,7 +46,8 @@ public final class FoodPreservation {
         long now = player.getServer().overworld().getGameTime();
         long last = foodData.getLong(LAST_TIME);
         foodData.putLong(LAST_TIME, now);
-        if (!PrehistoricSurvival.isFoodSpoilageEnabled() || last <= 0L || now <= last) return;
+        if (player.isCreative() || player.isSpectator()
+                || !PrehistoricSurvival.isFoodSpoilageEnabled() || last <= 0L || now <= last) return;
 
         long elapsed = Math.min(now - last, 720_000L);
         long ageing = Math.max(1L,
