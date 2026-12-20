@@ -735,19 +735,15 @@ public final class HerdEcology {
             }
 
             Vec3 center = herdCenter(herd);
-            destination = chooseSeasonalWaypoint(mob, level, center, season);
-            if (destination == null) {
-                data.putLong(MIGRATION_RETRY_AT, level.getGameTime() + 1200L);
-                return false;
-            }
-            migrationPath = mob.getNavigation().createPath(destination, 0);
+            migrationPath = chooseSeasonalWaypoint(mob, level, center, season);
             if (migrationPath == null || !migrationPath.canReach()) {
                 destination = null;
                 migrationPath = null;
                 data.putLong(MIGRATION_RETRY_AT, level.getGameTime() + 1200L);
                 return false;
             }
-            return true;
+            destination = migrationPath.getTarget();
+            return destination != null;
         }
 
         @Override
@@ -820,7 +816,7 @@ public final class HerdEcology {
             return new Vec3(x / herd.size(), y / herd.size(), z / herd.size());
         }
 
-        private static BlockPos chooseSeasonalWaypoint(Mob mob, ServerLevel level,
+        private static Path chooseSeasonalWaypoint(Mob mob, ServerLevel level,
                                                         Vec3 center, int season) {
             int speciesOffset = Math.floorMod(registryId(mob).hashCode(), 4);
             double angle = (season + speciesOffset) * (Math.PI / 2.0D);
@@ -839,7 +835,7 @@ public final class HerdEcology {
                     if (candidate == null) continue;
                     if (++checkedPaths > 5) return null;
                     Path path = mob.getNavigation().createPath(candidate, 0);
-                    if (path != null && path.canReach()) return candidate;
+                    if (path != null && path.canReach()) return path;
                 }
             }
             return null;
