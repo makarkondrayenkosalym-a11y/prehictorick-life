@@ -64,6 +64,8 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.DoubleValue PACK_NIGHT;
     private static final ForgeConfigSpec.DoubleValue APEX_NIGHT;
     private static final ForgeConfigSpec.DoubleValue AQUATIC_NIGHT;
+    private static final ForgeConfigSpec.IntValue THREAT_RAMP_DAYS;
+    private static final ForgeConfigSpec.DoubleValue THREAT_RAMP_MAX_BONUS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> SMALL_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> PACK_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> APEX_IDS;
@@ -98,6 +100,8 @@ public final class PrehistoricSurvival {
         PACK_NIGHT = CONFIG_BUILDER.defineInRange("packPredatorNightMultiplier", 1.18D, 1.0D, 2.0D);
         APEX_NIGHT = CONFIG_BUILDER.defineInRange("apexPredatorNightMultiplier", 1.28D, 1.0D, 2.0D);
         AQUATIC_NIGHT = CONFIG_BUILDER.defineInRange("aquaticPredatorNightMultiplier", 1.16D, 1.0D, 2.0D);
+        THREAT_RAMP_DAYS = CONFIG_BUILDER.defineInRange("daysUntilMaximumPredatorPressure", 40, 5, 200);
+        THREAT_RAMP_MAX_BONUS = CONFIG_BUILDER.defineInRange("maximumProgressionFollowRangeBonus", 0.35D, 0.0D, 1.0D);
 
         SMALL_IDS = CONFIG_BUILDER.defineList("smallPredatorEntityIds", List.of(
                 "prehistoricfauna:coelophysis", "prehistoricfauna:megapnosaurus",
@@ -150,8 +154,12 @@ public final class PrehistoricSurvival {
     }
 
     private static double nightMultiplier(Mob mob, PredatorProfile profile) {
+        long worldDay = Math.max(0L, mob.level().getDayTime() / 24000L);
+        double progression = Math.min(1.0D, (double) worldDay / THREAT_RAMP_DAYS.get());
+        double dayRamp = 1.0D + THREAT_RAMP_MAX_BONUS.get() * progression;
         long time = Math.floorMod(mob.level().getDayTime(), 24000L);
-        return time >= 13000L && time < 23000L ? profile.nightMultiplier : 1.0D;
+        double nightRamp = time >= 13000L && time < 23000L ? profile.nightMultiplier : 1.0D;
+        return dayRamp * nightRamp;
     }
 
     private record PredatorProfile(double followRange, double nightMultiplier) {
