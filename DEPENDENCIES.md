@@ -6,12 +6,12 @@ Install gameplay mods on **both client and server**. World-generation mods must 
 
 | Mod | Selected version / file | Role | Notes |
 |---|---|---|---|
-| [Prehistoric Fauna](https://www.curseforge.com/minecraft/mc-mods/prehistoric-fauna) | 2.3.3 | Core creatures | Forge 1.20.1 release. |
+| [Prehistoric Fauna](https://www.curseforge.com/minecraft/mc-mods/prehistoric-fauna) | 2.3.3 | Core creatures | Forge 1.20.1 release. Source registry includes the crocodilian IDs used for flood-edge spawning. |
 | [Unearthed Journey](https://www.curseforge.com/minecraft/mc-mods/unearthed-journey) | 2.2.3 | Core creatures and Pebas biome | Forge 1.20.1. GeckoLib required; project is marked discontinued. |
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for Minecraft 1.20.1 | Library | Required by Unearthed Journey. Do not use Fabric or NeoForge builds. |
 | [Terralith](https://www.curseforge.com/minecraft/mc-mods/terralith/files/5351328) | 2.5.1 · `Terralith_1.20_v2.5.1.jar` | Main Overworld terrain/biome generation | Forge file supports 1.20.1. |
 | [Swampier Swamps (Forge)](https://www.curseforge.com/minecraft/mc-mods/swampier-swamps/files/4578599) | 4.0.0 · `swampier_swamps-1.20-4.0.0.jar` | Swamp generation and features | Forge 1.20.1 file; Forge build lists no additional dependencies. |
-| Prehistoric Survival | 0.3.1 development build | Survival systems, reversible floods and atmosphere | This repository's build artifact. |
+| Prehistoric Survival | 0.3.2 development build | Survival systems, multi-player flood zones, wildlife evacuation and atmosphere | This repository's build artifact. |
 
 ## Installation
 1. Install Minecraft 1.20.1 with Forge 47.2.0.
@@ -28,10 +28,12 @@ Install gameplay mods on **both client and server**. World-generation mods must 
 - Unearthed Journey is marked discontinued. Regression-test it before every addon release.
 - The addon does not hard-depend on Terralith or Swampier Swamps in Java code; these are pack-level world-generation choices.
 - The addon currently uses generic vanilla/Forge hooks for fluid events and client fog; custom block/entity behavior from third-party mods still requires playtesting.
+- Flood-edge crocodile and herbivore IDs come from Prehistoric Fauna's 1.20.1 entity registration source; they do not depend on Unearthed Journey's unverified animal IDs.
 - Do not install other loaders' variants. Use Forge files only.
 
 ## Sources checked
 - [Prehistoric Fauna project and 1.20.1 files](https://www.curseforge.com/minecraft/mc-mods/prehistoric-fauna)
+- [Prehistoric Fauna 1.20.1 entity registry source](https://github.com/superlord9362/Prehistoric-Fauna/blob/1.20.1/src/main/java/superlord/prehistoricfauna/init/PFEntities.java)
 - [Unearthed Journey project and 1.20.1 files](https://www.curseforge.com/minecraft/mc-mods/unearthed-journey)
 - [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib)
 - [Terralith 2.5.1 file](https://www.curseforge.com/minecraft/mc-mods/terralith/files/5351328)

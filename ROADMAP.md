@@ -11,28 +11,33 @@ The agreed direction is a dangerous, fairly realistic prehistoric world: all maj
 ### 0.3.0 — storm warning foundation (implemented)
 - Sustained-rain detection, warning phase, persistent event state and predator pressure.
 
-### 0.3.1 — localized reversible floods + first atmosphere pass (implementation added; gameplay test still required)
-- Flood source selected from a natural loaded waterway within 24 horizontal blocks of a player, at or slightly below their elevation. No suitable source means no artificial flood.
-- Flood rise distribution: 80% normal 1–3 blocks, 17% severe 5–9 blocks, 3% catastrophic 12–20 blocks.
-- 20 blocks is the hard ceiling, not an ordinary event.
-- 28-block radius, 12,000-block event journal cap and 12 block changes per server tick.
-- BFS flood front restricted by horizontal radius and vertical limits; no force-loading.
-- Journal original states for replaced air/vegetation, waterlogged blocks and fluid-flow placements.
-- Temporarily open wooden doors, trapdoors and fence gates to let water enter built spaces; do not replace solid walls, iron doors or block entities.
-- Restore recorded states gradually after the danger period. Skip player-touched blocks and preserve player edits.
-- Persist queues, event phase, original/expected block states and restoration progress via Overworld SavedData.
-- During an active flood, recurring water-noise points can attract nearby configured predators to investigate; no mobs are spawned and an active attacker is not redirected.
-- Client-only fog tint/visibility for rainy nights and dense biomes; do not override submersion fog.
+### 0.3.1 — first localized reversible flood + atmosphere pass (implemented)
+- One local flood zone, persistent block journal and restoration; basic client fog.
 
-### 0.3.2 — flood and weather hardening (next)
-- Test the 0.3.1 event in a dedicated server and single-player world with vanilla and modded houses, farms, leaves, tall plants, panes, fences, waterlogged blocks and cave entrances.
-- Validate saving/restarting during build-up, active flooding and restoration.
-- Profile NBT size and tick cost at the 12,000-block cap.
-- Test player bucket interactions, block breaking/placing, chunk unload/reload and nearby natural rivers.
-- Verify that water-noise investigation creates a believable number of approaching predators without mob spawning or excessive pathfinding load.
-- Add storm ambience and directional distant thunder only after client-side sound behavior and other-mod compatibility are verified.
-- Tune warnings, event rarity and predator movement after playtests.
-- Verify worldgen composition for Terralith + Swampier Swamps in fresh worlds; avoid claiming full compatibility before this.
+### 0.3.2 — server-wide storm with per-player local floods (implementation added; gameplay test still required)
+- One server-wide storm trigger; create a separate local flood zone near each online player with a nearby loaded natural waterway.
+- Merge overlapping player zones; default 4 simultaneous zones, configurable up to 12.
+- No force-loading. Search only already-loaded chunks around players.
+- Flood severity is rolled independently per local zone: 80% normal 1–3 blocks, 17% severe 5–9, 3% catastrophic 12–20.
+- 28-block radius, 6,000-block per-zone journal cap, 24,000-block global journal cap and a shared global 12 block changes per server tick.
+- Persist global weather state and every zone's queues, event phase, original/expected block states and restoration progress via Overworld SavedData.
+- Migrate older 0.3.1 single-zone SavedData to the new zone structure.
+- Restore recorded states gradually; preserve player edits and do not load chunks forcibly.
+- Temporarily open wooden doors, trapdoors and fence gates; catastrophic floods over 10 blocks can temporarily break some wooden fences. Solid plank walls are not deliberately destroyed.
+- Add first-pass flood evacuation goals for selected herbivores. Rare edge herds may appear after the flood front is built.
+- Wetland flood zones can spawn a rare group of crocodilian predators from registered Prehistoric Fauna entity IDs; existing predators are also attracted by recurring noise.
+- Stronger aquatic predator detection range during floods.
+- Stronger client-only night/rain fog, without overriding water/lava/powder-snow fog.
+
+### 0.3.3 — compatibility and event hardening (next)
+- Test two and four players in separated locations; verify zones are independent and overlapping areas merge.
+- Test restart/save while multiple zones are building, active and restoring.
+- Test block journals on fences, doors, crops, tall plants, leaves, waterlogged blocks, modded plants, farms, houses, caves and flowing water.
+- Verify that restoration never overrides a block changed by the player and never force-loads chunks.
+- Confirm that crocodilians spawn only in safe loaded shoreline positions and herbivore groups evacuate instead of being stranded.
+- Profile worst-case 4-zone and 12-zone server tick cost, pathfinding and SavedData size.
+- Validate strong fog on client and ensure client-only classes never load on a dedicated server.
+- Run a fresh-world compatibility matrix for Terralith + Swampier Swamps + both creature mods.
 
 ## 0.4.x — Animal ecology and intelligence
 - Habitat registry mapping each known creature to climate/biome family, elevation, water proximity and time of day.
