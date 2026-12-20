@@ -63,3 +63,17 @@ Updated: Stage 0.9.0 — Survival needs foundation.
 4. Run both push and pull-request CI; inspect the actual build job.
 5. Download and verify the resulting JAR and version.
 6. Update this HANDOFF.md with current commit, CI run IDs, artifact ID, limitations and next-stage recommendation.
+
+
+## Verified 0.9.0 build record
+
+- Source commit: `d00da3c286db54920cdc7c5b5b516ad72f9924ae`.
+- Push CI run: [50629379920](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50629379920) — SUCCESS.
+- Pull-request CI run: [50629386452](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50629386452) — SUCCESS.
+- Actions artifact ID: `17367221964`, unexpired when downloaded.
+- Extracted JAR: `prehistoric_survival-0.9.0.jar`, 176,392 bytes.
+- JAR SHA-256: `59b05adbd7d3088d2582fe31e21a8dc1f7bb7752739ea7a5b678b5007e219ffe`.
+- ZIP and JAR integrity checks passed; `META-INF/mods.toml` reports mod version `0.9.0`.
+- Verified JAR contains `SurvivalNeeds`, `SurvivalHud`, `WaterskinItem`, `JournalNetwork$NeedsSync`, the expanded `FieldJournalScreen`, and the waterskin recipe.
+- CI confirms compilation and packaging. It does NOT certify live thirst balance, HUD placement, body-temperature tuning or dedicated-server gameplay.
+

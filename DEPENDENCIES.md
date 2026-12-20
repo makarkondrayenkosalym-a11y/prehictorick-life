@@ -11,7 +11,7 @@ Target: **Minecraft 1.20.1 · Forge 47.2.0 · Java 17**.
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Required by Unearthed Journey |
 | [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Bison, crocodiles and a small set of modern wildlife |
 | [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel/files/7476570) | 2.6.3 · Forge 1.20.1 | Required library for Alex's Mobs |
-| Prehistoric Survival | 0.7.1 development JAR from this repository | Overworld ecosystem, journal, quests, skills, atmosphere and events |
+| Prehistoric Survival | 0.9.0 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
 
 ## World generation — server and every client
 
