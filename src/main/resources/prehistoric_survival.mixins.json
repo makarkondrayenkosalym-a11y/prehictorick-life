@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.makarkondrayenkosalym.prehistoricsurvival.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "prehistoric_survival.refmap.json",
+  "mixins": [
+    "SpawnPlacementsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
