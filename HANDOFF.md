@@ -20,11 +20,18 @@ Updated: Stage 1.4.0 — Seasonal forage and local drought.
 - Drought is checked around currently online eligible players; it does not simulate unseen remote regions or force-load chunks. One zone is active at a time.
 - CI compilation / packaging must pass before publishing the build. Live drought pacing, water-seeking AI, navigation and multiplayer behaviour still require in-game testing.
 
-### 1.4.0 build record
+### Verified 1.4.0 build record
 
-- Source commit: pending final CI.
-- Push / PR checks: pending final CI.
-- JAR artifact and hash: to be recorded after artifact inspection.
+- Code commit: `e6bb7cd05a8dcec37f0cb7e25f5e2628f444705f`.
+- Push CI run: [50638931992](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50638931992) — SUCCESS; `compileJava`, `build` and `Upload JAR` completed.
+- Pull-request CI run: [50638936555](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50638936555) — SUCCESS; `compileJava`, `build` and `Upload JAR` completed.
+- Push artifact ID: `17370533472`; artifact ZIP digest: `16bbe443fb31e97bc80324d78b80fcf5c0f0d51f10f2d91164f6b09ccd189c88`.
+- JAR: `prehistoric_survival-1.4.0.jar`, 247,890 bytes.
+- JAR SHA-256: `10f9811ce0c6368013c7f07034f587a35b1d2e5e9d7db8cfd9f8954722756681`.
+- Artifact ZIP integrity and JAR ZIP integrity passed; `META-INF/mods.toml` reports mod version `1.4.0`.
+- Verified classes: `ClimateEcology`, `ClimateEcology$ClimateData`, `HerdEcology` and `SurvivalNeeds`.
+- Existing Camp Cache, hunting progression, field harvest and family-herd classes remain packaged.
+- CI certifies compilation and packaging. It does NOT certify live drought pacing, third-party biome classification, animal pathing, or multiplayer balance.
 
 ---
 
