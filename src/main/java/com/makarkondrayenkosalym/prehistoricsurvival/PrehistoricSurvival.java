@@ -1670,7 +1670,7 @@ public final class PrehistoricSurvival {
 
             NoisePoint point = noise.get();
             Vec3 target = Vec3.atCenterOf(point.position);
-            if (mob.distanceToSqr(target) < 9.0D || !NoiseStore.claim(level, point.id, mob.getUUID())) return false;
+            if (mob.distanceToSqr(target) < 9.0D || !point.hasRoom()) return false;
 
             noiseId = point.id;
             destination = target;
@@ -1686,6 +1686,12 @@ public final class PrehistoricSurvival {
 
         @Override
         public void start() {
+            if (!(mob.level() instanceof ServerLevel level) || noiseId == null
+                    || !NoiseStore.claim(level, noiseId, mob.getUUID())) {
+                noiseId = null;
+                destination = null;
+                return;
+            }
             repathDelay = 0;
             moveToNoise();
         }
