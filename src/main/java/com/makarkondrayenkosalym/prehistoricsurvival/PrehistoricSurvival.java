@@ -1,6 +1,7 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +20,9 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -72,6 +75,14 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.DoubleValue AQUATIC_NIGHT;
     private static final ForgeConfigSpec.IntValue THREAT_RAMP_DAYS;
     private static final ForgeConfigSpec.DoubleValue THREAT_RAMP_MAX_BONUS;
+    private static final ForgeConfigSpec.BooleanValue FLOOD_EVENTS_ENABLED;
+    private static final ForgeConfigSpec.IntValue FLOOD_RAIN_REQUIRED_TICKS;
+    private static final ForgeConfigSpec.IntValue FLOOD_CHANCE_PERCENT;
+    private static final ForgeConfigSpec.IntValue FLOOD_WARNING_TICKS;
+    private static final ForgeConfigSpec.IntValue FLOOD_MIN_DURATION_DAYS;
+    private static final ForgeConfigSpec.IntValue FLOOD_MAX_DURATION_DAYS;
+    private static final ForgeConfigSpec.IntValue FLOOD_COOLDOWN_DAYS;
+    private static final ForgeConfigSpec.DoubleValue FLOOD_PREDATOR_PRESSURE;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> SMALL_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> PACK_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> APEX_IDS;
@@ -130,6 +141,22 @@ public final class PrehistoricSurvival {
                 "unearthed_journey:megalodon", "unearthed_journey:livyatan"
         ), value -> value instanceof String text && text.contains(":"));
         CONFIG_BUILDER.pop();
+
+        CONFIG_BUILDER.push("flood_events");
+        FLOOD_EVENTS_ENABLED = CONFIG_BUILDER.comment("Enable persistent storm warnings and increased predator pressure in low-lying wetlands during severe rain.")
+                .define("floodEventsEnabled", true);
+        FLOOD_RAIN_REQUIRED_TICKS = CONFIG_BUILDER.comment("Continuous rain ticks required before a storm can trigger a flood warning.")
+                .defineInRange("rainTicksBeforeFloodWarning", 6000, 1200, 240000);
+        FLOOD_CHANCE_PERCENT = CONFIG_BUILDER.comment("Chance for a qualifying rainstorm to trigger a flood warning.")
+                .defineInRange("floodWarningChancePercent", 35, 0, 100);
+        FLOOD_WARNING_TICKS = CONFIG_BUILDER.comment("Warning lead time in ticks before the dangerous storm phase begins.")
+                .defineInRange("floodWarningLeadTimeTicks", 2400, 200, 24000);
+        FLOOD_MIN_DURATION_DAYS = CONFIG_BUILDER.defineInRange("minimumFloodDangerDays", 1, 1, 10);
+        FLOOD_MAX_DURATION_DAYS = CONFIG_BUILDER.defineInRange("maximumFloodDangerDays", 2, 1, 10);
+        FLOOD_COOLDOWN_DAYS = CONFIG_BUILDER.defineInRange("floodEventCooldownDays", 6, 1, 30);
+        FLOOD_PREDATOR_PRESSURE = CONFIG_BUILDER.comment("Follow-range multiplier for configured predators near players in low-lying biomes during the dangerous phase.")
+                .defineInRange("floodSeasonPredatorPressureMultiplier", 1.25D, 1.0D, 2.0D);
+        CONFIG_BUILDER.pop();
         CONFIG = CONFIG_BUILDER.build();
     }
 
@@ -167,7 +194,7 @@ public final class PrehistoricSurvival {
         double dayRamp = 1.0D + THREAT_RAMP_MAX_BONUS.get() * progression;
         long time = Math.floorMod(mob.level().getDayTime(), 24000L);
         double nightRamp = time >= 13000L && time < 23000L ? profile.nightMultiplier : 1.0D;
-        return dayRamp * nightRamp;
+        return dayRamp * nightRamp * FloodEventManager.predatorPressureMultiplier(mob);
     }
 
     private record PredatorProfile(double followRange, double nightMultiplier) {
@@ -236,6 +263,7 @@ public final class PrehistoricSurvival {
         public void onLevelTick(TickEvent.LevelTickEvent event) {
             if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level) {
                 NoiseStore.tick(level);
+                FloodEventManager.tick(level);
             }
         }
 
@@ -317,6 +345,155 @@ public final class PrehistoricSurvival {
             return path.equals("mud") || path.equals("clay") || path.equals("soul_sand")
                     || path.equals("peat") || path.equals("mangrove_roots")
                     || path.equals("muddy_mangrove_roots");
+        }
+    }
+
+
+    /**
+     * Persistent first-stage flood events. This stage warns about dangerous
+     * storms and increases predator detection in lowlands; actual terrain
+     * flooding is deliberately kept for a later release with a reversible
+     * block-change journal.
+     */
+    private static final class FloodEventManager {
+        private static final String DATA_ID = "prehistoric_survival_flood_event";
+        private static final int IDLE = 0;
+        private static final int WARNING = 1;
+        private static final int ACTIVE = 2;
+
+        private static FloodData data(ServerLevel level) {
+            return level.getDataStorage().computeIfAbsent(FloodData::load, FloodData::new, DATA_ID);
+        }
+
+        private static void tick(ServerLevel level) {
+            if (!level.dimension().equals(Level.OVERWORLD) || level.getGameTime() % 20L != 0L) return;
+
+            FloodData data = data(level);
+            long now = level.getGameTime();
+
+            if (!FLOOD_EVENTS_ENABLED.get()) {
+                if (data.stage != IDLE || data.rainTicks != 0) {
+                    data.stage = IDLE;
+                    data.rainTicks = 0;
+                    data.attemptedDuringStorm = false;
+                    data.setDirty();
+                }
+                return;
+            }
+
+            if (data.stage == IDLE) {
+                if (!level.isRaining()) {
+                    if (data.rainTicks != 0 || data.attemptedDuringStorm) {
+                        data.rainTicks = 0;
+                        data.attemptedDuringStorm = false;
+                        data.setDirty();
+                    }
+                    return;
+                }
+
+                data.rainTicks = Math.min(FLOOD_RAIN_REQUIRED_TICKS.get(), data.rainTicks + 20);
+                if (!data.attemptedDuringStorm
+                        && now >= data.nextAllowedAt
+                        && data.rainTicks >= FLOOD_RAIN_REQUIRED_TICKS.get()) {
+                    data.attemptedDuringStorm = true;
+                    if (level.random.nextInt(100) < FLOOD_CHANCE_PERCENT.get()) {
+                        data.stage = WARNING;
+                        data.warningEndsAt = now + FLOOD_WARNING_TICKS.get();
+                        announce(level, "Предупреждение о возможном наводнении: ливень затянулся. Низины скоро станут опасными.");
+                    }
+                }
+                data.setDirty();
+                return;
+            }
+
+            if (data.stage == WARNING && now >= data.warningEndsAt) {
+                int minimum = FLOOD_MIN_DURATION_DAYS.get();
+                int maximum = Math.max(minimum, FLOOD_MAX_DURATION_DAYS.get());
+                int durationDays = minimum + level.random.nextInt(maximum - minimum + 1);
+                data.stage = ACTIVE;
+                data.eventEndsAt = now + durationDays * 24000L;
+                announce(level, "Шторм усилился! В низинах активность хищников резко возросла. Не задерживайтесь у воды.");
+                data.setDirty();
+                return;
+            }
+
+            if (data.stage == ACTIVE && now >= data.eventEndsAt) {
+                data.stage = IDLE;
+                data.nextAllowedAt = now + FLOOD_COOLDOWN_DAYS.get() * 24000L;
+                data.rainTicks = 0;
+                data.attemptedDuringStorm = true;
+                announce(level, "Штормовая опасность ослабевает. Хищники постепенно возвращаются к обычной активности.");
+                data.setDirty();
+            }
+        }
+
+        private static void announce(ServerLevel level, String message) {
+            for (Player player : level.players()) {
+                player.displayClientMessage(Component.literal(message), false);
+            }
+        }
+
+        private static double predatorPressureMultiplier(Mob mob) {
+            if (!(mob.level() instanceof ServerLevel level)
+                    || !level.dimension().equals(Level.OVERWORLD)
+                    || level.getGameTime() % 20L != 0L) {
+                return 1.0D;
+            }
+
+            FloodData data = data(level);
+            if (data.stage != ACTIVE) return 1.0D;
+
+            for (Player player : level.players()) {
+                if (!player.isAlive() || !isFloodplain(player)) continue;
+                if (mob.distanceToSqr(player) <= 80.0D * 80.0D) {
+                    return FLOOD_PREDATOR_PRESSURE.get();
+                }
+            }
+            return 1.0D;
+        }
+
+        private static boolean isFloodplain(Player player) {
+            if (player.blockPosition().getY() > player.level().getSeaLevel() + 10) return false;
+            String biomePath = player.level().getBiome(player.blockPosition()).unwrapKey()
+                    .map(key -> key.location().getPath()).orElse("");
+            return biomePath.contains("swamp")
+                    || biomePath.contains("marsh")
+                    || biomePath.contains("bog")
+                    || biomePath.contains("river")
+                    || biomePath.contains("beach")
+                    || biomePath.contains("pebas")
+                    || biomePath.contains("ocean");
+        }
+
+        private static final class FloodData extends SavedData {
+            private int stage = IDLE;
+            private int rainTicks;
+            private boolean attemptedDuringStorm;
+            private long warningEndsAt;
+            private long eventEndsAt;
+            private long nextAllowedAt;
+
+            private static FloodData load(CompoundTag tag) {
+                FloodData data = new FloodData();
+                data.stage = Math.max(IDLE, Math.min(ACTIVE, tag.getInt("Stage")));
+                data.rainTicks = Math.max(0, tag.getInt("RainTicks"));
+                data.attemptedDuringStorm = tag.getBoolean("AttemptedDuringStorm");
+                data.warningEndsAt = tag.getLong("WarningEndsAt");
+                data.eventEndsAt = tag.getLong("EventEndsAt");
+                data.nextAllowedAt = tag.getLong("NextAllowedAt");
+                return data;
+            }
+
+            @Override
+            public CompoundTag save(CompoundTag tag) {
+                tag.putInt("Stage", stage);
+                tag.putInt("RainTicks", rainTicks);
+                tag.putBoolean("AttemptedDuringStorm", attemptedDuringStorm);
+                tag.putLong("WarningEndsAt", warningEndsAt);
+                tag.putLong("EventEndsAt", eventEndsAt);
+                tag.putLong("NextAllowedAt", nextAllowedAt);
+                return tag;
+            }
         }
     }
 
