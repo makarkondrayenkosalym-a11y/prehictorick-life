@@ -3,12 +3,22 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.9.0  
+**Development snapshot:** 1.9.1  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.9.1 — Full dinosaur roster and dynamic threat pass
+
+- The natural population director now considers every registered living Prehistoric Fauna creature, not only species already present in a biome's original spawn table. Species are added only to matching mob categories and suitable biome families.
+- The full Prehistoric Fauna living roster is also added to the dynamic field journal, so new species can be researched by keeping the crosshair on them for about three seconds.
+- New catalogue-rated predators from Prehistoric Fauna and the optional expansions receive matching pursuit ranges, night pressure, territory warnings and herd-escape recognition. Pack and shoreline behaviour is extended to additional registered predator species.
+- The Prehistoric Fauna placement bridge now covers every land CREATURE / MONSTER entity from that mod, but only when its original natural-placement check fails on safe, exposed Overworld ground.
+- Study progress is cleared after death or spectator-mode changes, preventing a stale research meter from remaining on screen.
+
+**Boundary:** this remains natural spawning. The default Very Abundant profile increases spawn-selection weights and group sizes without bypassing vanilla mob caps or force-spawning entities. Test dense regions with `/prehistoric diagnose` before raising the profile further.
 
 ## 1.4.0 — Seasonal forage and local drought
 

@@ -239,3 +239,15 @@ Basic Spinosaurus remains an optional modpack add-on rather than a hard dependen
 
 ### 1.9.0 integration notes
 The addon's registry sweep operates only on live Mob-category entity types and is guarded by namespace, so either optional expansion can be absent without class-loading failure. Biome rules are based on registry paths plus confirmed Minecraft biome tags. U.P.'s bundled natural spawn pack is intentionally not required; enabling it alongside this addon's curated additions can raise duplicate weights. Marine apex species remain ocean-only and rare.
+
+
+## 1.9.1 — Full Prehistoric Fauna roster and dynamic threats
+
+- [x] Add every registered living Prehistoric Fauna species to biome-aware natural spawn injection, retaining category, habitat and natural mob-cap checks.
+- [x] Add the full Prehistoric Fauna living roster to the field journal and three-second gaze research.
+- [x] Generalise threat ratings and pursuit profiles for catalogued dinosaurs missing from the original curated species table.
+- [x] Extend predator territories, pack alerts, shoreline targeting and herd danger recognition to dynamic catalogue species.
+- [x] Extend safe natural spawn-placement compatibility to the complete Prehistoric Fauna land roster.
+- [x] Clear active research progress when a player dies or enters spectator mode.
+- [ ] Test actual spawn frequency, all creature categories and performance in a new Terralith / Tectonic world.
+- [ ] Verify all optional expansion combinations on client and dedicated server.

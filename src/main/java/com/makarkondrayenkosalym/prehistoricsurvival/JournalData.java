@@ -213,14 +213,16 @@ public final class JournalData {
         boolean aquatic = fish || category == MobCategory.WATER_CREATURE
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE;
         boolean hostile = category == MobCategory.MONSTER;
-        String group = fish ? "Доисторическая рыба"
-                : aquatic ? "Водный хищник"
-                : hostile ? "Опасный хищник" : "Доисторическое животное";
+        int threat = threatFor(path, category);
+        boolean dangerous = threat >= 5;
+        String group = fish ? (dangerous ? "Доисторическая хищная рыба" : "Доисторическая рыба")
+                : aquatic ? (dangerous ? "Водный хищник" : "Водное животное")
+                : dangerous || hostile ? "Опасный хищник" : "Доисторическое животное";
         String habitat = aquatic ? "Океаны, реки и водоёмы — зависит от вида"
                 : "Подходящие леса, равнины и открытые биомы";
         String behaviour = aquatic ? "Изучай с берега или на безопасной глубине."
+                : dangerous ? "Опасный вид. Не приближайся без подготовки; сначала изучи поведение."
                 : "Новый обитатель экосистемы. Сначала изучи его поведение.";
-        int threat = threatFor(path, category);
         return new Species(id.toString(), name, group, habitat, behaviour, threat);
     }
 

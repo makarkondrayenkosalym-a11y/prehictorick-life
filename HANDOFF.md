@@ -522,7 +522,7 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 8. Test mob caps and server performance in dense Tectonic / Terralith regions using /prehistoric diagnose.
 
 ### Next step
-1.9.1 should be a focused balance / bug-fix pass based on the user's actual biome observations, followed by predator pack behaviour, prey-size selection and an illustrated expedition notebook redesign.
+1.10.0 should be a focused balance / bug-fix pass based on actual biome observations, followed by predator pack behaviour, prey-size selection and an illustrated expedition notebook redesign.
 
 
 ## Verified Prehistoric Survival 1.9.0 build record
@@ -550,3 +550,17 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 7. Confirm passive species do not acquire player-target AI, dangerous species track the player, and pack species call nearby members.
 8. Check deep-ocean Megalodon / Livyatan, river / swamp Purussaurus / Alligator and swamp / mangrove ShineaL Spinosaurus.
 9. Test the parchment notebook layout at common GUI scales and screen resolutions.
+
+
+## Prehistoric Survival 1.9.1 — full roster / dynamic threat development snapshot
+
+- Expanded PopulationDirector's registry sweep to include every registered living `prehistoricfauna` entity in addition to ShineaL's and Unusual Prehistory's optional species. Missing entities are added only to matching mob categories and biome families; existing entries are not duplicated.
+- Extended JournalData's dynamic catalogue to the complete Prehistoric Fauna living roster. Previously undiscovered species can be studied with the existing three-second crosshair observation bar.
+- Broadened fallback threat recognition for common carnivore families so new registered dinosaurs do not remain classified as harmless merely because they were absent from the curated species table.
+- Added threat-based predator profiles for catalogue species: higher detection range and night pressure for apex / pack / aquatic threats, plus automatic target acquisition, territories, pack alerts and shoreline targeting where the catalogue supports it.
+- Herd escape logic now recognises catalogue-rated predators from optional expansions and the newly indexed Prehistoric Fauna species.
+- DinosaurSpawnCompatibility now handles all Prehistoric Fauna land CREATURE / MONSTER entities when their original NATURAL placement check fails. The override still requires the Overworld, loaded chunks, safe clear space, natural solid ground, no fluid and sufficient light. It does not force-spawn entities.
+- Fixed stale gaze-study HUD state by clearing active observation when a server player dies or enters spectator mode.
+- Build validation: see the 1.9.1 GitHub Actions run linked from the current branch head. The successful run compiles and packages the mod JAR.
+- Not yet verified in a live Minecraft world or dedicated multiplayer server. Specifically test new-world spawn variety across forest, jungle, savanna, plains, desert, cold regions, mountains, wetlands, rivers and deep oceans; study progress; pack pursuit; passive-herd reactions; and performance under full mob caps.
+- Population remains subject to Minecraft's natural mob caps. Very Abundant increases spawn weights and species group sizes; it does not guarantee a larger total global mob count when the creature cap is already full.
