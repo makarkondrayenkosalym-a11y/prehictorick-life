@@ -247,8 +247,7 @@ public final class FieldJournalScreen extends Screen {
         graphics.fill(left + 26, top + 104, left + 167, top + 243, 0xFFBDA47B);
         if (previewEntity != null) {
             InventoryScreen.renderEntityInInventoryFollowsMouse(graphics,
-                    left + 27, top + 103, left + 167, top + 244,
-                    54, (float) mouseY, (float) mouseX, previewEntity);
+                    left + 96, top + 180, 54, (float) mouseX, (float) mouseY, previewEntity);
         } else {
             graphics.drawCenteredString(font, "Модель недоступна",
                     left + 97, top + 170, 0xFF66543B);
