@@ -1423,10 +1423,10 @@ public final class PrehistoricSurvival {
                 tag.putBoolean("EdgeWildlifeAttempted", edgeWildlifeAttempted);
                 tag.putLong("EventEndsAt", eventEndsAt);
                 tag.putLong("LastWildlifeNoiseAt", lastWildlifeNoiseAt);
-                tag.putLongArray("Pending", toLongArray(pending));
-                tag.putLongArray("Visited", toLongArray(visited));
-                tag.putLongArray("PlayerTouched", toLongArray(playerTouched));
-                tag.putLongArray("RestorationQueue", toLongArray(restorationQueue));
+                tag.putLongArray("Pending", FloodData.toLongArray(pending));
+                tag.putLongArray("Visited", FloodData.toLongArray(visited));
+                tag.putLongArray("PlayerTouched", FloodData.toLongArray(playerTouched));
+                tag.putLongArray("RestorationQueue", FloodData.toLongArray(restorationQueue));
 
                 ListTag blocks = new ListTag();
                 for (Map.Entry<Long, FloodBlockRecord> entry : changedBlocks.entrySet()) {
