@@ -4,6 +4,9 @@
   "item.prehistoric_survival.bandage": "Бинт",
   "item.prehistoric_survival.splint": "Шина",
   "item.prehistoric_survival.dried_meat": "Копчёное мясо",
+  "item.prehistoric_survival.reinforced_spear": "Усиленное копьё",
+  "item.prehistoric_survival.hunt_trophy": "Охотничий трофей",
+  "block.prehistoric_survival.hunting_snare": "Примитивная ловушка",
   "key.prehistoric_survival.open_journal": "Открыть полевой журнал",
   "key.categories.prehistoric_survival": "Prehistoric Survival"
 }
