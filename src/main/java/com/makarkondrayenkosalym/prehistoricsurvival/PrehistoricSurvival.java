@@ -847,7 +847,7 @@ public final class PrehistoricSurvival {
                 if (state.getBlock() instanceof DoorBlock
                         && state.is(BlockTags.WOODEN_DOORS)
                         && !state.getValue(DoorBlock.OPEN)) {
-                    if (changes + 2 > maxChanges) {
+                    if (changes > 0 && changes + 2 > maxChanges) {
                         zone.pending.addFirst(packed);
                         break;
                     }
@@ -1212,7 +1212,8 @@ public final class PrehistoricSurvival {
                 boolean sourceInside = isInsideFloodBounds(zone, source);
                 boolean destinationInside = isInsideFloodBounds(zone, pos);
                 boolean sourceOwnedByFlood = !zone.playerTouched.contains(sourcePacked)
-                        && (sourcePacked == zone.floodOrigin || zone.changedBlocks.containsKey(sourcePacked));
+                        && (zone.changedBlocks.containsKey(sourcePacked)
+                        || (zone.stage == ACTIVE && sourcePacked == zone.floodOrigin));
 
                 if (zone.stage == RESTORING) {
                     if (sourceOwnedByFlood && event.getNewState().getFluidState().is(FluidTags.WATER)) {
