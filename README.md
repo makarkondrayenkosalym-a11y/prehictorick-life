@@ -8,7 +8,19 @@ Forge addon and modpack foundation for a dangerous prehistoric survival world.
 
 Install the same gameplay mod set on the server and every client. See [DEPENDENCIES.md](DEPENDENCIES.md) for the selected versions and compatibility caveats.
 
-## Development snapshot: 0.3.3
+## Development snapshot: 0.4.0
+
+### Echoing wilderness, deep nights and ancient canopy
+- Distant predator calls play from the animal's position. Species-matched sounds are selected from the creature mods when available; deep vanilla creature calls are fallbacks.
+- Two delayed, quieter positional repetitions create an outdoor echo impression. Calls are rare and stop when the predator has already selected the player.
+- Moving predators make heavy, low-pitched footsteps. When a predator is hunting the player, steps are deliberately muffled; close breathing and idle sounds stay subtle.
+- Movement through dense leaves, vines and tall grass creates occasional rustling. In daytime dense biomes, nearby wildlife can trigger a brief burst of bird-flight sounds.
+- The addon suppresses its own distant calls and bird cues for a short silence window when an apex predator closes in.
+- Night visibility is sharply reduced, especially in jungle, forest and swamp biomes; rain makes the atmosphere denser. Underwater, lava and powder-snow fog remain vanilla.
+- Rare giant old-growth tree features are added to jungle, swamp and forest biome tags. They affect newly generated chunks only.
+- No extra mandatory mods or external sound pack are introduced.
+
+
 
 ### Server-wide storms, local player flood zones
 - One long rainstorm event is announced server-wide. When it triggers, the mod searches near every alive online player for a suitable **already-loaded natural waterway**.
