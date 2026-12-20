@@ -640,3 +640,16 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - If the exact two duplicate errors disappear but another crash appears, inspect the new report instead of assuming it is the same failure.
 - Achievements and wider new ecosystem features remain next in the roadmap after startup stability is verified.
 
+
+
+## Verified Prehistoric Survival 1.9.3 — duplicate placement hotfix build
+
+- Source / documentation branch head: `aee2af3d02dd108e267e6b1c49e93b07f7ea9e55`.
+- GitHub Actions run [50665083441](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50665083441) — **SUCCESS**.
+- Artifact ID: `17381508213`; artifact ZIP size `284,886` bytes; ZIP SHA-256 `499b57e581f31266514b575e3b3e5a744ac77a096450308672698ed61296131f`.
+- Extracted JAR: `prehistoric_survival-1.9.3.jar`, `318,441` bytes.
+- JAR SHA-256: `0e519950cc3cc464e2d9225636e2f372548d5c58ac16b32ab432c02c9560e4fa`.
+- ZIP and JAR integrity checks passed.
+- Inspected packaged `META-INF/mods.toml`: mod ID `prehistoric_survival`, version `1.9.3`, Minecraft 1.20.1 / Forge 47.
+- Inspected packaged Mixin integration: `MixinConfigs: prehistoric_survival.mixins.json` in manifest; mixin config and `prehistoric_survival.refmap.json` present; the refmap remaps `SpawnPlacements.register` to `m_21754_`; `SpawnPlacementsMixin.class` present.
+- CI verifies compile/package only. Exact startup and world-entry behaviour remains to be verified on the user's full modpack.
