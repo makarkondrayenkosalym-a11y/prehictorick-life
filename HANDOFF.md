@@ -61,3 +61,13 @@ Updated: Stage 0.7.1 — cooperative expedition board.
 4. Run both push and pull-request CI; inspect the actual build job.
 5. Download and verify the resulting JAR and version.
 6. Update this HANDOFF.md with current commit, CI run IDs, artifact ID, limitations and next-stage recommendation.
+
+## Verified 0.7.1 build record
+
+- Source commit: `78cf210b30ed40d358096468b2469f476bc91887`.
+- Push workflow run: [50626822019](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50626822019) — success.
+- Pull Request workflow run: [50626826656](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50626826656) — success.
+- Actions artifact ID: `17366191989`, unexpired when downloaded.
+- Extracted JAR: `prehistoric_survival-0.7.1.jar`, 152,208 bytes.
+- JAR verification: manifest `Implementation-Version: 0.7.1`; `META-INF/mods.toml` version `0.7.1`; contains `ExpeditionData`, `JournalNetwork`, `FieldJournalScreen` and `HerdEcology`.
+- Validation covers compilation and packaging. It does not yet certify live gameplay balance, herd behaviour, survival systems or multiplayer performance.
