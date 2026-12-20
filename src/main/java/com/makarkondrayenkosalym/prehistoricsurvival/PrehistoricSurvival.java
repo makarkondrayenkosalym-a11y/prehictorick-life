@@ -712,6 +712,15 @@ public final class PrehistoricSurvival {
                     continue;
                 }
 
+                if (state.getBlock() instanceof FenceGateBlock && !state.getValue(FenceGateBlock.OPEN)) {
+                    BlockState opened = state.setValue(FenceGateBlock.OPEN, true);
+                    if (data.recordAndSet(level, pos, state, opened)) {
+                        changes++;
+                        enqueueNeighbors(data, pos);
+                    }
+                    continue;
+                }
+
                 if (level.getBlockEntity(pos) != null || isClosedBarrier(state)) continue;
 
                 BlockState floodedState = null;
@@ -792,7 +801,7 @@ public final class PrehistoricSurvival {
                 return !state.is(BlockTags.WOODEN_TRAPDOORS) && !state.getValue(TrapDoorBlock.OPEN);
             }
             if (state.getBlock() instanceof FenceGateBlock) {
-                return !state.getValue(FenceGateBlock.OPEN);
+                return false;
             }
             return false;
         }
