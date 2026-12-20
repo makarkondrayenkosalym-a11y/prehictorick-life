@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -304,10 +305,11 @@ public final class PrehistoricSurvival {
         @SubscribeEvent
         public void onBucketInteraction(PlayerInteractEvent.RightClickBlock event) {
             if (!(event.getEntity().level() instanceof ServerLevel level)) return;
+            BlockPos clicked = event.getPos();
+            FloodEventManager.markPlayerInteraction(level, clicked);
             if (!event.getItemStack().is(Items.BUCKET) && !event.getItemStack().is(Items.WATER_BUCKET)) return;
             Direction face = event.getFace();
             if (face == null) return;
-            BlockPos clicked = event.getPos();
             FloodEventManager.markPlayerBucketInteraction(level, clicked, clicked.relative(face));
         }
 
@@ -594,8 +596,8 @@ public final class PrehistoricSurvival {
                 if (!player.isAlive()) continue;
 
                 BlockPos origin = player.blockPosition();
-                int minY = Math.max(level.getMinBuildHeight() + 1, origin.getY() - 16);
-                int maxY = Math.min(level.getMaxBuildHeight() - 2, origin.getY() + 8);
+                int minY = Math.max(level.getMinBuildHeight() + 1, origin.getY() - 24);
+                int maxY = Math.min(level.getMaxBuildHeight() - 2, origin.getY() + 2);
                 BlockPos best = null;
                 double bestScore = Double.MAX_VALUE;
                 BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -686,6 +688,30 @@ public final class PrehistoricSurvival {
                     continue;
                 }
 
+                if (state.getBlock() instanceof DoorBlock
+                        && state.is(BlockTags.WOODEN_DOORS)
+                        && !state.getValue(DoorBlock.OPEN)) {
+                    int opened = openWoodenDoor(level, data, pos, state);
+                    if (opened > 0) {
+                        changes += opened;
+                        enqueueNeighbors(data, pos);
+                        enqueueNeighbors(data, state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
+                                ? pos.above() : pos.below());
+                    }
+                    continue;
+                }
+
+                if (state.getBlock() instanceof TrapDoorBlock
+                        && state.is(BlockTags.WOODEN_TRAPDOORS)
+                        && !state.getValue(TrapDoorBlock.OPEN)) {
+                    BlockState opened = state.setValue(TrapDoorBlock.OPEN, true);
+                    if (data.recordAndSet(level, pos, state, opened)) {
+                        changes++;
+                        enqueueNeighbors(data, pos);
+                    }
+                    continue;
+                }
+
                 if (level.getBlockEntity(pos) != null || isClosedBarrier(state)) continue;
 
                 BlockState floodedState = null;
@@ -724,12 +750,46 @@ public final class PrehistoricSurvival {
             if (inspected > 0) data.setDirty();
         }
 
+        private static int openWoodenDoor(ServerLevel level, FloodData data, BlockPos clickedPos, BlockState clickedState) {
+            BlockPos lowerPos = clickedState.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
+                    ? clickedPos : clickedPos.below();
+            BlockPos upperPos = lowerPos.above();
+            if (!level.hasChunkAt(lowerPos) || !level.hasChunkAt(upperPos)) return 0;
+
+            BlockState lower = level.getBlockState(lowerPos);
+            BlockState upper = level.getBlockState(upperPos);
+            if (!(lower.getBlock() instanceof DoorBlock)
+                    || lower.getBlock() != upper.getBlock()
+                    || lower.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER
+                    || upper.getValue(DoorBlock.HALF) != DoubleBlockHalf.UPPER
+                    || !lower.is(BlockTags.WOODEN_DOORS)
+                    || !upper.is(BlockTags.WOODEN_DOORS)) {
+                return 0;
+            }
+
+            int requiredSlots = (data.changedBlocks.containsKey(lowerPos.asLong()) ? 0 : 1)
+                    + (data.changedBlocks.containsKey(upperPos.asLong()) ? 0 : 1);
+            if (data.changedBlocks.size() + requiredSlots > FLOOD_MAX_BLOCKS.get()) return 0;
+
+            BlockState openedLower = lower.setValue(DoorBlock.OPEN, true);
+            BlockState openedUpper = upper.setValue(DoorBlock.OPEN, true);
+            if (!data.recordAndSet(level, lowerPos, lower, openedLower)) return 0;
+            if (!data.recordAndSet(level, upperPos, upper, openedUpper)) {
+                level.setBlock(lowerPos, lower, 3);
+                data.changedBlocks.remove(lowerPos.asLong());
+                data.setDirty();
+                return 0;
+            }
+            data.setDirty();
+            return 2;
+        }
+
         private static boolean isClosedBarrier(BlockState state) {
             if (state.getBlock() instanceof DoorBlock) {
-                return !state.getValue(DoorBlock.OPEN);
+                return !state.is(BlockTags.WOODEN_DOORS) && !state.getValue(DoorBlock.OPEN);
             }
             if (state.getBlock() instanceof TrapDoorBlock) {
-                return !state.getValue(TrapDoorBlock.OPEN);
+                return !state.is(BlockTags.WOODEN_TRAPDOORS) && !state.getValue(TrapDoorBlock.OPEN);
             }
             if (state.getBlock() instanceof FenceGateBlock) {
                 return !state.getValue(FenceGateBlock.OPEN);
@@ -886,6 +946,21 @@ public final class PrehistoricSurvival {
             BlockState original = event.getOriginalState();
             data.changedBlocks.put(destinationPacked, new FloodBlockRecord(original, event.getNewState()));
             data.setDirty();
+        }
+
+        private static void markPlayerInteraction(ServerLevel level, BlockPos pos) {
+            FloodData data = data(level);
+            if (data.stage != ACTIVE && data.stage != RESTORING) return;
+            boolean changed = false;
+            BlockPos lowerOrUpper = pos.above();
+            BlockPos otherHalf = pos.below();
+            long clicked = pos.asLong();
+            long above = lowerOrUpper.asLong();
+            long below = otherHalf.asLong();
+            if (data.changedBlocks.containsKey(clicked)) changed |= data.playerTouched.add(clicked);
+            if (data.changedBlocks.containsKey(above)) changed |= data.playerTouched.add(above);
+            if (data.changedBlocks.containsKey(below)) changed |= data.playerTouched.add(below);
+            if (changed) data.setDirty();
         }
 
         private static void markPlayerBlockChange(ServerLevel level, BlockPos pos) {
