@@ -2,6 +2,7 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +15,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -31,12 +35,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -109,12 +115,22 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.IntValue FLOOD_RADIUS;
     private static final ForgeConfigSpec.IntValue FLOOD_SEARCH_RADIUS;
     private static final ForgeConfigSpec.IntValue FLOOD_MAX_BLOCKS;
+    private static final ForgeConfigSpec.IntValue FLOOD_MAX_TOTAL_BLOCKS;
+    private static final ForgeConfigSpec.IntValue FLOOD_MAX_ZONES;
     private static final ForgeConfigSpec.IntValue FLOOD_WORK_PER_TICK;
+    private static final ForgeConfigSpec.IntValue FLOOD_WEAK_FENCE_BREAK_CHANCE;
     private static final ForgeConfigSpec.BooleanValue FLOOD_WILDLIFE_ATTRACTION_ENABLED;
     private static final ForgeConfigSpec.IntValue FLOOD_WILDLIFE_ATTRACTION_RADIUS;
     private static final ForgeConfigSpec.IntValue FLOOD_WILDLIFE_ATTRACTION_INTERVAL;
     private static final ForgeConfigSpec.IntValue FLOOD_WILDLIFE_ATTRACTION_DURATION;
     private static final ForgeConfigSpec.IntValue FLOOD_WILDLIFE_INVESTIGATORS;
+    private static final ForgeConfigSpec.IntValue FLOOD_REFUGEE_GROUP_CHANCE;
+    private static final ForgeConfigSpec.IntValue FLOOD_CROCODILE_GROUP_CHANCE;
+    private static final ForgeConfigSpec.IntValue FLOOD_MAX_NEARBY_WILDLIFE;
+    private static final ForgeConfigSpec.DoubleValue FLOOD_CROCODILE_PRESSURE;
+    private static final ForgeConfigSpec.DoubleValue ATMOSPHERE_FOG_STRENGTH;
+    private static final ForgeConfigSpec.ConfigValue<List<? extends String>> FLOOD_REFUGEE_IDS;
+    private static final ForgeConfigSpec.ConfigValue<List<? extends String>> FLOOD_CROCODILIAN_IDS;
     private static final ForgeConfigSpec.BooleanValue ATMOSPHERE_ENABLED;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> SMALL_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> PACK_IDS;
@@ -171,6 +187,8 @@ public final class PrehistoricSurvival {
                 "unearthed_journey:purussaurus"
         ), value -> value instanceof String text && text.contains(":"));
         AQUATIC_IDS = CONFIG_BUILDER.defineList("aquaticPredatorEntityIds", List.of(
+                "prehistoricfauna:brachychampsa", "prehistoricfauna:thoracosaurus",
+                "prehistoricfauna:calsoyasuchus",
                 "unearthed_journey:megalodon", "unearthed_journey:livyatan"
         ), value -> value instanceof String text && text.contains(":"));
         CONFIG_BUILDER.pop();
@@ -199,16 +217,39 @@ public final class PrehistoricSurvival {
                 .defineInRange("floodRadiusBlocks", 28, 8, 64);
         FLOOD_SEARCH_RADIUS = CONFIG_BUILDER.comment("How far from an online player a natural water source may be selected as the flood origin.")
                 .defineInRange("floodSourceSearchRadius", 24, 8, 64);
-        FLOOD_MAX_BLOCKS = CONFIG_BUILDER.comment("Safety cap on the number of blocks journaled and changed by one flood. Limits lag and save-file growth.")
-                .defineInRange("maximumFloodChangedBlocks", 12000, 256, 40000);
-        FLOOD_WORK_PER_TICK = CONFIG_BUILDER.comment("Maximum flood or restoration block changes processed per server tick.")
+        FLOOD_MAX_BLOCKS = CONFIG_BUILDER.comment("Maximum blocks journaled by each local flood zone.")
+                .defineInRange("maximumFloodChangedBlocksPerPlayerZone", 6000, 256, 20000);
+        FLOOD_MAX_TOTAL_BLOCKS = CONFIG_BUILDER.comment("Global cap across every active player flood zone on this server.")
+                .defineInRange("maximumFloodChangedBlocksTotal", 24000, 512, 64000);
+        FLOOD_MAX_ZONES = CONFIG_BUILDER.comment("Maximum separate flood zones active at once. Nearby players share one overlapping zone.")
+                .defineInRange("maximumSimultaneousPlayerFloodZones", 4, 1, 12);
+        FLOOD_WORK_PER_TICK = CONFIG_BUILDER.comment("Global maximum block changes for all flood zones and restorations combined per server tick.")
                 .defineInRange("floodBlockChangesPerTick", 12, 1, 64);
+        FLOOD_WEAK_FENCE_BREAK_CHANCE = CONFIG_BUILDER.comment("Chance that a wooden fence breaks temporarily when hit by a catastrophic flood rising over 10 blocks. Solid plank walls are never destroyed.")
+                .defineInRange("catastrophicFloodWoodenFenceBreakChancePercent", 25, 0, 100);
         FLOOD_WILDLIFE_ATTRACTION_ENABLED = CONFIG_BUILDER.comment("Let nearby configured predators investigate recurring flood-water noise. This does not spawn mobs or redirect an active attacker.")
                 .define("floodAttractsNearbyWildlife", true);
         FLOOD_WILDLIFE_ATTRACTION_RADIUS = CONFIG_BUILDER.defineInRange("floodWildlifeAttractionRadius", 56, 16, 128);
         FLOOD_WILDLIFE_ATTRACTION_INTERVAL = CONFIG_BUILDER.defineInRange("floodWildlifeAttractionIntervalTicks", 1200, 200, 6000);
         FLOOD_WILDLIFE_ATTRACTION_DURATION = CONFIG_BUILDER.defineInRange("floodWildlifeAttractionDurationTicks", 1800, 200, 10000);
         FLOOD_WILDLIFE_INVESTIGATORS = CONFIG_BUILDER.defineInRange("maxWildlifeInvestigatorsPerFloodNoise", 3, 1, 8);
+        FLOOD_REFUGEE_GROUP_CHANCE = CONFIG_BUILDER.defineInRange("floodEdgeHerbivoreGroupChancePercent", 25, 0, 100);
+        FLOOD_CROCODILE_GROUP_CHANCE = CONFIG_BUILDER.defineInRange("floodEdgeCrocodilianGroupChancePercent", 40, 0, 100);
+        FLOOD_MAX_NEARBY_WILDLIFE = CONFIG_BUILDER.defineInRange("maximumAdditionalWildlifeNearOneFloodZone", 8, 0, 32);
+        FLOOD_CROCODILE_PRESSURE = CONFIG_BUILDER.defineInRange("floodCrocodilianFollowRangeMultiplier", 1.55D, 1.0D, 2.5D);
+        FLOOD_REFUGEE_IDS = CONFIG_BUILDER.defineList("floodRefugeeHerbivoreEntityIds", List.of(
+                "prehistoricfauna:edmontosaurus", "prehistoricfauna:triceratops",
+                "prehistoricfauna:protoceratops", "prehistoricfauna:psittacosaurus",
+                "prehistoricfauna:ankylosaurus", "prehistoricfauna:camptosaurus",
+                "prehistoricfauna:dryosaurus", "prehistoricfauna:scelidosaurus",
+                "prehistoricfauna:plesiohadros", "prehistoricfauna:placerias",
+                "prehistoricfauna:exaeretodon", "prehistoricfauna:ischigualastia"
+        ), value -> value instanceof String text && text.contains(":"));
+        FLOOD_CROCODILIAN_IDS = CONFIG_BUILDER.defineList("floodEdgeCrocodilianEntityIds", List.of(
+                "prehistoricfauna:brachychampsa", "prehistoricfauna:thoracosaurus",
+                "prehistoricfauna:calsoyasuchus"
+        ), value -> value instanceof String text && text.contains(":"));
+        ATMOSPHERE_FOG_STRENGTH = CONFIG_BUILDER.defineInRange("nightAndStormFogStrength", 1.25D, 0.25D, 1.8D);
         ATMOSPHERE_ENABLED = CONFIG_BUILDER.comment("Enable local client fog during stormy nights, forests and wetlands.")
                 .define("atmosphereFogEnabled", true);
         CONFIG_BUILDER.pop();
@@ -219,10 +260,15 @@ public final class PrehistoricSurvival {
     private static final String PROFILE_RANGE_KEY = "prehistoric_survival_profile_follow_range";
     private static final String BREAKING_BLOCK_KEY = "prehistoric_survival_breaking_block";
     private static final String BREAK_PROGRESS_KEY = "prehistoric_survival_break_progress";
-    private static final Set<Mob> GOALS_INSTALLED = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<Mob> NOISE_GOALS_INSTALLED = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<Mob> FLOOD_ESCAPE_GOALS_INSTALLED = Collections.newSetFromMap(new WeakHashMap<>());
 
     public static boolean isAtmosphereEnabled() {
         return ATMOSPHERE_ENABLED.get();
+    }
+
+    public static double getAtmosphereFogStrength() {
+        return ATMOSPHERE_FOG_STRENGTH.get();
     }
 
     public PrehistoricSurvival() {
@@ -266,7 +312,13 @@ public final class PrehistoricSurvival {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
             if (id == null) return;
 
-            PredatorProfile profile = profileFor(id.toString());
+            String registryId = id.toString();
+            if (FLOOD_REFUGEE_IDS.get().contains(registryId)
+                    && FLOOD_ESCAPE_GOALS_INSTALLED.add(mob)) {
+                mob.goalSelector.addGoal(1, new FloodEscapeGoal(mob));
+            }
+
+            PredatorProfile profile = profileFor(registryId);
             if (profile == null) return;
 
             AttributeInstance range = mob.getAttribute(Attributes.FOLLOW_RANGE);
@@ -279,7 +331,7 @@ public final class PrehistoricSurvival {
                 range.setBaseValue(configured * nightMultiplier(mob, profile));
             }
 
-            if (GOALS_INSTALLED.add(mob)) {
+            if (NOISE_GOALS_INSTALLED.add(mob)) {
                 mob.goalSelector.addGoal(3, new NoiseDiversionGoal(mob, 1.08D));
             }
         }
@@ -441,12 +493,9 @@ public final class PrehistoricSurvival {
 
 
     /**
-     * Persistent, bounded and reversible flood events.
-     *
-     * Water is only placed into air, replaceable vegetation and waterloggable
-     * passages. Solid house walls and block entities are preserved. Every
-     * changed state is journaled in SavedData and only restored if the block
-     * still matches the flood-owned state. Unloaded chunks are never forced.
+     * Server-wide weather event with separate locally simulated flood zones.
+     * Each online player's nearby waterway can receive a zone, while overlapping
+     * player zones are merged. Work and journal sizes have global safety caps.
      */
     private static final class FloodEventManager {
         private static final String DATA_ID = "prehistoric_survival_flood_event";
@@ -464,42 +513,30 @@ public final class PrehistoricSurvival {
 
             FloodData data = data(level);
             long now = level.getGameTime();
-
             if (now % 20L == 0L) {
                 tickWeather(level, data, now);
             }
-
-            if (data.stage == ACTIVE) {
-                if (FLOOD_WILDLIFE_ATTRACTION_ENABLED.get()
-                        && now % FLOOD_WILDLIFE_ATTRACTION_INTERVAL.get() == 0L) {
-                    NoiseStore.add(level, Vec3.atCenterOf(BlockPos.of(data.floodOrigin)),
-                            FLOOD_WILDLIFE_ATTRACTION_RADIUS.get(),
-                            FLOOD_WILDLIFE_ATTRACTION_DURATION.get(),
-                            FLOOD_WILDLIFE_INVESTIGATORS.get());
-                }
-                processFloodFront(level, data);
-                if (now >= data.eventEndsAt) {
-                    beginRestoration(level, data, "Вода начинает отступать. Растительность и временно затопленные места будут постепенно восстановлены.");
-                }
-            } else if (data.stage == RESTORING) {
-                processRestoration(level, data);
-            }
+            tickZones(level, data, now);
         }
 
         private static void tickWeather(ServerLevel level, FloodData data, long now) {
             if (!FLOOD_EVENTS_ENABLED.get()) {
-                if (data.stage == WARNING) {
-                    data.stage = IDLE;
+                if (data.weatherStage == WARNING) {
+                    data.weatherStage = IDLE;
                     data.rainTicks = 0;
                     data.attemptedDuringStorm = false;
                     data.setDirty();
-                } else if (data.stage == ACTIVE) {
-                    beginRestoration(level, data, "События наводнений отключены. Начинается безопасное восстановление затопленной области.");
+                }
+                for (FloodZone zone : data.zones) {
+                    if (zone.stage == ACTIVE) {
+                        beginRestoration(level, data, zone,
+                                "Наводнения отключены. Начинается безопасное восстановление затопленной области.");
+                    }
                 }
                 return;
             }
 
-            if (data.stage == IDLE) {
+            if (data.weatherStage == IDLE) {
                 if (!level.isRaining()) {
                     if (data.rainTicks != 0 || data.attemptedDuringStorm) {
                         data.rainTicks = 0;
@@ -515,7 +552,7 @@ public final class PrehistoricSurvival {
                         && data.rainTicks >= FLOOD_RAIN_REQUIRED_TICKS.get()) {
                     data.attemptedDuringStorm = true;
                     if (level.random.nextInt(100) < FLOOD_CHANCE_PERCENT.get()) {
-                        data.stage = WARNING;
+                        data.weatherStage = WARNING;
                         data.warningEndsAt = now + FLOOD_WARNING_TICKS.get();
                         announce(level, "Предупреждение о наводнении: ливень затянулся. В низинах может резко подняться вода. Ищите возвышенность.");
                     }
@@ -524,59 +561,122 @@ public final class PrehistoricSurvival {
                 return;
             }
 
-            if (data.stage == WARNING && now >= data.warningEndsAt) {
-                startFlood(level, data, now);
+            if (data.weatherStage == WARNING) {
+                if (!level.isRaining()) {
+                    data.weatherStage = IDLE;
+                    data.rainTicks = 0;
+                    data.setDirty();
+                    announce(level, "Ливень прекратился. Предупреждение о наводнении отменено.");
+                    return;
+                }
+                if (now >= data.warningEndsAt) {
+                    startFloodsForPlayers(level, data, now);
+                }
             }
         }
 
-        private static void startFlood(ServerLevel level, FloodData data, long now) {
-            BlockPos source = findWaterSourceNearPlayers(level);
-            if (source == null) {
-                data.stage = IDLE;
-                data.nextAllowedAt = now + 3L * 24000L;
-                data.rainTicks = 0;
-                data.attemptedDuringStorm = true;
-                data.setDirty();
-                announce(level, "Ливень ослабевает, но рядом не нашлось подходящей реки или водоёма для сильного разлива.");
+        private static void startFloodsForPlayers(ServerLevel level, FloodData data, long now) {
+            List<? extends Player> players = new ArrayList<>(level.players());
+            if (players.isEmpty()) {
+                cancelWarning(level, data, now, "Шторм прошёл, но рядом не было игроков для локальной симуляции наводнения.");
                 return;
             }
 
-            int rise = rollFloodRise(level);
-            int maximumY = level.getMaxBuildHeight() - 3;
-            data.centerX = source.getX();
-            data.centerZ = source.getZ();
-            data.sourceY = source.getY();
-            data.floodOrigin = source.asLong();
-            data.minimumFloodY = Math.max(level.getMinBuildHeight() + 1, source.getY() - 10);
-            data.maximumFloodY = Math.min(maximumY, source.getY() + rise);
-            data.radius = FLOOD_RADIUS.get();
-            data.pending.clear();
-            data.visited.clear();
-            data.changedBlocks.clear();
-            data.playerTouched.clear();
-            data.restorationQueue.clear();
+            int maxZones = FLOOD_MAX_ZONES.get();
+            int startIndex = level.random.nextInt(players.size());
+            int createdZones = 0;
+            int skippedOverlaps = 0;
 
-            long seed = source.asLong();
-            data.pending.addLast(seed);
-            data.visited.add(seed);
-            data.floodBuilding = true;
-            data.stage = ACTIVE;
+            for (int offset = 0; offset < players.size() && data.zones.size() < maxZones; offset++) {
+                Player player = players.get((startIndex + offset) % players.size());
+                if (!player.isAlive()) continue;
 
-            int minimumDays = FLOOD_MIN_DURATION_DAYS.get();
-            int maximumDays = Math.max(minimumDays, FLOOD_MAX_DURATION_DAYS.get());
-            int durationDays;
-            if (rise >= 12) {
-                durationDays = Math.max(2, minimumDays + level.random.nextInt(maximumDays - minimumDays + 1));
-            } else if (rise >= 5) {
-                durationDays = minimumDays + level.random.nextInt(maximumDays - minimumDays + 1);
-            } else {
-                durationDays = minimumDays;
+                BlockPos source = findWaterSourceNearPlayer(level, player);
+                if (source == null) continue;
+                if (overlapsExistingZone(data, source)) {
+                    skippedOverlaps++;
+                    continue;
+                }
+
+                int currentJournalSize = totalJournaledBlocks(data);
+                if (currentJournalSize >= FLOOD_MAX_TOTAL_BLOCKS.get()) break;
+
+                int rise = rollFloodRise(level);
+                FloodZone zone = new FloodZone();
+                zone.centerX = source.getX();
+                zone.centerZ = source.getZ();
+                zone.sourceY = source.getY();
+                zone.floodOrigin = source.asLong();
+                zone.playerX = player.blockPosition().getX();
+                zone.playerZ = player.blockPosition().getZ();
+                zone.minimumFloodY = Math.max(level.getMinBuildHeight() + 1, source.getY() - 10);
+                zone.maximumFloodY = Math.min(level.getMaxBuildHeight() - 3, source.getY() + rise);
+                zone.rise = rise;
+                zone.radius = FLOOD_RADIUS.get();
+                zone.pending.addLast(source.asLong());
+                zone.visited.add(source.asLong());
+                zone.floodBuilding = true;
+                zone.stage = ACTIVE;
+
+                int minimumDays = FLOOD_MIN_DURATION_DAYS.get();
+                int maximumDays = Math.max(minimumDays, FLOOD_MAX_DURATION_DAYS.get());
+                int durationDays;
+                if (rise >= 12) {
+                    durationDays = Math.max(2, minimumDays + level.random.nextInt(maximumDays - minimumDays + 1));
+                    if (level.random.nextBoolean()) durationDays++;
+                } else if (rise >= 5) {
+                    durationDays = minimumDays + level.random.nextInt(maximumDays - minimumDays + 1);
+                } else {
+                    durationDays = minimumDays;
+                }
+                zone.eventEndsAt = now + durationDays * 24000L;
+                data.zones.add(zone);
+                createdZones++;
+                level.playSound(null, source, SoundEvents.LIGHTNING_BOLT_THUNDER,
+                        SoundSource.WEATHER, 0.72F, 0.72F + level.random.nextFloat() * 0.12F);
             }
-            data.eventEndsAt = now + durationDays * 24000L;
+
+            data.weatherStage = IDLE;
+            data.rainTicks = 0;
+            data.attemptedDuringStorm = true;
+            data.nextAllowedAt = now + FLOOD_COOLDOWN_DAYS.get() * 24000L;
             data.setDirty();
 
-            announce(level, "НАВОДНЕНИЕ! Вода поднимается примерно на " + rise + " блок(а/ов). Найдите высокий участок и не оставайтесь в низине.");
-            level.playSound(null, source, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 0.85F, 0.72F);
+            if (createdZones == 0) {
+                announce(level, skippedOverlaps > 0
+                        ? "Вода поднимается в уже затопленных районах, новые отдельные зоны не нужны."
+                        : "Ливень прошёл, но рядом с игроками не нашлось подходящих водоёмов для безопасного разлива.");
+                return;
+            }
+
+            announce(level, "НАВОДНЕНИЕ НАЧИНАЕТСЯ В " + createdZones
+                    + " МЕСТАХ СЕРВЕРА! Следите за водой рядом с собой. Поднимайтесь на возвышенность.");
+        }
+
+        private static void cancelWarning(ServerLevel level, FloodData data, long now, String message) {
+            data.weatherStage = IDLE;
+            data.rainTicks = 0;
+            data.attemptedDuringStorm = true;
+            data.nextAllowedAt = now + 3L * 24000L;
+            data.setDirty();
+            announce(level, message);
+        }
+
+        private static boolean overlapsExistingZone(FloodData data, BlockPos source) {
+            int overlapDistance = FLOOD_RADIUS.get() + 12;
+            long maxDistanceSqr = (long) overlapDistance * overlapDistance;
+            for (FloodZone zone : data.zones) {
+                long dx = (long) source.getX() - zone.centerX;
+                long dz = (long) source.getZ() - zone.centerZ;
+                if (dx * dx + dz * dz <= maxDistanceSqr) return true;
+            }
+            return false;
+        }
+
+        private static int totalJournaledBlocks(FloodData data) {
+            int total = 0;
+            for (FloodZone zone : data.zones) total += zone.changedBlocks.size();
+            return total;
         }
 
         private static int rollFloodRise(ServerLevel level) {
@@ -591,82 +691,67 @@ public final class PrehistoricSurvival {
                 int minimumCatastrophic = Math.min(12, maximum);
                 return minimumCatastrophic + level.random.nextInt(maximum - minimumCatastrophic + 1);
             }
-
             if (roll < catastrophicChance + severeChance) {
                 int minimumSevere = Math.min(5, maximum);
                 int maximumSevere = Math.min(9, maximum);
                 return minimumSevere + level.random.nextInt(maximumSevere - minimumSevere + 1);
             }
-
             return 1 + level.random.nextInt(Math.min(3, maximum));
         }
 
-        private static BlockPos findWaterSourceNearPlayers(ServerLevel level) {
-            List<? extends Player> players = new ArrayList<>(level.players());
-            if (players.isEmpty()) return null;
-
+        private static BlockPos findWaterSourceNearPlayer(ServerLevel level, Player player) {
             int searchRadius = FLOOD_SEARCH_RADIUS.get();
             int searchRadiusSqr = searchRadius * searchRadius;
-            int startIndex = level.random.nextInt(players.size());
+            BlockPos origin = player.blockPosition();
+            int minY = Math.max(level.getMinBuildHeight() + 1, origin.getY() - 12);
+            int maxY = Math.min(level.getMaxBuildHeight() - 2, origin.getY() + 2);
+            BlockPos best = null;
+            double bestScore = Double.MAX_VALUE;
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
-            for (int playerOffset = 0; playerOffset < players.size(); playerOffset++) {
-                Player player = players.get((startIndex + playerOffset) % players.size());
-                if (!player.isAlive()) continue;
+            for (int dx = -searchRadius; dx <= searchRadius; dx++) {
+                for (int dz = -searchRadius; dz <= searchRadius; dz++) {
+                    int horizontalDistanceSqr = dx * dx + dz * dz;
+                    if (horizontalDistanceSqr > searchRadiusSqr) continue;
 
-                BlockPos origin = player.blockPosition();
-                int minY = Math.max(level.getMinBuildHeight() + 1, origin.getY() - 12);
-                int maxY = Math.min(level.getMaxBuildHeight() - 2, origin.getY() + 2);
-                BlockPos best = null;
-                double bestScore = Double.MAX_VALUE;
-                BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+                    int x = origin.getX() + dx;
+                    int z = origin.getZ() + dz;
+                    for (int y = minY; y <= maxY; y++) {
+                        cursor.set(x, y, z);
+                        if (!level.hasChunkAt(cursor)) continue;
 
-                for (int dx = -searchRadius; dx <= searchRadius; dx++) {
-                    for (int dz = -searchRadius; dz <= searchRadius; dz++) {
-                        int horizontalDistanceSqr = dx * dx + dz * dz;
-                        if (horizontalDistanceSqr > searchRadiusSqr) continue;
+                        BlockState state = level.getBlockState(cursor);
+                        BlockState above = level.getBlockState(cursor.above());
+                        if (!state.getFluidState().is(FluidTags.WATER)
+                                || !state.getFluidState().isSource()
+                                || (!above.isAir() && !above.canBeReplaced())) {
+                            continue;
+                        }
 
-                        int x = origin.getX() + dx;
-                        int z = origin.getZ() + dz;
-                        for (int y = minY; y <= maxY; y++) {
-                            cursor.set(x, y, z);
-                            if (!level.hasChunkAt(cursor)) continue;
-
-                            BlockState state = level.getBlockState(cursor);
-                            if (!state.getFluidState().is(FluidTags.WATER)
-                                    || !state.getFluidState().isSource()
-                                    || (!level.getBlockState(cursor.above()).isAir()
-                                    && !level.getBlockState(cursor.above()).canBeReplaced())) {
-                                continue;
+                        int connectedWater = 0;
+                        for (Direction direction : Direction.Plane.HORIZONTAL) {
+                            if (level.getBlockState(cursor.relative(direction)).getFluidState().is(FluidTags.WATER)) {
+                                connectedWater++;
                             }
+                        }
+                        if (connectedWater == 0) continue;
 
-                            int connectedWater = 0;
-                            for (Direction direction : Direction.Plane.HORIZONTAL) {
-                                if (level.getBlockState(cursor.relative(direction)).getFluidState().is(FluidTags.WATER)) {
-                                    connectedWater++;
-                                }
-                            }
-                            if (connectedWater == 0) continue;
+                        double verticalDistance = (double) y - origin.getY();
+                        double score = horizontalDistanceSqr
+                                + verticalDistance * verticalDistance * 2.5D
+                                - connectedWater * 18.0D;
+                        String biome = level.getBiome(cursor).unwrapKey()
+                                .map(key -> key.location().getPath()).orElse("");
+                        if (isWaterwayBiome(biome)) score -= 90.0D;
 
-                            double verticalDistance = (double) y - origin.getY();
-                            double score = horizontalDistanceSqr
-                                    + verticalDistance * verticalDistance * 2.5D
-                                    - connectedWater * 18.0D;
-
-                            String biome = level.getBiome(cursor).unwrapKey()
-                                    .map(key -> key.location().getPath()).orElse("");
-                            if (isWaterwayBiome(biome)) score -= 90.0D;
-
-                            if (score < bestScore) {
-                                bestScore = score;
-                                best = cursor.immutable();
-                            }
+                        if (score < bestScore) {
+                            bestScore = score;
+                            best = cursor.immutable();
                         }
                     }
                 }
-
-                if (best != null) return best;
             }
-            return null;
+            return best;
         }
 
         private static boolean isWaterwayBiome(String path) {
@@ -675,61 +760,90 @@ public final class PrehistoricSurvival {
                     || path.contains("bog") || path.contains("fen") || path.contains("pebas");
         }
 
-        private static void processFloodFront(ServerLevel level, FloodData data) {
-            if (!data.floodBuilding || data.pending.isEmpty()) {
-                if (data.floodBuilding) {
-                    data.floodBuilding = false;
-                    data.setDirty();
-                    announce(level, "Волна достигла своего предела. Вода останется на этой территории до спада наводнения.");
+        private static void tickZones(ServerLevel level, FloodData data, long now) {
+            if (data.zones.isEmpty()) return;
+            int perZoneBudget = Math.max(1, FLOOD_WORK_PER_TICK.get() / data.zones.size());
+            List<FloodZone> snapshot = new ArrayList<>(data.zones);
+
+            for (FloodZone zone : snapshot) {
+                if (!data.zones.contains(zone)) continue;
+
+                if (zone.stage == ACTIVE) {
+                    if (FLOOD_WILDLIFE_ATTRACTION_ENABLED.get()
+                            && now - zone.lastWildlifeNoiseAt >= FLOOD_WILDLIFE_ATTRACTION_INTERVAL.get()) {
+                        NoiseStore.add(level, Vec3.atCenterOf(BlockPos.of(zone.floodOrigin)),
+                                FLOOD_WILDLIFE_ATTRACTION_RADIUS.get(),
+                                FLOOD_WILDLIFE_ATTRACTION_DURATION.get(),
+                                FLOOD_WILDLIFE_INVESTIGATORS.get());
+                        zone.lastWildlifeNoiseAt = now;
+                        data.setDirty();
+                    }
+
+                    if (now >= zone.eventEndsAt) {
+                        beginRestoration(level, data, zone,
+                                "Вода начинает отступать. Растительность и временно затопленные места будут постепенно восстановлены.");
+                        continue;
+                    }
+                    if (zone.floodBuilding) {
+                        processFloodFront(level, data, zone, perZoneBudget);
+                    }
+                } else if (zone.stage == RESTORING) {
+                    processRestoration(level, data, zone, perZoneBudget);
+                    if (zone.changedBlocks.isEmpty() && zone.restorationQueue.isEmpty()) {
+                        finishRestoration(level, data, zone);
+                    }
                 }
+            }
+        }
+
+        private static void processFloodFront(ServerLevel level, FloodData data, FloodZone zone, int maxChanges) {
+            if (!zone.floodBuilding || zone.pending.isEmpty()) {
+                finishFloodFront(level, data, zone);
                 return;
             }
 
             int changes = 0;
             int inspected = 0;
-            int workLimit = FLOOD_WORK_PER_TICK.get();
-            int inspectionLimit = workLimit * 8;
+            int inspectionLimit = Math.max(16, maxChanges * 8);
 
-            while (!data.pending.isEmpty() && changes < workLimit && inspected < inspectionLimit) {
-                long packed = data.pending.removeFirst();
+            while (!zone.pending.isEmpty() && changes < maxChanges && inspected < inspectionLimit) {
+                long packed = zone.pending.removeFirst();
                 inspected++;
                 BlockPos pos = BlockPos.of(packed);
-                if (!isInsideFloodBounds(data, pos)) continue;
+                if (!isInsideFloodBounds(zone, pos)) continue;
 
                 if (!level.hasChunkAt(pos)) {
-                    data.pending.addLast(packed);
+                    zone.pending.addLast(packed);
                     continue;
                 }
 
                 BlockState state = level.getBlockState(pos);
                 if (state.getFluidState().is(FluidTags.WATER)) {
-                    enqueueNeighbors(data, pos);
+                    enqueueNeighbors(zone, pos);
                     continue;
                 }
 
                 if (state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN)) {
-                    enqueueNeighbors(data, pos);
+                    enqueueNeighbors(zone, pos);
                     continue;
                 }
-
                 if (state.getBlock() instanceof TrapDoorBlock && state.getValue(TrapDoorBlock.OPEN)) {
-                    enqueueNeighbors(data, pos);
+                    enqueueNeighbors(zone, pos);
                     continue;
                 }
-
                 if (state.getBlock() instanceof FenceGateBlock && state.getValue(FenceGateBlock.OPEN)) {
-                    enqueueNeighbors(data, pos);
+                    enqueueNeighbors(zone, pos);
                     continue;
                 }
 
                 if (state.getBlock() instanceof DoorBlock
                         && state.is(BlockTags.WOODEN_DOORS)
                         && !state.getValue(DoorBlock.OPEN)) {
-                    int opened = openWoodenDoor(level, data, pos, state);
+                    int opened = openWoodenDoor(level, data, zone, pos, state);
                     if (opened > 0) {
                         changes += opened;
-                        enqueueNeighbors(data, pos);
-                        enqueueNeighbors(data, state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
+                        enqueueNeighbors(zone, pos);
+                        enqueueNeighbors(zone, state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
                                 ? pos.above() : pos.below());
                     }
                     continue;
@@ -739,18 +853,27 @@ public final class PrehistoricSurvival {
                         && state.is(BlockTags.WOODEN_TRAPDOORS)
                         && !state.getValue(TrapDoorBlock.OPEN)) {
                     BlockState opened = state.setValue(TrapDoorBlock.OPEN, true);
-                    if (data.recordAndSet(level, pos, state, opened)) {
+                    if (recordAndSet(level, data, zone, pos, state, opened)) {
                         changes++;
-                        enqueueNeighbors(data, pos);
+                        enqueueNeighbors(zone, pos);
                     }
                     continue;
                 }
 
                 if (state.getBlock() instanceof FenceGateBlock && !state.getValue(FenceGateBlock.OPEN)) {
                     BlockState opened = state.setValue(FenceGateBlock.OPEN, true);
-                    if (data.recordAndSet(level, pos, state, opened)) {
+                    if (recordAndSet(level, data, zone, pos, state, opened)) {
                         changes++;
-                        enqueueNeighbors(data, pos);
+                        enqueueNeighbors(zone, pos);
+                    }
+                    continue;
+                }
+
+                if (zone.rise > 10 && state.getBlock() instanceof FenceBlock
+                        && level.random.nextInt(100) < FLOOD_WEAK_FENCE_BREAK_CHANCE.get()) {
+                    if (recordAndSet(level, data, zone, pos, state, Blocks.AIR.defaultBlockState())) {
+                        changes++;
+                        enqueueNeighbors(zone, pos);
                     }
                     continue;
                 }
@@ -762,7 +885,7 @@ public final class PrehistoricSurvival {
                     if (!state.getValue(BlockStateProperties.WATERLOGGED)) {
                         floodedState = state.setValue(BlockStateProperties.WATERLOGGED, true);
                     } else {
-                        enqueueNeighbors(data, pos);
+                        enqueueNeighbors(zone, pos);
                         continue;
                     }
                 } else if (state.isAir()
@@ -774,26 +897,169 @@ public final class PrehistoricSurvival {
                 }
 
                 if (floodedState == null) continue;
-                if (data.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()) {
-                    data.pending.clear();
+                if (zone.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()
+                        || totalJournaledBlocks(data) >= FLOOD_MAX_TOTAL_BLOCKS.get()) {
+                    zone.pending.clear();
                     break;
                 }
 
-                if (data.recordAndSet(level, pos, state, floodedState)) {
+                if (recordAndSet(level, data, zone, pos, state, floodedState)) {
                     changes++;
-                    enqueueNeighbors(data, pos);
+                    enqueueNeighbors(zone, pos);
+                    if (floodedState.getFluidState().is(FluidTags.WATER)) {
+                        level.sendParticles(ParticleTypes.SPLASH,
+                                pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D,
+                                2, 0.25D, 0.08D, 0.25D, 0.015D);
+                    }
                 }
             }
 
-            if (data.pending.isEmpty() || data.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()) {
-                data.pending.clear();
-                data.floodBuilding = false;
-                announce(level, "Подъём воды достиг предела затопленной зоны. Укрывайтесь выше уровня воды.");
+            if (zone.pending.isEmpty()
+                    || zone.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()
+                    || totalJournaledBlocks(data) >= FLOOD_MAX_TOTAL_BLOCKS.get()) {
+                finishFloodFront(level, data, zone);
             }
             if (inspected > 0) data.setDirty();
         }
 
-        private static int openWoodenDoor(ServerLevel level, FloodData data, BlockPos clickedPos, BlockState clickedState) {
+        private static void finishFloodFront(ServerLevel level, FloodData data, FloodZone zone) {
+            if (!zone.floodBuilding) return;
+            zone.pending.clear();
+            zone.floodBuilding = false;
+            if (!zone.edgeWildlifeAttempted) {
+                zone.edgeWildlifeAttempted = true;
+                spawnFloodEdgeWildlife(level, zone);
+            }
+            data.setDirty();
+            announce(level, "Волна достигла своего предела. Вода останется в этой зоне до спада наводнения.");
+        }
+
+        private static void spawnFloodEdgeWildlife(ServerLevel level, FloodZone zone) {
+            BlockPos origin = BlockPos.of(zone.floodOrigin);
+            String biome = level.getBiome(origin).unwrapKey()
+                    .map(key -> key.location().getPath()).orElse("");
+            boolean wetland = isWaterwayBiome(biome);
+
+            if (level.random.nextInt(100) < FLOOD_REFUGEE_GROUP_CHANCE.get()) {
+                spawnWildlifeGroup(level, zone, FLOOD_REFUGEE_IDS.get(), false,
+                        2 + level.random.nextInt(2));
+            }
+            if (wetland && level.random.nextInt(100) < FLOOD_CROCODILE_GROUP_CHANCE.get()) {
+                spawnWildlifeGroup(level, zone, FLOOD_CROCODILIAN_IDS.get(), true,
+                        1 + level.random.nextInt(2));
+            }
+        }
+
+        private static void spawnWildlifeGroup(ServerLevel level, FloodZone zone,
+                                                List<? extends String> entityIds,
+                                                boolean crocodilian, int requestedCount) {
+            BlockPos origin = BlockPos.of(zone.floodOrigin);
+            AABB nearbyBox = new AABB(zone.centerX - 40, origin.getY() - 12, zone.centerZ - 40,
+                    zone.centerX + 40, origin.getY() + 24, zone.centerZ + 40);
+            if (level.getEntitiesOfClass(Mob.class, nearbyBox).size() >= FLOOD_MAX_NEARBY_WILDLIFE.get()) return;
+
+            List<String> shuffledIds = new ArrayList<>(entityIds);
+            Collections.shuffle(shuffledIds, level.random);
+            int spawned = 0;
+            for (String idText : shuffledIds) {
+                ResourceLocation id = ResourceLocation.tryParse(idText);
+                if (id == null) continue;
+                EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(id);
+                if (type == null) continue;
+
+                for (int i = 0; i < requestedCount && spawned < requestedCount; i++) {
+                    Entity entity = type.create(level);
+                    if (!(entity instanceof Mob mob)) {
+                        if (entity != null) entity.discard();
+                        break;
+                    }
+
+                    BlockPos spawnPos = findWildlifeEdgePosition(level, zone, mob, crocodilian);
+                    if (spawnPos == null) {
+                        mob.discard();
+                        break;
+                    }
+
+                    mob.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D,
+                            level.random.nextFloat() * 360.0F, 0.0F);
+                    mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT, null, null);
+                    mob.getPersistentData().putBoolean("prehistoric_survival_flood_refugee", !crocodilian);
+                    mob.getPersistentData().putBoolean("prehistoric_survival_flood_edge_predator", crocodilian);
+                    if (!level.noCollision(mob) || !level.addFreshEntity(mob)) {
+                        mob.discard();
+                        break;
+                    }
+                    spawned++;
+                }
+                if (spawned >= requestedCount) break;
+            }
+        }
+
+        private static BlockPos findWildlifeEdgePosition(ServerLevel level, FloodZone zone,
+                                                         Mob mob, boolean crocodilian) {
+            double vx = (double) zone.playerX - zone.centerX;
+            double vz = (double) zone.playerZ - zone.centerZ;
+            double baseAngle = Math.atan2(vz, vx);
+            if (Math.abs(vx) + Math.abs(vz) < 0.01D) baseAngle = level.random.nextDouble() * Math.PI * 2.0D;
+
+            int minimumRadius = crocodilian ? Math.max(6, zone.radius - 8) : zone.radius + 2;
+            int maximumRadius = crocodilian ? zone.radius + 4 : zone.radius + 12;
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+            for (int attempt = 0; attempt < 64; attempt++) {
+                double angle = baseAngle + (level.random.nextDouble() - 0.5D) * 1.65D;
+                int radius = minimumRadius + level.random.nextInt(Math.max(1, maximumRadius - minimumRadius + 1));
+                int x = zone.centerX + (int) Math.round(Math.cos(angle) * radius);
+                int z = zone.centerZ + (int) Math.round(Math.sin(angle) * radius);
+
+                int preferredY = zone.sourceY + level.random.nextInt(7) - 3;
+                for (int dy = 6; dy >= -8; dy--) {
+                    cursor.set(x, preferredY + dy, z);
+                    if (!level.hasChunkAt(cursor) || !cursor.below().closerThan(cursor, 3.0D)) continue;
+
+                    BlockState feet = level.getBlockState(cursor);
+                    BlockState head = level.getBlockState(cursor.above());
+                    BlockState ground = level.getBlockState(cursor.below());
+                    if (!feet.isAir() || !head.isAir()
+                            || !ground.getFluidState().isEmpty()
+                            || !ground.isFaceSturdy(level, cursor.below(), Direction.UP)) {
+                        continue;
+                    }
+
+                    if (crocodilian && !hasAdjacentWater(level, cursor)) continue;
+                    if (!crocodilian && feet.getFluidState().is(FluidTags.WATER)) continue;
+
+                    mob.moveTo(cursor.getX() + 0.5D, cursor.getY(), cursor.getZ() + 0.5D,
+                            level.random.nextFloat() * 360.0F, 0.0F);
+                    if (level.noCollision(mob)) return cursor.immutable();
+                }
+            }
+            return null;
+        }
+
+        private static boolean hasAdjacentWater(ServerLevel level, BlockPos pos) {
+            for (Direction direction : Direction.values()) {
+                if (level.getBlockState(pos.relative(direction)).getFluidState().is(FluidTags.WATER)) return true;
+            }
+            return false;
+        }
+
+        private static boolean recordAndSet(ServerLevel level, FloodData data, FloodZone zone,
+                                            BlockPos pos, BlockState original, BlockState replacement) {
+            long packed = pos.asLong();
+            if (zone.changedBlocks.containsKey(packed) || level.getBlockEntity(pos) != null) return false;
+            if (zone.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()
+                    || totalJournaledBlocks(data) >= FLOOD_MAX_TOTAL_BLOCKS.get()) return false;
+            zone.changedBlocks.put(packed, new FloodBlockRecord(original, replacement));
+            if (!level.setBlock(pos, replacement, 3)) {
+                zone.changedBlocks.remove(packed);
+                return false;
+            }
+            return true;
+        }
+
+        private static int openWoodenDoor(ServerLevel level, FloodData data, FloodZone zone,
+                                          BlockPos clickedPos, BlockState clickedState) {
             BlockPos lowerPos = clickedState.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
                     ? clickedPos : clickedPos.below();
             BlockPos upperPos = lowerPos.above();
@@ -806,20 +1072,14 @@ public final class PrehistoricSurvival {
                     || lower.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER
                     || upper.getValue(DoorBlock.HALF) != DoubleBlockHalf.UPPER
                     || !lower.is(BlockTags.WOODEN_DOORS)
-                    || !upper.is(BlockTags.WOODEN_DOORS)) {
-                return 0;
-            }
-
-            int requiredSlots = (data.changedBlocks.containsKey(lowerPos.asLong()) ? 0 : 1)
-                    + (data.changedBlocks.containsKey(upperPos.asLong()) ? 0 : 1);
-            if (data.changedBlocks.size() + requiredSlots > FLOOD_MAX_BLOCKS.get()) return 0;
+                    || !upper.is(BlockTags.WOODEN_DOORS)) return 0;
 
             BlockState openedLower = lower.setValue(DoorBlock.OPEN, true);
             BlockState openedUpper = upper.setValue(DoorBlock.OPEN, true);
-            if (!data.recordAndSet(level, lowerPos, lower, openedLower)) return 0;
-            if (!data.recordAndSet(level, upperPos, upper, openedUpper)) {
+            if (!recordAndSet(level, data, zone, lowerPos, lower, openedLower)) return 0;
+            if (!recordAndSet(level, data, zone, upperPos, upper, openedUpper)) {
                 level.setBlock(lowerPos, lower, 3);
-                data.changedBlocks.remove(lowerPos.asLong());
+                zone.changedBlocks.remove(lowerPos.asLong());
                 data.setDirty();
                 return 0;
             }
@@ -834,75 +1094,65 @@ public final class PrehistoricSurvival {
             if (state.getBlock() instanceof TrapDoorBlock) {
                 return !state.is(BlockTags.WOODEN_TRAPDOORS) && !state.getValue(TrapDoorBlock.OPEN);
             }
-            if (state.getBlock() instanceof FenceGateBlock) {
-                return false;
-            }
             return false;
         }
 
-        private static void enqueueNeighbors(FloodData data, BlockPos pos) {
+        private static void enqueueNeighbors(FloodZone zone, BlockPos pos) {
             for (Direction direction : Direction.values()) {
                 BlockPos next = pos.relative(direction);
-                if (!isInsideFloodBounds(data, next)) continue;
+                if (!isInsideFloodBounds(zone, next)) continue;
                 long packed = next.asLong();
-                if (data.visited.size() >= FLOOD_MAX_BLOCKS.get() * 8 && !data.visited.contains(packed)) {
-                    continue;
-                }
-                if (data.visited.add(packed)) {
-                    data.pending.addLast(packed);
-                }
+                if (zone.visited.size() >= FLOOD_MAX_BLOCKS.get() * 8 && !zone.visited.contains(packed)) continue;
+                if (zone.visited.add(packed)) zone.pending.addLast(packed);
             }
         }
 
-        private static boolean isInsideFloodBounds(FloodData data, BlockPos pos) {
-            if (pos.getY() < data.minimumFloodY || pos.getY() > data.maximumFloodY) return false;
-            long dx = (long) pos.getX() - data.centerX;
-            long dz = (long) pos.getZ() - data.centerZ;
-            return dx * dx + dz * dz <= (long) data.radius * data.radius;
+        private static boolean isInsideFloodBounds(FloodZone zone, BlockPos pos) {
+            if (pos.getY() < zone.minimumFloodY || pos.getY() > zone.maximumFloodY) return false;
+            long dx = (long) pos.getX() - zone.centerX;
+            long dz = (long) pos.getZ() - zone.centerZ;
+            return dx * dx + dz * dz <= (long) zone.radius * zone.radius;
         }
 
-        private static void beginRestoration(ServerLevel level, FloodData data, String message) {
-            if (data.stage == RESTORING) return;
+        private static void beginRestoration(ServerLevel level, FloodData data, FloodZone zone, String message) {
+            if (zone.stage == RESTORING) return;
+            zone.stage = RESTORING;
+            zone.floodBuilding = false;
+            zone.pending.clear();
+            zone.restorationQueue.clear();
 
-            data.stage = RESTORING;
-            data.floodBuilding = false;
-            data.pending.clear();
-            data.restorationQueue.clear();
-
-            List<Long> positions = new ArrayList<>(data.changedBlocks.keySet());
+            List<Long> positions = new ArrayList<>(zone.changedBlocks.keySet());
             for (int i = positions.size() - 1; i >= 0; i--) {
-                data.restorationQueue.addLast(positions.get(i));
+                zone.restorationQueue.addLast(positions.get(i));
             }
-
             data.setDirty();
             announce(level, message);
         }
 
-        private static void processRestoration(ServerLevel level, FloodData data) {
-            if (data.restorationQueue.isEmpty()) {
-                finishRestoration(level, data);
+        private static void processRestoration(ServerLevel level, FloodData data, FloodZone zone, int maxChanges) {
+            if (zone.restorationQueue.isEmpty()) {
+                if (zone.changedBlocks.isEmpty()) finishRestoration(level, data, zone);
+                else rebuildRestorationQueue(data, zone);
                 return;
             }
 
             int processed = 0;
             int inspected = 0;
-            int workLimit = FLOOD_WORK_PER_TICK.get();
-            int inspectionLimit = workLimit * 8;
-
-            while (!data.restorationQueue.isEmpty() && processed < workLimit && inspected < inspectionLimit) {
-                long packed = data.restorationQueue.removeFirst();
+            int inspectionLimit = Math.max(16, maxChanges * 8);
+            while (!zone.restorationQueue.isEmpty() && processed < maxChanges && inspected < inspectionLimit) {
+                long packed = zone.restorationQueue.removeFirst();
                 inspected++;
-                FloodBlockRecord record = data.changedBlocks.get(packed);
+                FloodBlockRecord record = zone.changedBlocks.get(packed);
                 if (record == null) continue;
 
                 BlockPos pos = BlockPos.of(packed);
                 if (!level.hasChunkAt(pos)) {
-                    data.restorationQueue.addLast(packed);
+                    zone.restorationQueue.addLast(packed);
                     continue;
                 }
 
                 BlockState current = level.getBlockState(pos);
-                boolean playerTouched = data.playerTouched.contains(packed);
+                boolean playerTouched = zone.playerTouched.contains(packed);
                 boolean stillFloodOwned = current.equals(record.expectedState)
                         || (current.getBlock() == record.expectedState.getBlock()
                         && record.expectedState.getFluidState().is(FluidTags.WATER)
@@ -912,47 +1162,32 @@ public final class PrehistoricSurvival {
                     level.setBlock(pos, record.originalState, 3);
                 }
 
-                data.changedBlocks.remove(packed);
-                data.playerTouched.remove(packed);
+                zone.changedBlocks.remove(packed);
+                zone.playerTouched.remove(packed);
                 processed++;
             }
 
             if (inspected > 0) data.setDirty();
-            if (data.restorationQueue.isEmpty() && data.changedBlocks.isEmpty()) {
-                finishRestoration(level, data);
+            if (zone.restorationQueue.isEmpty() && zone.changedBlocks.isEmpty()) {
+                finishRestoration(level, data, zone);
             }
         }
 
-        private static void finishRestoration(ServerLevel level, FloodData data) {
-            if (!data.changedBlocks.isEmpty()) {
-                data.restorationQueue.clear();
-                List<Long> remaining = new ArrayList<>(data.changedBlocks.keySet());
-                for (int i = remaining.size() - 1; i >= 0; i--) {
-                    data.restorationQueue.addLast(remaining.get(i));
-                }
-                data.setDirty();
+        private static void rebuildRestorationQueue(FloodData data, FloodZone zone) {
+            zone.restorationQueue.clear();
+            List<Long> positions = new ArrayList<>(zone.changedBlocks.keySet());
+            for (int i = positions.size() - 1; i >= 0; i--) zone.restorationQueue.addLast(positions.get(i));
+            data.setDirty();
+        }
+
+        private static void finishRestoration(ServerLevel level, FloodData data, FloodZone zone) {
+            if (!zone.changedBlocks.isEmpty()) {
+                rebuildRestorationQueue(data, zone);
                 return;
             }
-
-            data.stage = IDLE;
-            data.rainTicks = 0;
-            data.attemptedDuringStorm = true;
-            data.nextAllowedAt = level.getGameTime() + FLOOD_COOLDOWN_DAYS.get() * 24000L;
-            data.pending.clear();
-            data.visited.clear();
-            data.playerTouched.clear();
-            data.restorationQueue.clear();
-            data.floodBuilding = false;
-            data.centerX = 0;
-            data.centerZ = 0;
-            data.floodOrigin = 0L;
-            data.sourceY = 0;
-            data.minimumFloodY = 0;
-            data.maximumFloodY = 0;
-            data.radius = 0;
-            data.eventEndsAt = 0L;
+            data.zones.remove(zone);
             data.setDirty();
-            announce(level, "Вода отступила. Все нетронутые игроком растения и блоки, смытые наводнением, восстановлены.");
+            announce(level, "В одной из зон сервера вода отступила. Все нетронутые игроками растения и блоки восстановлены.");
         }
 
         private static void onFluidPlacement(BlockEvent.FluidPlaceBlockEvent event) {
@@ -962,91 +1197,169 @@ public final class PrehistoricSurvival {
             BlockPos source = event.getLiquidPos();
             long sourcePacked = source.asLong();
             long destinationPacked = pos.asLong();
-            boolean sourceInside = isInsideFloodBounds(data, source);
-            boolean destinationInside = isInsideFloodBounds(data, pos);
-            boolean sourceOwnedByFlood = !data.playerTouched.contains(sourcePacked)
-                    && (sourcePacked == data.floodOrigin || data.changedBlocks.containsKey(sourcePacked));
 
-            if (data.stage == RESTORING) {
-                if (sourceOwnedByFlood && event.getNewState().getFluidState().is(FluidTags.WATER)) {
-                    event.setNewState(event.getOriginalState());
+            for (FloodZone zone : data.zones) {
+                boolean sourceInside = isInsideFloodBounds(zone, source);
+                boolean destinationInside = isInsideFloodBounds(zone, pos);
+                boolean sourceOwnedByFlood = !zone.playerTouched.contains(sourcePacked)
+                        && (sourcePacked == zone.floodOrigin || zone.changedBlocks.containsKey(sourcePacked));
+
+                if (zone.stage == RESTORING) {
+                    if (sourceOwnedByFlood && event.getNewState().getFluidState().is(FluidTags.WATER)) {
+                        event.setNewState(event.getOriginalState());
+                        return;
+                    }
+                    continue;
                 }
+
+                if (zone.stage != ACTIVE || !event.getNewState().getFluidState().is(FluidTags.WATER)) continue;
+                if (!sourceOwnedByFlood) continue;
+
+                if (!destinationInside) {
+                    event.setNewState(event.getOriginalState());
+                    return;
+                }
+                if (!sourceInside || zone.changedBlocks.containsKey(destinationPacked)) return;
+                if (level.getBlockEntity(pos) != null
+                        || zone.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()
+                        || totalJournaledBlocks(data) >= FLOOD_MAX_TOTAL_BLOCKS.get()) {
+                    event.setNewState(event.getOriginalState());
+                    return;
+                }
+
+                zone.changedBlocks.put(destinationPacked, new FloodBlockRecord(event.getOriginalState(), event.getNewState()));
+                data.setDirty();
                 return;
             }
-
-            if (data.stage != ACTIVE || !event.getNewState().getFluidState().is(FluidTags.WATER)) return;
-            if (!sourceOwnedByFlood) return;
-
-            if (!destinationInside) {
-                event.setNewState(event.getOriginalState());
-                return;
-            }
-            if (!sourceInside || data.changedBlocks.containsKey(destinationPacked)) return;
-            if (level.getBlockEntity(pos) != null || data.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()) {
-                event.setNewState(event.getOriginalState());
-                return;
-            }
-
-            BlockState original = event.getOriginalState();
-            data.changedBlocks.put(destinationPacked, new FloodBlockRecord(original, event.getNewState()));
-            data.setDirty();
         }
 
         private static void markPlayerInteraction(ServerLevel level, BlockPos pos) {
             FloodData data = data(level);
-            if (data.stage != ACTIVE && data.stage != RESTORING) return;
-            boolean changed = false;
-            BlockPos lowerOrUpper = pos.above();
-            BlockPos otherHalf = pos.below();
             long clicked = pos.asLong();
-            long above = lowerOrUpper.asLong();
-            long below = otherHalf.asLong();
-            if (data.changedBlocks.containsKey(clicked)) changed |= data.playerTouched.add(clicked);
-            if (data.changedBlocks.containsKey(above)) changed |= data.playerTouched.add(above);
-            if (data.changedBlocks.containsKey(below)) changed |= data.playerTouched.add(below);
+            long above = pos.above().asLong();
+            long below = pos.below().asLong();
+            boolean changed = false;
+            for (FloodZone zone : data.zones) {
+                if (zone.stage != ACTIVE && zone.stage != RESTORING) continue;
+                if (zone.changedBlocks.containsKey(clicked)) changed |= zone.playerTouched.add(clicked);
+                if (zone.changedBlocks.containsKey(above)) changed |= zone.playerTouched.add(above);
+                if (zone.changedBlocks.containsKey(below)) changed |= zone.playerTouched.add(below);
+                if (zone.floodOrigin == clicked) changed |= zone.playerTouched.add(clicked);
+            }
+            if (changed) data.setDirty();
+        }
+
+        private static void markPlayerBucketInteraction(ServerLevel level, BlockPos first, BlockPos second) {
+            FloodData data = data(level);
+            long a = first.asLong();
+            long b = second.asLong();
+            boolean changed = false;
+            for (FloodZone zone : data.zones) {
+                if (zone.stage != ACTIVE && zone.stage != RESTORING) continue;
+                if (zone.changedBlocks.containsKey(a) || a == zone.floodOrigin) changed |= zone.playerTouched.add(a);
+                if (zone.changedBlocks.containsKey(b) || b == zone.floodOrigin) changed |= zone.playerTouched.add(b);
+            }
             if (changed) data.setDirty();
         }
 
         private static void markPlayerBlockChange(ServerLevel level, BlockPos pos) {
             FloodData data = data(level);
-            if (data.stage != ACTIVE && data.stage != RESTORING) return;
             long packed = pos.asLong();
-            if (data.changedBlocks.containsKey(packed) && data.playerTouched.add(packed)) {
-                data.setDirty();
-            }
-        }
-
-        private static void markPlayerBucketInteraction(ServerLevel level, BlockPos first, BlockPos second) {
-            FloodData data = data(level);
-            if (data.stage != ACTIVE && data.stage != RESTORING) return;
-            long a = first.asLong();
-            long b = second.asLong();
             boolean changed = false;
-            if (data.changedBlocks.containsKey(a) || a == data.floodOrigin) {
-                changed |= data.playerTouched.add(a);
-            }
-            if (data.changedBlocks.containsKey(b) || b == data.floodOrigin) {
-                changed |= data.playerTouched.add(b);
+            for (FloodZone zone : data.zones) {
+                if (zone.stage != ACTIVE && zone.stage != RESTORING) continue;
+                if (zone.changedBlocks.containsKey(packed)) changed |= zone.playerTouched.add(packed);
             }
             if (changed) data.setDirty();
         }
 
         private static double predatorPressureMultiplier(Mob mob) {
             if (!(mob.level() instanceof ServerLevel level)
-                    || !level.dimension().equals(Level.OVERWORLD)) {
-                return 1.0D;
-            }
+                    || !level.dimension().equals(Level.OVERWORLD)) return 1.0D;
+
+            ResourceLocation mobId = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
+            boolean aquatic = mobId != null && AQUATIC_IDS.get().contains(mobId.toString());
 
             FloodData data = data(level);
-            if (data.stage != ACTIVE) return 1.0D;
+            for (FloodZone zone : data.zones) {
+                if (zone.stage != ACTIVE) continue;
+                long dx = (long) mob.blockPosition().getX() - zone.centerX;
+                long dz = (long) mob.blockPosition().getZ() - zone.centerZ;
+                int pressureRadius = zone.radius + 16;
+                if (dx * dx + dz * dz > (long) pressureRadius * pressureRadius) continue;
+                if (mob.blockPosition().getY() > zone.maximumFloodY + 12) continue;
+                return aquatic ? FLOOD_CROCODILE_PRESSURE.get() : FLOOD_PREDATOR_PRESSURE.get();
+            }
+            return 1.0D;
+        }
 
-            BlockPos mobPos = mob.blockPosition();
-            long dx = (long) mobPos.getX() - data.centerX;
-            long dz = (long) mobPos.getZ() - data.centerZ;
-            int pressureRadius = data.radius + 16;
-            if (dx * dx + dz * dz > (long) pressureRadius * pressureRadius) return 1.0D;
-            if (mobPos.getY() > data.maximumFloodY + 12) return 1.0D;
-            return FLOOD_PREDATOR_PRESSURE.get();
+        private static boolean isMobInsideActiveFlood(Mob mob) {
+            if (!(mob.level() instanceof ServerLevel level)) return false;
+            FloodData data = data(level);
+            for (FloodZone zone : data.zones) {
+                if (zone.stage != ACTIVE) continue;
+                long dx = (long) mob.blockPosition().getX() - zone.centerX;
+                long dz = (long) mob.blockPosition().getZ() - zone.centerZ;
+                int radius = zone.radius + 4;
+                if (dx * dx + dz * dz <= (long) radius * radius
+                        && mob.blockPosition().getY() <= zone.maximumFloodY + 8) return true;
+            }
+            return false;
+        }
+
+        private static BlockPos findEscapePosition(Mob mob) {
+            if (!(mob.level() instanceof ServerLevel level)) return null;
+            FloodData data = data(level);
+            FloodZone nearest = null;
+            double nearestDistance = Double.MAX_VALUE;
+            for (FloodZone zone : data.zones) {
+                if (zone.stage != ACTIVE) continue;
+                double dx = mob.getX() - zone.centerX;
+                double dz = mob.getZ() - zone.centerZ;
+                double distance = dx * dx + dz * dz;
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearest = zone;
+                }
+            }
+            if (nearest == null) return null;
+
+            double dx = mob.getX() - nearest.centerX;
+            double dz = mob.getZ() - nearest.centerZ;
+            double length = Math.sqrt(dx * dx + dz * dz);
+            if (length < 0.01D) {
+                double angle = level.random.nextDouble() * Math.PI * 2.0D;
+                dx = Math.cos(angle);
+                dz = Math.sin(angle);
+                length = 1.0D;
+            }
+            dx /= length;
+            dz /= length;
+            double baseAngle = Math.atan2(dz, dx);
+
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+            for (int attempt = 0; attempt < 20; attempt++) {
+                double angle = baseAngle + (level.random.nextDouble() - 0.5D) * 1.4D;
+                int distance = nearest.radius + 10 + level.random.nextInt(13);
+                int x = nearest.centerX + (int) Math.round(Math.cos(angle) * distance);
+                int z = nearest.centerZ + (int) Math.round(Math.sin(angle) * distance);
+                int baseY = mob.blockPosition().getY() + level.random.nextInt(9) - 4;
+
+                for (int dy = 8; dy >= -10; dy--) {
+                    cursor.set(x, baseY + dy, z);
+                    if (!level.hasChunkAt(cursor)) continue;
+                    BlockState feet = level.getBlockState(cursor);
+                    BlockState head = level.getBlockState(cursor.above());
+                    BlockState ground = level.getBlockState(cursor.below());
+                    if (!feet.isAir() || !head.isAir() || !ground.getFluidState().isEmpty()
+                            || !ground.isFaceSturdy(level, cursor.below(), Direction.UP)) continue;
+
+                    mob.moveTo(cursor.getX() + 0.5D, cursor.getY(), cursor.getZ() + 0.5D,
+                            mob.getYRot(), mob.getXRot());
+                    if (level.noCollision(mob)) return cursor.immutable();
+                }
+            }
+            return null;
         }
 
         private static void announce(ServerLevel level, String message) {
@@ -1058,22 +1371,22 @@ public final class PrehistoricSurvival {
         private record FloodBlockRecord(BlockState originalState, BlockState expectedState) {
         }
 
-        private static final class FloodData extends SavedData {
-            private int stage = IDLE;
-            private int rainTicks;
-            private boolean attemptedDuringStorm;
-            private long warningEndsAt;
-            private long eventEndsAt;
-            private long nextAllowedAt;
-
+        private static final class FloodZone {
+            private int stage = ACTIVE;
             private int centerX;
             private int centerZ;
+            private int playerX;
+            private int playerZ;
             private long floodOrigin;
             private int sourceY;
             private int minimumFloodY;
             private int maximumFloodY;
+            private int rise;
             private int radius;
             private boolean floodBuilding;
+            private boolean edgeWildlifeAttempted;
+            private long eventEndsAt;
+            private long lastWildlifeNoiseAt;
 
             private final ArrayDeque<Long> pending = new ArrayDeque<>();
             private final Set<Long> visited = new HashSet<>();
@@ -1081,40 +1394,61 @@ public final class PrehistoricSurvival {
             private final Set<Long> playerTouched = new HashSet<>();
             private final ArrayDeque<Long> restorationQueue = new ArrayDeque<>();
 
-            private boolean recordAndSet(ServerLevel level, BlockPos pos, BlockState original, BlockState replacement) {
-                long packed = pos.asLong();
-                if (changedBlocks.containsKey(packed) || level.getBlockEntity(pos) != null) return false;
-                changedBlocks.put(packed, new FloodBlockRecord(original, replacement));
-                if (!level.setBlock(pos, replacement, 3)) {
-                    changedBlocks.remove(packed);
-                    return false;
+            private CompoundTag save() {
+                CompoundTag tag = new CompoundTag();
+                tag.putInt("Stage", stage);
+                tag.putInt("CenterX", centerX);
+                tag.putInt("CenterZ", centerZ);
+                tag.putInt("PlayerX", playerX);
+                tag.putInt("PlayerZ", playerZ);
+                tag.putLong("FloodOrigin", floodOrigin);
+                tag.putInt("SourceY", sourceY);
+                tag.putInt("MinimumFloodY", minimumFloodY);
+                tag.putInt("MaximumFloodY", maximumFloodY);
+                tag.putInt("Rise", rise);
+                tag.putInt("Radius", radius);
+                tag.putBoolean("FloodBuilding", floodBuilding);
+                tag.putBoolean("EdgeWildlifeAttempted", edgeWildlifeAttempted);
+                tag.putLong("EventEndsAt", eventEndsAt);
+                tag.putLong("LastWildlifeNoiseAt", lastWildlifeNoiseAt);
+                tag.putLongArray("Pending", toLongArray(pending));
+                tag.putLongArray("Visited", toLongArray(visited));
+                tag.putLongArray("PlayerTouched", toLongArray(playerTouched));
+                tag.putLongArray("RestorationQueue", toLongArray(restorationQueue));
+
+                ListTag blocks = new ListTag();
+                for (Map.Entry<Long, FloodBlockRecord> entry : changedBlocks.entrySet()) {
+                    CompoundTag item = new CompoundTag();
+                    item.putLong("Pos", entry.getKey());
+                    item.put("Original", NbtUtils.writeBlockState(entry.getValue().originalState()));
+                    item.put("Expected", NbtUtils.writeBlockState(entry.getValue().expectedState()));
+                    blocks.add(item);
                 }
-                return true;
+                tag.put("ChangedBlocks", blocks);
+                return tag;
             }
 
-            private static FloodData load(CompoundTag tag) {
-                FloodData data = new FloodData();
-                data.stage = Math.max(IDLE, Math.min(RESTORING, tag.getInt("Stage")));
-                data.rainTicks = Math.max(0, tag.getInt("RainTicks"));
-                data.attemptedDuringStorm = tag.getBoolean("AttemptedDuringStorm");
-                data.warningEndsAt = tag.getLong("WarningEndsAt");
-                data.eventEndsAt = tag.getLong("EventEndsAt");
-                data.nextAllowedAt = tag.getLong("NextAllowedAt");
-
-                data.centerX = tag.getInt("CenterX");
-                data.centerZ = tag.getInt("CenterZ");
-                data.floodOrigin = tag.getLong("FloodOrigin");
-                data.sourceY = tag.getInt("SourceY");
-                data.minimumFloodY = tag.getInt("MinimumFloodY");
-                data.maximumFloodY = tag.getInt("MaximumFloodY");
-                data.radius = Math.max(0, tag.getInt("Radius"));
-                data.floodBuilding = tag.getBoolean("FloodBuilding");
-
-                for (long value : tag.getLongArray("Pending")) data.pending.addLast(value);
-                for (long value : tag.getLongArray("Visited")) data.visited.add(value);
-                for (long value : tag.getLongArray("PlayerTouched")) data.playerTouched.add(value);
-                for (long value : tag.getLongArray("RestorationQueue")) data.restorationQueue.addLast(value);
-
+            private static FloodZone load(CompoundTag tag) {
+                FloodZone zone = new FloodZone();
+                zone.stage = Math.max(ACTIVE, Math.min(RESTORING, tag.getInt("Stage")));
+                zone.centerX = tag.getInt("CenterX");
+                zone.centerZ = tag.getInt("CenterZ");
+                zone.playerX = tag.getInt("PlayerX");
+                zone.playerZ = tag.getInt("PlayerZ");
+                zone.floodOrigin = tag.getLong("FloodOrigin");
+                zone.sourceY = tag.getInt("SourceY");
+                zone.minimumFloodY = tag.getInt("MinimumFloodY");
+                zone.maximumFloodY = tag.getInt("MaximumFloodY");
+                zone.rise = Math.max(1, tag.getInt("Rise"));
+                zone.radius = Math.max(1, tag.getInt("Radius"));
+                zone.floodBuilding = tag.getBoolean("FloodBuilding");
+                zone.edgeWildlifeAttempted = tag.getBoolean("EdgeWildlifeAttempted");
+                zone.eventEndsAt = tag.getLong("EventEndsAt");
+                zone.lastWildlifeNoiseAt = tag.getLong("LastWildlifeNoiseAt");
+                for (long value : tag.getLongArray("Pending")) zone.pending.addLast(value);
+                for (long value : tag.getLongArray("Visited")) zone.visited.add(value);
+                for (long value : tag.getLongArray("PlayerTouched")) zone.playerTouched.add(value);
+                for (long value : tag.getLongArray("RestorationQueue")) zone.restorationQueue.addLast(value);
                 if (tag.contains("ChangedBlocks", Tag.TAG_LIST)) {
                     ListTag list = tag.getList("ChangedBlocks", Tag.TAG_COMPOUND);
                     for (int i = 0; i < list.size(); i++) {
@@ -1122,49 +1456,88 @@ public final class PrehistoricSurvival {
                         long packed = item.getLong("Pos");
                         BlockState original = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), item.getCompound("Original"));
                         BlockState expected = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), item.getCompound("Expected"));
-                        data.changedBlocks.put(packed, new FloodBlockRecord(original, expected));
+                        zone.changedBlocks.put(packed, new FloodBlockRecord(original, expected));
                     }
                 }
+                if (zone.stage == RESTORING && zone.restorationQueue.isEmpty() && !zone.changedBlocks.isEmpty()) {
+                    List<Long> positions = new ArrayList<>(zone.changedBlocks.keySet());
+                    for (int i = positions.size() - 1; i >= 0; i--) zone.restorationQueue.addLast(positions.get(i));
+                }
+                return zone;
+            }
+        }
 
-                if (data.stage == RESTORING && data.restorationQueue.isEmpty() && !data.changedBlocks.isEmpty()) {
-                    List<Long> positions = new ArrayList<>(data.changedBlocks.keySet());
-                    for (int i = positions.size() - 1; i >= 0; i--) data.restorationQueue.addLast(positions.get(i));
+        private static final class FloodData extends SavedData {
+            private int weatherStage = IDLE;
+            private int rainTicks;
+            private boolean attemptedDuringStorm;
+            private long warningEndsAt;
+            private long nextAllowedAt;
+            private final List<FloodZone> zones = new ArrayList<>();
+
+            @Override
+            public void setDirty() {
+                super.setDirty();
+            }
+
+            private static FloodData load(CompoundTag tag) {
+                FloodData data = new FloodData();
+                boolean newSchema = tag.contains("WeatherStage", Tag.TAG_INT);
+                if (newSchema) {
+                    data.weatherStage = Math.max(IDLE, Math.min(WARNING, tag.getInt("WeatherStage")));
+                    data.rainTicks = Math.max(0, tag.getInt("RainTicks"));
+                    data.attemptedDuringStorm = tag.getBoolean("AttemptedDuringStorm");
+                    data.warningEndsAt = tag.getLong("WarningEndsAt");
+                    data.nextAllowedAt = tag.getLong("NextAllowedAt");
+                    if (tag.contains("Zones", Tag.TAG_LIST)) {
+                        ListTag list = tag.getList("Zones", Tag.TAG_COMPOUND);
+                        for (int i = 0; i < list.size(); i++) data.zones.add(FloodZone.load(list.getCompound(i)));
+                    }
+                    return data;
+                }
+
+                // Migrate old 0.3.1 single-zone SavedData without losing its restoration journal.
+                int legacyStage = tag.getInt("Stage");
+                data.weatherStage = legacyStage == WARNING ? WARNING : IDLE;
+                data.rainTicks = Math.max(0, tag.getInt("RainTicks"));
+                data.attemptedDuringStorm = tag.getBoolean("AttemptedDuringStorm");
+                data.warningEndsAt = tag.getLong("WarningEndsAt");
+                data.nextAllowedAt = tag.getLong("NextAllowedAt");
+                if (legacyStage == ACTIVE || legacyStage == RESTORING) {
+                    CompoundTag legacyZone = new CompoundTag();
+                    legacyZone.putInt("Stage", legacyStage);
+                    for (String key : List.of("CenterX", "CenterZ", "SourceY", "MinimumFloodY",
+                            "MaximumFloodY", "Radius")) {
+                        legacyZone.putInt(key, tag.getInt(key));
+                    }
+                    for (String key : List.of("FloodOrigin", "EventEndsAt")) {
+                        legacyZone.putLong(key, tag.getLong(key));
+                    }
+                    for (String key : List.of("FloodBuilding")) {
+                        legacyZone.putBoolean(key, tag.getBoolean(key));
+                    }
+                    for (String key : List.of("Pending", "Visited", "PlayerTouched", "RestorationQueue")) {
+                        legacyZone.putLongArray(key, tag.getLongArray(key));
+                    }
+                    if (tag.contains("ChangedBlocks", Tag.TAG_LIST)) {
+                        legacyZone.put("ChangedBlocks", tag.getList("ChangedBlocks", Tag.TAG_COMPOUND).copy());
+                    }
+                    FloodZone migrated = FloodZone.load(legacyZone);
+                    data.zones.add(migrated);
                 }
                 return data;
             }
 
             @Override
             public CompoundTag save(CompoundTag tag) {
-                tag.putInt("Stage", stage);
+                tag.putInt("WeatherStage", weatherStage);
                 tag.putInt("RainTicks", rainTicks);
                 tag.putBoolean("AttemptedDuringStorm", attemptedDuringStorm);
                 tag.putLong("WarningEndsAt", warningEndsAt);
-                tag.putLong("EventEndsAt", eventEndsAt);
                 tag.putLong("NextAllowedAt", nextAllowedAt);
-
-                tag.putInt("CenterX", centerX);
-                tag.putInt("CenterZ", centerZ);
-                tag.putLong("FloodOrigin", floodOrigin);
-                tag.putInt("SourceY", sourceY);
-                tag.putInt("MinimumFloodY", minimumFloodY);
-                tag.putInt("MaximumFloodY", maximumFloodY);
-                tag.putInt("Radius", radius);
-                tag.putBoolean("FloodBuilding", floodBuilding);
-
-                tag.putLongArray("Pending", toLongArray(pending));
-                tag.putLongArray("Visited", toLongArray(visited));
-                tag.putLongArray("PlayerTouched", toLongArray(playerTouched));
-                tag.putLongArray("RestorationQueue", toLongArray(restorationQueue));
-
                 ListTag list = new ListTag();
-                for (Map.Entry<Long, FloodBlockRecord> entry : changedBlocks.entrySet()) {
-                    CompoundTag item = new CompoundTag();
-                    item.putLong("Pos", entry.getKey());
-                    item.put("Original", NbtUtils.writeBlockState(entry.getValue().originalState()));
-                    item.put("Expected", NbtUtils.writeBlockState(entry.getValue().expectedState()));
-                    list.add(item);
-                }
-                tag.put("ChangedBlocks", list);
+                for (FloodZone zone : zones) list.add(zone.save());
+                tag.put("Zones", list);
                 return tag;
             }
 
@@ -1327,4 +1700,61 @@ public final class PrehistoricSurvival {
             }
         }
     }
+
+    private static final class FloodEscapeGoal extends Goal {
+        private final Mob mob;
+        private BlockPos destination;
+        private int repathDelay;
+
+        private FloodEscapeGoal(Mob mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!(mob.level() instanceof ServerLevel) || mob.isNoAi()
+                    || !mob.isAlive() || mob.getTarget() != null || mob.isPassenger()
+                    || !FloodEventManager.isMobInsideActiveFlood(mob)) return false;
+            destination = FloodEventManager.findEscapePosition(mob);
+            return destination != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return destination != null && mob.isAlive() && mob.getTarget() == null
+                    && FloodEventManager.isMobInsideActiveFlood(mob)
+                    && mob.distanceToSqr(Vec3.atCenterOf(destination)) > 9.0D;
+        }
+
+        @Override
+        public void start() {
+            repathDelay = 0;
+            moveToSafety();
+        }
+
+        @Override
+        public void tick() {
+            if (destination == null) return;
+            mob.getLookControl().setLookAt(destination.getX() + 0.5D, destination.getY(), destination.getZ() + 0.5D);
+            if (--repathDelay <= 0) {
+                repathDelay = 20;
+                moveToSafety();
+            }
+        }
+
+        @Override
+        public void stop() {
+            mob.getNavigation().stop();
+            destination = null;
+        }
+
+        private void moveToSafety() {
+            if (destination != null && mob.getTarget() == null) {
+                mob.getNavigation().moveTo(destination.getX() + 0.5D,
+                        destination.getY(), destination.getZ() + 0.5D, 1.12D);
+            }
+        }
+    }
+
 }
