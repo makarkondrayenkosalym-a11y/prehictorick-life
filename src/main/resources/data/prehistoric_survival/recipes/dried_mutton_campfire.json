@@ -3,9 +3,7 @@
   "ingredient": {
     "item": "minecraft:mutton"
   },
-  "result": {
-    "item": "prehistoric_survival:dried_meat"
-  },
+  "result": "prehistoric_survival:dried_meat",
   "experience": 0.15,
   "cookingtime": 1800
 }
