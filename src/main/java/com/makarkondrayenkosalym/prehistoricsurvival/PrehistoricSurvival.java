@@ -1,9 +1,11 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -15,7 +17,11 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
@@ -129,6 +135,8 @@ public final class PrehistoricSurvival {
 
     private static final String BASE_RANGE_KEY = "prehistoric_survival_base_follow_range";
     private static final String PROFILE_RANGE_KEY = "prehistoric_survival_profile_follow_range";
+    private static final String BREAKING_BLOCK_KEY = "prehistoric_survival_breaking_block";
+    private static final String BREAK_PROGRESS_KEY = "prehistoric_survival_break_progress";
     private static final Set<Mob> GOALS_INSTALLED = Collections.newSetFromMap(new WeakHashMap<>());
 
     public PrehistoricSurvival() {
@@ -204,6 +212,10 @@ public final class PrehistoricSurvival {
             PredatorProfile profile = profileFor(id.toString());
             if (profile == null) return;
 
+            if (APEX_IDS.get().contains(id.toString())) {
+                tryBreakWoodenObstacle(mob);
+            }
+
             AttributeInstance range = mob.getAttribute(Attributes.FOLLOW_RANGE);
             if (range != null && mob.getPersistentData().contains(PROFILE_RANGE_KEY)) {
                 range.setBaseValue(mob.getPersistentData().getDouble(PROFILE_RANGE_KEY) * nightMultiplier(mob, profile));
@@ -224,6 +236,55 @@ public final class PrehistoricSurvival {
         public void onLevelTick(TickEvent.LevelTickEvent event) {
             if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level) {
                 NoiseStore.tick(level);
+            }
+        }
+
+        private static void tryBreakWoodenObstacle(Mob mob) {
+            if (!(mob.getTarget() instanceof Player target)
+                    || mob.distanceToSqr(target) > 144.0D
+                    || mob.hasLineOfSight(target)
+                    || !mob.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                mob.getPersistentData().remove(BREAKING_BLOCK_KEY);
+                mob.getPersistentData().remove(BREAK_PROGRESS_KEY);
+                return;
+            }
+
+            BlockHitResult hit = mob.level().clip(new ClipContext(
+                    mob.getEyePosition(), target.getEyePosition(),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
+            if (hit.getType() != HitResult.Type.BLOCK) {
+                mob.getPersistentData().remove(BREAKING_BLOCK_KEY);
+                mob.getPersistentData().remove(BREAK_PROGRESS_KEY);
+                return;
+            }
+
+            BlockPos blockPos = hit.getBlockPos();
+            BlockState state = mob.level().getBlockState(blockPos);
+            if (!state.is(BlockTags.LOGS)
+                    && !state.is(BlockTags.PLANKS)
+                    && !state.is(BlockTags.WOODEN_DOORS)
+                    && !state.is(BlockTags.WOODEN_TRAPDOORS)
+                    && !state.is(BlockTags.WOODEN_FENCES)) {
+                mob.getPersistentData().remove(BREAKING_BLOCK_KEY);
+                mob.getPersistentData().remove(BREAK_PROGRESS_KEY);
+                return;
+            }
+
+            CompoundTag data = mob.getPersistentData();
+            if (!data.contains(BREAKING_BLOCK_KEY) || data.getLong(BREAKING_BLOCK_KEY) != blockPos.asLong()) {
+                data.putLong(BREAKING_BLOCK_KEY, blockPos.asLong());
+                data.putInt(BREAK_PROGRESS_KEY, 0);
+            }
+
+            int progress = data.getInt(BREAK_PROGRESS_KEY) + 1;
+            data.putInt(BREAK_PROGRESS_KEY, progress);
+            mob.level().playSound(null, blockPos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS,
+                    0.85F, 0.75F + mob.getRandom().nextFloat() * 0.2F);
+
+            if (progress >= 4) {
+                mob.level().destroyBlock(blockPos, true, mob);
+                data.remove(BREAKING_BLOCK_KEY);
+                data.remove(BREAK_PROGRESS_KEY);
             }
         }
 
