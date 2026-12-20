@@ -18,6 +18,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -508,7 +509,42 @@ public final class PrehistoricSurvival {
         if (AQUATIC_IDS.get().contains(registryId)) return new PredatorProfile(AQUATIC_RANGE.get(), AQUATIC_NIGHT.get());
         if (PACK_IDS.get().contains(registryId)) return new PredatorProfile(PACK_RANGE.get(), PACK_NIGHT.get());
         if (SMALL_IDS.get().contains(registryId)) return new PredatorProfile(SMALL_RANGE.get(), SMALL_NIGHT.get());
-        return null;
+
+        // Optional expansion packs register new creatures without the addon's
+        // curated IDs. Use the same catalogue threat rating to keep dangerous
+        // additions from retaining weak vanilla-sized detection ranges.
+        JournalData.Species species = JournalData.species(registryId);
+        if (species == null || species.threat() < 5) return null;
+
+        if (species.threat() >= 9) {
+            return new PredatorProfile(APEX_RANGE.get(), APEX_NIGHT.get());
+        }
+
+        ResourceLocation id = ResourceLocation.tryParse(registryId);
+        if (id == null) return null;
+        var entityType = ForgeRegistries.ENTITY_TYPES.getValue(id);
+        MobCategory category = entityType == null ? null : entityType.getCategory();
+        String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        boolean aquatic = category == MobCategory.WATER_CREATURE
+                || category == MobCategory.WATER_AMBIENT
+                || category == MobCategory.UNDERGROUND_WATER_CREATURE
+                || category == MobCategory.AXOLOTLS
+                || path.contains("spinosaurus") || path.contains("barinasuchus")
+                || path.contains("kaprosuchus") || path.contains("palaeophis")
+                || path.contains("ophiodon") || path.contains("hyneria")
+                || path.contains("purussaurus") || path.contains("alligator")
+                || path.contains("caiman") || path.contains("beelz")
+                || path.contains("brachychampsa") || path.contains("calsoyasuchus")
+                || path.contains("jaekelopterus");
+
+        if (aquatic) return new PredatorProfile(AQUATIC_RANGE.get(), AQUATIC_NIGHT.get());
+
+        boolean packHunter = species.group().toLowerCase(java.util.Locale.ROOT).contains("стайный")
+                || path.contains("raptor") || path.contains("veloci");
+        if (packHunter || species.threat() >= 7) {
+            return new PredatorProfile(PACK_RANGE.get(), PACK_NIGHT.get());
+        }
+        return new PredatorProfile(SMALL_RANGE.get(), SMALL_NIGHT.get());
     }
 
     private static double nightMultiplier(Mob mob, PredatorProfile profile) {
