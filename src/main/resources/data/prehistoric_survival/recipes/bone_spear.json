@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" B ", " S ", " T "],
+  "key": {
+    "B": { "item": "minecraft:bone" },
+    "S": { "item": "minecraft:stick" },
+    "T": { "item": "minecraft:string" }
+  },
+  "result": {
+    "item": "prehistoric_survival:bone_spear",
+    "count": 1
+  }
+}

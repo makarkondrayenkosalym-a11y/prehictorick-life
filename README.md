@@ -1,20 +1,18 @@
 # Prehistoric Survival
 
-A Minecraft Forge addon focused on deeper prehistoric-world survival, ecosystem behavior, and dangerous wetlands.
+Forge addon for a dangerous prehistoric survival world. Target: Minecraft 1.20.1, Forge 47.2.0, Java 17.
 
-## Target environment
-- Minecraft 1.20.1
-- Minecraft Forge 47.2.0
-- Java 17
+Required companion mods: Prehistoric Fauna 2.3.3 and Unearthed Journey 2.2.3, plus the GeckoLib Forge dependency required by Unearthed Journey. Install the same files on every client and the server. See DEPENDENCIES.md.
 
-## Required mods
-Install the dependencies listed in [DEPENDENCIES.md](DEPENDENCIES.md) on both the client and dedicated server.
+## Implemented in 0.2.0
+- Increases follow range for configured Prehistoric Fauna predators while keeping their original goals and attack logic.
+- Gives configured predators sharper senses at night.
+- Snowballs create temporary investigation points. Nearby configured predators without an active target may investigate; the snowball does not steal a predator away from an active attack.
+- Swamp and marsh water slows horizontal movement; mud-like wetland ground slows movement and blocks sprinting.
+- Adds a craftable Bone Spear.
 
-## Project status
-The GitHub repository was initially empty. This repository is being initialized before gameplay systems are implemented. No AI, biome, swamp, or movement feature should be considered implemented until it is present in source code and passes a build/test.
+## Configuration
+After first launch, tune config/prehistoric_survival-common.toml. Predator registry IDs and movement/noise values are configurable.
 
-## Design priorities
-- Preserve the identity and balance of the two required prehistoric mods.
-- Improve creature behavior instead of relying only on inflated health and damage.
-- Make wetlands distinct: mud, shallow water, deep water, vegetation, visibility, and ambush opportunities.
-- Keep multiplayer behavior server-authoritative and avoid artificial mob spawning near players.
+## Not yet implemented
+New swamp biome generation, crocodile grab attacks, block destruction, and pack coordination are future work. Unearthed Journey's registry IDs have not yet been verified from its 2.2.3 JAR; those profile defaults are provisional. A successful build is not the same as a tested client/server playtest.
