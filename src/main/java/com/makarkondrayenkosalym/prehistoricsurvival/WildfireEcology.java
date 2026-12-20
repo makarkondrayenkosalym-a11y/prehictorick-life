@@ -156,7 +156,8 @@ public final class WildfireEcology {
     }
 
     private static BlockPos findGroundCover(ServerLevel level, int x, int z) {
-        BlockPos height = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int heightY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockPos height = new BlockPos(x, heightY, z);
         for (int offset = 0; offset <= 1; offset++) {
             BlockPos candidate = height.above(offset);
             if (!level.hasChunkAt(candidate)) continue;
@@ -170,7 +171,7 @@ public final class WildfireEcology {
     }
 
     private static boolean isBurnableGroundCover(BlockState state) {
-        return state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS)
+        return state.is(Blocks.GRASS) || state.is(Blocks.TALL_GRASS)
                 || state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN)
                 || state.is(Blocks.DEAD_BUSH) || state.is(Blocks.VINE)
                 || state.is(net.minecraft.tags.BlockTags.FLOWERS);
@@ -283,7 +284,8 @@ public final class WildfireEcology {
             int z = (int) Math.floor(data.centerZ + 0.5D + Math.sin(angle) * targetDistance);
             BlockPos probe = new BlockPos(x, mob.blockPosition().getY(), z);
             if (!level.hasChunkAt(probe)) continue;
-            BlockPos ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            int groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos ground = new BlockPos(x, groundY, z);
             if (!level.hasChunkAt(ground) || !level.hasChunkAt(ground.below())) continue;
             if (!level.getBlockState(ground).getCollisionShape(level, ground).isEmpty()) continue;
             if (!level.getBlockState(ground.below()).blocksMotion()) continue;
