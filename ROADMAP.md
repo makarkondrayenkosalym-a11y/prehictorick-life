@@ -1,86 +1,90 @@
 # Prehistoric Survival — technical roadmap
 
-Target baseline: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.  
+Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.  
 Creature foundation: Prehistoric Fauna + Unearthed Journey.  
 Selected world generation: Terralith 2.5.1 + Swampier Swamps 4.0.0.
 
-This roadmap reflects the selected design: mixed swamp generation, all major natural zones, combined difficulty progression, full animal-AI ambitions, mixed primitive/modern equipment, all expedition-site categories, terrifying nights, and seasons/hunting/injuries/fossils enabled.
+The agreed direction is a dangerous, fairly realistic prehistoric world: all major natural zones, mixed swamp distribution, combined difficulty progression, detailed animal AI, mixed primitive/modern equipment, expedition sites, terrifying nights, seasons, hunting, injuries and fossils.
 
-## 0.3.x — World events and flood system
+## 0.3.x — World events and atmosphere
 
-### 0.3.0 — storm warning foundation
-- Detect sustained rain in the Overworld.
-- Roll a configurable chance once per qualifying rainstorm.
-- Persist warning/event/cooldown state through world saves and server restarts.
-- Announce warning lead time and dangerous phase.
-- Increase configured predator detection around players in low-lying wetlands, rivers, beaches and ocean-side biomes.
-- Expose rain threshold, event chance, warning time, duration, cooldown and danger multiplier in the common config.
+### 0.3.0 — storm warning foundation (implemented)
+- Sustained-rain detection, warning phase, persistent event state and predator pressure.
 
-### 0.3.1 — reversible physical flooding
-- Select local flood areas around loaded players; never force-load chunks.
-- Prefer low terrain and water-connected lowlands. Avoid arbitrary high-altitude flooding.
-- Raise water locally by one or two blocks in controlled steps.
-- Record every original block state changed by the event, including positions filled by flowing floodwater.
-- Protect player-placed/replaced blocks from automatic restoration.
-- Restore only blocks that still contain event water; spread cleanup over multiple ticks to avoid server lag.
-- Save the restoration journal so crashes/restarts cannot permanently strand temporary floodwater.
-- Start with small event radii and a strict block-count budget; make radius, rise and duration configurable.
-- Test rivers, swamps, houses, caves, unloaded chunks, multiplayer and player bucket interactions before enabling the feature by default.
+### 0.3.1 — localized reversible floods + first atmosphere pass (implemented; gameplay test still required)
+- Flood source selected from a natural loaded waterway near a player. No suitable source means no flood.
+- Flood rise distribution: 80% normal 1–3 blocks, 17% severe 5–9 blocks, 3% catastrophic 12–20 blocks.
+- 20 blocks is the hard ceiling, not an ordinary event.
+- 28-block radius, 12,000-block event journal cap and 12 block changes per server tick.
+- BFS flood front restricted by horizontal radius and vertical limits; no force-loading.
+- Journal original states for replaced air/vegetation, waterlogged blocks and fluid-flow placements.
+- Temporarily open wooden doors, trapdoors and fence gates to let water enter built spaces; do not replace solid walls, iron doors or block entities.
+- Restore recorded states gradually after the danger period. Skip player-touched blocks and preserve player edits.
+- Persist queues, event phase, original/expected block states and restoration progress via Overworld SavedData.
+- Client-only fog tint/visibility for rainy nights and dense biomes; do not override submersion fog.
+
+### 0.3.2 — flood and weather hardening (next)
+- Test the 0.3.1 event in a dedicated server and single-player world with vanilla and modded houses, farms, leaves, tall plants, panes, fences, waterlogged blocks and cave entrances.
+- Validate saving/restarting during build-up, active flooding and restoration.
+- Profile NBT size and tick cost at the 12,000-block cap.
+- Test player bucket interactions, block breaking/placing, chunk unload/reload and nearby natural rivers.
+- Add storm ambience and directional distant thunder only after client-side sound behavior and other-mod compatibility are verified.
+- Tune warnings, event rarity and predator movement after playtests.
+- Verify worldgen composition for Terralith + Swampier Swamps in fresh worlds; avoid claiming full compatibility before this.
 
 ## 0.4.x — Animal ecology and intelligence
-- Habitat registry mapping each known creature to climate/biome families, elevation, water proximity and time of day.
-- Distinct sensory model: line of sight, hearing/noise investigation and a later scent/track layer.
+- Habitat registry mapping each known creature to climate/biome family, elevation, water proximity and time of day.
+- Separate sensory model: line of sight, hearing/noise investigation and a later scent/track layer.
 - Track persistence and decay, with different clues for heavy and small animals.
 - Pack coordination for selected species, not every predator.
 - Territory, nest areas and parent defense around young.
 - Ambush behavior for large aquatic predators near banks.
-- Limited wooden barrier destruction for apex predators; stone damage remains a separate balance decision.
-- Keep original companion-mod attack goals wherever possible; add behavior rather than replacing working creature AI.
+- Limited wooden barrier destruction for apex predators; stone damage is a separate balance decision.
+- Keep companion-mod attack goals wherever possible; add behavior instead of replacing existing AI.
 
 ## 0.5.x — Seasons, hunting and injuries
-- World-time season clock with configurable season length and saved per-world state.
-- Seasonal temperature/weather pressure and habitat-dependent activity.
+- Saved world-time season clock with configurable season length.
+- Seasonal weather pressure and habitat-dependent activity.
 - Hunting loop: tracking, clean harvest, meat yield, hide/bone/trophy materials and preservation.
 - Meat spoilage and simple storage/smoking/salting progression.
 - Injuries from falls, bites and severe encounters: bleeding, movement penalties and infection risk.
-- Field treatment and recovery; difficulty settings must be configurable and multiplayer-safe.
+- Field treatment and recovery with server-safe synchronization and config options.
 
 ## 0.6.x — Fossils and expeditions
 - Fossil-bearing strata/blocks and excavation tools.
 - Fossil sites in appropriate geological/biome contexts.
 - Abandoned camps, supply caches, expedition ruins and scientific stations.
-- Loot is useful but limited; structures should tell a story and attract danger.
-- Prefer data-driven structure templates/pools so content can be adjusted without hardcoding every layout.
+- Useful but limited loot; environmental storytelling and local danger.
+- Prefer data-driven structure templates/pools.
 - No Fossils and Archaeology dependency.
 
 ## 0.7.x — Equipment and progression
 - Primitive core: bone spear, clubs, bows, snares, traps, nets, decoys and repairable tools.
 - Mixed progression: rare modern/scientific gear through expedition loot and crafting.
-- Optional integration with external firearm mods rather than mandatory dependency.
+- Optional firearm-mod integration rather than mandatory dependency.
 - Durability, ammunition/consumable costs and clear item descriptions.
-- Equipment must help without making apex predators trivial.
+- Equipment helps without making apex predators trivial.
 
 ## 0.8.x — Night atmosphere
 - Region-based fog and visibility changes where technically safe.
 - Ambient calls, distant footsteps, foliage movement and storm audio cues.
 - More active nocturnal hunters and rare night encounters.
-- Reduce repetitive jump-scares; use warning clues and sound direction to build tension.
-- Performance controls for servers and lower-end clients.
+- Build tension through warning clues and sound direction rather than constant jump-scares.
+- Server and client performance controls.
 
 ## 0.9.x — Balance and release hardening
 - Fresh-world generation test matrix for Terralith, Swampier Swamps, Prehistoric Fauna and Unearthed Journey.
 - Dedicated-server and multiplayer tests.
 - Config migration tests across upgrades.
 - Spawn-rate, entity-count and tick-time profiling.
-- Verify every companion entity registry ID against the exact released JAR before shipping defaults.
-- Produce a clean JAR artifact and installation guide for the selected modpack.
+- Verify companion entity registry IDs against exact released JARs.
+- Produce release JAR, modpack profile and installation guide.
 
 ## Engineering rules
-
-1. Keep the addon on Forge 1.20.1 / Forge 47.2.0 / Java 17 unless a deliberate migration is planned.
-2. Do not modify `main` directly; build features on the active feature branch and keep the PR reviewable.
+1. Keep Forge 1.20.1 / Forge 47.2.0 / Java 17 unless migration is deliberate.
+2. Do not modify `main` directly; keep development on the feature branch.
 3. Persist long-running world systems through SavedData; do not rely on static maps for event state.
-4. Every world-changing temporary event needs a reversible journal and player-change protection.
+4. Every temporary world-changing event must have an original-state journal and player-change protection.
 5. Never force-load chunks for world events.
-6. Compile success is necessary but not a substitute for in-game client/server validation.
+6. Compile success is required but not a substitute for in-game client/server validation.
 7. Keep optional world-generation and firearm integrations out of mandatory code dependencies wherever possible.
