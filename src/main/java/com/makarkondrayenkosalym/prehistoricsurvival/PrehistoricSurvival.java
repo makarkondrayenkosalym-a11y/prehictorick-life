@@ -141,6 +141,9 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.BooleanValue INJURIES_ENABLED;
     private static final ForgeConfigSpec.BooleanValue FOOD_SPOILAGE_ENABLED;
     private static final ForgeConfigSpec.BooleanValue HUNTING_PROGRESSION_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue HERD_FAMILIES_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue SEASONAL_HERD_MIGRATION_ENABLED;
+    private static final ForgeConfigSpec.IntValue HERD_MIGRATION_DISTANCE;
     private static final ForgeConfigSpec.DoubleValue THIRST_DRAIN_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue TEMPERATURE_CHANGE_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue FOOD_SPOILAGE_MULTIPLIER;
@@ -303,6 +306,18 @@ public final class PrehistoricSurvival {
                 .define("huntingProgressionEnabled", true);
         UNPREPARED_HUNT_DAMAGE = CONFIG_BUILDER.defineInRange("unpreparedSelfDefenceDamageMultiplier", 0.30D, 0.05D, 1.0D);
         CONFIG_BUILDER.pop();
+
+        CONFIG_BUILDER.push("herd_ecology");
+        HERD_FAMILIES_ENABLED = CONFIG_BUILDER.comment(
+                "Enable juvenile following and adult group members moving to protect attacked young.")
+                .define("herdFamilyBehaviorEnabled", true);
+        SEASONAL_HERD_MIGRATION_ENABLED = CONFIG_BUILDER.comment(
+                "Enable local seasonal migration routes for selected overworld herd species.")
+                .define("seasonalHerdMigrationEnabled", true);
+        HERD_MIGRATION_DISTANCE = CONFIG_BUILDER.comment(
+                "Approximate distance in blocks to a seasonal herd waypoint. Destinations must already be in loaded chunks.")
+                .defineInRange("herdMigrationDistance", 56, 24, 96);
+        CONFIG_BUILDER.pop();
         CONFIG = CONFIG_BUILDER.build();
     }
 
@@ -331,6 +346,9 @@ public final class PrehistoricSurvival {
     public static double getFoodSpoilageMultiplier() { return FOOD_SPOILAGE_MULTIPLIER.get(); }
     public static boolean isHuntingProgressionEnabled() { return HUNTING_PROGRESSION_ENABLED.get(); }
     public static double getUnpreparedHuntDamage() { return UNPREPARED_HUNT_DAMAGE.get(); }
+    public static boolean isHerdFamiliesEnabled() { return HERD_FAMILIES_ENABLED.get(); }
+    public static boolean isSeasonalHerdMigrationEnabled() { return SEASONAL_HERD_MIGRATION_ENABLED.get(); }
+    public static int getHerdMigrationDistance() { return HERD_MIGRATION_DISTANCE.get(); }
 
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();

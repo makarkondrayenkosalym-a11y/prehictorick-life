@@ -80,10 +80,18 @@ The long-term progression is intentionally slow: early players should study smal
 - The system only ticks its own loaded block entities. Ordinary chests / barrels are unchanged and no chunks are force-loaded.
 
 
-## Next 1.3.x — Family herds, migration and dynamic world
+## 1.3.0 — Family herds and seasonal migration (implemented in this development snapshot)
 
-- Grazing, watering, age-aware family groups and parent defence.
-- Saved seasonal clock and biome-specific migrations.
+- Juvenile AgeableMob herd members seek and follow the nearest nearby adult of the same species.
+- When a juvenile is hurt, up to two nearby adults move toward an intercept position between the threat and the young animal; other herd members retain the existing panic behaviour.
+- Four-season Overworld calendar: each season spans 24 in-game days, and herds choose a species-phased local waypoint on season change.
+- Waypoints use safe loaded ground, require navigation reachability, are persisted in entity data and resume after reload.
+- Config toggles control family behaviour / seasonal migration; waypoint distance is configurable from 24 to 96 blocks.
+- Searches share the existing per-level spatial budget; no chunk forcing, teleportation or artificial offspring spawning.
+
+## Next 1.4.x — Dynamic world and deeper ecology
+
+- Biome-sensitive forage quality and longer-range migration between suitable loaded regions.
 - Drought, wildfire, ash storms, floods and severe weather.
 - Expedition sites, abandoned camps, scientific outposts, fossil layers and nests.
 

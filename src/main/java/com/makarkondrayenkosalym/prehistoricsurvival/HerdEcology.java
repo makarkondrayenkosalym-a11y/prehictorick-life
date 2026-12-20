@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,13 +46,26 @@ public final class HerdEcology {
     private static final String THREAT_Z = "prehistoric_survival_herd_threat_z";
     private static final String NEXT_WATER_CHECK = "prehistoric_survival_next_water_check";
     private static final String NEXT_GRAZE_CHECK = "prehistoric_survival_next_graze_check";
+    private static final String DEFENSE_TICKS = "prehistoric_survival_family_defense_ticks";
+    private static final String DEFENSE_THREAT_X = "prehistoric_survival_family_threat_x";
+    private static final String DEFENSE_THREAT_Y = "prehistoric_survival_family_threat_y";
+    private static final String DEFENSE_THREAT_Z = "prehistoric_survival_family_threat_z";
+    private static final String DEFENSE_CHILD_X = "prehistoric_survival_family_child_x";
+    private static final String DEFENSE_CHILD_Y = "prehistoric_survival_family_child_y";
+    private static final String DEFENSE_CHILD_Z = "prehistoric_survival_family_child_z";
+    private static final String MIGRATION_SEASON = "prehistoric_survival_migration_season";
+    private static final String MIGRATION_RETRY_AT = "prehistoric_survival_migration_retry_at";
+    private static final String MIGRATION_ACTIVE = "prehistoric_survival_migration_active";
+    private static final String MIGRATION_X = "prehistoric_survival_migration_x";
+    private static final String MIGRATION_Y = "prehistoric_survival_migration_y";
+    private static final String MIGRATION_Z = "prehistoric_survival_migration_z";
 
     private static final int ALARM_RADIUS = 26;
     private static final int ALARM_DURATION_TICKS = 120;
     private static final int MAX_ALARMED_MEMBERS = 10;
     private static final double COHESION_RADIUS = 22.0D;
     private static final double COHESION_DISTANCE = 9.0D;
-    private static final int MAX_SPATIAL_SEARCHES_PER_LEVEL_TICK = 3;
+    private static final int MAX_SPATIAL_SEARCHES_PER_LEVEL_TICK = 4;
     private static final int WATER_SEARCH_RADIUS = 10;
 
     private static final Direction[] HORIZONTAL_DIRECTIONS = {
@@ -136,7 +150,15 @@ public final class HerdEcology {
         if (!HERD_SPECIES.contains(registryId(mob)) || !GOALS_INSTALLED.add(mob)) return;
 
         mob.goalSelector.addGoal(0, new HerdPanicGoal(mob));
+        if (PrehistoricSurvival.isHerdFamiliesEnabled() && mob instanceof AgeableMob ageable) {
+            // Both goals are installed for the full lifetime: babies can grow into guardians.
+            mob.goalSelector.addGoal(1, new HerdParentDefenseGoal(ageable));
+            mob.goalSelector.addGoal(4, new HerdJuvenileFollowGoal(ageable));
+        }
         mob.goalSelector.addGoal(5, new HerdWaterSeekGoal(mob));
+        if (PrehistoricSurvival.isSeasonalHerdMigrationEnabled()) {
+            mob.goalSelector.addGoal(6, new SeasonalHerdMigrationGoal(mob));
+        }
         mob.goalSelector.addGoal(7, new HerdCohesionGoal(mob));
         mob.goalSelector.addGoal(8, new HerdGrazingGoal(mob));
     }
@@ -156,12 +178,33 @@ public final class HerdEcology {
                 candidate -> candidate.isAlive() && candidate.getType() == injured.getType());
         members.sort(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(injured)));
 
+        boolean juvenileUnderAttack = PrehistoricSurvival.isHerdFamiliesEnabled()
+                && injured instanceof AgeableMob ageable && ageable.isBaby();
         int alerted = 0;
+        int guardians = 0;
         for (Mob member : members) {
             if (alerted >= MAX_ALARMED_MEMBERS) break;
-            setPanic(member, attacker);
+            if (juvenileUnderAttack && member != injured
+                    && member instanceof AgeableMob adult && !adult.isBaby()
+                    && guardians < 2) {
+                setDefense(adult, injured, attacker);
+                guardians++;
+            } else {
+                setPanic(member, attacker);
+            }
             alerted++;
         }
+    }
+
+    private static void setDefense(AgeableMob guardian, Mob juvenile, Entity attacker) {
+        CompoundTag tag = guardian.getPersistentData();
+        tag.putInt(DEFENSE_TICKS, Math.max(tag.getInt(DEFENSE_TICKS), 140));
+        tag.putDouble(DEFENSE_THREAT_X, attacker.getX());
+        tag.putDouble(DEFENSE_THREAT_Y, attacker.getY());
+        tag.putDouble(DEFENSE_THREAT_Z, attacker.getZ());
+        tag.putDouble(DEFENSE_CHILD_X, juvenile.getX());
+        tag.putDouble(DEFENSE_CHILD_Y, juvenile.getY());
+        tag.putDouble(DEFENSE_CHILD_Z, juvenile.getZ());
     }
 
     private static void setPanic(Mob member, Entity attacker) {
@@ -492,4 +535,338 @@ public final class HerdEcology {
             mob.getPersistentData().putLong(NEXT_GRAZE_CHECK, next);
         }
     }
+    private static final class HerdParentDefenseGoal extends Goal {
+        private final AgeableMob guardian;
+        private int repathDelay;
+
+        private HerdParentDefenseGoal(AgeableMob guardian) {
+            this.guardian = guardian;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return PrehistoricSurvival.isHerdFamiliesEnabled()
+                    && guardian.isAlive() && !guardian.isBaby() && !guardian.isNoAi()
+                    && !guardian.isPassenger() && guardian.getTarget() == null
+                    && guardian.getPersistentData().getInt(DEFENSE_TICKS) > 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public void start() {
+            repathDelay = 0;
+            moveBetweenThreatAndJuvenile();
+        }
+
+        @Override
+        public void tick() {
+            CompoundTag tag = guardian.getPersistentData();
+            int remaining = Math.max(0, tag.getInt(DEFENSE_TICKS) - 1);
+            tag.putInt(DEFENSE_TICKS, remaining);
+            if (remaining <= 0) {
+                guardian.getNavigation().stop();
+                return;
+            }
+            if (--repathDelay <= 0) {
+                moveBetweenThreatAndJuvenile();
+                repathDelay = 12;
+            }
+        }
+
+        private void moveBetweenThreatAndJuvenile() {
+            CompoundTag tag = guardian.getPersistentData();
+            Vec3 juvenile = new Vec3(tag.getDouble(DEFENSE_CHILD_X),
+                    tag.getDouble(DEFENSE_CHILD_Y), tag.getDouble(DEFENSE_CHILD_Z));
+            Vec3 threat = new Vec3(tag.getDouble(DEFENSE_THREAT_X),
+                    tag.getDouble(DEFENSE_THREAT_Y), tag.getDouble(DEFENSE_THREAT_Z));
+            Vec3 direction = threat.subtract(juvenile);
+            if (direction.horizontalDistanceSqr() < 0.01D) {
+                direction = guardian.position().subtract(juvenile);
+            }
+            if (direction.horizontalDistanceSqr() < 0.01D) return;
+            direction = direction.normalize();
+            // The adult moves to the threat-facing side of the young animal.
+            Vec3 guardPoint = juvenile.add(direction.scale(2.6D));
+            BlockPos destination = BlockPos.containing(guardPoint.x, guardPoint.y, guardPoint.z);
+            if (!guardian.level().hasChunkAt(destination)
+                    || !guardian.level().getBlockState(destination.below()).blocksMotion()) {
+                destination = BlockPos.containing(juvenile.x, juvenile.y, juvenile.z);
+            }
+            if (guardian.position().distanceToSqr(destination.getX() + 0.5D,
+                    destination.getY(), destination.getZ() + 0.5D) > 4.0D) {
+                guardian.getNavigation().moveTo(destination.getX() + 0.5D,
+                        destination.getY(), destination.getZ() + 0.5D, 1.08D);
+            }
+        }
+
+        @Override
+        public void stop() {
+            guardian.getPersistentData().putInt(DEFENSE_TICKS, 0);
+        }
+    }
+
+    private static final class HerdJuvenileFollowGoal extends Goal {
+        private final AgeableMob juvenile;
+        private AgeableMob guardian;
+        private int activeTicks;
+        private int repathDelay;
+
+        private HerdJuvenileFollowGoal(AgeableMob juvenile) {
+            this.juvenile = juvenile;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!PrehistoricSurvival.isHerdFamiliesEnabled()
+                    || !juvenile.isAlive() || !juvenile.isBaby() || juvenile.isNoAi()
+                    || juvenile.isPassenger() || juvenile.isInWaterOrBubble()
+                    || juvenile.getTarget() != null
+                    || juvenile.getPersistentData().getInt(PANIC_TICKS) > 0
+                    || juvenile.tickCount % 40 != Math.floorMod(juvenile.getId(), 40)
+                    || !(juvenile.level() instanceof ServerLevel level)
+                    || !consumeSpatialBudget(level)) return false;
+
+            AABB area = juvenile.getBoundingBox().inflate(26.0D, 10.0D, 26.0D);
+            List<AgeableMob> adults = juvenile.level().getEntitiesOfClass(AgeableMob.class, area,
+                    candidate -> candidate != juvenile && candidate.isAlive()
+                            && !candidate.isBaby() && candidate.getType() == juvenile.getType());
+            adults.sort(Comparator.comparingDouble(juvenile::distanceToSqr));
+            guardian = adults.isEmpty() ? null : adults.get(0);
+            return guardian != null && juvenile.distanceToSqr(guardian) > 25.0D;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return PrehistoricSurvival.isHerdFamiliesEnabled()
+                    && juvenile.isAlive() && juvenile.isBaby() && !juvenile.isNoAi()
+                    && !juvenile.isPassenger() && juvenile.getTarget() == null
+                    && juvenile.getPersistentData().getInt(PANIC_TICKS) <= 0
+                    && guardian != null && guardian.isAlive() && guardian.level() == juvenile.level()
+                    && juvenile.distanceToSqr(guardian) > 16.0D && activeTicks < 240;
+        }
+
+        @Override
+        public void start() {
+            activeTicks = 0;
+            repathDelay = 0;
+            followGuardian();
+        }
+
+        @Override
+        public void tick() {
+            activeTicks++;
+            if (--repathDelay <= 0) {
+                followGuardian();
+                repathDelay = 20;
+            }
+        }
+
+        private void followGuardian() {
+            if (guardian != null && guardian.isAlive()) {
+                juvenile.getNavigation().moveTo(guardian, 0.92D);
+            }
+        }
+
+        @Override
+        public void stop() {
+            guardian = null;
+        }
+    }
+
+    private static final class SeasonalHerdMigrationGoal extends Goal {
+        private final Mob mob;
+        private int season = -1;
+        private int activeTicks;
+        private int repathDelay;
+        private BlockPos destination;
+        private Path migrationPath;
+
+        private SeasonalHerdMigrationGoal(Mob mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!PrehistoricSurvival.isSeasonalHerdMigrationEnabled()
+                    || !(mob.level() instanceof ServerLevel level)
+                    || level.dimension() != Level.OVERWORLD
+                    || !mob.isAlive() || mob.isNoAi() || mob.isPassenger()
+                    || mob.getTarget() != null
+                    || mob.getPersistentData().getInt(PANIC_TICKS) > 0
+                    || mob instanceof AgeableMob ageable && ageable.isBaby()
+                    || mob.tickCount % 80 != Math.floorMod(mob.getId(), 80)) return false;
+
+            CompoundTag data = mob.getPersistentData();
+            if (level.getGameTime() < data.getLong(MIGRATION_RETRY_AT)) return false;
+
+            // Resume an interrupted route after an entity/chunk reload without force-loading its target.
+            if (data.getBoolean(MIGRATION_ACTIVE)) {
+                destination = new BlockPos(data.getInt(MIGRATION_X),
+                        data.getInt(MIGRATION_Y), data.getInt(MIGRATION_Z));
+                season = data.getInt(MIGRATION_SEASON);
+                if (!level.hasChunkAt(destination)) return false;
+                migrationPath = mob.getNavigation().createPath(destination, 0);
+                if (migrationPath != null && migrationPath.canReach()) return true;
+                destination = null;
+                migrationPath = null;
+                data.putBoolean(MIGRATION_ACTIVE, false);
+                data.putLong(MIGRATION_RETRY_AT, level.getGameTime() + 1200L);
+                return false;
+            }
+
+            long overworldDay = Math.max(0L, level.getServer().overworld().getDayTime() / 24000L);
+            season = (int) ((overworldDay / 24L) % 4L);
+            if (data.getInt(MIGRATION_SEASON) == season || !consumeSpatialBudget(level)
+                    || hasNearbyPredator(mob, 18.0D)) return false;
+
+            List<Mob> herd = level.getEntitiesOfClass(Mob.class,
+                    mob.getBoundingBox().inflate(32.0D, 10.0D, 32.0D),
+                    candidate -> candidate.isAlive() && candidate.getType() == mob.getType());
+            if (herd.size() < 2) {
+                data.putLong(MIGRATION_RETRY_AT, level.getGameTime() + 1200L);
+                return false;
+            }
+
+            Vec3 center = herdCenter(herd);
+            destination = chooseSeasonalWaypoint(mob, level, center, season);
+            if (destination == null) {
+                data.putLong(MIGRATION_RETRY_AT, level.getGameTime() + 1200L);
+                return false;
+            }
+            migrationPath = mob.getNavigation().createPath(destination, 0);
+            if (migrationPath == null || !migrationPath.canReach()) {
+                destination = null;
+                migrationPath = null;
+                data.putLong(MIGRATION_RETRY_AT, level.getGameTime() + 1200L);
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return PrehistoricSurvival.isSeasonalHerdMigrationEnabled()
+                    && mob.isAlive() && !mob.isNoAi() && !mob.isPassenger()
+                    && mob.getTarget() == null && mob.getPersistentData().getInt(PANIC_TICKS) <= 0
+                    && destination != null && activeTicks < 1600
+                    && mob.position().distanceToSqr(destination.getX() + 0.5D,
+                    destination.getY(), destination.getZ() + 0.5D) > 64.0D
+                    && mob.level().hasChunkAt(destination);
+        }
+
+        @Override
+        public void start() {
+            activeTicks = 0;
+            repathDelay = 0;
+            CompoundTag data = mob.getPersistentData();
+            data.putInt(MIGRATION_SEASON, season);
+            data.putLong(MIGRATION_RETRY_AT, 0L);
+            data.putBoolean(MIGRATION_ACTIVE, true);
+            data.putInt(MIGRATION_X, destination.getX());
+            data.putInt(MIGRATION_Y, destination.getY());
+            data.putInt(MIGRATION_Z, destination.getZ());
+            if (migrationPath != null) mob.getNavigation().moveTo(migrationPath, 0.86D);
+        }
+
+        @Override
+        public void tick() {
+            activeTicks++;
+            if (--repathDelay <= 0 && destination != null) {
+                if (mob.position().distanceToSqr(destination.getX() + 0.5D,
+                        destination.getY(), destination.getZ() + 0.5D) > 64.0D) {
+                    Path refreshed = mob.getNavigation().createPath(destination, 0);
+                    if (refreshed != null && refreshed.canReach()) {
+                        mob.getNavigation().moveTo(refreshed, 0.86D);
+                    }
+                }
+                repathDelay = 40;
+            }
+        }
+
+        @Override
+        public void stop() {
+            if (destination != null && mob.isAlive()) {
+                CompoundTag data = mob.getPersistentData();
+                boolean arrived = mob.position().distanceToSqr(destination.getX() + 0.5D,
+                        destination.getY(), destination.getZ() + 0.5D) <= 64.0D;
+                if (arrived) {
+                    data.putBoolean(MIGRATION_ACTIVE, false);
+                } else if (activeTicks >= 1600) {
+                    data.putBoolean(MIGRATION_ACTIVE, false);
+                    data.putLong(MIGRATION_RETRY_AT, mob.level().getGameTime() + 1200L);
+                }
+                // Threat interruption / temporary chunk unload preserves the route in entity NBT.
+            }
+            destination = null;
+            migrationPath = null;
+        }
+
+        private static Vec3 herdCenter(List<Mob> herd) {
+            double x = 0.0D;
+            double y = 0.0D;
+            double z = 0.0D;
+            for (Mob member : herd) {
+                x += member.getX();
+                y += member.getY();
+                z += member.getZ();
+            }
+            return new Vec3(x / herd.size(), y / herd.size(), z / herd.size());
+        }
+
+        private static BlockPos chooseSeasonalWaypoint(Mob mob, ServerLevel level,
+                                                        Vec3 center, int season) {
+            int speciesOffset = Math.floorMod(registryId(mob).hashCode(), 4);
+            double angle = (season + speciesOffset) * (Math.PI / 2.0D);
+            Vec3 direction = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
+            Vec3 sideways = new Vec3(-direction.z, 0.0D, direction.x);
+            int distance = PrehistoricSurvival.getHerdMigrationDistance();
+            int[] distances = {distance, distance + 8, Math.max(20, distance - 8)};
+            int[] lateralOffsets = {-8, 0, 8};
+            int checkedPaths = 0;
+
+            for (int travel : distances) {
+                for (int lateral : lateralOffsets) {
+                    int x = (int) Math.round(center.x + direction.x * travel + sideways.x * lateral);
+                    int z = (int) Math.round(center.z + direction.z * travel + sideways.z * lateral);
+                    BlockPos candidate = findSafeSurface(mob, level, x, z, BlockPos.containing(center).getY());
+                    if (candidate == null) continue;
+                    if (++checkedPaths > 5) return null;
+                    Path path = mob.getNavigation().createPath(candidate, 0);
+                    if (path != null && path.canReach()) return candidate;
+                }
+            }
+            return null;
+        }
+
+        private static BlockPos findSafeSurface(Mob mob, ServerLevel level,
+                                                int x, int z, int centerY) {
+            int clearance = Math.max(2, Math.min(4, (int) Math.ceil(mob.getBbHeight())));
+            for (int y = centerY + 6; y >= Math.max(level.getMinBuildHeight() + 1, centerY - 12); y--) {
+                BlockPos feet = new BlockPos(x, y, z);
+                if (!level.hasChunkAt(feet) || !level.hasChunkAt(feet.below())) continue;
+                if (!level.getFluidState(feet).isEmpty()) continue;
+                if (!level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)) continue;
+
+                boolean clear = true;
+                for (int offset = 0; offset < clearance; offset++) {
+                    BlockPos head = feet.above(offset);
+                    if (!level.hasChunkAt(head) || !level.getFluidState(head).isEmpty()
+                            || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) {
+                        clear = false;
+                        break;
+                    }
+                }
+                if (clear) return feet;
+            }
+            return null;
+        }
+    }
+
 }

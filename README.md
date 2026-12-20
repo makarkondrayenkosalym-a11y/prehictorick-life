@@ -3,11 +3,24 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.2.2  
+**Development snapshot:** 1.3.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.3.0 — Family herds and seasonal migration
+
+- Ageable members of the configured herd species now recognise nearby same-species adults and young. Juveniles periodically follow the closest adult when they drift away from the group.
+- When a juvenile is attacked, up to two nearby adults react by moving to the threat-facing side of the young animal. The rest of the herd keeps its alarm-and-flee response.
+- Existing AgeableMob growth and third-party child models are left intact; the addon does not invent baby variants or replace creature models.
+- Herds in the Overworld follow a four-season local route. A season changes every 24 in-game days; the waypoint direction is species-phased so different herds do not all take the same route.
+- The default waypoint distance is 56 blocks and can be tuned in the common config (24–96). Destinations require safe footing, enough headroom and an already loaded chunk.
+- Migration waypoints are stored in entity data, so interrupted routes can resume after the animal or chunk is reloaded. No teleportation, mob spawning or forced chunk loading is used.
+
+**Configuration:** `herdFamilyBehaviorEnabled`, `seasonalHerdMigrationEnabled` and `herdMigrationDistance` are available in the common config.
+
+**Boundary:** family roles only apply to herd species implemented as Minecraft `AgeableMob`. The current seasonal system is a bounded local route, not a complete world-scale climate or forage simulation.
 
 ## 1.2.2 — Camp food storage
 

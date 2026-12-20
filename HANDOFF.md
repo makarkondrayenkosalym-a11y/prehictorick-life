@@ -1,6 +1,31 @@
 # Prehistoric Survival — handoff
 
-Updated: Stage 1.2.2 — Camp food storage.
+Updated: Stage 1.3.0 — Family herds and seasonal migration.
+
+## 1.3.0 — Family herds and seasonal migration
+
+- Added bounded family behaviour for selected herd species that already implement Minecraft `AgeableMob`.
+- Juveniles search for the nearest same-species adult within a 26-block local radius at staggered intervals and follow it when more than five blocks away. They stop following when close, threatened, in water, or when their normal AI needs priority.
+- When a juvenile is hurt, up to two nearby adults (same species, already AgeableMob, not babies) receive a 140-tick defence response and move toward an intercept point on the threat-facing side of the young animal. Other herd members retain the existing alarm / flee response.
+- Existing age / growth mechanics and third-party baby models are preserved. No new baby entities are spawned and no entity models are replaced.
+- Added a four-season Overworld calendar. Each season lasts 24 in-game days; a species-phased waypoint direction changes at each seasonal transition.
+- Seasonal waypoint distance defaults to 56 blocks and is configurable from 24 to 96. A bounded local search checks a small candidate set for loaded chunks, safe ground, headroom and reachable paths.
+- Migration waypoints and season progress are stored in entity persistent NBT. If a route is interrupted by a nearby threat or entity/chunk reload, the same destination can resume when it is loaded again.
+- Added common config switches `herdFamilyBehaviorEnabled`, `seasonalHerdMigrationEnabled` and distance setting `herdMigrationDistance`.
+- Family searches and seasonal destination searches share the existing per-level search budget (raised from 3 to 4 because each new system is staggered). No force-loaded chunks, teleportation or artificial offspring spawning.
+
+### 1.3.0 boundaries
+
+- Family follow / parent response only applies when a listed herd entity already implements Minecraft `AgeableMob`. The add-on does not create juvenile variants for species whose base mod has no ageable offspring.
+- Seasonal migration is a modest local waypoint circuit, not a world-scale climate simulation or a true migration between distant biomes. It only chooses positions in already loaded terrain and preserves the native creature goal set when its higher-priority actions are active.
+- The system was verified by CI compilation and packaging. In-game AI, actual third-party ageable entity coverage, herd stability and multiplayer performance still need a live test.
+
+### Validation status
+
+- Code commit build: pending.
+- JAR artifact and final handoff details will be added after CI completes.
+
+---
 
 ## 1.2.2 — Camp food storage
 
