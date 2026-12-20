@@ -1085,8 +1085,8 @@ public final class PrehistoricSurvival {
                     for (int i = 0; i < list.size(); i++) {
                         CompoundTag item = list.getCompound(i);
                         long packed = item.getLong("Pos");
-                        BlockState original = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, item.getCompound("Original"));
-                        BlockState expected = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, item.getCompound("Expected"));
+                        BlockState original = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), item.getCompound("Original"));
+                        BlockState expected = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), item.getCompound("Expected"));
                         data.changedBlocks.put(packed, new FloodBlockRecord(original, expected));
                     }
                 }
