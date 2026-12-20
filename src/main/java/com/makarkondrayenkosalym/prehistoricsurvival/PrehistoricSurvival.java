@@ -159,16 +159,16 @@ public final class PrehistoricSurvival {
         CONFIG_BUILDER.pop();
 
         CONFIG_BUILDER.push("predator_senses");
-        SMALL_RANGE = CONFIG_BUILDER.defineInRange("smallPredatorFollowRange", 30.0D, 8.0D, 96.0D);
-        PACK_RANGE = CONFIG_BUILDER.defineInRange("packPredatorFollowRange", 38.0D, 8.0D, 128.0D);
-        APEX_RANGE = CONFIG_BUILDER.defineInRange("apexPredatorFollowRange", 52.0D, 8.0D, 160.0D);
+        SMALL_RANGE = CONFIG_BUILDER.defineInRange("smallPredatorFollowRange", 38.0D, 8.0D, 96.0D);
+        PACK_RANGE = CONFIG_BUILDER.defineInRange("packPredatorFollowRange", 52.0D, 8.0D, 128.0D);
+        APEX_RANGE = CONFIG_BUILDER.defineInRange("apexPredatorFollowRange", 62.0D, 8.0D, 160.0D);
         AQUATIC_RANGE = CONFIG_BUILDER.defineInRange("aquaticPredatorFollowRange", 42.0D, 8.0D, 128.0D);
-        SMALL_NIGHT = CONFIG_BUILDER.defineInRange("smallPredatorNightMultiplier", 1.12D, 1.0D, 2.0D);
-        PACK_NIGHT = CONFIG_BUILDER.defineInRange("packPredatorNightMultiplier", 1.18D, 1.0D, 2.0D);
-        APEX_NIGHT = CONFIG_BUILDER.defineInRange("apexPredatorNightMultiplier", 1.28D, 1.0D, 2.0D);
+        SMALL_NIGHT = CONFIG_BUILDER.defineInRange("smallPredatorNightMultiplier", 1.15D, 1.0D, 2.0D);
+        PACK_NIGHT = CONFIG_BUILDER.defineInRange("packPredatorNightMultiplier", 1.22D, 1.0D, 2.0D);
+        APEX_NIGHT = CONFIG_BUILDER.defineInRange("apexPredatorNightMultiplier", 1.30D, 1.0D, 2.0D);
         AQUATIC_NIGHT = CONFIG_BUILDER.defineInRange("aquaticPredatorNightMultiplier", 1.16D, 1.0D, 2.0D);
         THREAT_RAMP_DAYS = CONFIG_BUILDER.defineInRange("daysUntilMaximumPredatorPressure", 40, 5, 200);
-        THREAT_RAMP_MAX_BONUS = CONFIG_BUILDER.defineInRange("maximumProgressionFollowRangeBonus", 0.35D, 0.0D, 1.0D);
+        THREAT_RAMP_MAX_BONUS = CONFIG_BUILDER.defineInRange("maximumProgressionFollowRangeBonus", 0.40D, 0.0D, 1.0D);
 
         SMALL_IDS = CONFIG_BUILDER.defineList("smallPredatorEntityIds", List.of(
                 "prehistoricfauna:coelophysis", "prehistoricfauna:megapnosaurus",
@@ -181,15 +181,15 @@ public final class PrehistoricSurvival {
                 "prehistoricfauna:torvosaurus", "prehistoricfauna:sinraptor",
                 "prehistoricfauna:yangchuanosaurus", "prehistoricfauna:herrerasaurus",
                 "prehistoricfauna:postosuchus", "prehistoricfauna:saurosuchus",
-                "prehistoricfauna:poposaurus", "unearthed_journey:alligator"
+                "prehistoricfauna:poposaurus", "prehistoricfauna:dakotaraptor",
+                "prehistoricfauna:velociraptor"
         ), value -> value instanceof String text && text.contains(":"));
         APEX_IDS = CONFIG_BUILDER.defineList("apexPredatorEntityIds", List.of(
-                "prehistoricfauna:tyrannosaurus", "prehistoricfauna:yutyrannus",
-                "unearthed_journey:purussaurus"
+                "prehistoricfauna:tyrannosaurus", "prehistoricfauna:yutyrannus"
         ), value -> value instanceof String text && text.contains(":"));
         AQUATIC_IDS = CONFIG_BUILDER.defineList("aquaticPredatorEntityIds", List.of(
-                "prehistoricfauna:brachychampsa", "prehistoricfauna:thoracosaurus",
-                "prehistoricfauna:calsoyasuchus",
+                "prehistoricfauna:brachychampsa", "prehistoricfauna:calsoyasuchus",
+                "unearthed_journey:purussaurus", "unearthed_journey:alligator",
                 "unearthed_journey:megalodon", "unearthed_journey:livyatan"
         ), value -> value instanceof String text && text.contains(":"));
         CONFIG_BUILDER.pop();
@@ -247,8 +247,7 @@ public final class PrehistoricSurvival {
                 "prehistoricfauna:exaeretodon", "prehistoricfauna:ischigualastia"
         ), value -> value instanceof String text && text.contains(":"));
         FLOOD_CROCODILIAN_IDS = CONFIG_BUILDER.defineList("floodEdgeCrocodilianEntityIds", List.of(
-                "prehistoricfauna:brachychampsa", "prehistoricfauna:thoracosaurus",
-                "prehistoricfauna:calsoyasuchus"
+                "prehistoricfauna:brachychampsa", "prehistoricfauna:calsoyasuchus"
         ), value -> value instanceof String text && text.contains(":"));
         ATMOSPHERE_FOG_STRENGTH = CONFIG_BUILDER.defineInRange("nightAndStormFogStrength", 1.25D, 0.25D, 1.8D);
         ATMOSPHERE_ENABLED = CONFIG_BUILDER.comment("Enable local client fog during stormy nights, forests and wetlands.")

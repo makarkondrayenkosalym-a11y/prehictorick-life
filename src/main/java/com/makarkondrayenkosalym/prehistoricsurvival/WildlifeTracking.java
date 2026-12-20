@@ -2,6 +2,7 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -17,6 +18,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.TickEvent;
@@ -51,6 +54,8 @@ public final class WildlifeTracking {
     private static final String LAST_POS_SET = "prehistoric_survival_track_pos_set";
     private static final String CURRENT_TERRITORY = "prehistoric_survival_current_territory";
     private static final String LAST_HUNT_ALERT = "prehistoric_survival_last_hunt_alert";
+    private static final String PACK_TARGET_MARKER = "prehistoric_survival_pack_shared_target";
+    private static final String NEXT_GENERIC_HUNT_ALERT = "prehistoric_survival_next_generic_hunt_alert";
 
     private static final long TRACK_LIFETIME_TICKS = 24_000L;
     private static final long FRESH_TRACK_TICKS = 1_200L;
@@ -63,8 +68,7 @@ public final class WildlifeTracking {
 
     private static final Set<String> APEX_SPECIES = Set.of(
             "prehistoricfauna:tyrannosaurus",
-            "prehistoricfauna:yutyrannus",
-            "unearthed_journey:purussaurus"
+            "prehistoricfauna:yutyrannus"
     );
     private static final Set<String> PACK_SPECIES = Set.of(
             "prehistoricfauna:allosaurus",
@@ -76,7 +80,21 @@ public final class WildlifeTracking {
             "prehistoricfauna:postosuchus",
             "prehistoricfauna:saurosuchus",
             "prehistoricfauna:poposaurus",
-            "unearthed_journey:alligator"
+            "prehistoricfauna:dakotaraptor",
+            "prehistoricfauna:velociraptor"
+    );
+    private static final Set<String> COORDINATED_PACK_SPECIES = Set.of(
+            "prehistoricfauna:dakotaraptor",
+            "prehistoricfauna:velociraptor",
+            "prehistoricfauna:coelophysis",
+            "prehistoricfauna:megapnosaurus",
+            "prehistoricfauna:sinraptor"
+    );
+    private static final Set<String> SHORELINE_SPECIES = Set.of(
+            "unearthed_journey:purussaurus",
+            "unearthed_journey:alligator",
+            "prehistoricfauna:brachychampsa",
+            "prehistoricfauna:calsoyasuchus"
     );
     private static final Set<String> SMALL_SPECIES = Set.of(
             "prehistoricfauna:coelophysis",
@@ -89,8 +107,11 @@ public final class WildlifeTracking {
     );
     private static final Set<String> AQUATIC_SPECIES = Set.of(
             "prehistoricfauna:brachychampsa",
-            "prehistoricfauna:thoracosaurus",
-            "prehistoricfauna:calsoyasuchus"
+            "prehistoricfauna:calsoyasuchus",
+            "unearthed_journey:purussaurus",
+            "unearthed_journey:alligator",
+            "unearthed_journey:megalodon",
+            "unearthed_journey:livyatan"
     );
 
     private static final Map<String, String> SPECIES_NAMES = Map.ofEntries(
@@ -106,6 +127,8 @@ public final class WildlifeTracking {
             Map.entry("postosuchus", "Постозух"),
             Map.entry("saurosuchus", "Саурозух"),
             Map.entry("poposaurus", "Попозавр"),
+            Map.entry("dakotaraptor", "Дакотараптор"),
+            Map.entry("velociraptor", "Велоцираптор"),
             Map.entry("alligator", "Аллигатор"),
             Map.entry("coelophysis", "Целофизис"),
             Map.entry("megapnosaurus", "Мегапнозавр"),
@@ -169,10 +192,12 @@ public final class WildlifeTracking {
         if (!isTrackedPredator(id)) return;
 
         if (HUNT_GOALS_INSTALLED.add(mob)) {
-            // Keep the creature mod's own attack goals. This only ensures that
-            // configured predators can select a non-creative player as a target.
-            mob.targetSelector.addGoal(3,
-                    new PersistentPlayerTargetGoal(mob));
+            // Keep native attack goals; only alter target acquisition.
+            if (SHORELINE_SPECIES.contains(id)) {
+                mob.targetSelector.addGoal(3, new ShorelinePlayerTargetGoal(mob));
+            } else {
+                mob.targetSelector.addGoal(3, new PersistentPlayerTargetGoal(mob));
+            }
         }
 
         if (mob.level() instanceof ServerLevel level) {
@@ -257,8 +282,7 @@ public final class WildlifeTracking {
 
         player.getPersistentData().putString(CURRENT_TERRITORY, currentId);
         player.sendSystemMessage(Component.literal(
-                "Вы вошли на территорию: " + speciesName(current.speciesId)
-                        + ". Здесь могут быть свежие следы или сам хищник."));
+                "В этой местности кто-то охраняет свою территорию. Прислушивайтесь к звукам и следите за следами."));
         player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.AMBIENT, 0.45F, 0.75F);
     }
 
@@ -271,13 +295,47 @@ public final class WildlifeTracking {
         String id = registryId(mob);
         if (!isTrackedPredator(id) || !(mob.level() instanceof ServerLevel level)) return;
 
-        String targetId = player.getUUID().toString();
         CompoundTag persistent = mob.getPersistentData();
-        if (targetId.equals(persistent.getString(LAST_HUNT_ALERT))) return;
+        if (persistent.getBoolean(PACK_TARGET_MARKER)) {
+            persistent.remove(PACK_TARGET_MARKER);
+            return;
+        }
 
+        String targetId = player.getUUID().toString();
+        if (targetId.equals(persistent.getString(LAST_HUNT_ALERT))) return;
         persistent.putString(LAST_HUNT_ALERT, targetId);
-        player.sendSystemMessage(Component.literal(
-                "ОХОТА: " + speciesName(id) + " заметил вас и начинает преследование!"));
+
+        if (COORDINATED_PACK_SPECIES.contains(id)) {
+            alertNearbyPackMembers(mob, player, id, level);
+        }
+
+        long now = level.getGameTime();
+        long nextAlert = player.getPersistentData().getLong(NEXT_GENERIC_HUNT_ALERT);
+        if (now >= nextAlert) {
+            player.getPersistentData().putLong(NEXT_GENERIC_HUNT_ALERT, now + 2_400L);
+            if (level.random.nextInt(100) < 25) {
+                player.sendSystemMessage(Component.literal("На вас начали охоту..."));
+            }
+        }
+    }
+
+    private static void alertNearbyPackMembers(Mob hunter, Player player, String speciesId, ServerLevel level) {
+        String targetId = player.getUUID().toString();
+        AABB searchArea = hunter.getBoundingBox().inflate(34.0D);
+        int alerted = 0;
+
+        for (Mob packMember : level.getEntitiesOfClass(Mob.class, searchArea,
+                candidate -> candidate != hunter && candidate.isAlive()
+                        && speciesId.equals(registryId(candidate))
+                        && candidate.getTarget() == null)) {
+            CompoundTag memberData = packMember.getPersistentData();
+            if (targetId.equals(memberData.getString(LAST_HUNT_ALERT))) continue;
+
+            memberData.putString(LAST_HUNT_ALERT, targetId);
+            memberData.putBoolean(PACK_TARGET_MARKER, true);
+            packMember.setTarget(player);
+            if (++alerted >= 3) break;
+        }
     }
 
     @SubscribeEvent
@@ -366,6 +424,63 @@ public final class WildlifeTracking {
         }
     }
 
+    private static boolean isNearWater(Level level, BlockPos center, int radius) {
+        BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
+        int step = 2;
+        for (int dx = -radius; dx <= radius; dx += step) {
+            for (int dz = -radius; dz <= radius; dz += step) {
+                if (dx * dx + dz * dz > radius * radius) continue;
+                for (int dy = -1; dy <= 1; dy++) {
+                    sample.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (level.hasChunkAt(sample) && level.getFluidState(sample).is(FluidTags.WATER)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static final class ShorelinePlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
+        private final Mob predator;
+        private int unseenTicks;
+
+        private ShorelinePlayerTargetGoal(Mob predator) {
+            super(predator, Player.class, 10, false, false,
+                    entity -> entity instanceof Player target
+                            && !target.isCreative() && !target.isSpectator()
+                            && isNearWater(target.level(), target.blockPosition(), 16)
+                            && isNearWater(predator.level(), predator.blockPosition(), 22));
+            this.predator = predator;
+        }
+
+        @Override
+        public boolean canUse() {
+            unseenTicks = 0;
+            return super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (!(predator.getTarget() instanceof Player target)
+                    || !target.isAlive() || target.isCreative() || target.isSpectator()
+                    || target.level() != predator.level()) return false;
+            if (!isNearWater(target.level(), target.blockPosition(), 18)
+                    || !isNearWater(predator.level(), predator.blockPosition(), 24)
+                    || predator.distanceToSqr(target) > 40.0D * 40.0D) return false;
+
+            if (predator.hasLineOfSight(target)) unseenTicks = 0;
+            else unseenTicks++;
+            return unseenTicks <= 100;
+        }
+
+        @Override
+        public void stop() {
+            super.stop();
+            unseenTicks = 0;
+        }
+    }
+
     private static final class PersistentPlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
         private final Mob predator;
         private int unseenTicks;
@@ -396,8 +511,12 @@ public final class WildlifeTracking {
             }
 
             double followRange = predator.getAttributeValue(Attributes.FOLLOW_RANGE);
-            double memoryDistance = Math.max(24.0D, followRange * 1.5D);
-            return unseenTicks <= 160
+            boolean coordinatedPack = COORDINATED_PACK_SPECIES.contains(registryId(predator));
+            double memoryDistance = coordinatedPack
+                    ? Math.min(80.0D, Math.max(28.0D, followRange * 1.35D))
+                    : Math.min(68.0D, Math.max(24.0D, followRange * 1.30D));
+            int memoryTicks = coordinatedPack ? 220 : 170;
+            return unseenTicks <= memoryTicks
                     && predator.distanceToSqr(target) <= memoryDistance * memoryDistance;
         }
 
