@@ -2,50 +2,62 @@
 
 Target: **Minecraft 1.20.1 · Forge 47.2.0 · Java 17**.
 
-## Install on server and every client
+## Core creatures and addon — server and every client
 
-| Mod | Exact target / selected file | Purpose |
+| Mod | Selected version / file | Purpose |
 |---|---|---|
-| [Prehistoric Fauna](https://www.curseforge.com/minecraft/mc-mods/prehistoric-fauna) | 2.3.3 · Forge 1.20.1 | Main dinosaur roster and prehistoric creatures |
+| [Prehistoric Fauna](https://www.curseforge.com/minecraft/mc-mods/prehistoric-fauna) | 2.3.3 · Forge 1.20.1 | Main dinosaur roster |
 | [Unearthed Journey](https://www.curseforge.com/minecraft/mc-mods/unearthed-journey) | 2.2.3 · Forge 1.20.1 | Additional prehistoric creatures and Pebas wetland biome; project is marked discontinued, so keep a backup |
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Required by Unearthed Journey |
-| [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Crocodiles and a small selection of modern wildlife; requires Citadel |
+| [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Bison, crocodiles and a small set of modern wildlife |
 | [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel/files/7476570) | 2.6.3 · Forge 1.20.1 | Required library for Alex's Mobs |
-| Prehistoric Survival | 0.5.0 development JAR from this repository | Overworld dinosaur spawns, predator behavior, atmosphere and survival systems |
-| [Terralith](https://www.curseforge.com/minecraft/mc-mods/terralith/files/5351328) | 2.5.1 · Forge 1.20.1 | Large variety of terrain, biomes and caves |
-| [Tectonic](https://www.curseforge.com/minecraft/mc-mods/tectonic/files/6845552) | `tectonic-3.0.6-forge-1.20.1.jar` | Much larger terrain features, mountain ranges and valleys; use the mod JAR |
-| [Swampier Swamps](https://www.curseforge.com/minecraft/mc-mods/swampier-swamps/files/4578599) | 4.0.0 · Forge 1.20.1 | More substantial swamps and wetland features |
+| Prehistoric Survival | 0.6.0 development JAR from this repository | Overworld ecosystem, journal, quests, skills, atmosphere and events |
 
-## Recommended client-side atmosphere
+## World generation — server and every client
 
-Install these on every player client. They do not need to be on the dedicated server.
-
-| Mod | Selected file / target | Purpose |
+| Mod | Selected version / file | Purpose |
 |---|---|---|
-| [True Darkness — Forge updated fork](https://www.curseforge.com/minecraft/mc-mods/true-darkness-forge-updated-fork/files/5080314) | `darkness-forge-1.20.1-2.0.103-fork.jar` | Dark unlit nights and caves without lowering the render-distance setting |
-| [Wick](https://www.curseforge.com/minecraft/mc-mods/wick-lights/files/10356514) | `wick-forge-1.1.2-mc1.20.1.jar` · Forge 1.20.1 | Handheld and dropped torches/lanterns emit dynamic light |
+| [Terralith](https://www.curseforge.com/minecraft/mc-mods/terralith/files/5351328) | 2.5.1 · Forge 1.20.1 | Large variety of terrain, biomes and caves |
+| [Tectonic](https://www.curseforge.com/minecraft/mc-mods/tectonic/files/6845552) | `tectonic-3.0.6-forge-1.20.1.jar` | Larger mountains, valleys and terrain formations |
+| [Swampier Swamps](https://www.curseforge.com/minecraft/mc-mods/swampier-swamps/files/4578599) | 4.0.0 · Forge 1.20.1 | Denser wetlands and swamp features |
 
-When using Oculus shaders, add [True Darkness Compat](https://www.curseforge.com/minecraft/mc-mods/true-darkness-compat). Otherwise it is not needed. Test the darkness mod with your shader pack before committing to it.
+## Recommended visual atmosphere — client only
 
-## Optional survival difficulty
+| Mod | Selected version / file | Purpose |
+|---|---|---|
+| [True Darkness — Forge updated fork](https://www.curseforge.com/minecraft/mc-mods/true-darkness-forge-updated-fork/files/5080314) | `darkness-forge-1.20.1-2.0.103-fork.jar` | Dark unlit nights and caves |
+| [Wick](https://www.curseforge.com/minecraft/mc-mods/wick-lights/files/10356514) | `wick-forge-1.1.2-mc1.20.1.jar` | Dynamic light from held and dropped torches/lanterns |
 
-- [Thirst Was Taken](https://www.curseforge.com/minecraft/mc-mods/thirst-was-taken): Forge 1.20.1. Adds thirst and water-quality decisions. Put it on the server and all clients.
-- [Cold Sweat](https://www.curseforge.com/minecraft/mc-mods/cold-sweat): Forge 1.20.1. Adds temperature pressure. Add only after the core pack is stable.
+When using Oculus shaders, add [True Darkness Compat](https://www.curseforge.com/minecraft/mc-mods/true-darkness-compat).
+
+## Recommended difficult survival — server and every client
+
+These three mods cover the systems selected in the survey. They are optional pack-level mods, not hard code dependencies of Prehistoric Survival.
+
+| Mod | Forge 1.20.1 version | Role |
+|---|---|---|
+| [Thirst Was Taken 2](https://www.curseforge.com/minecraft/mc-mods/thirst-was-taken-2/files/9340941) | `ThirstWasTaken2-1.10.1+1.20.1-forge.jar` | Thirst and water purity |
+| [Cold Sweat](https://www.curseforge.com/minecraft/mc-mods/cold-sweat/files) | 2.4.5 · Forge 1.20.1 | Temperature, heat and cold exposure |
+| [Food Spoiling](https://www.curseforge.com/minecraft/mc-mods/food-spoiling/files/7344657) | `food_spoiling-1.0.3-forge-1.20.1.jar` | Food freshness, spoilage and preservation |
+
+Do not add another stamina/temperature/thirst overhaul on top without checking overlap. Prehistoric Survival's own fatigue, injuries and seasonal effects are planned as native systems; avoid stacking several mods that penalise the same action.
 
 ## Installation order
 
-1. Create a Minecraft **1.20.1 Forge 47.2.0** instance and use Java 17.
-2. Put Prehistoric Fauna, Unearthed Journey, GeckoLib, Alex's Mobs and the Prehistoric Survival JAR in the `mods` folder.
+1. Create Minecraft **1.20.1 Forge 47.2.0** and use Java 17.
+2. Install Prehistoric Fauna, Unearthed Journey, GeckoLib, Alex's Mobs, Citadel and Prehistoric Survival.
 3. Add Terralith, Tectonic and Swampier Swamps.
-4. Add True Darkness and Wick to each client. Add the shader compatibility bridge only when using an Oculus shader setup.
-5. Install the same gameplay and world-generation mods on the server and every client. Client-only visuals stay client-only.
-6. Generate a **new world**. World-generation changes do not rebuild already generated chunks.
+4. Add True Darkness and Wick to every client.
+5. Add Thirst Was Taken 2, Cold Sweat and Food Spoiling to the server and every client for the selected survival challenge.
+6. Install the same gameplay and world-generation mods on the server and every client. Visual-only mods stay client-only.
+7. Generate a **new world**. World-generation changes do not regenerate existing chunks.
 
 ## Compatibility and balance notes
 
-- The selected large-landscape setup is **Terralith + the Tectonic mod JAR + Swampier Swamps**. Do not use the Tectonic datapack alongside Terralith; the mod build is the intended combination.
-- Do not add WWOO, Regions Unexplored and Nature's Spirit on top of this setup at the same time. They add overlapping biome/world-generation changes and are alternatives to evaluate separately.
-- Alex's Mobs adds many modern creatures. To preserve the prehistoric focus, lower or disable spawn weights for animals you do not want in its generated config; keep crocodiles and only a few small ambient species enabled.
-- Common vanilla cows, pigs, sheep, chickens, horses and donkeys are reduced by this addon. Other vanilla wildlife is left alone.
-- Unearthed Journey is marked discontinued upstream. Keep a clean backup of the instance and world before updating it.
+- The selected large-landscape setup is **Terralith + Tectonic mod JAR + Swampier Swamps**. Do not use the Tectonic datapack alongside the mod JAR.
+- Do not add WWOO, Regions Unexplored and Nature's Spirit on top of this setup at the same time; treat them as alternatives to test separately.
+- Alex's Mobs already provides native bison spawning in plains, snowy plains and meadows. Prehistoric Survival 0.6.0 supplements bison spawn entries in plains and meadows to make groups more noticeable.
+- Alex's Mobs adds many modern creatures. Disable unwanted species in its config and keep bison, crocodiles and a small number of ambient animals.
+- Common vanilla cows, pigs, sheep, chickens, horses and donkeys are reduced by this addon.
+- Unearthed Journey is marked discontinued upstream. Keep a clean backup of the instance and world before changing its version.
 - Do not mix Forge, Fabric and NeoForge files.

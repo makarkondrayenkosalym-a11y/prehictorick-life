@@ -1,56 +1,57 @@
-# Prehistoric Survival — technical roadmap
+# Prehistoric Survival — development roadmap
 
 Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.  
 Creature foundation: Prehistoric Fauna + Unearthed Journey + Alex's Mobs.  
-Selected world generation: Terralith + Tectonic + Swampier Swamps.
+World generation: Terralith + Tectonic + Swampier Swamps.
 
-The agreed direction is a frightening, mostly prehistoric ecosystem: realistic animal roles with Minecraft-readable silhouettes and effects, sparse modern fauna, dangerous nights, large landscapes and behavior-driven encounters.
+Design: densely populated but regionally plausible prehistoric wilderness; species-specific behaviour; living herds; dangerous, readable encounters; expedition gameplay; meaningful survival pressure; complete co-op support.
 
-## 0.5.0 — Overworld ecosystem and pack hunts (implemented in source)
-- Natural Overworld spawns for selected Prehistoric Fauna herbivores, pack hunters, apex predators and crocodilians, distributed by biome families.
-- Reduced common vanilla farm-animal spawn density while keeping small populations across the Overworld.
-- Added Dakotaraptor and Velociraptor to the hunter roster.
-- Longer-range predator acquisition and a coordinated target-sharing behavior for selected pack species.
-- Occasional generic hunt-start chat message that deliberately hides the predator's identity.
-- Shoreline target/pursuit constraints for Purussaurus and other configured crocodilians.
-- Removed the invalid Prehistoric Fauna Thoracosaurus default entry from this addon's 1.20.1 roster.
+## 0.6.0 — Field Journal and progression foundation (implemented in source)
+- J-key journal screen with Bestiary, Quests, Skills and Expedition Guide tabs.
+- 28 curated animal entries, including the Alex's Mobs bison.
+- Server-authoritative discovery when a player has line of sight to a catalogued animal within 22 blocks.
+- Per-player persistent discovered species, global experience, level and four action-based skills.
+- Five introductory quests with reward XP.
+- Track inspection grants tracking experience with an anti-farming cooldown.
+- Increased prehistoric spawn weights and natural group sizes across key habitat families.
+- Added bison spawn supplements for plains and meadows.
 
-## 0.4.0 — Echoing wilderness, deep nights and ancient canopy
-- Client-side distance-aware predator soundscape, distant calls, echoes, heavy footsteps, close breathing and vegetation rustles.
-- Dark night and storm fog while preserving vanilla fluid fog.
-- Rare giant old-growth tree generation in new forest, jungle and swamp chunks.
-- Multi-zone flood events, restoration safeguards and animal evacuation.
-- Temporary tracks, territory clues and persistent predator target memory.
+## 0.7.x — Living ecology and co-op expedition
+- Shared party/expedition quest board with server-authoritative group progress and contribution tracking.
+- Herd social memory, grazing/resting/watering routines, alarm propagation and juvenile protection.
+- Species-specific behaviour profiles: ambush hunters, pursuit hunters, territorial hunters, scavengers and solitary apex predators.
+- Dynamic regional population caps and ecology-friendly despawn rules.
+- Pack tactics beyond target sharing: flank routes, pressure from multiple angles and disengagement rules.
+- More natural migration routes between feeding, water and shelter areas.
 
-## 0.6.x — Animal ecology and player counterplay
-- Real textured footprints for different species and surfaces, with rain/time fading, drag trails and clearer direction.
-- Shared pack awareness beyond target assignment: flanking, encircling, retreat/re-approach and group roles where species behavior supports it.
-- Nest sites, eggs, young animals and defensive parent behavior.
-- Blood and scent trails, corpse attraction, carcass feeding and scavenger behavior.
-- Better swim/shoreline behavior after inspecting the exact entity navigation used by each creature dependency.
-- Traps, decoys, primitive weapons and safer ways to break line of sight.
+## 0.8.x — Hunting and survival systems
+- Custom fatigue/stamina, injuries (bleeding, sprains, limping), bandages and recovery.
+- Blood/scent trails, carcass attraction and realistic harvesting.
+- Balanced crafting, meat preservation and camp food storage.
+- Integration guidance for Thirst Was Taken 2, Cold Sweat and Food Spoiling, with duplicate-system conflicts avoided.
 
-## 0.7.x — Hunting and survival progression
-- Tracking and clean-harvest loop, meat, hides, bones and trophies.
-- Food preservation, spoilage and storage progression.
-- Injuries from falls and bites: bleeding, movement penalties and field treatment.
-- Water quality, thirst and temperature pressure balanced against the selected companion mods.
+## 0.9.x — Seasons and dynamic world
+- Saved seasonal clock and biome-specific seasonal changes.
+- Migrations, droughts, wildfire, ash storms, floods and severe weather.
+- Temporary shelters, camp protection and environmental preparation.
+- Performance budgets for large herds and multiplayer servers.
 
-## 0.8.x — Exploration sites and world events
-- Abandoned camps, scientific outposts, fossil sites, nests and ruins with restrained useful loot.
-- Seasonal migrations, droughts, ash storms and wildfires.
-- More complex floods and evacuation behaviors without forcing chunks to load.
+## 1.0.x — Expeditions and exploration
+- Abandoned camps, scientific outposts, expedition supply caches, fossil layers and excavation sites.
+- Nests, eggs, juvenile animals and species-specific nest defence.
+- Region maps, discovered habitat ranges and expedition contracts.
+- More journal entries unlocked by tracks, observation, nests and remains.
 
-## 0.9.x — Release hardening
-- Fresh-world biome/population tests with the exact selected pack versions.
-- Dedicated-server and multiplayer tests, including separate and overlapping player areas.
-- Spawn-rate, entity-count and tick-time profiling.
-- Config migration tests, compatibility tests and final release JAR.
+## 1.1.x — Progression and release hardening
+- Skill perks with clear trade-offs rather than large flat damage bonuses.
+- Equipment progression: primitive gear, traps, decoys and limited expedition technology.
+- Dedicated-server, multiplayer and large-population performance tests.
+- Config migration, fresh-world generation matrix and release JAR.
 
 ## Engineering rules
 1. Keep Forge 1.20.1 / Forge 47.2.0 / Java 17 unless migration is deliberate.
-2. Do not modify `main` directly; development stays on the feature branch and draft PR.
-3. Keep behavior server-authoritative and preserve native creature attack goals wherever possible.
-4. Never force-load chunks for world events.
-5. Keep optional pack-level integrations out of mandatory Java compile dependencies.
-6. A successful CI build is required, but it does not replace in-game client/server validation.
+2. Keep development on `feature/ecosystem-foundation`; do not modify `main` or merge PR without explicit permission.
+3. Keep player progression and quest state server-authoritative.
+4. Preserve third-party creature attack goals unless a species-specific replacement is proven better.
+5. Avoid force-loading chunks and unbounded entity searches.
+6. CI build success is not a substitute for in-game AI, population and multiplayer validation.
