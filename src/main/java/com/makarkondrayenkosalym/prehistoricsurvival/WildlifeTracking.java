@@ -9,6 +9,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -333,7 +334,7 @@ public final class WildlifeTracking {
         List<AnimalTrack> tracks = data.tracks;
         if (tracks.isEmpty()) return;
 
-        for (Player player : level.players()) {
+        for (ServerPlayer player : level.players()) {
             int shown = 0;
             for (int i = tracks.size() - 1; i >= 0 && shown < MAX_VISIBLE_TRACKS_PER_PLAYER; i--) {
                 AnimalTrack track = tracks.get(i);
@@ -357,9 +358,9 @@ public final class WildlifeTracking {
                 double forwardX = Math.sin(angle) * 0.11D;
                 double forwardZ = -Math.cos(angle) * 0.11D;
 
-                level.sendParticles(dust, x - sideX, y, z - sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-                level.sendParticles(dust, x + sideX, y, z + sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-                level.sendParticles(dust, x + forwardX, y, z + forwardZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                level.sendParticles(player, dust, false, x - sideX, y, z - sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                level.sendParticles(player, dust, false, x + sideX, y, z + sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                level.sendParticles(player, dust, false, x + forwardX, y, z + forwardZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 shown++;
             }
         }
