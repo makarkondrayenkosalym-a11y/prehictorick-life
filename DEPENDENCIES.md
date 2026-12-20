@@ -7,7 +7,7 @@ The addon is designed to run alongside both of the following mods. Install them 
 | Mod | Required version for this target | Loader | Notes |
 |---|---|---|---|
 | [Prehistoric Fauna](https://www.curseforge.com/minecraft/mc-mods/prehistoric-fauna) | 2.3.3 | Forge | CurseForge lists this as the 1.20.1 release. Its dependency page reports no required related projects. |
-| [Unearthed Journey](https://www.curseforge.com/minecraft/mc-mods/unearthed-journey) | 2.2.3 | Forge | Its CurseForge dependency listing marks GeckoLib as required. The project page currently marks the mod discontinued. |
+| [Unearthed Journey](https://www.curseforge.com/minecraft/mc-mods/unearthed-journey) | 2.2.3 | Forge | Includes the Pebas wetland biome; Pisco Formation is a separate biome. Its dependency listing marks GeckoLib as required. The project page is marked discontinued. |
 | [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | A Forge build compatible with Minecraft 1.20.1 | Forge | Required by Unearthed Journey. Use the matching 1.20.1 Forge file, not a Fabric or NeoForge build. |
 
 ## Installation
