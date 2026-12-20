@@ -8,45 +8,18 @@ Design: densely populated but regionally plausible prehistoric wilderness; speci
 
 The long-term progression is intentionally slow: early players should study small or accessible wildlife, make primitive equipment, establish a camp and learn animal behaviour. Large-game hunts must require preparation, suitable gear and several hours of meaningful progression rather than an easy first-day activity.
 
-## 0.9.0 — Survival needs foundation
+## 1.1.0 — Research-gated hunting foundation (implemented)
 
-- Add server-persisted hydration, stamina and body temperature.
-- Drain hydration over time and faster when sprinting, overheated or burning.
-- Spend stamina while sprinting and recover while resting; exhaustion disables sprint and slows work.
-- Model temperature from biome climate, night, rain, water, fire, shelter and leather armour.
-- Add a reusable three-portion Leather Waterskin. Refill it at a source water block while crouching; drink from it in the normal use action.
-- Add compact live HUD bars and a Survival tab in the Field Journal.
-- Keep all values server-authoritative and persist them across reconnects / respawn.
-- Provide separate common-config toggles and multipliers so the needs can coexist with optional survival mods.
-
-## 0.8.0 — Daily herd routines and ecology performance budget
-
-- Occasional grazing / rest pauses on natural ground.
-- Periodic water-bank seeking for selected herbivores and Alex's Mobs bison.
-- Avoid water searches when the animal has a target, a nearby predator or an active herd alarm.
-- Stagger decisions and cap expensive searches per dimension per tick.
-- All searches are local and loaded-only. Native creature AI remains installed.
-
-## 0.7.1 — Cooperative expedition board
-
-- Fifth Field Journal tab for server-wide expedition objectives.
-- Overworld SavedData holds team discoveries, hunts, track inspections, aggregate player-survival time, contributors and completed objectives.
-- Shared goals: discover 10 species, hunt 5 catalogued creatures, inspect 10 tracks and accumulate five player-days.
-- XP goes to contributors; offline rewards are pending until their next login.
-
-## 0.7.0 — Herd cohesion and alarm response
-
-- Species-matched cohesion for selected herbivores and Alex's Mobs bison.
-- Same-species alarm propagation when one herd member is hurt.
-- Affected herd members flee from the remembered threat position.
-
-## 0.6.0 — Field Journal and progression foundation
-
-- J-key journal with Bestiary, Quests, Skills and Expedition Guide.
-- Curated animal catalogue, per-player discoveries, global XP and action-based skills.
-- Five introductory quests, track-inspection rewards and survival-time progression.
-- Increased prehistoric spawn weights and natural group sizes across key habitat families.
-- Bison spawn supplements for plains and meadows.
+- Threat 1–4 species are available for early hunting.
+- Threat 5–6 permit requires 200 Hunting XP, 5 discoveries, 3 inspected tracks, 3 previous hunts and a Bone Spear.
+- Threat 7–8 permit requires 550 Hunting XP, 10 discoveries, 8 tracks, 6 hunts and a Reinforced Spear.
+- Threat 9–10 permit requires 1,000 Hunting XP, 15 discoveries, 12 tracks, 10 hunts and a Reinforced Spear.
+- Unprepared attacks are blocked; reduced-damage self-defence remains possible when a dangerous animal is attacking the player.
+- Eligible kills drop a unique trophy item with species, threat rating and hunter metadata.
+- Primitive snare block catches only small catalogued herbivores within size limits; it is consumed and holds the animal briefly.
+- Bone Spear can be upgraded with iron and leather into a Reinforced Spear.
+- Added 5-hunt and 12-hunt personal quests.
+- Server config controls the progression gate and reduced self-defence damage.
 
 ## 1.0.0 — Injuries and food preservation (implemented)
 
@@ -59,15 +32,38 @@ The long-term progression is intentionally slow: early players should study smal
 - Food spoilage and injuries have separate config switches.
 - Food in chests / barrels is not tracked yet; water purification and true food storage are future work.
 
-## 1.1.x — Hunting progression and harvest
+## 0.9.0 — Survival needs foundation (implemented)
 
-- Primitive weapons, traps, decoys and tracking tools.
-- Gate large-animal hunting through research, equipment and preparation rather than artificial level walls.
-- Species-based harvest quality, meat / hide / bone yields and trophy records.
-- Blood / scent trails and carcass attraction.
-- Apex hunting should be a late-game expedition, not a first-day activity.
+- Server-persisted hydration, stamina and body temperature.
+- Hydration drains faster when sprinting, overheated or burning.
+- Stamina drains while sprinting and recovers while resting.
+- Body temperature reacts to biome, time, rain, water, fire, shelter and leather armour.
+- Reusable three-portion Leather Waterskin, Survival HUD and Field Journal tab.
+- Separate common-config controls for thirst, stamina and temperature.
 
-## 1.2.x — Family herds, migration and dynamic world
+## 0.8.0 — Daily herd routines and ecology performance budget (implemented)
+
+- Occasional grazing / rest pauses on natural ground.
+- Periodic water-bank seeking for selected herbivores and Alex's Mobs bison.
+- Avoid water searches when the animal has a target, a nearby predator or an active herd alarm.
+- Stagger decisions and cap expensive searches per dimension per tick.
+- All searches are local and loaded-only. Native creature AI remains installed.
+
+## 0.7.x — Co-op, herds and Field Journal (implemented foundation)
+
+- Shared server-wide expedition objectives with contributors and offline rewards.
+- Species-matched cohesion and same-species alarm propagation.
+- J-key journal with Bestiary, Quests, Skills, Expedition and Survival tabs.
+
+## Next 1.2.x — Harvest and camp economy
+
+- Species-based meat / hide / bone yields and harvest quality.
+- A butchering action and field knife with clear time / safety trade-offs.
+- Camp storage that pauses food spoilage, plus preservation and water purification.
+- Trophy wall / expedition history and more hunting records.
+- Add primitive bait / scent attraction and improve trap diversity.
+
+## 1.3.x — Family herds, migration and dynamic world
 
 - Grazing, watering, age-aware family groups and parent defence.
 - Saved seasonal clock and biome-specific migrations.

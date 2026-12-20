@@ -1,6 +1,6 @@
 # Prehistoric Survival — handoff
 
-Updated: Stage 1.0.0 — Injuries, treatment and food preservation.
+Updated: Stage 1.1.0 — Research-gated hunting, snares and trophies.
 
 ## Repository
 
@@ -8,7 +8,7 @@ Updated: Stage 1.0.0 — Injuries, treatment and food preservation.
 - Development branch: `feature/ecosystem-foundation`
 - Pull request: https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/pull/1
 - PR #1 remains a draft and is not merged.
-- Do not modify `main`; continue on `feature/ecosystem-foundation` unless the owner explicitly directs otherwise.
+- Do not modify `main`; continue on `feature/ecosystem-foundation`.
 - Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
 
 ## User-approved direction
@@ -21,90 +21,69 @@ Updated: Stage 1.0.0 — Injuries, treatment and food preservation.
 - Field journal, bestiary, quests, custom skills, difficult survival and true multiplayer co-op.
 - Slow progression: early players study accessible wildlife, craft primitive equipment and establish a camp. Large-animal hunting should require preparation and meaningful progression.
 
-## Current implementation
+## 1.1.0 — Research-gated hunting foundation
 
-### 1.0.0 — Injuries, treatment and food preservation
+### Hunting permits
+Hunting requirements are based on the existing per-player Field Journal NBT:
+- Threat 1–4: no special permit.
+- Threat 5–6: 200 Hunting XP, 5 species discoveries, 3 track inspections, 3 previous successful hunts, Bone Spear or better in the main hand.
+- Threat 7–8: 550 Hunting XP, 10 discoveries, 8 tracks, 6 previous hunts, Reinforced Spear in the main hand.
+- Threat 9–10: 1,000 Hunting XP, 15 discoveries, 12 tracks, 10 previous hunts, Reinforced Spear in the main hand.
+- If the permit is missing, ordinary attacks on dangerous catalogued species are cancelled. If the creature is actively attacking the player / was last hurt by the player, self-defence attacks still deal reduced damage.
+- Config: `huntingProgressionEnabled`, `unpreparedSelfDefenceDamageMultiplier`.
 
-- Added `SurvivalInjuries.java`: creature hits can cause bleeding; heavy falls can cause sprains. Injury chances have a cooldown to avoid constant repeated procs.
-- Bleeding applies weakness and small periodic damage. A crafted Bandage stops it.
-- A sprain applies movement slowdown and prevents sprinting. A crafted Splint treats it.
-- Injury values are stored in player persistent NBT and copied on respawn.
-- Added `FoodPreservation.java`: raw meat and raw fish spoil faster than cooked meat when carried in a player's inventory; spoiled food becomes rotten flesh.
-- Food age is attached to each item stack. The player's last update time is stored using Overworld game time, so carried food also ages while the player is offline (while the server world continues advancing).
-- Smoked Meat is a preserved food which does not spoil. Seven raw meat / fish types can be processed using a smoker or campfire.
-- Added 16 recipes: bandage, splint, and smoker/campfire recipes for beef, pork, chicken, mutton, rabbit, cod and salmon.
-- Added common config switches for injuries and spoilage, plus a spoilage-rate multiplier.
-- Added Russian / English names and survival journal instructions.
-- Food inside chests / barrels is not tracked yet. Only carried inventory is covered.
+### Weapons, traps and trophies
+- Added `reinforced_spear` (Iron-tier sword item) recipe: Bone Spear + iron ingot + leather.
+- Added `hunting_snare` block / BlockItem. Primitive one-use snare is consumed when triggered.
+- Snare only catches catalogued herbivores with threat <=2 and actual bounding dimensions <=1.25 blocks wide / <=1.55 blocks tall. This prevents large low-threat herbivores and bison being trapped.
+- Triggered animal has AI disabled for 120 game ticks (~6 seconds), then is released. It is not automatically killed or harvested.
+- Added `hunt_trophy` stack with per-kill NBT fields: species registry ID, species name, threat and hunter.
+- Trophy is added to drops only for player kills of catalogued species, and only when dangerous-hunt permits are met.
+- Added personal hunting quests at 5 and 12 successful tracked hunts.
+- Journal Skills page and Guide explain permit tiers and equipment.
 
-### 0.9.0 — Survival needs foundation
+## 1.0.0 — Injuries, treatment and food preservation
 
-- Server-authoritative persistent hydration, stamina and body temperature.
-- Hydration drains faster during sprinting, heat and fire; serious dehydration applies weakness / slowness and eventually periodic damage.
-- Sprinting drains stamina; rest restores it. Exhaustion disables sprinting and applies movement / mining penalties.
-- Body temperature reacts to biome base temperature, day / night, rain, water, fire, shelter and leather armour.
-- Reusable three-portion Leather Waterskin: crouch + right-click a source water block while holding it to refill; right-click in the air to drink one portion (+35 hydration).
-- Client HUD bars and a Survival tab in the J-key Field Journal.
-- Per-player NBT persistence, sync from server to client, and respawn copy.
-- Separate common-config switches and multipliers for thirst, stamina and body temperature.
+- Creature hits can cause bleeding; heavy falls can cause sprains. Injury chances have a cooldown.
+- Bandage stops bleeding; Splint treats a sprain.
+- Injury state is in player persistent NBT and copied on respawn.
+- Raw meat/fish and cooked meats spoil at different rates while in player inventory; spoilage is based on Overworld game time; spoiled food becomes rotten flesh.
+- Smoked Meat is preserved and can be crafted from seven raw meat / fish types in smoker or campfire.
+- Chests, barrels and dropped items are not tracked by current spoilage system.
 
-### 0.8.0 — Daily herd routines and ecology performance budget
+## 0.9.0 — Survival needs
 
-- Selected herbivores and Alex's Mobs bison occasionally pause on natural ground as if grazing.
-- Herd animals periodically seek nearby water and try to reach a safe bank.
-- Water searches pause while an animal has a target, a nearby predator or an active herd alarm.
-- Expensive herd / water searches share a per-dimension budget of at most three new searches per game tick.
-- Search cadence is staggered and uses loaded chunks only.
+- Server-persisted hydration, stamina and body temperature.
+- Reusable three-portion Leather Waterskin, client HUD and Survival tab in Field Journal.
+- Independent config toggles and tuning multipliers.
 
-### 0.7.1 — Cooperative expedition board
-- Shared server-wide objectives for species discovery, hunting, track inspection and player survival time.
-- Contributors are recorded; offline rewards are delivered on next login.
+## Previous systems preserved
 
-### 0.7.0 — Herd cohesion and alarm response
-- Selected herbivores and Alex's Mobs bison receive same-species herd cohesion.
-- When a herd member is hurt, nearby same-species animals receive an alarm and flee from the remembered threat position.
+- 0.8.0: grazing pauses, safe-bank water seeking and a per-dimension spatial-search budget.
+- 0.7.1: shared server-wide expedition board and offline contributor rewards.
+- 0.7.0: herd cohesion and same-species alarm / flee response.
+- 0.6.0: J-key Field Journal, curated bestiary, personal quests and action-based progression.
+- Earlier ecosystem: regional prehistoric spawns, bison supplements, predator targeting, atmosphere, floods, tracks and sound cues.
 
-### 0.6.0 — Field Journal and personal progression
-- J-key journal with Bestiary, Quests, Skills and Expedition Guide.
-- Curated species catalogue, personal discoveries, XP and action-based progression.
+## Known limitations / items to test
 
-### Earlier ecosystem work
-- Region-based prehistoric spawns and bison supplements.
-- Predator targeting and pack target-sharing, rare anonymous hunt warnings.
-- Shoreline predator targeting, night atmosphere, flood events, tracks and sound cues.
+- Hunting permits only affect the 28 catalogued species; other modded entities are not gated.
+- Tier thresholds are a first balance pass. Need test time-to-unlock, including whether Hunting XP is earned at a reasonable pace from small prey.
+- Damage gate currently applies to player-caused damage when the hurt source's entity is a ServerPlayer; test melee and ranged weapon behaviour.
+- Self-defence check uses the mob's current target / last attacker. Check whether third-party mobs update those fields consistently.
+- Trophies are metadata records, not harvest materials. Meat / hide / bone yield quality and butchering are not yet implemented.
+- Snares are one-use traps for very small catalogue herbivores; no bait attraction and no trap harvesting yet. Test bounding boxes and collision triggers with actual Prehistoric Fauna entity sizes.
+- Trap temporarily calls `setNoAi(true)`; ensure it releases correctly after six seconds and when chunk unloads / reloads.
+- Creative tab entry and block / item model need visual in-game testing.
+- CI compilation does not replace dedicated-server and multiplayer testing.
 
-## Current limitations
+## Next stage recommendation: 1.2.x
 
-- 1.0.0 is a first balance pass. CI confirms compilation and packaging, not in-game balance.
-- Injuries currently cover bleeding and sprains only; there are no fractures, infection, medical stations or long-term recovery system.
-- Food spoilage tracks items in player inventories only. Chests, barrels, dropped items and other containers are not yet tracked.
-- Smoked Meat preserves food, but there is no dedicated storage block, food quality tiers or water purification.
-- Temperature is a broad biome / exposure model, not a full wind simulation.
-- Large-animal hunting is not yet gated behind research and equipment; this is the next major progression goal.
-- Herd family roles, migration and parent defence remain future work.
-- Dedicated-server and multiplayer gameplay tests are still required.
-
-## Verified 1.0.0 build record
-
-- Source commit: `3cc9711fb64e3484274f9723a4cc8e5e84332e8d`.
-- Push CI run: [50630986661](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50630986661) — SUCCESS.
-- Pull-request CI run: [50630992857](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50630992857) — SUCCESS.
-- Push artifact ID: `17368380418`.
-- Extracted JAR: `prehistoric_survival-1.0.0.jar`, 190,722 bytes.
-- JAR SHA-256: `7be12ecfa33186518ebf895643a8c71294e58b16f410791da0a09337ee1401b4`.
-- ZIP and JAR integrity checks passed; `META-INF/mods.toml` reports mod version `1.0.0`.
-- Verified classes include `SurvivalInjuries`, `TreatmentItem`, `FoodPreservation`, plus bandage, splint and smoked meat recipe resources.
-- All 16 new recipe JSON resources parse successfully. Smoker / campfire recipes use the cooking serializer's item-ID result form.
-- CI confirms compilation and packaging. It does NOT certify live injury balance, offline food-ageing, recipe display in a running world or dedicated-server gameplay.
-
-## Next stage recommendation
-
-1.1.x should focus on the hunting progression loop:
-1. Gate large-animal hunts using bestiary research, tools and preparation rather than arbitrary level walls.
-2. Add primitive traps, decoys and better tracking tools.
-3. Add species-based harvest quality, meat / hide / bone yields and trophy records.
-4. Add camp storage and food preservation containers, then water purification.
-5. Keep apex hunts as late-game expeditions, not first-day activities.
+1. Add a field butchering interaction / knife with species-based yields (meat, hide, bones) and quality influenced by weapon / method.
+2. Let camp storage slow or pause food spoilage; track item age in chests / barrels safely.
+3. Add water purification.
+4. Add trophy records / wall display.
+5. Improve traps with scent bait but bound search cost and never force-load chunks.
 
 ## Per-stage workflow
 
@@ -114,16 +93,3 @@ Updated: Stage 1.0.0 — Injuries, treatment and food preservation.
 4. Run both push and pull-request CI; inspect the actual build job.
 5. Download and verify the resulting JAR and version.
 6. Update this HANDOFF.md with current commit, CI run IDs, artifact ID, limitations and next-stage recommendation.
-
-
-## Final 1.0.0 artifact verification
-
-- Code commit: `3cc9711fb64e3484274f9723a4cc8e5e84332e8d`; final handoff / PR metadata commit at verification: `79adda15fc000aecd11e5d36c6fe91de6693975a`.
-- Final push CI run: [50631356222](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50631356222) — SUCCESS.
-- Final pull-request CI run: [50631363179](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50631363179) — SUCCESS.
-- Final artifact ID: `17368128007`.
-- Final downloaded JAR: `prehistoric_survival-1.0.0.jar`, 190,722 bytes.
-- Final JAR SHA-256: `b5f9197c0e0699716e33c5cefb0888f456cb403d1b3775d341c1e0ac3f13dfe3`.
-- ZIP and JAR integrity checks passed; metadata reports version `1.0.0`.
-- All 18 recipe JSON resources in the JAR parse successfully, including the 16 new medical / smoked-meat recipes. Smoker and campfire recipe results are item-ID strings as required by those cooking serializers.
-- The verified source commit is `3cc9711fb64e3484274f9723a4cc8e5e84332e8d`; subsequent commits through `79adda15fc000aecd11e5d36c6fe91de6693975a` only update README / ROADMAP / DEPENDENCIES / HANDOFF / PR metadata, not Java source or gameplay resources.

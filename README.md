@@ -3,11 +3,28 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.0.0  
+**Development snapshot:** 1.1.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.1.0 — Research-gated hunting, snares and trophies
+
+- Added research-and-equipment permits for dangerous catalogued species. Small prey (threat 1–4) remains available from the beginning.
+- Threat 5–6: Hunting XP 200, 5 species discovered, 3 tracks inspected, 3 previous successful hunts and a Bone Spear in the main hand.
+- Threat 7–8: Hunting XP 550, 10 species discovered, 8 tracks inspected, 6 previous successful hunts and a Reinforced Spear in the main hand.
+- Threat 9–10: Hunting XP 1,000, 15 species discovered, 12 tracks inspected, 10 previous successful hunts and a Reinforced Spear in the main hand.
+- Unprepared attacks against dangerous animals are blocked. If the creature is already attacking the player, self-defence remains possible at a reduced damage multiplier configurable by the server.
+- Successful eligible hunts drop a unique Hunting Trophy. Its item data records species, threat rating and hunter name; trophies can be collected as expedition records.
+- Added a craftable primitive snare. It catches only catalogued small herbivores within the configured size limits, consumes itself on trigger and holds the animal for about six seconds.
+- Added a Reinforced Spear recipe by upgrading the Bone Spear with iron and leather.
+- Added two personal hunting milestones: five successful hunts and twelve successful hunts.
+- Hunting permits can be disabled in the common config; the self-defence damage multiplier is configurable.
+
+### Hunting progression design
+
+The permit is based on the player's existing saved journal progress, not an arbitrary time lock. Observation, inspected tracks, prior hunts and the Hunting skill all contribute. Apex animals are intentionally late-game targets.
 
 ## 1.0.0 — Injuries, medical treatment and food preservation
 
@@ -20,7 +37,7 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation
 - Food age is stored on the individual stack. Carried food continues ageing while the player is offline, based on Overworld game time.
 - Common config toggles let server owners disable injuries or carried-food spoilage, and tune the spoilage rate.
 
-### Current food-storage boundary
+### Food-storage boundary
 
 Only meat carried in player inventories is aged. Items inside chests / barrels are not yet tracked. Smoked Meat is exempt from spoilage; there is no dedicated storage block or water purification in this stage.
 
@@ -29,53 +46,18 @@ Only meat carried in player inventories is aged. Items inside chests / barrels a
 - Added server-persisted hydration, stamina and body temperature for survival-mode players.
 - Hydration drains over time and faster during sprinting, heat and fire. At low hydration players become weak and slow; prolonged zero hydration causes gradual damage.
 - Stamina drains while sprinting, recovers while resting and is required to maintain a sprint. Exhausted players move and mine more slowly.
-- Body temperature reacts gradually to biome climate, night, rain, water, fire, shelter and leather armour. Extreme cold / heat applies penalties; critical exposure causes gradual damage.
+- Body temperature reacts gradually to biome climate, night, rain, water, fire, shelter and leather armour.
 - Added a reusable three-portion **Leather Waterskin**. Crouch and right-click a source water block while holding it to refill. Right-click in the air to drink.
 - Added live HUD bars for water, stamina and temperature, plus a Survival tab in the J-key Field Journal.
 - The server owns the values and sends compact HUD updates. Player values persist through reconnects and are copied on death / respawn.
-- Added common config switches for thirst, stamina and temperature individually, plus drain / temperature adjustment multipliers. This allows disabling overlapping systems when using other survival mods.
 
-### Balance notes
+## Earlier ecosystem and progression
 
-- The values are intentionally forgiving during normal walking, but long sprints and hot / cold expeditions require preparation.
-- Leather armour provides partial thermal protection; being indoors reduces environmental temperature pressure.
-- A full waterskin has three drinks. Each drink restores 35 hydration points.
-- The new thirst and temperature systems are optional individually in `config/prehistoric_survival-common.toml`.
-
-## 0.8.0 — Daily herd routines and ecology performance budget
-
-- Selected herbivores and Alex's Mobs bison occasionally pause on natural ground as if grazing.
-- Herd animals periodically seek nearby water and try to reach a safe bank.
-- Water searches pause while an animal has a target, a nearby predator or an active herd alarm.
-- Expensive herd / water searches share a per-dimension budget of at most three new searches per game tick.
-- Search cadence is staggered and uses loaded chunks only.
-
-## 0.7.1 — Cooperative expedition board
-
-- Fifth **Экспедиция** tab in the J-key Field Journal.
-- Shared server-wide objectives for species discovery, hunting, track inspection and five player-days of survival.
-- Contributors are recorded; offline rewards are delivered on next login.
-
-## 0.7.0 — Herd cohesion and alarm response
-
-- Selected herbivores and Alex's Mobs bison receive same-species herd cohesion.
-- When a herd member is hurt, nearby same-species animals receive an alarm and flee from the remembered threat position.
-
-## 0.6.0 — Field Journal and personal progression
-
-- Bestiary, personal quests, four action-based skills and the Expedition Guide.
-- Curated records include dinosaurs, crocodilians, marine predators and Alex's Mobs bison.
-- Per-player discoveries and progression are server-saved.
-
-## Existing ecosystem and atmosphere
-
-- Dakotaraptors and Velociraptors are included in predator targeting and pack target-sharing.
-- Rare anonymous hunt-start warning: "На вас начали охоту..."
-- Purussaurus and configured crocodilians use shoreline-limited target selection.
-- Distant positional calls, echoes, heavy footsteps, breathing and foliage cues.
-- Darker night / storm color grading without changing configured render distance.
-- Multi-zone flood events, restoration safeguards and wildlife evacuation.
-- Temporary animal spoor, territory clues and snowball noise investigation.
+- 0.8.0: grazing pauses, safe-bank water seeking for selected herbivores and a per-dimension ecology search budget.
+- 0.7.1: shared server-wide expedition board with offline contributor rewards.
+- 0.7.0: herd cohesion and same-species alarm / flee response.
+- 0.6.0: bestiary, quests, four action-based skills and the J-key Field Journal.
+- Earlier: regional prehistoric spawns, bison supplements, predator targeting / pack target-sharing, night atmosphere, floods, tracks and positional sounds.
 
 ## Gameplay controls
 
@@ -83,15 +65,19 @@ Only meat carried in player inventories is aged. Items inside chests / barrels a
 - **Shift + right-click** a visible track: inspect species, age and direction.
 - **Crouch + right-click a source water block with a waterskin:** refill it (three portions).
 - **Right-click with a filled waterskin:** drink one portion.
-- Discover species by approaching and observing them.
-- Use the **Экспедиция** tab to see shared server goals and group progress.
+- **Place a Primitive Snare** on natural ground to catch small catalogued herbivores. It is consumed on trigger.
+- **Use a Bone Spear** for the first large-game permit tier. Upgrade it to a Reinforced Spear for more dangerous hunts.
+- Collect Hunting Trophies to keep a record of successful kills.
+- Discover species by approaching and observing them; inspect tracks and hunt smaller animals to earn Hunting XP and unlock larger permits.
 
 ## Known limitations
 
-- The survival system does not yet include bleeding injuries, bandages, food spoilage, calories or quality-based harvesting.
-- Water currently has no contamination / purification model.
-- The thermal model uses biome base temperature and broad exposure modifiers; it is not a full weather / wind simulation.
-- The HUD and needs have compiled and are server-authoritative, but still require real client and dedicated-server playtesting.
-- Large-animal hunting is not yet locked behind research / equipment; that is the next progression step.
+- Hunting permits currently cover the 28 species in the journal catalogue. Uncatalogued modded animals are not restricted by this system.
+- Snares only affect small catalogued herbivores within the size limits. They are simple one-use traps; they do not attract animals or provide an automatic harvest.
+- Trophies record the species and hunter, but there are not yet quality grades, meat / hide / bone yields or a full butchering system.
+- Food spoilage tracks items in player inventories only; chests, barrels and dropped items are not tracked.
+- Water has no contamination / purification system. Temperature is a broad biome / exposure model, not a full weather / wind simulation.
+- The HUD, hunting gates and traps compile, but still require real client, dedicated-server and multiplayer gameplay tests.
+- Migration, age-aware family groups, parent defence, camp storage and seasonal world events remain future work.
 
 See [ROADMAP.md](ROADMAP.md) for the next stages.
