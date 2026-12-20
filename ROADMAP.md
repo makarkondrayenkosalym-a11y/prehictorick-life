@@ -260,3 +260,12 @@ The addon's registry sweep operates only on live Mob-category entity types and i
 - [x] Preserve full PF journal catalogue and gaze research from 1.9.1.
 - [ ] Verify actual world entry on the user's modpack and inspect crash report if still failing.
 - [ ] Reintroduce additional PF populations only through incremental, species-tested habitat rules.
+
+
+### 1.9.3 — Duplicate spawn-placement compatibility
+
+- [x] Diagnose the 20 December 2026 startup crash from the supplied crash report: duplicate placement registration for Unusual Prehistory Stethacanthus and ShineaL Mammoth.
+- [x] Add an exact-ID guard that keeps the first registered spawn predicate and skips only a duplicate registration for those two species.
+- [x] Keep all species catalogue and spawn-table integration intact; no entity or feature is removed.
+- [ ] Verify on the exact client modpack that the initial reload completes and a world opens.
+- [ ] Continue the planned achievement set and expand the ecosystem after the startup test.
