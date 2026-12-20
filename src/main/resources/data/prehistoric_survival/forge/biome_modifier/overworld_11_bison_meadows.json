@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "minecraft:meadow",
+  "spawners": [
+    {
+      "type": "alexsmobs:bison",
+      "weight": 10,
+      "minCount": 4,
+      "maxCount": 7
+    }
+  ]
+}

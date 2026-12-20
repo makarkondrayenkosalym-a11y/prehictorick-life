@@ -133,6 +133,10 @@ public final class JournalData {
 
     public static void registerTrackInspection(ServerPlayer player) {
         CompoundTag data = data(player);
+        long now = player.level().getGameTime();
+        long lastReward = data.getLong("LastTrackExperienceTick");
+        if (now - lastReward < 100L) return;
+        data.putLong("LastTrackExperienceTick", now);
         data.putInt("TracksInspected", data.getInt("TracksInspected") + 1);
         addExperience(data, 5, 15, "TrackingExperience");
         updateQuests(player, data);
