@@ -25,6 +25,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwordItem;
@@ -32,6 +33,7 @@ import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
@@ -138,17 +140,23 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.BooleanValue BODY_TEMPERATURE_ENABLED;
     private static final ForgeConfigSpec.BooleanValue INJURIES_ENABLED;
     private static final ForgeConfigSpec.BooleanValue FOOD_SPOILAGE_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue HUNTING_PROGRESSION_ENABLED;
     private static final ForgeConfigSpec.DoubleValue THIRST_DRAIN_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue TEMPERATURE_CHANGE_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue FOOD_SPOILAGE_MULTIPLIER;
+    private static final ForgeConfigSpec.DoubleValue UNPREPARED_HUNT_DAMAGE;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> SMALL_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> PACK_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> APEX_IDS;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> AQUATIC_IDS;
     private static final ForgeConfigSpec CONFIG;
 
+    private static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     private static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    public static final RegistryObject<Block> HUNTING_SNARE_BLOCK =
+            BLOCKS.register("hunting_snare", HuntingSnareBlock::new);
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
             () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
@@ -157,6 +165,11 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> DRIED_MEAT = ITEMS.register("dried_meat", () ->
             new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
                     .nutrition(6).saturationMod(0.65F).meat().build())));
+    public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
+            () -> new SwordItem(Tiers.IRON, 3, -2.7F, new Item.Properties()));
+    public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
+    public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare_item",
+            () -> new BlockItem(HUNTING_SNARE_BLOCK.get(), new Item.Properties()));
 
     static {
         CONFIG_BUILDER.push("wetlands");
@@ -282,6 +295,9 @@ public final class PrehistoricSurvival {
         FOOD_SPOILAGE_ENABLED = CONFIG_BUILDER.comment("Enable spoilage for raw and cooked meat carried in player inventories.")
                 .define("foodSpoilageEnabled", true);
         FOOD_SPOILAGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("foodSpoilageMultiplier", 1.0D, 0.25D, 4.0D);
+        HUNTING_PROGRESSION_ENABLED = CONFIG_BUILDER.comment("Require research, previous hunts and suitable weapons before hunting dangerous catalogued species.")
+                .define("huntingProgressionEnabled", true);
+        UNPREPARED_HUNT_DAMAGE = CONFIG_BUILDER.defineInRange("unpreparedSelfDefenceDamageMultiplier", 0.30D, 0.05D, 1.0D);
         CONFIG_BUILDER.pop();
         CONFIG = CONFIG_BUILDER.build();
     }
@@ -309,9 +325,12 @@ public final class PrehistoricSurvival {
     public static boolean isInjuriesEnabled() { return INJURIES_ENABLED.get(); }
     public static boolean isFoodSpoilageEnabled() { return FOOD_SPOILAGE_ENABLED.get(); }
     public static double getFoodSpoilageMultiplier() { return FOOD_SPOILAGE_MULTIPLIER.get(); }
+    public static boolean isHuntingProgressionEnabled() { return HUNTING_PROGRESSION_ENABLED.get(); }
+    public static double getUnpreparedHuntDamage() { return UNPREPARED_HUNT_DAMAGE.get(); }
 
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(this::addCreativeItems);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CONFIG);
@@ -322,14 +341,19 @@ public final class PrehistoricSurvival {
     private void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(BONE_SPEAR);
+            event.accept(REINFORCED_SPEAR);
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(WATERSKIN);
             event.accept(BANDAGE);
             event.accept(SPLINT);
+            event.accept(HUNTING_SNARE);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(DRIED_MEAT);
+        }
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.accept(HUNT_TROPHY);
         }
     }
 
