@@ -6,6 +6,13 @@ Selected world generation: Terralith 2.5.1 + Swampier Swamps 4.0.0.
 
 The agreed direction is a dangerous, fairly realistic prehistoric world: all major natural zones, mixed swamp distribution, combined difficulty progression, detailed animal AI, mixed primitive/modern equipment, expedition sites, terrifying nights, seasons, hunting, injuries and fossils.
 
+## 0.4.0 — Echoing wilderness, deep nights and ancient canopy
+- Client-side distance-aware predator soundscape using species-matched registered sounds where available, with deep fallback calls and delayed positional echo layers.
+- Heavy, low-pitched footsteps; muffled steps after a predator targets the player; subtle close breathing and rustling vegetation.
+- Occasional bird-flight cues in dense biomes, plus a short ambient silence window around nearby apex predators.
+- Dark, short-range night and storm fog, preserving vanilla fog in fluids and powder snow.
+- Rare giant old-growth tree generation in jungle, swamp and forest biome tags for new chunks.
+
 ## 0.3.x — World events and atmosphere
 
 ### 0.3.0 — storm warning foundation (implemented)
