@@ -76,6 +76,13 @@ public final class JournalNetwork {
             buffer.writeVarInt(value.survivalLevel());
             writeStrings(buffer, value.discoveredIds());
             writeStrings(buffer, value.completedQuests());
+            ExpeditionData.Snapshot expedition = value.expedition();
+            buffer.writeVarInt(expedition.discoveries());
+            buffer.writeVarInt(expedition.hunts());
+            buffer.writeVarInt(expedition.trackInspections());
+            buffer.writeLong(expedition.playerTicks());
+            buffer.writeVarInt(expedition.participants());
+            writeStrings(buffer, expedition.completedQuests());
         }
 
         private static JournalSync decode(FriendlyByteBuf buffer) {
@@ -84,7 +91,10 @@ public final class JournalNetwork {
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readLong(), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                    readStrings(buffer), readStrings(buffer));
+                    readStrings(buffer), readStrings(buffer),
+                    new ExpeditionData.Snapshot(
+                            buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                            buffer.readLong(), buffer.readVarInt(), readStrings(buffer)));
             return new JournalSync(value);
         }
 

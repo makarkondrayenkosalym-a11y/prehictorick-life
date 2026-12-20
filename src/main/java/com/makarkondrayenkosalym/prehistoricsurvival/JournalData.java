@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -119,6 +120,7 @@ public final class JournalData {
     private static void discover(ServerPlayer player, String id) {
         Species species = species(id);
         if (species == null) return;
+        ExpeditionData.recordDiscovery(player, id);
         CompoundTag data = data(player);
         ListTag discovered = data.getList("Discovered", Tag.TAG_STRING);
         if (contains(discovered, id)) return;
@@ -140,6 +142,7 @@ public final class JournalData {
         data.putInt("TracksInspected", data.getInt("TracksInspected") + 1);
         addExperience(data, 5, 15, "TrackingExperience");
         updateQuests(player, data);
+        ExpeditionData.recordTrackInspection(player);
     }
 
     @SubscribeEvent
@@ -154,6 +157,7 @@ public final class JournalData {
             addExperience(data, 2, 3, "SurvivalExperience");
         }
         updateQuests(player, data);
+        ExpeditionData.recordSurvival(player, 20L);
     }
 
     @SubscribeEvent
@@ -187,12 +191,29 @@ public final class JournalData {
         int reward = 8 + species.threat() * 2;
         addExperience(data, reward, 20 + species.threat() * 4, "HuntingExperience");
         updateQuests(player, data);
+        ExpeditionData.recordHunt(player);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ExpeditionData.deliverPendingRewards(player);
+        }
+    }
+
+    public static void grantExpeditionExperience(ServerPlayer player, int amount) {
+        if (amount <= 0) return;
+        CompoundTag data = data(player);
+        addExperience(data, amount, Math.max(1, amount / 3), "ResearchExperience");
+        player.sendSystemMessage(Component.literal(
+                "Награда общей экспедиции: +" + amount + " опыта."));
     }
 
     public static Snapshot snapshot(ServerPlayer player) {
         CompoundTag data = data(player);
         List<String> discovered = strings(data.getList("Discovered", Tag.TAG_STRING));
         List<String> completed = strings(data.getList("CompletedQuests", Tag.TAG_STRING));
+        ExpeditionData.Snapshot expedition = ExpeditionData.snapshot(player);
         int experience = data.getInt("Experience");
         return new Snapshot(
                 1 + experience / 100,
@@ -208,7 +229,8 @@ public final class JournalData {
                 1 + data.getInt("HuntingExperience") / 100,
                 1 + data.getInt("SurvivalExperience") / 100,
                 discovered,
-                completed
+                completed,
+                expedition
         );
     }
 
@@ -224,7 +246,8 @@ public final class JournalData {
     public record Snapshot(int level, int xpProgress, int totalExperience, int discoveries,
                            int totalSpecies, int hunts, int tracksInspected, long survivalTicks,
                            int researchLevel, int trackingLevel, int huntingLevel, int survivalLevel,
-                           List<String> discoveredIds, List<String> completedQuests) {
+                           List<String> discoveredIds, List<String> completedQuests,
+                           ExpeditionData.Snapshot expedition) {
         public Snapshot {
             discoveredIds = List.copyOf(discoveredIds);
             completedQuests = List.copyOf(completedQuests);

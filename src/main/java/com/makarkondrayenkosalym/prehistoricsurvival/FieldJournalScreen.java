@@ -10,14 +10,14 @@ import java.util.List;
 
 /** Compact field notebook with bestiary, quests, skills and a first-time guide. */
 public final class FieldJournalScreen extends Screen {
-    private static final int PANEL_WIDTH = 430;
+    private static final int PANEL_WIDTH = 470;
     private static final int PANEL_HEIGHT = 270;
     private final JournalData.Snapshot snapshot;
     private Tab tab = Tab.BESTIARY;
     private int speciesPage;
 
     private enum Tab {
-        BESTIARY, QUESTS, SKILLS, GUIDE
+        BESTIARY, QUESTS, SKILLS, EXPEDITION, GUIDE
     }
 
     public FieldJournalScreen(JournalData.Snapshot snapshot) {
@@ -31,13 +31,15 @@ public final class FieldJournalScreen extends Screen {
         int top = (this.height - PANEL_HEIGHT) / 2;
         int tabY = top + 34;
         addRenderableWidget(Button.builder(Component.literal("Бестиарий"), b -> selectTab(Tab.BESTIARY))
-                .bounds(left + 12, tabY, 98, 20).build());
+                .bounds(left + 10, tabY, 88, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Задания"), b -> selectTab(Tab.QUESTS))
-                .bounds(left + 114, tabY, 94, 20).build());
+                .bounds(left + 100, tabY, 88, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Навыки"), b -> selectTab(Tab.SKILLS))
-                .bounds(left + 212, tabY, 94, 20).build());
+                .bounds(left + 190, tabY, 88, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Экспедиция"), b -> selectTab(Tab.EXPEDITION))
+                .bounds(left + 280, tabY, 88, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Справка"), b -> selectTab(Tab.GUIDE))
-                .bounds(left + 310, tabY, 96, 20).build());
+                .bounds(left + 370, tabY, 88, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
             speciesPage = Math.max(0, speciesPage - 1);
@@ -74,6 +76,7 @@ public final class FieldJournalScreen extends Screen {
             case BESTIARY -> renderBestiary(graphics, left, top);
             case QUESTS -> renderQuests(graphics, left, top);
             case SKILLS -> renderSkills(graphics, left, top);
+            case EXPEDITION -> renderExpedition(graphics, left, top);
             case GUIDE -> renderGuide(graphics, left, top);
         }
 
@@ -176,6 +179,43 @@ public final class FieldJournalScreen extends Screen {
         graphics.drawString(font, detail, x + 6, y + 12, 0xFFBFC0B9, false);
     }
 
+    private void renderExpedition(GuiGraphics graphics, int left, int top) {
+        ExpeditionData.Snapshot expedition = snapshot.expedition();
+        graphics.drawString(font, "ОБЩАЯ ЭКСПЕДИЦИЯ СЕРВЕРА",
+                left + 14, top + 80, 0xFFE9DCC0, false);
+        graphics.drawString(font, "Общие цели выполняются всеми игроками. Награда сохраняется даже для вышедших участников.",
+                left + 14, top + 94, 0xFFCFD2C7, false);
+        graphics.drawString(font, "Участников экспедиции: " + expedition.participants(),
+                left + 14, top + 107, 0xFFB7C7B5, false);
+
+        TeamQuestView[] quests = {
+                new TeamQuestView("team_discovery", "Общая разведка",
+                        expedition.discoveries(), 10, 45, "Открыть 10 разных видов всей группой"),
+                new TeamQuestView("team_hunting", "Совместная охота",
+                        expedition.hunts(), 5, 60, "Вместе добыть 5 существ из бестиария"),
+                new TeamQuestView("team_tracking", "Следы экспедиции",
+                        expedition.trackInspections(), 10, 45, "Изучить 10 следов всем сервером"),
+                new TeamQuestView("team_survival", "Пять player-дней",
+                        (int) Math.min(120_000L, expedition.playerTicks()), 120_000, 75,
+                        "Набрать пять игровых дней суммарно всеми участниками")
+        };
+
+        for (int i = 0; i < quests.length; i++) {
+            TeamQuestView quest = quests[i];
+            int y = top + 126 + i * 28;
+            boolean done = expedition.completedQuests().contains(quest.id());
+            int progress = Math.min(quest.current(), quest.goal());
+            graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
+                            + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
+                    left + 16, y, done ? 0xFF9CCB8D : 0xFFE0D7C4, false);
+            graphics.drawString(font, quest.description(), left + 24, y + 11, 0xFFBFC0B9, false);
+            graphics.fill(left + 24, y + 22, left + PANEL_WIDTH - 22, y + 25, 0xFF303A34);
+            int width = (int) ((PANEL_WIDTH - 46) * Math.min(1.0D, (double) progress / quest.goal()));
+            if (width > 0) graphics.fill(left + 24, y + 22, left + 24 + width, y + 25,
+                    done ? 0xFF79AA70 : 0xFFB69A62);
+        }
+    }
+
     private void renderGuide(GuiGraphics graphics, int left, int top) {
         String[] lines = {
                 "PREHISTORIC SURVIVAL — ПАМЯТКА ЭКСПЕДИЦИИ",
@@ -209,5 +249,9 @@ public final class FieldJournalScreen extends Screen {
 
     private record QuestView(String id, String title, String description,
                              int current, int goal, int reward) {
+    }
+
+    private record TeamQuestView(String id, String title, int current, int goal,
+                                 int reward, String description) {
     }
 }
