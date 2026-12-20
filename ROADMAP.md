@@ -269,3 +269,14 @@ The addon's registry sweep operates only on live Mob-category entity types and i
 - [x] Keep all species catalogue and spawn-table integration intact; no entity or feature is removed.
 - [ ] Verify on the exact client modpack that the initial reload completes and a world opens.
 - [ ] Continue the planned achievement set and expand the ecosystem after the startup test.
+
+## 1.9.4 — Stability and field-survival corrections
+
+- [x] Remove static fields from SpawnPlacementsMixin after the 1.9.3 crash report showed a null injected field during SpawnPlacements class initialization.
+- [x] Make the waterskin refill handler receive already-cancelled RightClickBlock events at LOWEST priority.
+- [x] Add sound-attraction events for sprinting, block breaking / placing and combat; increase sound radius / lifetime and investigation speed at night; suppress sprint noise while crouching.
+- [x] Increase very_abundant density from 2.4× to 3.0× and enlarge optional predator packs / herbivore groups while preserving rare solitary apex species.
+- [x] Clarify automatic three-second crosshair research and the J journal key in the bestiary instructions.
+- [ ] Verify title-screen startup and world loading on the full modpack after the 1.9.3 Mixin regression.
+- [ ] Playtest waterskin filling / drinking / filtering / boiling, night sound response, crowd density and performance in a new world and in multiplayer.
+- [ ] Add the planned achievement set after stability and ecosystem pacing have been checked in-game.

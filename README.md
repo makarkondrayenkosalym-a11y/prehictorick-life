@@ -3,12 +3,22 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.9.2  
+**Development snapshot:** 1.9.4  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.9.4 — Crash hotfix, field survival and night sound ecology
+
+- Corrected the 1.9.3 startup regression: the spawn-placement compatibility Mixin no longer declares static fields on Minecraft's SpawnPlacements class. It only filters repeat registrations for the two affected optional-mod entity IDs.
+- Waterskin: Shift + right-click a source water block to refill three portions; right-click in the air with a filled waterskin to drink. The refill listener now handles block-click events already cancelled by another mod.
+- Noise ecology: sprinting, digging, building and player-inflicted combat create sound points. Nearby configured predators may investigate them. Nighttime sounds carry farther and last longer; investigating predators move faster. Crouching suppresses sprint noise.
+- The very_abundant population profile raises natural spawn-selection weights to 3.0× and increases optional non-apex group sizes while keeping apex creatures rare.
+- Research remains automatic: hold the crosshair on an undiscovered catalogue animal for about three seconds. No G key is required; J opens the field journal.
+
+**Validation boundary:** GitHub Actions confirms compilation and JAR packaging. The 1.9.4 JAR still requires a runtime launch and playtest with the user's full modpack. Vanilla natural mob caps and biome placement rules remain active.
 
 ## 1.9.2 — Stability hotfix after 1.9.1 world-entry crash
 
