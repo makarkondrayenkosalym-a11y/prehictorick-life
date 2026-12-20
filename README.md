@@ -136,3 +136,13 @@ Only meat carried in player inventories is aged. Items inside chests / barrels a
 - Migration, age-aware family groups, parent defence, camp storage and seasonal world events remain future work.
 
 See [ROADMAP.md](ROADMAP.md) for the next stages.
+
+
+## 1.5.0 — Bounded wildfire and soil recovery
+
+- Rare low-intensity brushfires can begin only in dry, eligible woodland / grassland biomes during an active local drought.
+- Players receive a warning before ignition. The front advances in bounded, incremental work batches.
+- The event removes only selected small surface plants (grass, ferns, flowers, dead bushes and vines). It never places vanilla fire, spreads to logs, touches block entities or force-loads terrain.
+- Selected herd species move away from an active fire. Recently scorched ground temporarily reduces forage quality, then recovers.
+- Settings are grouped under `climate_ecology` in the common config.
+- Turning off the mob-griefing gamerule prevents ignition / plant removal. Live in-game pacing and modded-biome coverage still require testing.

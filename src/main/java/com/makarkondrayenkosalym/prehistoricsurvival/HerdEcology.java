@@ -151,6 +151,7 @@ public final class HerdEcology {
         if (!HERD_SPECIES.contains(registryId(mob)) || !GOALS_INSTALLED.add(mob)) return;
 
         mob.goalSelector.addGoal(0, new HerdPanicGoal(mob));
+        mob.goalSelector.addGoal(1, new HerdWildfireEscapeGoal(mob));
         if (PrehistoricSurvival.isHerdFamiliesEnabled() && mob instanceof AgeableMob ageable) {
             // Both goals are installed for the full lifetime: babies can grow into guardians.
             mob.goalSelector.addGoal(1, new HerdParentDefenseGoal(ageable));
@@ -275,6 +276,56 @@ public final class HerdEcology {
             if (!mob.level().getBlockState(destination.below()).blocksMotion()) return;
             mob.getNavigation().moveTo(destination.getX() + 0.5D, destination.getY(),
                     destination.getZ() + 0.5D, 1.20D);
+        }
+    }
+
+    private static final class HerdWildfireEscapeGoal extends Goal {
+        private final Mob mob;
+        private int repathDelay;
+
+        private HerdWildfireEscapeGoal(Mob mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return mob.level() instanceof ServerLevel && mob.isAlive() && !mob.isNoAi()
+                    && !mob.isPassenger() && mob.getTarget() == null
+                    && mob.getPersistentData().getInt(PANIC_TICKS) <= 0
+                    && WildfireEcology.isBurningNear(mob.level(), mob.blockPosition());
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public void start() {
+            repathDelay = 0;
+            moveAwayFromFire();
+        }
+
+        @Override
+        public void tick() {
+            if (--repathDelay <= 0) {
+                moveAwayFromFire();
+                repathDelay = 14;
+            }
+        }
+
+        @Override
+        public void stop() {
+            mob.getNavigation().stop();
+        }
+
+        private void moveAwayFromFire() {
+            BlockPos destination = WildfireEcology.escapeDestination(mob);
+            if (destination != null) {
+                mob.getNavigation().moveTo(destination.getX() + 0.5D, destination.getY(),
+                        destination.getZ() + 0.5D, 1.18D);
+            }
         }
     }
 

@@ -153,6 +153,15 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.IntValue DROUGHT_COOLDOWN_DAYS;
     private static final ForgeConfigSpec.IntValue DROUGHT_RADIUS;
     private static final ForgeConfigSpec.DoubleValue DROUGHT_THIRST_MULTIPLIER;
+    private static final ForgeConfigSpec.BooleanValue WILDFIRE_EVENTS_ENABLED;
+    private static final ForgeConfigSpec.IntValue WILDFIRE_CHANCE_PERCENT;
+    private static final ForgeConfigSpec.IntValue WILDFIRE_WARNING_TICKS;
+    private static final ForgeConfigSpec.IntValue WILDFIRE_COOLDOWN_DAYS;
+    private static final ForgeConfigSpec.IntValue WILDFIRE_RADIUS;
+    private static final ForgeConfigSpec.IntValue WILDFIRE_MAX_BURNED_BLOCKS;
+    private static final ForgeConfigSpec.IntValue WILDFIRE_BLOCKS_PER_STEP;
+    private static final ForgeConfigSpec.IntValue WILDFIRE_RECOVERY_DAYS;
+    private static final ForgeConfigSpec.IntValue WILDFIRE_HERD_FLEE_RADIUS;
     private static final ForgeConfigSpec.DoubleValue THIRST_DRAIN_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue TEMPERATURE_CHANGE_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue FOOD_SPOILAGE_MULTIPLIER;
@@ -342,6 +351,16 @@ public final class PrehistoricSurvival {
         DROUGHT_COOLDOWN_DAYS = CONFIG_BUILDER.defineInRange("droughtCooldownDays", 12, 1, 60);
         DROUGHT_RADIUS = CONFIG_BUILDER.defineInRange("droughtRadiusBlocks", 80, 32, 192);
         DROUGHT_THIRST_MULTIPLIER = CONFIG_BUILDER.defineInRange("droughtOutdoorThirstMultiplier", 1.30D, 1.0D, 2.5D);
+        WILDFIRE_EVENTS_ENABLED = CONFIG_BUILDER.comment("Enable rare, bounded brushfire events during active local droughts.")
+                .define("wildfireEventsEnabled", true);
+        WILDFIRE_CHANCE_PERCENT = CONFIG_BUILDER.defineInRange("wildfireChancePercentPerDroughtDay", 8, 0, 100);
+        WILDFIRE_WARNING_TICKS = CONFIG_BUILDER.defineInRange("wildfireWarningLeadTimeTicks", 1200, 200, 12000);
+        WILDFIRE_COOLDOWN_DAYS = CONFIG_BUILDER.defineInRange("wildfireCooldownDays", 18, 1, 90);
+        WILDFIRE_RADIUS = CONFIG_BUILDER.defineInRange("wildfireMaximumRadiusBlocks", 18, 8, 32);
+        WILDFIRE_MAX_BURNED_BLOCKS = CONFIG_BUILDER.defineInRange("wildfireMaximumBurnedBlocks", 110, 10, 300);
+        WILDFIRE_BLOCKS_PER_STEP = CONFIG_BUILDER.defineInRange("wildfireSurfaceBlocksPerStep", 4, 1, 8);
+        WILDFIRE_RECOVERY_DAYS = CONFIG_BUILDER.defineInRange("wildfireSoilRecoveryDays", 3, 1, 10);
+        WILDFIRE_HERD_FLEE_RADIUS = CONFIG_BUILDER.defineInRange("wildfireHerdFleeRadius", 40, 12, 96);
         CONFIG_BUILDER.pop();
         CONFIG = CONFIG_BUILDER.build();
     }
@@ -383,6 +402,15 @@ public final class PrehistoricSurvival {
     public static int getDroughtCooldownDays() { return DROUGHT_COOLDOWN_DAYS.get(); }
     public static int getDroughtRadius() { return DROUGHT_RADIUS.get(); }
     public static double getDroughtThirstMultiplier() { return DROUGHT_THIRST_MULTIPLIER.get(); }
+    public static boolean isWildfireEventsEnabled() { return WILDFIRE_EVENTS_ENABLED.get(); }
+    public static int getWildfireChancePercent() { return WILDFIRE_CHANCE_PERCENT.get(); }
+    public static int getWildfireWarningTicks() { return WILDFIRE_WARNING_TICKS.get(); }
+    public static int getWildfireCooldownDays() { return WILDFIRE_COOLDOWN_DAYS.get(); }
+    public static int getWildfireRadius() { return WILDFIRE_RADIUS.get(); }
+    public static int getWildfireMaxBurnedBlocks() { return WILDFIRE_MAX_BURNED_BLOCKS.get(); }
+    public static int getWildfireBlocksPerStep() { return WILDFIRE_BLOCKS_PER_STEP.get(); }
+    public static int getWildfireRecoveryDays() { return WILDFIRE_RECOVERY_DAYS.get(); }
+    public static int getWildfireHerdFleeRadius() { return WILDFIRE_HERD_FLEE_RADIUS.get(); }
 
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -538,6 +566,7 @@ public final class PrehistoricSurvival {
                 NoiseStore.tick(level);
                 FloodEventManager.tick(level);
                 ClimateEcology.tick(level);
+                WildfireEcology.tick(level);
             }
         }
 

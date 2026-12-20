@@ -173,6 +173,7 @@ public final class ClimateEcology {
         if (temperature < 0.15F) quality -= 0.05D;
         if (level.isRainingAt(pos)) quality += 0.06D;
         if (isDroughtAt(level, pos)) quality -= 0.20D * droughtSeverity(level);
+        quality -= WildfireEcology.foragePenalty(level, pos);
         return clamp(quality, 0.08D, 1.0D);
     }
 

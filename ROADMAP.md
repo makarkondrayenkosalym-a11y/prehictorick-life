@@ -120,3 +120,18 @@ The long-term progression is intentionally slow: early players should study smal
 4. Preserve third-party creature AI unless a species-specific replacement is proven better.
 5. Avoid force-loading chunks and unbounded entity searches.
 6. CI build success is not a substitute for in-game AI, balance, performance and multiplayer validation.
+
+
+## 1.5.0 — Wildfire and recovery
+
+- [x] Add a rare drought-linked warning and controlled brushfire front.
+- [x] Bound block operations and restrict removal to small surface vegetation.
+- [x] Keep buildings, logs, containers and block entities outside the fire system; do not place vanilla fire.
+- [x] Add herd escape behaviour and temporary scorched-ground forage penalty.
+- [ ] Validate warning cadence, navigation and recovery in a real multiplayer world.
+
+## Next: 1.6.0 — Ecological regrowth
+
+- Gradual return of ground cover after fire and drought without forcing chunks or replacing modded vegetation.
+- Herds should prefer recovered forage patches and avoid recently scorched ground when a healthy local route is available.
+- Add optional visual assets only after the mechanics prove useful; no model or texture is required for 1.5.0.

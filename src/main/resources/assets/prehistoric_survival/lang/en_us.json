@@ -13,5 +13,11 @@
   "key.prehistoric_survival.open_journal": "Open Field Journal",
   "key.categories.prehistoric_survival": "Prehistoric Survival",
   "block.prehistoric_survival.camp_cache": "Camp Cache",
-  "container.prehistoric_survival.camp_cache": "Camp Cache"
+  "container.prehistoric_survival.camp_cache": "Camp Cache",
+  "message.prehistoric_survival.wildfire.warning": "The dry brush is smoking. A wildfire may reach this area soon.",
+  "message.prehistoric_survival.wildfire.started": "A low-intensity brushfire has started nearby. Move away from the smoke.",
+  "message.prehistoric_survival.wildfire.contained": "The fire front has passed. The ground will recover over the next few days.",
+  "message.prehistoric_survival.wildfire.recovered": "The scorched ground has recovered and forage is returning.",
+  "message.prehistoric_survival.wildfire.cancelled": "The wildfire warning has faded because the drought ended.",
+  "message.prehistoric_survival.wildfire.disabled": "Wildfire events were disabled; the current event has been cancelled."
 }
