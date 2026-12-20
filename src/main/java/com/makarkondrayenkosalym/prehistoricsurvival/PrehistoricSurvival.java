@@ -526,6 +526,7 @@ public final class PrehistoricSurvival {
             data.centerX = source.getX();
             data.centerZ = source.getZ();
             data.sourceY = source.getY();
+            data.floodOrigin = source.asLong();
             data.minimumFloodY = Math.max(level.getMinBuildHeight() + 1, source.getY() - 10);
             data.maximumFloodY = Math.min(maximumY, source.getY() + rise);
             data.radius = FLOOD_RADIUS.get();
@@ -840,6 +841,7 @@ public final class PrehistoricSurvival {
             data.floodBuilding = false;
             data.centerX = 0;
             data.centerZ = 0;
+            data.floodOrigin = 0L;
             data.sourceY = 0;
             data.minimumFloodY = 0;
             data.maximumFloodY = 0;
@@ -854,30 +856,35 @@ public final class PrehistoricSurvival {
             FloodData data = data(level);
             BlockPos pos = event.getPos();
             BlockPos source = event.getLiquidPos();
+            long sourcePacked = source.asLong();
+            long destinationPacked = pos.asLong();
             boolean sourceInside = isInsideFloodBounds(data, source);
             boolean destinationInside = isInsideFloodBounds(data, pos);
+            boolean sourceOwnedByFlood = !data.playerTouched.contains(sourcePacked)
+                    && (sourcePacked == data.floodOrigin || data.changedBlocks.containsKey(sourcePacked));
 
             if (data.stage == RESTORING) {
-                if (sourceInside && !destinationInside) {
-                    event.setNewState(event.getOriginalState());
-                } else if (sourceInside && destinationInside
-                        && event.getNewState().getFluidState().is(FluidTags.WATER)) {
+                if (sourceOwnedByFlood && event.getNewState().getFluidState().is(FluidTags.WATER)) {
                     event.setNewState(event.getOriginalState());
                 }
                 return;
             }
 
             if (data.stage != ACTIVE || !event.getNewState().getFluidState().is(FluidTags.WATER)) return;
+            if (!sourceOwnedByFlood) return;
 
-            if (sourceInside && !destinationInside) {
+            if (!destinationInside) {
                 event.setNewState(event.getOriginalState());
                 return;
             }
-            if (!sourceInside || !destinationInside || data.changedBlocks.containsKey(pos.asLong())) return;
-            if (level.getBlockEntity(pos) != null || data.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()) return;
+            if (!sourceInside || data.changedBlocks.containsKey(destinationPacked)) return;
+            if (level.getBlockEntity(pos) != null || data.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()) {
+                event.setNewState(event.getOriginalState());
+                return;
+            }
 
             BlockState original = event.getOriginalState();
-            data.changedBlocks.put(pos.asLong(), new FloodBlockRecord(original, event.getNewState()));
+            data.changedBlocks.put(destinationPacked, new FloodBlockRecord(original, event.getNewState()));
             data.setDirty();
         }
 
@@ -896,8 +903,12 @@ public final class PrehistoricSurvival {
             long a = first.asLong();
             long b = second.asLong();
             boolean changed = false;
-            if (data.changedBlocks.containsKey(a)) changed |= data.playerTouched.add(a);
-            if (data.changedBlocks.containsKey(b)) changed |= data.playerTouched.add(b);
+            if (data.changedBlocks.containsKey(a) || a == data.floodOrigin) {
+                changed |= data.playerTouched.add(a);
+            }
+            if (data.changedBlocks.containsKey(b) || b == data.floodOrigin) {
+                changed |= data.playerTouched.add(b);
+            }
             if (changed) data.setDirty();
         }
 
@@ -938,6 +949,7 @@ public final class PrehistoricSurvival {
 
             private int centerX;
             private int centerZ;
+            private long floodOrigin;
             private int sourceY;
             private int minimumFloodY;
             private int maximumFloodY;
@@ -972,6 +984,7 @@ public final class PrehistoricSurvival {
 
                 data.centerX = tag.getInt("CenterX");
                 data.centerZ = tag.getInt("CenterZ");
+                data.floodOrigin = tag.getLong("FloodOrigin");
                 data.sourceY = tag.getInt("SourceY");
                 data.minimumFloodY = tag.getInt("MinimumFloodY");
                 data.maximumFloodY = tag.getInt("MaximumFloodY");
@@ -1012,6 +1025,7 @@ public final class PrehistoricSurvival {
 
                 tag.putInt("CenterX", centerX);
                 tag.putInt("CenterZ", centerZ);
+                tag.putLong("FloodOrigin", floodOrigin);
                 tag.putInt("SourceY", sourceY);
                 tag.putInt("MinimumFloodY", minimumFloodY);
                 tag.putInt("MaximumFloodY", maximumFloodY);
