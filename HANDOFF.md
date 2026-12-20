@@ -5,11 +5,24 @@ Updated: Stage 0.7.0 — Herd cohesion and alarm response.
 ## Repository
 
 - Repository: https://github.com/makarkondrayenkosalym-a11y/prehictorick-life
-- Development branch: feature/ecosystem-foundation
+- Development branch: `feature/ecosystem-foundation`
 - Pull request: https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/pull/1
 - PR #1 remains a draft and is not merged.
-- Do not modify main. Continue on feature/ecosystem-foundation unless the owner explicitly directs otherwise.
+- Do not modify `main`. Continue on `feature/ecosystem-foundation` unless the owner explicitly directs otherwise.
 - Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
+
+## Current verified code commit
+
+- Commit: `0cac8a4f0923311c17392bae239c679197ecd734`
+- Commit message: `Add species-aware herd cohesion and alarm response (0.7.0)`
+- Push CI: run `50626215404` — SUCCESS.
+- Pull-request CI: run `50626220606` — SUCCESS.
+- Artifact: `17366615261`, name `prehistoric-survival`.
+- Verified JAR: `prehistoric_survival-0.7.0.jar`, 143,616 bytes.
+- JAR SHA-256: `e316859621599cfcdfb796c2d9d4e160c4c9ef45c8cccf0346f8b781f29696bf`.
+- The archive and JAR passed ZIP integrity checks. `META-INF/mods.toml` reports mod version `0.7.0`.
+- Checked JAR contains `HerdEcology`, field-journal classes, and the plains/meadow bison spawn modifiers.
+- CI verifies compilation and packaging. It does NOT prove in-game AI, population balance, or multiplayer behaviour.
 
 ## User-approved direction
 
@@ -24,18 +37,19 @@ Updated: Stage 0.7.0 — Herd cohesion and alarm response.
 ## Current implementation
 
 ### 0.7.0 — Herd cohesion and alarm response
-- Added HerdEcology.java.
-- Selected herbivore species and alexsmobs:bison receive a low-priority same-species cohesion goal. If separated from nearby group members, they periodically path back toward the herd centre.
+
+- Added `HerdEcology.java`.
+- Selected herbivore species and `alexsmobs:bison` receive a low-priority same-species cohesion goal. If separated from nearby group members, they periodically path back toward the herd centre.
 - When a herd member is hurt by an entity, nearby members of the same species (bounded to ten) remember the threat position and flee for a short duration.
 - The alarm goal temporarily takes movement priority; native creature attack goals remain intact.
 - No world chunks are force-loaded.
 
 ### 0.6.0 — Field Journal
+
 - Press J for Bestiary, Quests, Skills and Expedition Guide.
 - Per-player discovery, XP, four action-based skill tracks, hunt / tracks / survival stats.
-- Species catalog includes dinosaurs, crocodilians, ocean predators and alexsmobs:bison.
+- Species catalog includes dinosaurs, crocodilians, ocean predators and `alexsmobs:bison`.
 - Bison spawn supplements exist for plains and meadows, alongside Alex's Mobs native spawning.
-- Current CI for commit d9f96baac0d14b0f2d434aeb584e891ffd2a4900 succeeded (push run 50625866412 and PR run 50625871369); artifact 17365673971 was downloaded and JAR 0.6.0 was verified intact.
 
 ## Known limitations
 
@@ -43,7 +57,7 @@ Updated: Stage 0.7.0 — Herd cohesion and alarm response.
 - The alarm uses a remembered point rather than species-specific predator classification.
 - The current bison and dinosaur spawn weights still require a fresh-world population / server performance test.
 - Journal species IDs are curated and still need a registry audit against the exact installed dependency jars.
-- Current skills are action-based progression tracks; a later stage can add unlock perks and equipment gates.
+- Current skills are action-based progression tracks; a later stage can add unlock perks and equipment gates. Hunting the biggest animals is NOT yet gated behind hours of progression.
 - Co-op objectives are not yet shared across players.
 - CI compilation does not replace in-game testing, especially with several players and large herds.
 
@@ -54,7 +68,7 @@ Updated: Stage 0.7.0 — Herd cohesion and alarm response.
 ## Per-stage workflow for the next chat
 
 1. Fetch the latest branch and PR HEAD before edits; another chat may have pushed newer commits.
-2. Do not modify main or merge PR #1.
+2. Do not modify `main` or merge PR #1.
 3. Implement one cohesive stage only.
 4. Run both push and pull-request CI; inspect the actual build job.
 5. Download and verify the resulting JAR and its version.
