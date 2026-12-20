@@ -167,8 +167,9 @@ public final class JournalData {
     }
 
     /**
-     * Includes every registered living mob from the two optional ecosystem mods.
-     * MISC entities and Unusual Prehistory's frozen display models are not animals.
+     * Includes the curated core roster and every registered living creature from
+     * Prehistoric Fauna, Unusual Prehistory and ShineaL's expansion. MISC entities
+     * and Unusual Prehistory's frozen display models are not animals.
      */
     public static List<Species> species() {
         List<Species> cached = extendedSpeciesCache;
@@ -182,7 +183,8 @@ public final class JournalData {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
             if (id == null || type.getCategory() == MobCategory.MISC) continue;
             String namespace = id.getNamespace();
-            if (!namespace.equals("unusualprehistory")
+            if (!namespace.equals("prehistoricfauna")
+                    && !namespace.equals("unusualprehistory")
                     && !namespace.equals("shineals_prehistoric_expansion")) continue;
             String key = id.toString();
             if (key.equals("unusualprehistory:iceberg_mammoth")
