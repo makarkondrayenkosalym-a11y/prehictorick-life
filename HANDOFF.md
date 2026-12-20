@@ -77,3 +77,15 @@ Updated: Stage 0.9.0 — Survival needs foundation.
 - Verified JAR contains `SurvivalNeeds`, `SurvivalHud`, `WaterskinItem`, `JournalNetwork$NeedsSync`, the expanded `FieldJournalScreen`, and the waterskin recipe.
 - CI confirms compilation and packaging. It does NOT certify live thirst balance, HUD placement, body-temperature tuning or dedicated-server gameplay.
 
+
+
+## Final branch verification
+
+- Final fully built branch HEAD: `a2761245729e8dbf8cd9ab2e756f018908a7cdad` (includes final HANDOFF / dependency notes; survival source is commit `d00da3c286db54920cdc7c5b5b516ad72f9924ae`).
+- Final push CI run: [50629587934](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50629587934) — SUCCESS.
+- Final pull-request CI run: [50629593094](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50629593094) — SUCCESS.
+- Final push artifact ID: `17367631111`.
+- Final downloaded JAR: `prehistoric_survival-0.9.0.jar`, 176,392 bytes.
+- Final JAR SHA-256: `bf1396c4f214ed4e6844b1d7eac659d8b9484353a3380dabc7bcc71e21752418`.
+- The final ZIP and JAR passed integrity checks; mod metadata reports `0.9.0`.
+- The latest handoff-only update after this record does not change Java source or resources; it only keeps this file's verification record current.
