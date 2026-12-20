@@ -93,3 +93,19 @@ Hunting requirements are based on the existing per-player Field Journal NBT:
 4. Run both push and pull-request CI; inspect the actual build job.
 5. Download and verify the resulting JAR and version.
 6. Update this HANDOFF.md with current commit, CI run IDs, artifact ID, limitations and next-stage recommendation.
+
+
+## Verified 1.1.0 build record
+
+- Final source / resource commit: `278bf067ec68ede95d86509666b8765b52f7a20c`.
+- Push CI run: [50632583021](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50632583021) — SUCCESS.
+- Pull-request CI run: [50632587455](https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/actions/runs/50632587455) — SUCCESS.
+- Push artifact ID: `17368886225`.
+- Extracted JAR: `prehistoric_survival-1.1.0.jar`, 206,787 bytes.
+- JAR SHA-256: `48d3ceb6a88a4a58d66bb61c243ed735757e23e8d66d368c8951368aab2828ec`.
+- ZIP and JAR integrity checks passed; `META-INF/mods.toml` reports mod version `1.1.0`.
+- Verified compiled classes: `HuntingProgression`, `HuntingSnareBlock`, `HuntTrophyItem`.
+- Verified packed resources: hunting snare blockstate/model/item model, reinforced spear and snare recipes, snare block loot table, RU/EN translations.
+- All 10 new 1.1 JSON resources parse successfully.
+- CI confirms compilation and packaging. It does NOT certify in-game hunt balance, trap collision/size filtering, trophy drop behavior or dedicated-server gameplay.
+
