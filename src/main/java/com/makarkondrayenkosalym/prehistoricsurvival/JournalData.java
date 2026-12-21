@@ -185,14 +185,17 @@ public final class JournalData {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
             if (id == null || type.getCategory() == MobCategory.MISC) continue;
             String namespace = id.getNamespace();
-            if (!namespace.equals("prehistoricfauna")
-                    && !namespace.equals("unearthed_journey")
-                    && !namespace.equals("unusualprehistory")
-                    && !namespace.equals("shineals_prehistoric_expansion")
-                    && !namespace.equals("alexsmobs")
-                    && !namespace.equals("minecraft")) continue;
             String key = id.toString();
             String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+            boolean supportedNamespace = namespace.equals("prehistoricfauna")
+                    || namespace.equals("unearthed_journey")
+                    || namespace.equals("unusualprehistory")
+                    || namespace.equals("shineals_prehistoric_expansion")
+                    || namespace.equals("alexsmobs")
+                    || namespace.equals("minecraft");
+            boolean crocodilian = containsAny(path, "alligator", "caiman", "crocodile",
+                    "gharial", "gator");
+            if (!supportedNamespace && !crocodilian && !path.contains("titanoboa")) continue;
             if (key.equals("unusualprehistory:iceberg_mammoth")
                     || key.equals("unusualprehistory:iceberg_smilodon")
                     || path.endsWith("_skeleton") || path.endsWith("_skull")
@@ -229,22 +232,30 @@ public final class JournalData {
                 || path.contains("leedsichthys") || path.contains("protosphyraena")
                 || path.contains("opabinia") || path.contains("scau") || path.contains("stethacanthus")
                 || path.contains("tartuosteus") || path.contains("hippocampus");
+        boolean crocodilian = containsAny(path, "alligator", "caiman", "crocodile", "gharial", "gator");
+        boolean titanoboa = path.contains("titanoboa");
         boolean aquatic = fish || category == MobCategory.WATER_CREATURE
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE
-                || path.contains("purussaurus") || path.equals("alligator")
-                || path.contains("caiman");
+                || path.contains("purussaurus") || crocodilian;
         boolean flying = isFlyingSpeciesPath(path);
         boolean hostile = category == MobCategory.MONSTER;
         int threat = threatFor(path, category);
         boolean dangerous = threat >= 5;
-        String group = fish ? (dangerous ? "Доисторическая хищная рыба" : "Доисторическая рыба")
+        String group = titanoboa ? "Крупный наземный хищник"
+                : fish ? (dangerous ? "Доисторическая хищная рыба" : "Доисторическая рыба")
                 : aquatic ? (dangerous ? "Водный хищник" : "Водное животное")
                 : flying ? (dangerous ? "Летающий хищник" : "Летающее животное")
                 : dangerous || hostile ? "Опасный хищник" : "Доисторическое животное";
-        String habitat = aquatic ? "Океаны, реки и водоёмы — зависит от вида"
+        String habitat = titanoboa ? "Джунгли и влажные тропические низины"
+                : crocodilian ? "Джунгли, мангровые заросли, болота и берега рек"
+                : aquatic ? "Океаны, реки и водоёмы — зависит от вида"
                 : flying ? "Леса, равнины, горы, влажные низины и побережья"
                 : "Подходящие леса, равнины и открытые биомы";
-        String behaviour = aquatic ? "Изучай с берега или на безопасной глубине."
+        String behaviour = titanoboa
+                ? "Крупная засадная змея тропических зарослей. Не подходи без подготовки."
+                : crocodilian
+                ? "Полуводный засадный хищник. Следи за кромкой воды и густыми зарослями."
+                : aquatic ? "Изучай с берега или на безопасной глубине."
                 : flying ? "Летающий вид. Наблюдай за ним на открытом участке и не подходи слишком близко."
                 : dangerous ? "Опасный вид. Не приближайся без подготовки; сначала изучи поведение."
                 : "Новый обитатель экосистемы. Сначала изучи его поведение.";
@@ -255,6 +266,7 @@ public final class JournalData {
         // Registry names are not standardized across creature packs, so keep a
         // conservative taxonomy for common carnivore families as a fallback.
         // Curated entries above still take precedence over this generic matcher.
+        if (path.contains("titanoboa")) return 8;
         if (containsAny(path, "ammit", "tyrannosaurus", "rex", "dunk",
                 "spinosaurus", "megalodon", "livyatan")) return 10;
 
@@ -262,7 +274,8 @@ public final class JournalData {
                 "carnotaurus", "allosaurus", "ceratosaurus", "torvosaurus",
                 "giganotosaurus", "carcharodontosaurus", "mapusaurus", "megaraptor",
                 "smilodon", "serpopard", "therizino", "barinasuchus", "kaprosuchus",
-                "purussaurus", "alligator", "caiman", "palaeophis", "jaekelopterus",
+                "purussaurus", "alligator", "caiman", "crocodile", "gharial", "gator",
+                "palaeophis", "jaekelopterus",
                 "phorusrhacidae", "hwachavenator", "majunga", "hyneria", "ophiodon",
                 "stethacanthus", "protosphyraena", "encrusted", "sludge",
                 "saurosuchus", "postosuchus", "herrerasaurus", "sinraptor",
