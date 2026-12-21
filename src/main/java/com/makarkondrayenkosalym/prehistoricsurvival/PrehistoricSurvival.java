@@ -416,7 +416,7 @@ public final class PrehistoricSurvival {
 
         CONFIG_BUILDER.push("population_director");
         POPULATION_DENSITY_PROFILE = CONFIG_BUILDER
-                .comment("Natural population profile for Prehistoric Fauna, Unusual Prehistory and ShineaL's Prehistoric Expansion. Very Abundant is intentionally dangerous; natural spawn caps still apply.")
+                .comment("Natural population profile for Prehistoric Fauna, Unearthed Journey, Unusual Prehistory and ShineaL's Prehistoric Expansion. Very Abundant uses a 5x weight multiplier and larger herds / packs; natural spawn caps still apply.")
                 .define("populationDensityProfile", "very_abundant",
                         value -> value instanceof String text
                                 && (text.equalsIgnoreCase("balanced")
