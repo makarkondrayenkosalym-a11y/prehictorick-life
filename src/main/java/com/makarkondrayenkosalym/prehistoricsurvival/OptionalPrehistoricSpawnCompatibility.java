@@ -148,7 +148,9 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 || path.contains("gorgosaurus") || path.contains("tyrannotitan")
                 || path.contains("nigersaurus") || path.contains("edmontonia")
                 || path.contains("ajnabia") || path.contains("dimetrodon")
-                || path.contains("oviraptor") || path.contains("tapejara");
+                || path.contains("oviraptor") || path.contains("tapejara")
+                || path.contains("protoceratops") || path.contains("shunosaurus")
+                || path.contains("spinosaurus");
     }
 
     private static boolean isDeepWaterPath(String path) {
