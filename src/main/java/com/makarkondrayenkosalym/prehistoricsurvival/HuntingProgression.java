@@ -186,18 +186,25 @@ public final class HuntingProgression {
     }
 
     public static void tryTriggerSnare(Mob mob, BlockPos position) {
+        tryTriggerSnare(mob, position, false);
+    }
+
+    public static void tryTriggerSnare(Mob mob, BlockPos position, boolean baited) {
         if (!(mob.level() instanceof ServerLevel level) || !mob.isAlive() || mob.isNoAi()
                 || mob.isPassenger() || !mob.onGround()) return;
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
-        if (species == null || species.threat() > 2 || !species.group().contains("Травоядное")
-                || mob.getBbWidth() > 1.25F || mob.getBbHeight() > 1.55F) return;
+        int maxThreat = baited ? 3 : 2;
+        float maxWidth = baited ? 1.50F : 1.25F;
+        float maxHeight = baited ? 1.85F : 1.55F;
+        if (species == null || species.threat() > maxThreat || !species.group().contains("Травоядное")
+                || mob.getBbWidth() > maxWidth || mob.getBbHeight() > maxHeight) return;
 
         CompoundTag data = mob.getPersistentData();
         if (data.getLong(SNARED_UNTIL) > level.getGameTime()) return;
 
         data.putBoolean(SNARE_WAS_NO_AI, mob.isNoAi());
-        data.putLong(SNARED_UNTIL, level.getGameTime() + 120L);
+        data.putLong(SNARED_UNTIL, level.getGameTime() + (baited ? 240L : 120L));
         mob.setTarget(null);
         mob.getNavigation().stop();
         mob.setNoAi(true);
@@ -207,10 +214,12 @@ public final class HuntingProgression {
         level.playSound(null, position, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.8F, 0.75F);
         level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.25D, mob.getZ(),
                 6, 0.2D, 0.1D, 0.2D, 0.05D);
+        String messageKey = baited
+                ? "message.prehistoric_survival.snare.caught_baited"
+                : "message.prehistoric_survival.snare.caught";
         level.players().stream().filter(player -> player.distanceToSqr(mob) <= 24.0D * 24.0D)
                 .forEach(player -> player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal("Ловушка поймала " + species.name()
-                                + "! У животного есть несколько секунд, чтобы его добыть.")
+                        net.minecraft.network.chat.Component.translatable(messageKey, species.name())
                                 .withStyle(ChatFormatting.GREEN), true));
     }
 

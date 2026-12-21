@@ -141,7 +141,7 @@
   "item.prehistoric_survival.campfire_base": "Unlit Campfire Base",
   "message.prehistoric_survival.campfire.ignition_failed": "The tinder did not catch. The flint was used up. Try again: each strike has a 20% chance.",
   "message.prehistoric_survival.campfire.ignition_success": "The tinder caught! The campfire is burning.",
-  "message.prehistoric_survival.campfire.use_flint": "Use a flint shard or flint to strike the campfire base.",
+  "message.prehistoric_survival.campfire.use_flint": "Use a flint shard, flint, or a bow drill on the campfire base.",
   "block.prehistoric_survival.drying_rack": "Food and Clothes Drying Rack",
   "item.prehistoric_survival.drying_rack": "Food and Clothes Drying Rack",
   "message.prehistoric_survival.campfire.fuel_added": "Fuel added. Approximate remaining time: %s min.",
@@ -203,5 +203,15 @@
   "message.prehistoric_survival.sawhorse.log_slot_full": "A log is already loaded. Shift + empty-hand right-click to take it back.",
   "message.prehistoric_survival.sawhorse.saw_slot_full": "A saw is already mounted. Shift + empty-hand right-click to remove it.",
   "message.prehistoric_survival.sawhorse.removed": "The item was removed from the sawhorse.",
-  "message.prehistoric_survival.sawhorse.empty": "The sawhorse is empty."
+  "message.prehistoric_survival.sawhorse.empty": "The sawhorse is empty.",
+  "item.prehistoric_survival.fire_drill": "Bow Drill",
+  "tooltip.prehistoric_survival.fire_drill": "Right-click an unlit campfire base. Reusable, but wears down with each attempt.",
+  "tooltip.prehistoric_survival.fire_drill_chance": "Ignition chance: 35%. Each attempt uses 1 durability.",
+  "item.prehistoric_survival.forage_bait": "Forage Bait",
+  "tooltip.prehistoric_survival.forage_bait": "Use on a hunting snare. It can hold a slightly larger herbivore for up to 12 seconds.",
+  "message.prehistoric_survival.campfire.fire_drill_failed": "The bow drill slipped and failed to catch. It lost a little durability.",
+  "message.prehistoric_survival.snare.baited": "The snare is baited. It can now hold larger prey for longer.",
+  "message.prehistoric_survival.snare.already_baited": "This snare already has bait.",
+  "message.prehistoric_survival.snare.caught": "The snare caught %s! You have a few seconds to harvest it.",
+  "message.prehistoric_survival.snare.caught_baited": "The baited snare caught %s! You have 12 seconds to harvest it."
 }

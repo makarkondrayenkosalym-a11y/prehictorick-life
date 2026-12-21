@@ -81,7 +81,8 @@ public final class CampfireBaseBlock extends Block {
                                  InteractionHand hand, BlockHitResult hit) {
         ItemStack flint = player.getItemInHand(hand);
         boolean isFlint = flint.is(PrimitiveForaging.FLINT_SHARD.get()) || flint.is(Items.FLINT);
-        if (!isFlint) {
+        boolean isFireDrill = flint.getItem() instanceof FireDrillItem;
+        if (!isFlint && !isFireDrill) {
             // Let Minecraft try the offhand before showing the empty-hand hint.
             if (flint.isEmpty() && player.getOffhandItem().isEmpty()) {
                 if (!level.isClientSide) {
@@ -97,10 +98,15 @@ public final class CampfireBaseBlock extends Block {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         if (!player.getAbilities().instabuild) {
-            flint.shrink(1);
+            if (isFireDrill) {
+                flint.hurtAndBreak(1, player, entity -> {});
+            } else {
+                flint.shrink(1);
+            }
         }
 
-        boolean ignited = level.getRandom().nextFloat() < 0.20F;
+        float ignitionChance = isFireDrill ? 0.35F : 0.20F;
+        boolean ignited = level.getRandom().nextFloat() < ignitionChance;
         if (ignited) {
             BlockState burningCampfire = Blocks.CAMPFIRE.defaultBlockState()
                     .setValue(CampfireBlock.LIT, true)
@@ -129,8 +135,9 @@ public final class CampfireBaseBlock extends Block {
                         pos.getX() + 0.5D, pos.getY() + 0.28D, pos.getZ() + 0.5D,
                         3, 0.12D, 0.04D, 0.12D, 0.005D);
             }
-            player.displayClientMessage(Component.translatable(
-                    "message.prehistoric_survival.campfire.ignition_failed"), true);
+            player.displayClientMessage(Component.translatable(isFireDrill
+                    ? "message.prehistoric_survival.campfire.fire_drill_failed"
+                    : "message.prehistoric_survival.campfire.ignition_failed"), true);
         }
 
         return InteractionResult.CONSUME;

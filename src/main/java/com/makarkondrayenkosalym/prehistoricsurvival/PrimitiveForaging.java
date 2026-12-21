@@ -125,6 +125,8 @@ public final class PrimitiveForaging {
             ITEMS.register("flint_spark", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> TINDER_BUNDLE =
             ITEMS.register("tinder_bundle", TinderBundleItem::new);
+    public static final RegistryObject<Item> FIRE_DRILL =
+            ITEMS.register("fire_drill", FireDrillItem::new);
 
     private static final VoxelShape STONE_SHAPE = Shapes.or(
             Block.box(2, 0, 3, 8, 3, 9), Block.box(8, 0, 5, 14, 2, 10),
@@ -203,7 +205,7 @@ public final class PrimitiveForaging {
                 FLINT_PEBBLE, DRY_BRANCH, FLINT_SHARD, FLINT_HATCHET, FLINT_PICKAXE,
                 TREE_BARK, BARK_CORD, ROUGH_STONE, STONE_AXE_HEAD, STONE_PICKAXE_HEAD,
                 STONE_TOOL_HEAD, STONE_HATCHET, STONE_PICKAXE, STONEWORKING_MANUAL,
-                COAL_FRAGMENT, FLINT_SPARK, TINDER_BUNDLE, HAND_SAW,
+                COAL_FRAGMENT, FLINT_SPARK, TINDER_BUNDLE, FIRE_DRILL, HAND_SAW,
                 CAMPFIRE_BASE_ITEM, DRYING_RACK_ITEM, BEDROLL_ITEM, SAWHORSE_ITEM,
                 RAIN_COLLECTOR_ITEM, SCARECROW_ITEM
         );

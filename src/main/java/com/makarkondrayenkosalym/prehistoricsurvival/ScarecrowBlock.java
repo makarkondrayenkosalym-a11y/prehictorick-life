@@ -23,11 +23,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class ScarecrowBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(7, 0, 7, 9, 16, 9),
-            Block.box(0, 9, 6, 16, 12, 10),
-            Block.box(5, 5, 6, 11, 12, 10),
-            Block.box(4, 12, 5, 12, 16, 11),
-            Block.box(2, 15, 3, 14, 16, 13)
+            Block.box(7, 0, 7, 9, 9, 9),
+            Block.box(0, 9, 7, 16, 11, 9),
+            Block.box(7, 11, 7, 9, 15, 9),
+            Block.box(4, 15, 4, 12, 16, 12),
+            Block.box(4, 4, 3, 12, 9, 7),
+            Block.box(5, 11, 3, 11, 14, 7),
+            Block.box(1, 11, 5, 4, 14, 11),
+            Block.box(12, 11, 5, 15, 14, 11)
     );
 
     public ScarecrowBlock() {

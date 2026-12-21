@@ -1,5 +1,10 @@
 {
   "variants": {
-    "": { "model": "prehistoric_survival:block/hunting_snare" }
+    "baited=false": {
+      "model": "prehistoric_survival:block/hunting_snare"
+    },
+    "baited=true": {
+      "model": "prehistoric_survival:block/hunting_snare_baited"
+    }
   }
 }

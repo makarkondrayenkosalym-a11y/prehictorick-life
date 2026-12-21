@@ -130,7 +130,7 @@ public final class MeatRegistry {
         }
 
         if (threat >= 8) return OTHER_SPECIES_MEAT.get();
-        if (bodyTier <= 1) return PrehistoricSurvival.SMALL_GAME_MEAT.get();
+        if (bodyTier <= 1) return PrehistoricSurvival.RAW_GAME_MEAT.get();
         if (bodyTier >= 4) return PrehistoricSurvival.LARGE_GAME_MEAT.get();
         return PrehistoricSurvival.RAW_GAME_MEAT.get();
     }
@@ -158,7 +158,7 @@ public final class MeatRegistry {
         if (rawMeat == PRIME_DELICACY.get()) return SMOKED_PRIME_DELICACY.get();
         if (rawMeat == OTHER_SPECIES_MEAT.get()) return SMOKED_OTHER_SPECIES_MEAT.get();
         if (rawMeat == PrehistoricSurvival.SMALL_GAME_MEAT.get())
-            return PrehistoricSurvival.SMALL_DRIED_MEAT.get();
+            return PrehistoricSurvival.DRIED_MEAT.get();
         if (rawMeat == PrehistoricSurvival.RAW_GAME_MEAT.get())
             return PrehistoricSurvival.DRIED_MEAT.get();
         if (rawMeat == PrehistoricSurvival.LARGE_GAME_MEAT.get())

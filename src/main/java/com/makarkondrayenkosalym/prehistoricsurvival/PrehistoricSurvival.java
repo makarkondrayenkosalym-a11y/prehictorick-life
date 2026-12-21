@@ -229,6 +229,7 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
     public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare",
             () -> new BlockItem(HUNTING_SNARE_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FORAGE_BAIT = ITEMS.register("forage_bait", ForageBaitItem::new);
     public static final RegistryObject<Item> CLUB = ITEMS.register("club",
             () -> new SwordItem(Tiers.WOOD, 3, -2.45F, new Item.Properties().durability(300)));
     public static final RegistryObject<Item> MACHETE = ITEMS.register("machete",
@@ -259,14 +260,13 @@ public final class PrehistoricSurvival {
                         output.accept(MACHETE.get());
                         output.accept(FIELD_SPEAR.get());
                         output.accept(HUNTING_SNARE.get());
+                        output.accept(FORAGE_BAIT.get());
                         output.accept(WILD_NEST.get());
                         output.accept(HUNT_TROPHY.get());
                         output.accept(CampCacheRegistry.CAMP_CACHE_ITEM.get());
                         output.accept(RAW_GAME_MEAT.get());
-                        output.accept(SMALL_GAME_MEAT.get());
                         output.accept(LARGE_GAME_MEAT.get());
                         output.accept(DRIED_MEAT.get());
-                        output.accept(SMALL_DRIED_MEAT.get());
                         output.accept(LARGE_DRIED_MEAT.get());
                         output.accept(DRIED_APPLE.get());
                         output.accept(DRIED_CARROT.get());
