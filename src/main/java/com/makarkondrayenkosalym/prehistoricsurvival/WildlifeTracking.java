@@ -52,6 +52,7 @@ public final class WildlifeTracking {
     private static final String LAST_X = "prehistoric_survival_track_last_x";
     private static final String LAST_Z = "prehistoric_survival_track_last_z";
     private static final String LAST_POS_SET = "prehistoric_survival_track_pos_set";
+    private static final String LAST_TRACK_TICK = "prehistoric_survival_last_track_tick";
     private static final String CURRENT_TERRITORY = "prehistoric_survival_current_territory";
     private static final String LAST_HUNT_ALERT = "prehistoric_survival_last_hunt_alert";
     private static final String PACK_TARGET_MARKER = "prehistoric_survival_pack_shared_target";
@@ -60,11 +61,11 @@ public final class WildlifeTracking {
     private static final long TRACK_LIFETIME_TICKS = 24_000L;
     private static final long FRESH_TRACK_TICKS = 1_200L;
     private static final long RECENT_TRACK_TICKS = 6_000L;
-    private static final double TRACK_STEP_DISTANCE_SQR = 5.76D;
+    private static final double TRACK_STEP_DISTANCE_SQR = 2.25D;
     private static final int MAX_TRACKS_PER_DIMENSION = 512;
     private static final int MAX_TERRITORIES_PER_DIMENSION = 64;
     private static final int PARTICLE_REFRESH_TICKS = 10;
-    private static final int MAX_VISIBLE_TRACKS_PER_PLAYER = 10;
+    private static final int MAX_VISIBLE_TRACKS_PER_PLAYER = 18;
 
     private static final Set<String> APEX_SPECIES = Set.of(
             "prehistoricfauna:tyrannosaurus",
@@ -201,14 +202,12 @@ public final class WildlifeTracking {
         return species != null && species.threat() >= 5;
     }
 
-    private static boolean isOptionalWildlife(String id) {
-        return (id.startsWith("unusualprehistory:")
-                || id.startsWith("shineals_prehistoric_expansion:"))
-                && JournalData.species(id) != null;
+    private static boolean isCatalogueSpecies(String id) {
+        return JournalData.species(id) != null;
     }
 
     private static boolean isTrackableWildlife(String id) {
-        return isTrackedPredator(id) || isOptionalWildlife(id);
+        return isTrackedPredator(id) || isCatalogueSpecies(id);
     }
 
     private static String speciesName(String id) {
@@ -238,7 +237,7 @@ public final class WildlifeTracking {
 
         String id = registryId(mob);
         boolean predator = isTrackedPredator(id);
-        if (!predator && !isOptionalWildlife(id)) return;
+        if (!predator && !isCatalogueSpecies(id)) return;
 
         if (predator && HUNT_GOALS_INSTALLED.add(mob)) {
             // Keep native attack goals; only add target acquisition to catalogued predators.
@@ -270,6 +269,9 @@ public final class WildlifeTracking {
         if (mob.isNoAi() || mob.isPassenger() || mob.isInWaterOrBubble()) return;
 
         CompoundTag persistent = mob.getPersistentData();
+        long now = level.getGameTime();
+        if (persistent.contains(LAST_TRACK_TICK)
+                && now - persistent.getLong(LAST_TRACK_TICK) < 80L) return;
         if (!persistent.getBoolean(LAST_POS_SET)) {
             persistent.putDouble(LAST_X, mob.getX());
             persistent.putDouble(LAST_Z, mob.getZ());
@@ -284,8 +286,10 @@ public final class WildlifeTracking {
         BlockPos feet = findGroundPosition(level, mob);
         if (feet != null) {
             int direction = directionIndex(dx, dz);
-            data(level).addTrack(new AnimalTrack(
-                    mob.getUUID(), id, feet, level.getGameTime(), direction));
+            if (data(level).addTrack(new AnimalTrack(
+                    mob.getUUID(), id, feet, now, direction))) {
+                persistent.putLong(LAST_TRACK_TICK, now);
+            }
         }
 
         persistent.putDouble(LAST_X, mob.getX());
@@ -297,7 +301,7 @@ public final class WildlifeTracking {
         for (int drop = 0; drop <= 3; drop++) {
             BlockPos candidate = feet.below(drop);
             BlockPos ground = candidate.below();
-            if (!level.hasChunkAt(ground)) return null;
+            if (!level.hasChunkAt(candidate) || !level.hasChunkAt(ground)) return null;
             BlockState groundState = level.getBlockState(ground);
             if (groundState.getFluidState().isEmpty()
                     && groundState.isFaceSturdy(level, ground, Direction.UP)) {
@@ -342,10 +346,18 @@ public final class WildlifeTracking {
         if (currentId.equals(previousId)) return;
 
         player.getPersistentData().putString(CURRENT_TERRITORY, currentId);
-        player.sendSystemMessage(Component.literal(
-                "Поблизости держится " + speciesName(registryId(owner))
-                        + ". Следите за звуками, следами и направлением ветра."));
-        player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.AMBIENT, 0.45F, 0.75F);
+        // Keep the species unidentified; let positional calls, footsteps and spoor
+        // give the player clues instead of printing the predator's name.
+        if (level.random.nextInt(100) < 24) {
+            String[] clues = {
+                    "Птицы внезапно смолкли. В зарослях что-то движется.",
+                    "Ветер приносит резкий звериный запах. Стоит осмотреться.",
+                    "Где-то рядом хрустят ветки, но источник не виден.",
+                    "Из чащи доносится глухой звук. Направление пока неясно."
+            };
+            player.displayClientMessage(Component.literal(
+                    clues[level.random.nextInt(clues.length)]), true);
+        }
     }
 
     @SubscribeEvent
@@ -420,7 +432,7 @@ public final class WildlifeTracking {
         AnimalTrack track = data.nearestTrack(event.getPos(), level.getGameTime(), inspectionRadius);
         if (track == null) return;
         if (event.getEntity() instanceof ServerPlayer journalPlayer) {
-            JournalData.registerTrackInspection(journalPlayer);
+            JournalData.registerTrackInspection(journalPlayer, track.speciesId);
         }
 
         long age = Math.max(0L, level.getGameTime() - track.createdAt);
@@ -471,12 +483,13 @@ public final class WildlifeTracking {
                 double z = track.position.getZ() + 0.5D;
                 double dx = x - player.getX();
                 double dz = z - player.getZ();
-                if (dx * dx + dz * dz > 40.0D * 40.0D) continue;
+                if (dx * dx + dz * dz > 52.0D * 52.0D
+                        || Math.abs(track.position.getY() - player.blockPosition().getY()) > 18) continue;
 
                 long age = now - track.createdAt;
                 DustParticleOptions dust = age < RECENT_TRACK_TICKS
-                        ? new DustParticleOptions(new Vector3f(0.48F, 0.24F, 0.13F), 0.62F)
-                        : new DustParticleOptions(new Vector3f(0.30F, 0.27F, 0.22F), 0.48F);
+                        ? new DustParticleOptions(new Vector3f(0.78F, 0.65F, 0.42F), 0.96F)
+                        : new DustParticleOptions(new Vector3f(0.52F, 0.46F, 0.34F), 0.76F);
 
                 double angle = track.direction * (Math.PI / 4.0D);
                 double sideX = Math.cos(angle) * 0.16D;
@@ -486,7 +499,8 @@ public final class WildlifeTracking {
 
                 level.sendParticles(player, dust, false, x - sideX, y, z - sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 level.sendParticles(player, dust, false, x + sideX, y, z + sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-                level.sendParticles(player, dust, false, x + forwardX, y, z + forwardZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                level.sendParticles(player, dust, false, x - sideX + forwardX, y, z - sideZ + forwardZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                level.sendParticles(player, dust, false, x + sideX + forwardX, y, z + sideZ + forwardZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 shown++;
             }
         }
@@ -710,16 +724,17 @@ public final class WildlifeTracking {
             setDirty();
         }
 
-        private void addTrack(AnimalTrack track) {
+        private boolean addTrack(AnimalTrack track) {
             for (int i = tracks.size() - 1; i >= 0; i--) {
                 AnimalTrack old = tracks.get(i);
                 if (old.ownerId.equals(track.ownerId)
-                        && track.createdAt - old.createdAt < 600L
-                        && old.position.distSqr(track.position) < 9.0D) return;
+                        && track.createdAt - old.createdAt < 100L
+                        && old.position.equals(track.position)) return false;
             }
             tracks.add(track);
             while (tracks.size() > MAX_TRACKS_PER_DIMENSION) tracks.remove(0);
             setDirty();
+            return true;
         }
 
         private AnimalTrack nearestTrack(BlockPos clicked, long now, double inspectionRadius) {

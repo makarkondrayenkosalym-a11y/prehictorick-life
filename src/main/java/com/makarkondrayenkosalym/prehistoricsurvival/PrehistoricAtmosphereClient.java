@@ -126,7 +126,8 @@ public final class PrehistoricAtmosphereClient {
                 quietUntilTick = Math.max(quietUntilTick, gameTime + 200L);
             }
 
-            if (!huntingPlayer && distance >= 30.0D && distance <= MAX_SOUND_RADIUS
+            if (!kind.herbivore && !huntingPlayer && distance >= 18.0D
+                    && distance <= MAX_SOUND_RADIUS
                     && distanceSqr < nearestUnawareDistanceSqr) {
                 nearestUnawareMob = mob;
                 nearestUnawareKind = kind;
@@ -152,8 +153,8 @@ public final class PrehistoricAtmosphereClient {
 
         boolean quiet = gameTime < quietUntilTick || nearestThreatDistanceSqr < 15.0D * 15.0D;
         if (!quiet && nearestUnawareMob != null && nearestUnawareKind != null) {
-            int roarChance = night ? 95 : 260;
-            long roarCooldown = night ? 900L : 1600L;
+            int roarChance = night ? 75 : 220;
+            long roarCooldown = night ? 700L : 1400L;
             if (gameTime - lastRoarTick >= roarCooldown && level.random.nextInt(roarChance) == 0) {
                 playDistantCall(level, nearestUnawareMob, nearestUnawareKind,
                         Math.sqrt(nearestUnawareDistanceSqr), gameTime);
@@ -212,13 +213,13 @@ public final class PrehistoricAtmosphereClient {
             step = kind.apex || kind.aquatic ? SoundEvents.WARDEN_STEP : SoundEvents.RAVAGER_STEP;
         }
 
-        float volume = distance < 19.0D ? 0.22F : (distance < 38.0D ? 0.56F : 0.92F);
+        float volume = distance < 19.0D ? 0.58F : (distance < 38.0D ? 0.40F : 0.25F);
         if (kind.apex) {
             volume *= 1.12F;
         }
         if (huntingPlayer) {
-            // Once it has found the player, reduce obvious, game-like warning sounds.
-            volume *= 0.22F;
+            // Keep the sound positional and subdued, but still perceptible at close range.
+            volume *= 0.62F;
         }
 
         float pitch = kind.apex ? 0.52F : (kind.small ? 0.88F : 0.70F);
@@ -239,9 +240,9 @@ public final class PrehistoricAtmosphereClient {
             breath = kind.apex ? SoundEvents.WARDEN_SNIFF : SoundEvents.RAVAGER_AMBIENT;
         }
 
-        float volume = distance < 9.0D ? 0.12F : 0.075F;
+        float volume = distance < 9.0D ? 0.22F : 0.14F;
         if (huntingPlayer) {
-            volume *= 0.72F;
+            volume *= 0.84F;
         }
         level.playLocalSound(mob.getX(), mob.getY() + mob.getBbHeight() * 0.7D, mob.getZ(),
                 breath, SoundSource.AMBIENT, volume, kind.apex ? 0.74F : 0.88F, false);

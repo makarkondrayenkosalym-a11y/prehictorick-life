@@ -345,8 +345,16 @@ public final class JournalData {
         updateQuests(player, data);
     }
 
-    public static void registerTrackInspection(ServerPlayer player) {
+    public static void registerTrackInspection(ServerPlayer player, String speciesId) {
         CompoundTag data = data(player);
+        if (speciesId != null && species(speciesId) != null) {
+            ListTag evidence = data.getList("TrackEvidence", Tag.TAG_STRING);
+            if (!contains(evidence, speciesId)) {
+                evidence.add(StringTag.valueOf(speciesId));
+                data.put("TrackEvidence", evidence);
+            }
+        }
+
         long now = player.level().getGameTime();
         long lastReward = data.getLong("LastTrackExperienceTick");
         if (now - lastReward < 100L) return;
@@ -511,6 +519,7 @@ public final class JournalData {
     public static Snapshot snapshot(ServerPlayer player) {
         CompoundTag data = data(player);
         List<String> discovered = strings(data.getList("Discovered", Tag.TAG_STRING));
+        List<String> trackEvidence = strings(data.getList("TrackEvidence", Tag.TAG_STRING));
         List<String> completed = strings(data.getList("CompletedQuests", Tag.TAG_STRING));
         ExpeditionData.Snapshot expedition = ExpeditionData.snapshot(player);
         SurvivalNeeds.Stats needs = SurvivalNeeds.snapshot(player);
@@ -533,6 +542,7 @@ public final class JournalData {
                 Math.floorMod(Math.max(0, data.getInt("HuntingExperience")), 100),
                 Math.floorMod(Math.max(0, data.getInt("SurvivalExperience")), 100),
                 discovered,
+                trackEvidence,
                 completed,
                 expedition,
                 needs.hydration(),
@@ -554,11 +564,12 @@ public final class JournalData {
                            int totalSpecies, int hunts, int tracksInspected, long survivalTicks,
                            int researchLevel, int trackingLevel, int huntingLevel, int survivalLevel,
                            int researchXpProgress, int trackingXpProgress, int huntingXpProgress,
-                           int survivalXpProgress, List<String> discoveredIds, List<String> completedQuests,
-                           ExpeditionData.Snapshot expedition, int hydration, int stamina,
+                           int survivalXpProgress, List<String> discoveredIds, List<String> trackEvidenceIds,
+                           List<String> completedQuests, ExpeditionData.Snapshot expedition, int hydration, int stamina,
                            int bodyTemperature) {
         public Snapshot {
             discoveredIds = List.copyOf(discoveredIds);
+            trackEvidenceIds = List.copyOf(trackEvidenceIds);
             completedQuests = List.copyOf(completedQuests);
         }
     }

@@ -355,56 +355,102 @@ public final class FieldJournalScreen extends Screen {
         int panelBottom = top + panelHeight() - 18;
         graphics.fill(left + 12, panelTop, left + panelWidth() - 12, panelBottom, 0xFF4A3423);
         graphics.fill(left + 15, panelTop + 3, left + panelWidth() - 15, panelBottom - 3, 0xFFF0E1BF);
+
         double elapsed = Math.max(0L, System.currentTimeMillis() - detailOpenedAt);
         double progress = Math.min(1.0D, elapsed / 220.0D);
         double eased = 1.0D - (1.0D - progress) * (1.0D - progress);
         graphics.pose().pushPose();
         graphics.pose().translate(0.0D, (1.0D - eased) * 10.0D, 0.0D);
 
+        boolean compact = panelWidth() < 520;
+        int portraitWidth = compact ? 92 : 145;
+        int portraitLeft = left + 22;
+        int textX = left + (compact ? 126 : 184);
+        int textMax = Math.max(18, (left + panelWidth() - 24 - textX) / 6);
+        int textY = top + 94;
+
         graphics.drawString(font, "← НАЗАД К БЕСТИАРИЮ",
                 left + 23, top + 82, 0xFF5C452C, false);
-        graphics.fill(left + 24, top + 102, left + 169, top + 245, 0xFFD7C39B);
-        graphics.fill(left + 26, top + 104, left + 167, top + 243, 0xFFBDA47B);
+        graphics.fill(portraitLeft, top + 102, portraitLeft + portraitWidth, top + 245, 0xFFD7C39B);
+        graphics.fill(portraitLeft + 2, top + 104, portraitLeft + portraitWidth - 2,
+                top + 243, 0xFFBDA47B);
         if (previewEntity != null) {
             InventoryScreen.renderEntityInInventoryFollowsMouse(graphics,
-                    left + 96, top + 180, 54, (float) mouseX, (float) mouseY, previewEntity);
+                    portraitLeft + portraitWidth / 2, top + 180,
+                    compact ? 38 : 54, (float) mouseX, (float) mouseY, previewEntity);
         } else {
             graphics.drawCenteredString(font, "Модель недоступна",
-                    left + 97, top + 170, 0xFF66543B);
+                    portraitLeft + portraitWidth / 2, top + 170, 0xFF66543B);
         }
 
         JournalData.Species species = selectedSpecies;
-        int textX = left + 184;
-        int textY = top + 103;
-        graphics.drawString(font, trim(species.name(), 42), textX, textY,
+        String group = species.group().toLowerCase(Locale.ROOT);
+        boolean discovered = snapshot.discoveredIds().contains(species.id());
+        boolean tracksKnown = snapshot.trackEvidenceIds().contains(species.id());
+
+        graphics.drawString(font, trim(species.name(), textMax), textX, textY,
                 0xFF352719, false);
-        graphics.drawString(font, trim(species.group(), 46), textX, textY + 16,
+        graphics.drawString(font, trim(species.group(), textMax), textX, textY + 13,
                 0xFF665035, false);
-        graphics.drawString(font, "Среда: " + trim(species.habitat(), 43),
-                textX, textY + 32, 0xFF58462F, false);
-        graphics.drawString(font, trim(species.behaviour(), 49),
-                textX, textY + 47, 0xFF58462F, false);
+        graphics.drawString(font, "Среда: " + trim(species.habitat(), Math.max(12, textMax - 7)),
+                textX, textY + 26, 0xFF58462F, false);
+        graphics.drawString(font, "Поведение: " + trim(species.behaviour(), Math.max(12, textMax - 11)),
+                textX, textY + 39, 0xFF58462F, false);
+
         graphics.drawString(font, "Опасность: " + species.threat() + "/10",
-                textX, textY + 68, 0xFF713D2F, false);
-        for (int i = 0; i < 10; i++) {
-            int x = textX + 102 + i * 10;
-            graphics.fill(x, textY + 69, x + 8, textY + 77,
-                    i < species.threat() ? 0xFFAA5941 : 0xFFBDB39D);
-        }
-        String group = species.group().toLowerCase(java.util.Locale.ROOT);
+                textX, textY + 56, 0xFF713D2F, false);
+        int threatBarWidth = Math.max(52, Math.min(100, textMax * 6 - 92));
+        graphics.fill(textX, textY + 68, textX + threatBarWidth, textY + 74, 0xFFBDB39D);
+        graphics.fill(textX, textY + 68, textX + threatBarWidth * species.threat() / 10,
+                textY + 74, threatColor(species.threat()));
+
+        graphics.drawString(font, "Рацион: " + trim(dietLabel(group), Math.max(12, textMax - 8)),
+                textX, textY + 82, 0xFF3F5D39, false);
+        graphics.drawString(font, "Размер: " + trim(sizeLabel(group), Math.max(12, textMax - 8)),
+                textX, textY + 95, 0xFF58462F, false);
+        graphics.drawString(font, "Тактика: " + trim(tacticsLabel(group), Math.max(12, textMax - 8)),
+                textX, textY + 108, 0xFF58462F, false);
+        graphics.drawString(font, "Следы: " + (tracksKnown ? "изучены" : "ещё не изучены"),
+                textX, textY + 121, tracksKnown ? 0xFF3F5D39 : 0xFF806744, false);
+        String researchState = discovered && tracksKnown ? "вид изучен, следы подтверждены"
+                : discovered ? "вид изучен, следы не исследованы"
+                : tracksKnown ? "есть опознанный след" : "полевые данные отсутствуют";
+        graphics.drawString(font, "Исследование: " + trim(researchState, Math.max(12, textMax - 14)),
+                textX, textY + 134, 0xFF58462F, false);
+
         String harvest = group.contains("рыба")
-                ? "Добыча: примерно 1–2 рыбы за улов."
-                : "Добыча: примерно " + estimatedMeatYield(species) + " порций мяса.";
-        graphics.drawString(font, harvest, textX, textY + 89, 0xFF3F5D39, false);
-        graphics.drawString(font, group.contains("рыба")
-                        ? "Пища: рыба; безопаснее ловить с берега."
-                        : "Пища: 5 ед. голода за порцию сырой дичи.",
-                textX, textY + 103, 0xFF3F5D39, false);
-        graphics.drawString(font, "Польза: " + usefulness(species),
-                textX, textY + 117, 0xFF58462F, false);
-        graphics.drawString(font, "Открытие сохранено в твоём личном журнале.",
-                textX, textY + 132, 0xFF806744, false);
+                ? "Улов: примерно 1–2 рыбы."
+                : "Добыча: около " + estimatedMeatYield(species) + " порций мяса.";
+        graphics.drawString(font, trim(harvest, textMax), textX, textY + 148,
+                0xFF3F5D39, false);
+        graphics.drawString(font, "Польза: " + trim(usefulness(species), Math.max(12, textMax - 8)),
+                textX, textY + 161, 0xFF58462F, false);
+
         graphics.pose().popPose();
+    }
+
+    private static String dietLabel(String group) {
+        if (group.contains("травояд") || group.contains("стадо")) return "растительная пища";
+        if (group.contains("рыба")) return "водная добыча / рыба";
+        if (group.contains("хищ")) return "животная добыча";
+        if (group.contains("птица") || group.contains("летун")) return "рацион зависит от вида";
+        return "пока не установлен";
+    }
+
+    private static String sizeLabel(String group) {
+        if (group.contains("мелкий") || group.contains("маленький")) return "небольшой";
+        if (group.contains("крупный") || group.contains("крупное")
+                || group.contains("стадо")) return "крупный";
+        return "точный класс неизвестен";
+    }
+
+    private static String tacticsLabel(String group) {
+        if (group.contains("стайный")) return "групповая охота";
+        if (group.contains("водный") || group.contains("полувод")
+                || group.contains("болотный")) return "охота у воды / засада";
+        if (group.contains("хищ")) return "наземная охота";
+        if (group.contains("травояд")) return "пастьба / защита";
+        return "смотри полевую заметку";
     }
 
     private static String estimatedMeatYield(JournalData.Species species) {
