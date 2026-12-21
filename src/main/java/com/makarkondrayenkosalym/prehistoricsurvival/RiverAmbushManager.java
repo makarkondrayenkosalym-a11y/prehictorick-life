@@ -32,7 +32,7 @@ public final class RiverAmbushManager {
             "unusualprehistory:hyneria",
             "unusualprehistory:ophiodon_ozymandias",
             "unusualprehistory:palaeophis",
-            "unusualprehistory:diplocaulus",
+            "shineals_prehistoric_expansion:diplocaulus",
             "alexsmobs:caiman",
             "shineals_prehistoric_expansion:spinosaurus",
 
