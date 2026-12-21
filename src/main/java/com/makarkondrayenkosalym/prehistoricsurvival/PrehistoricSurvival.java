@@ -260,7 +260,7 @@ public final class PrehistoricSurvival {
 
         CONFIG_BUILDER.push("night_hunting");
         NIGHT_HUNT_RESPONSES_ENABLED = CONFIG_BUILDER.comment(
-                "Repeated loud actions at night can attract a small biome-appropriate hunting group. This is bounded by cooldown and a local predator cap.")
+                "One or two noisy actions after dark can attract a predator from the installed journal roster. Small hunters are common; apex threats remain rare. Cooldown and a local predator cap keep the response bounded.")
                 .define("nightHuntResponsesEnabled", true);
         NIGHT_HUNT_NOISE_THRESHOLD = CONFIG_BUILDER.defineInRange(
                 "nightHuntNoiseEventsToAttractPredators", 4, 2, 12);
