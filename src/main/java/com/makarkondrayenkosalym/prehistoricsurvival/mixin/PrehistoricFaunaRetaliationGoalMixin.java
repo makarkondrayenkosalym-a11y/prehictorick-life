@@ -3,7 +3,6 @@ package com.makarkondrayenkosalym.prehistoricsurvival.mixin;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -22,9 +21,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "superlord.prehistoricfauna.common.entity.goal.DinosaurHurtByTargetGoal")
 public abstract class PrehistoricFaunaRetaliationGoalMixin {
-    @Shadow
-    protected LivingEntity targetMob;
-
     @Inject(
             method = "start",
             at = @At(
@@ -37,7 +33,12 @@ public abstract class PrehistoricFaunaRetaliationGoalMixin {
             require = 0
     )
     private void prehistoricSurvival$guardMissingRetaliationTarget(CallbackInfo ci) {
-        if (this.targetMob == null) {
+        // targetMob is declared on Minecraft's TargetGoal superclass, not on
+        // Prehistoric Fauna's DinosaurHurtByTargetGoal. Read it through the
+        // dedicated accessor mixin instead of shadowing an inherited field.
+        LivingEntity target = ((TargetGoalAccessor) (Object) this)
+                .prehistoricSurvival$getTargetMob();
+        if (target == null) {
             ci.cancel();
         }
     }
