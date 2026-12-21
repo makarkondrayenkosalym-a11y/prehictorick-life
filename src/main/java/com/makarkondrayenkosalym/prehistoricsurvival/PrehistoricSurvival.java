@@ -150,6 +150,7 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.BooleanValue FOOD_SPOILAGE_ENABLED;
     private static final ForgeConfigSpec.BooleanValue HUNTING_PROGRESSION_ENABLED;
     private static final ForgeConfigSpec.BooleanValue HERD_FAMILIES_ENABLED;
+    private static final ForgeConfigSpec.BooleanValue NEST_ECOLOGY_ENABLED;
     private static final ForgeConfigSpec.BooleanValue SEASONAL_HERD_MIGRATION_ENABLED;
     private static final ForgeConfigSpec.IntValue HERD_MIGRATION_DISTANCE;
     private static final ForgeConfigSpec.BooleanValue DROUGHT_EVENTS_ENABLED;
@@ -192,6 +193,10 @@ public final class PrehistoricSurvival {
             DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final RegistryObject<Block> HUNTING_SNARE_BLOCK =
             BLOCKS.register("hunting_snare", HuntingSnareBlock::new);
+    public static final RegistryObject<Block> WILD_NEST_BLOCK =
+            BLOCKS.register("wild_nest", WildNestBlock::new);
+    public static final RegistryObject<Item> WILD_NEST = ITEMS.register("wild_nest",
+            () -> new BlockItem(WILD_NEST_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> FIELD_KNIFE = ITEMS.register("field_knife",
             () -> new SwordItem(Tiers.STONE, 0, -2.6F, new Item.Properties().durability(180)));
     public static final RegistryObject<Item> WATER_FILTER = ITEMS.register("water_filter", WaterFilterItem::new);
@@ -366,6 +371,9 @@ public final class PrehistoricSurvival {
         HERD_FAMILIES_ENABLED = CONFIG_BUILDER.comment(
                 "Enable juvenile following and adult group members moving to protect attacked young.")
                 .define("herdFamilyBehaviorEnabled", true);
+        NEST_ECOLOGY_ENABLED = CONFIG_BUILDER.comment(
+                "Allow selected compatible prehistoric species to build and guard persistent nest clutches.")
+                .define("nestEcologyEnabled", true);
         SEASONAL_HERD_MIGRATION_ENABLED = CONFIG_BUILDER.comment(
                 "Enable local seasonal migration routes for selected overworld herd species.")
                 .define("seasonalHerdMigrationEnabled", true);
@@ -461,6 +469,7 @@ public final class PrehistoricSurvival {
     public static boolean isHuntingProgressionEnabled() { return HUNTING_PROGRESSION_ENABLED.get(); }
     public static double getUnpreparedHuntDamage() { return UNPREPARED_HUNT_DAMAGE.get(); }
     public static boolean isHerdFamiliesEnabled() { return HERD_FAMILIES_ENABLED.get(); }
+    public static boolean isNestEcologyEnabled() { return NEST_ECOLOGY_ENABLED.get(); }
     public static boolean isSeasonalHerdMigrationEnabled() { return SEASONAL_HERD_MIGRATION_ENABLED.get(); }
     public static int getHerdMigrationDistance() { return HERD_MIGRATION_DISTANCE.get(); }
     public static boolean isDroughtEventsEnabled() { return DROUGHT_EVENTS_ENABLED.get(); }
@@ -523,6 +532,7 @@ public final class PrehistoricSurvival {
             event.accept(BANDAGE);
             event.accept(SPLINT);
             event.accept(HUNTING_SNARE);
+            event.accept(WILD_NEST);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(DRIED_MEAT);
