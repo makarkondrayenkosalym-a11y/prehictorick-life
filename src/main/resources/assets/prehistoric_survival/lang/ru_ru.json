@@ -91,5 +91,11 @@
   "item.prehistoric_survival.stone_hatchet": "Каменный топор",
   "block.prehistoric_survival.loose_stones": "Камешки",
   "block.prehistoric_survival.fallen_branches": "Упавшие веточки",
-  "message.prehistoric_survival.woodcutting.need_hatchet": "Ствол голыми руками не срубить. Найди камешки и веточки и сделай кремнёвый топор."
+  "message.prehistoric_survival.woodcutting.need_hatchet": "Ствол голыми руками не срубить. Найди камешки и веточки и сделай кремнёвый топор.",
+  "item.prehistoric_survival.stoneworking_manual": "Пособие по каменной обработке",
+  "message.prehistoric_survival.stone_age.locked": "Каменные орудия пока слишком сложны. Освой кремнёвый топор, разведи костёр, добудь первую добычу и набери опыт.",
+  "message.prehistoric_survival.stone_age.unlocked": "Новый этап освоен: каменная обработка! Ты получил пособие. Каменные инструменты теперь можно изготовить на верстаке.",
+  "message.prehistoric_survival.stone_age.manual_1": "Каменная обработка: используй это пособие вместе с булыжником и палками при изготовлении каменных инструментов.",
+  "message.prehistoric_survival.stone_age.manual_2": "Пособие возвращается после каждого рецепта. Каменные инструменты открыты навсегда для этого персонажа.",
+  "message.prehistoric_survival.stone_age.progress_title": "=== Прогресс выживания ==="
 }
