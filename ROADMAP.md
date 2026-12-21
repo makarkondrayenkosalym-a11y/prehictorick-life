@@ -440,8 +440,67 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Preserve configured natural-spawn expansion, biome filters and vanilla mob caps.
 - [ ] Verify first-world-tick stability and natural spawning in the full Forge 47.4.23 modpack.
 
-## Next planned feature: 1.10.5 — Nests and young
-- [ ] Add bounded nest-site ecology for selected compatible species.
-- [ ] Add guarded clutch / juvenile routines that layer over native creature AI.
-- [ ] Keep saved state dimension-local and avoid chunk forcing or global entity scans.
-- [ ] Validate with a new world and multiplayer before marking the milestone complete.
+## 1.10.5 — Nests and young (implementation; playtesting pending)
+- [x] Add a visible wild-nest block with 0–3 egg variants and right-click clutch inspection.
+- [x] Allow selected ageable prehistoric species to attempt nest building on natural dirt, sand, gravel, mud or moss ground.
+- [x] Store species, parent UUID, clutch size, hatch deadline and expiry in dimension-local SavedData.
+- [x] Add parent return-to-nest movement and pause hatching near high-threat catalogue predators.
+- [x] Hatch babies of the recorded species; cap local species population and total saved nests.
+- [x] Keep all nest searches local / loaded-only and respect mobGriefing; no chunk forcing or world-wide entity scans.
+- [ ] Verify actual AgeableMob support for each selected optional-mod species.
+- [ ] Playtest nest placement, guard pathing, predator interruption, hatching, save/reload and multiplayer before marking the milestone complete.
+
+
+## 1.10.5.1 — No-slimes / dense dinosaur spawn hotfix
+- [x] Add registered Prehistoric Fauna entity types to the additional natural-spawn expansion.
+- [x] Use species threat classification to weight herbivore herds more strongly than dangerous predators; keep apex species rare.
+- [x] Apply group sizes by species risk: larger herbivore herds, smaller predator packs and solitary apex animals.
+- [x] Disable natural vanilla slime spawns (slime chunks and swamp rules) while preserving spawn eggs, commands and spawners.
+- [x] Add a config toggle: `disableVanillaSlimeNaturalSpawns` (default true).
+- [ ] Verify first-world-tick stability, dinosaur variety / density, and slime suppression in a fresh full-modpack world.
+
+
+## 1.10.6 — Live biome population audit
+- [x] Refactor extra spawn-entry generation into one shared builder used by the Forge spawn event and diagnostics.
+- [x] Report candidate species added by Population Director for the player's current biome and every mob category.
+- [x] Report candidate spawn weights and pack / herd group sizes so missing species and low weights are visible.
+- [x] Report the vanilla slime natural-spawn config state in the same diagnostic.
+- [x] Clarify that candidate weights do not bypass natural mob caps, light, spawn placement, distance or collision rules.
+- [ ] Build and inspect the packaged JAR.
+- [ ] In a fresh full-modpack world, compare diagnostics in plains, forest, jungle, desert, swamp, river and ocean; verify actual spawn distribution and that vanilla slimes no longer spawn naturally.
+
+
+## 1.10.7 — Dense biome populations and aquatic spawn correction
+- [x] Identify fish-like entity IDs even when source mods register them as `MobCategory.CREATURE`.
+- [x] Register killifish / carp-like and other identified marine species with water-only spawn placement.
+- [x] Keep freshwater fish in inland biome candidate pools (including rivers, wetlands and lake biomes), while requiring actual water at the spawn position; keep ocean species in marine biomes.
+- [x] Include every registered non-MISC living mob from Prehistoric Fauna, Unearthed Journey, Unusual Prehistory and ShineaL's Prehistoric Expansion in the extra population pass.
+- [x] Add Unearthed Journey dynamic creatures to the Field Journal catalogue.
+- [x] Raise `very_abundant` spawn-weight multiplier to 5× and make common herds larger (4–8); threat-based predator groups stay smaller.
+- [x] Add river-specific weight pressure for crocodilians and freshwater predators.
+- [x] Treat taiga / spruce / pine / conifer biomes as forest habitat; allow rare Tyrannosaurus encounters there.
+- [x] Extend `/prehistoric diagnose` to count unique eligible species in the current biome pool and report whether it reaches 15+.
+- [ ] Use `/prehistoric diagnose` in at least seven biome families and confirm 15+ eligible prehistoric species in the candidate pool where the installed roster supports it.
+- [ ] Verify fish never appear on dry land and check live density / TPS over multiple in-game days in a fresh world.
+
+
+## 1.10.8 — Dangerous freshwater and marine ecosystems; remove vanilla undead
+- [x] Raise river / wetland candidate weights for crocodilians and freshwater predators.
+- [x] Include Spinosaurus among the river / wetland danger species.
+- [x] Expand river fauna and warning recognition to Hyneria, Ophiodon, Palaeophis, Diplocaulus and configured river hunters.
+- [x] Make Megalodon, Livyatan and Dunkleosteus eligible throughout ocean biomes, not only deep / cold variants.
+- [x] Expand marine predator awareness for ocean crossings; warnings can occur near the bank, attacks still require swimming.
+- [x] Add default-on natural spawn suppression for vanilla zombies, skeletons and drowned (spawn eggs, commands and spawners stay functional).
+- [x] Report undead-spawn suppression in `/prehistoric diagnose`.
+- [ ] Build and inspect the JAR.
+- [ ] Test river and ocean species distribution with all four prehistoric creature mods installed.
+- [ ] Verify zombie / skeleton / drowned absence for natural and chunk-generation spawns; confirm spawners and spawn eggs still work.
+- [ ] Check server TPS and mob variety in long river / ocean tests.
+
+
+## 1.10.9 — River megafauna extension
+- [x] Add Megalodon, Livyatan and Dunkleosteus to the river candidate pool as rare large-water threats, while retaining ocean eligibility.
+- [x] Keep all three water-only through the aquatic placement predicate; no dry-land spawn path is added.
+- [x] Keep large entities subject to ordinary spawn placement, collision and natural mob-cap checks.
+- [ ] Build and inspect the JAR.
+- [ ] Test wide rivers and ocean biomes with the full modpack; confirm water-only placement and actual encounter rate.

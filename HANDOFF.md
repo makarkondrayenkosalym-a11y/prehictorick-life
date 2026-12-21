@@ -919,3 +919,156 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Full client runtime testing still needs a fresh world using the user's exact modpack (Forge 47.4.23), with attention to the first natural spawn cycle, biome spawn distribution and server tick stability.
 - Duplicate SpawnPlacements warnings and third-party resource-pack / recipe warnings are separate issues; they are not the cause of the supplied crash.
 - Next roadmap feature: 1.10.5 Nests and young — bounded nest sites, guarded clutches and juvenile routines, preserving native creature AI and loaded-chunk-only work.
+
+
+# Prehistoric Survival 1.10.5 — Nests and young (implementation snapshot)
+
+## Implemented
+- Added `WildNestBlock` with visible 0–3 egg blockstate variants, low collision shape and right-click inspection.
+- Added the common config option `nestEcologyEnabled` (default true).
+- Selected registry IDs from Prehistoric Fauna, ShineaL's expansion, Unusual Prehistory and Alex's Mobs are eligible only when their entity is an `AgeableMob`.
+- Adults can create a nest after a staggered initial delay on natural dirt / sand / gravel / mud / moss ground, if `mobGriefing` is enabled. Nest placement avoids water edges and nearby recorded nests.
+- Clutches contain 1–3 eggs and hatch after roughly 1–1.5 in-game days. The parent is recorded; adult same-species presence is required for hatching, and the parent receives a return-to-nest movement goal.
+- Hatching is delayed by nearby high-threat catalogue predators and by a local same-species population ceiling. Babies are created from the exact recorded entity type and set to baby age.
+- SavedData is dimension-local, capped at 48 nest records, only processes loaded nest chunks, and expires old unguarded clutches after six in-game days.
+- Added Russian / English names, inspection text, blockstate variants, block models and loot table.
+- Version set to 1.10.5 on branch `feature/1.10.5-nests-and-young`.
+
+## Important validation limits
+- Build / CI has not yet been confirmed for this feature branch.
+- Full in-game testing is still needed to verify that each selected optional-mod registry ID is actually an `AgeableMob`, that parent pathfinding behaves as intended, that nest models render correctly, and that clutch state survives restart.
+- Egg hatching has a per-species local population ceiling (16 entities in a 36-block radius) and uses non-persistent hatchlings to avoid permanently inflating mob caps.
+- The 1.10.4.1 crash hotfix is the branch base; the hotfix remains separately proposed in PR #2 targeting `feature/ecosystem-foundation`.
+
+
+# Prehistoric Survival 1.10.5.1 — Vanilla slime suppression and dense dinosaur spawns
+
+## Diagnosis
+- `PopulationDirector.optionalTypes()` only collected Unusual Prehistory, ShineaL's expansion and a short Unearthed Journey whitelist. It omitted the entire `prehistoricfauna` namespace, so core Prehistoric Fauna species absent from a biome's original table were never added by the extra-species pass.
+- The previous excluded-creature matcher did not block vanilla `minecraft:slime`. Vanilla slimes have their own natural rules in slime chunks and swamp biomes, in addition to the normal monster spawn path.
+
+## Changes
+- Added `prehistoricfauna` registered entity types to the PopulationDirector's optional candidate list; existing per-category checks and biome habitat filter still apply.
+- Added species-aware spawn weights using JournalData threat classification: common herbivores 14–18 before the profile multiplier, dangerous species 5–9, rare apex species remain weight 1.
+- Added species-aware group sizing: common herbivores 3–6, mid/high-threat predators 2–4 (existing pack whitelist can reach 3–5), top threats 1–2 and apex / selected aquatic apex 1.
+- Kept `populationDensityProfile=very_abundant` as the existing default, so the added common dinosaur weights are multiplied by 3.0. Natural mob caps are unchanged.
+- Added `disableVanillaSlimeNaturalSpawns=true` to the common population_director config group.
+- Subscribed to Forge `MobSpawnEvent.FinalizeSpawn` and call `setSpawnCancelled(true)` only for vanilla `EntityType.SLIME` spawned by `NATURAL` or `CHUNK_GENERATION`. Spawn eggs, commands and spawners are not blocked.
+- Version bumped to 1.10.5.1.
+
+## Validation
+- New PR build and JAR packaging are required for this branch.
+- Full in-game validation remains necessary for species distribution / population pressure, slime-chunk suppression and swamp suppression under the complete Forge 47.4.23 modpack.
+- Use `/prehistoric diagnose` in representative biomes to inspect loaded prehistoric species and the biome's base Prehistoric Fauna spawn entries. The command's base-table count does not include event-added candidates.
+- Branch: `fix/1.10.5-no-slimes-more-dinos`. Base branch: `feature/1.10.5-nests-and-young`. `main` was not changed.
+
+
+---
+
+# Prehistoric Survival 1.10.6 — Live biome population diagnostics
+
+- Branch: `feature/1.10.6-spawn-diagnostics`
+- Base: `feature/1.10.5-nests-and-young` at commit `0df65ba75cbcf8b678b409c5c4d1f0f32df74b9c`
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.6
+- `main` remains unchanged.
+
+## Changes
+- Extracted the extra natural-spawn entry calculation into `additionalSpawnEntries(...)`.
+- The Forge `LevelEvent.PotentialSpawns` handler and `/prehistoric diagnose` now call the same calculation, avoiding a misleading diagnostic that only inspected the biome's original spawn table.
+- The diagnostic walks each mob category for the current biome and reports:
+  - supported prehistoric entries already in the biome's base tables;
+  - new / boosted entries that this Population Director computes;
+  - summed weights and top candidates, including pack / herd group sizes;
+  - current natural vanilla slime suppression config state;
+  - local loaded wildlife counts and catalogue predator count.
+- Output explicitly warns that spawn weights do not guarantee a spawn and do not bypass mob caps, light, safe placement or other vanilla checks.
+- No forced spawn, chunk loading, mob-cap bypass, or native creature-AI replacement was introduced.
+
+## Validation boundary
+- CI build and artifact upload are required; inspect the packaged JAR metadata before distributing.
+- Runtime verification remains open: check first world tick, command output and natural populations in plains, forests, jungle, desert, swamp, river and ocean with the complete dependency set.
+- Compare actual nearby mob counts over a few in-game days; a candidate listed by the diagnostic is eligible under the add-on's rules, not guaranteed to appear on every spawn attempt.
+
+
+---
+
+# Prehistoric Survival 1.10.7 — Dense biome populations and water-only fish
+
+- Branch: `feature/1.10.7-biome-density-rivers`
+- Base: `feature/1.10.5-nests-and-young` at the merged 1.10.6 source line.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.7
+- `main` remains unchanged.
+
+## Diagnosed problems
+- Some fish-like entities can be registered by creature mods as `MobCategory.CREATURE`. The previous generic land fallback could include them in land-biome spawn tables, while the optional placement bridge treated non-water categories as ground creatures.
+- PopulationDirector included all registered Prehistoric Fauna / Unusual Prehistory / ShineaL entities but only a four-species whitelist from Unearthed Journey.
+- Very Abundant had a 3× weight multiplier and common herds were still relatively small.
+
+## Changes
+- Added a registry-path based aquatic classification covering fish, killifish, carp-like fish, freshwater fish, marine species and several known aquatic invertebrates.
+- Fish-like species registered as `CREATURE` now receive `IN_WATER` placement through the same safe two-water-block check as ordinary aquatic mobs.
+- Freshwater killifish / carp-like species can be selected in inland biome pools (including river, swamp and lake-feature biomes), but their placement predicate requires actual water at the mob's spawn position; named ocean species remain ocean-only or deep-ocean biased.
+- Extended PopulationDirector's full dynamic sweep to all non-MISC living entities in four prehistoric namespaces: `prehistoricfauna`, `unearthed_journey`, `unusualprehistory`, and `shineals_prehistoric_expansion`.
+- Retained explicit exclusions for U.P. iceberg display entities and the known sludge / encrusted anomalies. Alex's Mobs integration remains curated to the river Caiman, rather than importing its whole modern-animal roster into the prehistoric pool.
+- Added all live Unearthed Journey creatures to JournalData's dynamic catalogue.
+- Raised `very_abundant` multiplier to 5×. Common herd groups now target 4–8, while predator pack sizes continue to scale down with threat.
+- River crocodilians / freshwater predators receive a 1.75× additional river-biome weight factor and their own group sizing.
+- Taiga / conifer / spruce / pine biomes are treated as forest; T. rex is eligible there at a rare apex weight.
+- No forced spawns, mob-cap bypasses or chunk loading were added.
+
+## Validation boundary
+- CI build and artifact packaging are required before distributing 1.10.7.
+- Full runtime test remains necessary with the exact installed mod versions. Use `/prehistoric diagnose` in taiga / coniferous forest, temperate forest, jungle, plains, desert, swamp, river and ocean.
+- Confirm that the killifish / fish-like species only appear in actual water, that river ambush species can appear near freshwater, and that each biome has 15+ eligible prehistoric species where the installed roster allows it.
+- Higher spawn weights do not bypass the natural mob cap, light, spawn placement, collision, biome attempts or local player distance. A 15+ species pool is not a promise of 15 simultaneously loaded mobs in every biome.
+- Watch server TPS over multiple in-game days; the 5× profile can make the natural pool much more aggressive.
+
+
+---
+
+# Prehistoric Survival 1.10.8 — Dangerous rivers / oceans and vanilla undead suppression
+
+- Branch: `feature/1.10.8-aquatic-danger-no-undead`
+- Base: `feature/1.10.5-nests-and-young` at merged 1.10.7.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.8
+- `main` remains unchanged.
+
+## Changes
+- Increased river / wetland predator weights: river crocodilians, Purussaurus, Alligator, Caiman, Barinasuchus, Kaprosuchus, Beelzebufo, Spinosaurus and several freshwater hunters are strongly favoured.
+- Added more IDs to river ambush / warning recognition, including Hyneria, Ophiodon, Palaeophis, Diplocaulus and more species already included by the four-namespace population sweep.
+- Broadened Megalodon / Livyatan / Dunkleosteus habitat from deep or cold/deep oceans to ocean biomes generally. Freshwater river species remain separated by registry-path habitat rules; marine apex animals are not force-added to rivers.
+- Increased river ambush warning radius; alerts can occur as the player approaches the water. Target acquisition remains conservative: it requires the player to swim, the hunter to be in water, and distance within 12.5 blocks. Existing mob targets are not overwritten.
+- Added `disableVanillaUndeadNaturalSpawns=true` to `population_director`. It cancels vanilla ZOMBIE, SKELETON and DROWNED at Forge FinalizeSpawn only for NATURAL and CHUNK_GENERATION. Spawn eggs, commands and spawners remain available.
+- Added the undead state to `/prehistoric diagnose`.
+
+## Validation boundary
+- CI build / artifact upload and JAR metadata inspection required before distribution.
+- Runtime verification remains required with the complete modpack: test a number of rivers, wetlands, coastal oceans and deep oceans; confirm different river hunters, sea megafauna and more frequent crocodilian encounters.
+- Verify natural zombie / skeleton / drowned suppression and verify spawn eggs, commands and spawners still work.
+- No forced spawning or mob-cap bypass was added. Higher natural weights do not guarantee simultaneous mob counts; mob caps, spawn attempts, water placement and available habitat still apply.
+- Check server TPS over multiple in-game days; this is intentionally a dangerous aquatic profile.
+
+
+---
+
+# Prehistoric Survival 1.10.9 — River megafauna extension
+
+- Branch: `feature/1.10.9-river-megafauna`
+- Base: merged `feature/1.10.8-aquatic-danger-no-undead` tree.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.9
+- `main` remains unchanged.
+
+## Changes
+- Added `unearthed_journey:megalodon`, `unearthed_journey:livyatan`, `unusualprehistory:dunk` and `shineals_prehistoric_expansion:dunkleosteus` to the river predator weight set.
+- Megalodon, Livyatan and Dunkleosteus are now candidate-eligible in river biomes as well as oceans.
+- Their aquatic path classification and IN_WATER placement remain in force; water must be present at the spawn position and below. No ground placement is created for these species.
+- Narrow rivers may naturally reject their entity boxes; wide river channels can produce the intended dangerous encounter.
+- Natural mob caps and ordinary spawn checks remain unchanged.
+
+## Validation boundary
+- CI build / artifact package and JAR metadata inspection required before distribution.
+- Runtime verification remains needed in wide rivers and multiple ocean biomes with the full mod set.
