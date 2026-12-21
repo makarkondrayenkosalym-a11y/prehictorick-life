@@ -195,10 +195,11 @@ public final class JournalData {
                     || namespace.equals("minecraft");
             boolean crocodilian = containsAny(path, "alligator", "caiman", "crocodile",
                     "gharial", "gator");
-            boolean optionalPredator = containsAny(path, "titanoboa", "baryonyx", "suchomimus",
+            boolean optionalWildlife = containsAny(path, "titanoboa", "baryonyx", "suchomimus",
                     "irritator", "guanlong", "monolophosaurus", "acrocanthosaurus",
-                    "concavenator", "gorgosaurus", "tyrannotitan");
-            if (!supportedNamespace && !crocodilian && !optionalPredator) continue;
+                    "concavenator", "gorgosaurus", "tyrannotitan", "nigersaurus",
+                    "edmontonia", "ajnabia", "dimetrodon", "oviraptor", "tapejara");
+            if (!supportedNamespace && !crocodilian && !optionalWildlife) continue;
             if (key.equals("unusualprehistory:iceberg_mammoth")
                     || key.equals("unusualprehistory:iceberg_smilodon")
                     || path.endsWith("_skeleton") || path.endsWith("_skull")
@@ -237,6 +238,7 @@ public final class JournalData {
                 || path.contains("tartuosteus") || path.contains("hippocampus");
         boolean crocodilian = containsAny(path, "alligator", "caiman", "crocodile", "gharial", "gator");
         boolean titanoboa = path.contains("titanoboa");
+        boolean herbivore = containsAny(path, "nigersaurus", "edmontonia", "ajnabia", "shunosaurus");
         boolean aquatic = fish || category == MobCategory.WATER_CREATURE
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE
                 || path.contains("purussaurus") || crocodilian;
@@ -245,6 +247,7 @@ public final class JournalData {
         int threat = threatFor(path, category);
         boolean dangerous = threat >= 5;
         String group = titanoboa ? "Крупный наземный хищник"
+                : herbivore ? "Травоядное стадо"
                 : fish ? (dangerous ? "Доисторическая хищная рыба" : "Доисторическая рыба")
                 : aquatic ? (dangerous ? "Водный хищник" : "Водное животное")
                 : flying ? (dangerous ? "Летающий хищник" : "Летающее животное")
@@ -270,6 +273,8 @@ public final class JournalData {
         // conservative taxonomy for common carnivore families as a fallback.
         // Curated entries above still take precedence over this generic matcher.
         if (path.contains("titanoboa")) return 8;
+        if (containsAny(path, "dimetrodon")) return 7;
+        if (containsAny(path, "oviraptor", "nigersaurus", "edmontonia", "ajnabia")) return 2;
         if (containsAny(path, "ammit", "tyrannosaurus", "rex", "dunk",
                 "spinosaurus", "megalodon", "livyatan")) return 10;
 
@@ -285,7 +290,7 @@ public final class JournalData {
                 "yangchuanosaurus", "poposaurus", "byronosaurus", "dilong",
                 "halszkaraptor", "baryonyx", "suchomimus", "irritator", "guanlong",
                 "monolophosaurus", "acrocanthosaurus", "concavenator", "gorgosaurus",
-                "tyrannotitan")) return 7;
+                "tyrannotitan", "dimetrodon")) return 7;
 
         if (containsAny(path, "dilophosaurus", "coelophysis", "megapnosaurus",
                 "kayentavenator", "hesperornithoides", "tanycolagreus",
