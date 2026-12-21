@@ -179,7 +179,7 @@ public final class PopulationDirector {
             // full roster available without letting eleven crocodile variants
             // consume the entire CREATURE cap in every wetland.
             if (isCrocodilianPath(path)) {
-                return configured * (path.contains("albino") ? 0.10D : 0.25D);
+                return configured * (path.contains("albino") ? 0.05D : 0.15D);
             }
             if (isOceanApex(path)) return configured * 0.95D;
             if (isAquaticPath(path)) return configured * 0.90D;
@@ -1155,6 +1155,10 @@ public final class PopulationDirector {
         if (cold && containsAnyPath(name, "changyuraptor", "dilong", "sinosauropteryx",
                 "zhenyuanlong", "repenomamus")) return 22;
         if (name.contains("spinosaurus")) return 18;
+        if (isCrocodilianPath(name)) {
+            if (name.contains("albino")) return 1;
+            return id.getNamespace().equals(ALEXSMOBS) && name.contains("caiman") ? 9 : 4;
+        }
         if (isRiverPredator(id)) {
             JournalData.Species riverSpecies = JournalData.species(id.toString());
             int threat = riverSpecies == null ? 5 : riverSpecies.threat();
