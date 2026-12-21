@@ -409,13 +409,13 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Playtest every predator family, target conflicts, pack size, aquatic hunts and third-party pathfinding in the full modpack.
 
 
-## 1.10.3 — Herbivore defence (partially reverted in 1.10.4 hotfix)
+## 1.10.3 — Herbivore defence (advanced target-change layer deferred)
 
-- [ ] Early alarm on predator target selection; reverted pending diagnosis of the reported 1.10.3 runtime crash.
-- [ ] Adult counterattack layer; reverted pending diagnosis and native AI compatibility checks.
+- [ ] Early alarm on predator target selection; the experimental target-change listener remains reverted for separate compatibility testing.
+- [ ] Adult counterattack layer; reintroduce only after native AI / target-selector compatibility checks.
 - [x] Preserve baseline flight response for juveniles and non-defensive herd species.
 - [x] Preserve baseline parent interposition / juvenile-follow routines from 1.10.2.
-- [ ] Reintroduce early warning and species-specific defence only after the crash report and modpack runtime tests are reviewed.
+- [ ] Reassess the target-change and counterattack layer independently; the 1.10.3 crash report supplied on 2026-12-21 identifies a different fault in `PopulationDirector.onPotentialSpawns`.
 
 
 ## 1.10.4 — Food-web ecology
@@ -431,6 +431,17 @@ The following sequence is the product direction. A milestone is complete only af
 
 
 ## 1.10.4 hotfix note
-- [x] Temporarily restore the 1.10.2 herd alarm / defence event implementation to isolate the 1.10.3 crash report.
+- [x] Retain the 1.10.2 herd alarm / defence event implementation while the experimental target-change / counterattack layer receives separate compatibility testing.
 - [x] Keep the new 1.10.4 carcass ecology and safe grass / fern grazing.
-- [ ] Revisit the 1.10.3 event-driven counterattack only after the exact crash stack trace is available.
+
+## 1.10.4.1 — Immutable potential-spawn list hotfix
+- [x] Identify the 1.10.3 world-tick crash: `PopulationDirector.onPotentialSpawns` called `removeIf` on Forge's unmodifiable potential-spawn list.
+- [x] Build a defensive snapshot and keep the add-on's exclusion checks without mutating the event collection.
+- [x] Preserve configured natural-spawn expansion, biome filters and vanilla mob caps.
+- [ ] Verify first-world-tick stability and natural spawning in the full Forge 47.4.23 modpack.
+
+## Next planned feature: 1.10.5 — Nests and young
+- [ ] Add bounded nest-site ecology for selected compatible species.
+- [ ] Add guarded clutch / juvenile routines that layer over native creature AI.
+- [ ] Keep saved state dimension-local and avoid chunk forcing or global entity scans.
+- [ ] Validate with a new world and multiplayer before marking the milestone complete.
