@@ -622,10 +622,13 @@ public final class PopulationDirector {
         if (name.contains("megalania")) return 24;
         if (containsAnyPath(name, "protoceratops", "pinacosaurus", "udanoceratops",
                 "psittacosaurus")) return 24;
-        if (name.contains("carnotaurus")) return 20;
+        // Desert predators were appearing too frequently in the 18x Very Abundant profile.
+        // Lower selection weights only; preserve the species' configured pack sizes.
+        if (name.contains("carnotaurus")) return 7;
         if (name.contains("spinosaurus")) return 14;
-        if (containsAnyPath(name, "velociraptor", "veloci", "utahraptor", "dakotaraptor")) return 16;
-        if (name.contains("serpopard")) return 12;
+        if (containsAnyPath(name, "utahraptor")) return 5;
+        if (containsAnyPath(name, "velociraptor", "veloci", "dakotaraptor")) return 16;
+        if (name.contains("serpopard")) return 4;
         if (name.contains("phorusrhac")) return 8;
         if (name.contains("triceratops")) return 12;
         return 0;
