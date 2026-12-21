@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.8  
+**Development snapshot:** 1.10.9  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -434,3 +434,11 @@ The unverified 1.10.3 target-change alarm / adult counterattack extension was ro
 - `/prehistoric diagnose` reports whether vanilla undead natural spawning is disabled.
 
 No forced-spawn loops or mob-cap bypass were added. River / ocean encounters still depend on natural caps, category attempts, water placement and available habitat. Runtime density / TPS testing in the complete modpack remains required.
+
+
+## 1.10.9 — River megafauna extension
+
+- Added Megalodon, Livyatan and Dunkleosteus to the river candidate pool as extremely dangerous large-water encounters, while retaining their ocean eligibility.
+- These large marine predators remain water-only: the spawn placement predicate still requires real water at the spawn position and below. They cannot naturally appear on dry land.
+- The river pool now combines freshwater crocodilians / fish hunters with occasional marine apex encounters; narrow channels may reject large entities through their normal collision / placement checks.
+- No forced spawning or mob-cap bypass was added.

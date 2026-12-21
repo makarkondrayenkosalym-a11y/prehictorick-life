@@ -57,6 +57,10 @@ public final class PopulationDirector {
             "unusualprehistory:palaeophis",
             "shineals_prehistoric_expansion:spinosaurus",
             "shineals_prehistoric_expansion:diplocaulus",
+            "unearthed_journey:megalodon",
+            "unearthed_journey:livyatan",
+            "unusualprehistory:dunk",
+            "shineals_prehistoric_expansion:dunkleosteus",
             "alexsmobs:caiman");
     private static final Set<String> EXCLUDED_OPTIONAL = Set.of(
             "unusualprehistory:iceberg_mammoth",
@@ -276,8 +280,8 @@ public final class PopulationDirector {
         // Never allow these species into ordinary land spawn tables.
         if (isAquaticPath(name)) {
             if (isFreshwaterAquaticPath(name)) return !ocean;
-            if (name.contains("megalodon") || name.contains("livyatan")) return ocean;
-            if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean;
+            if (name.contains("megalodon") || name.contains("livyatan")) return ocean || river;
+            if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean || river;
             if (name.contains("leedsichthys") || name.contains("protosphyraena")
                     || name.contains("jaekelopterus") || name.contains("opabinia")
                     || name.contains("stethacanthus") || name.contains("tartuosteus")
@@ -286,9 +290,9 @@ public final class PopulationDirector {
         }
 
         if (isAquaticCategory(category)) {
-            if (name.contains("megalodon") || name.contains("livyatan")) return ocean;
+            if (name.contains("megalodon") || name.contains("livyatan")) return ocean || river;
             if (name.contains("spinosaurus")) return swamp || river || ocean;
-            if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean;
+            if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean || river;
             if (name.contains("hyneria") || name.contains("scau") || name.contains("eryon")
                     || name.contains("ophiodon")) return swamp || river;
             if (name.contains("leedsichthys") || name.contains("protosphyraena")
