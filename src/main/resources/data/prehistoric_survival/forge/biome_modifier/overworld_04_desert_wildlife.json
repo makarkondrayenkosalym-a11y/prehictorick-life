@@ -76,13 +76,13 @@
     },
     {
       "type": "shineals_prehistoric_expansion:carnotaurus",
-      "weight": 5,
+      "weight": 2,
       "minCount": 1,
       "maxCount": 2
     },
     {
       "type": "shineals_prehistoric_expansion:serpopard",
-      "weight": 4,
+      "weight": 1,
       "minCount": 1,
       "maxCount": 1
     },
