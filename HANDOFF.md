@@ -1009,7 +1009,7 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 ## Changes
 - Added a registry-path based aquatic classification covering fish, killifish, carp-like fish, freshwater fish, marine species and several known aquatic invertebrates.
 - Fish-like species registered as `CREATURE` now receive `IN_WATER` placement through the same safe two-water-block check as ordinary aquatic mobs.
-- Freshwater killifish / carp-like species are candidate-spawned only in river / swamp biomes; named ocean species remain ocean-only or deep-ocean biased.
+- Freshwater killifish / carp-like species can be selected in inland biome pools (including river, swamp and lake-feature biomes), but their placement predicate requires actual water at the mob's spawn position; named ocean species remain ocean-only or deep-ocean biased.
 - Extended PopulationDirector's full dynamic sweep to all non-MISC living entities in four prehistoric namespaces: `prehistoricfauna`, `unearthed_journey`, `unusualprehistory`, and `shineals_prehistoric_expansion`.
 - Retained explicit exclusions for U.P. iceberg display entities and the known sludge / encrusted anomalies. Alex's Mobs integration remains curated to the river Caiman, rather than importing its whole modern-animal roster into the prehistoric pool.
 - Added all live Unearthed Journey creatures to JournalData's dynamic catalogue.
