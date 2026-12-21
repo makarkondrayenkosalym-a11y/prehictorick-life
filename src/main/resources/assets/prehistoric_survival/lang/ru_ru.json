@@ -22,5 +22,8 @@
   "message.prehistoric_survival.wildfire.contained": "Фронт пожара прошёл. Почва и кормовая растительность будут восстанавливаться несколько дней.",
   "message.prehistoric_survival.wildfire.recovered": "Выжженная местность восстановилась, корм снова постепенно возвращается.",
   "message.prehistoric_survival.wildfire.cancelled": "Предупреждение о пожаре отменено: засуха закончилась.",
-  "message.prehistoric_survival.wildfire.disabled": "События лесных пожаров отключены; текущий пожар отменён."
+  "message.prehistoric_survival.wildfire.disabled": "События лесных пожаров отключены; текущий пожар отменён.",
+  "block.prehistoric_survival.wild_nest": "Дикое гнездо",
+  "message.prehistoric_survival.nest.empty": "Пустое гнездо. Кладки здесь нет.",
+  "message.prehistoric_survival.nest.inspect": "Гнездо: %s · Яиц: %s · До вылупления примерно %s дн."
 }
