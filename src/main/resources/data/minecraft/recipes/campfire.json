@@ -1,19 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " S ",
-    "SFS",
-    "LLL"
+    "B"
   ],
   "key": {
-    "S": {
-      "item": "minecraft:stick"
-    },
-    "F": {
-      "item": "prehistoric_survival:flint_spark"
-    },
-    "L": {
-      "tag": "minecraft:logs"
+    "B": {
+      "item": "minecraft:barrier"
     }
   },
   "result": {

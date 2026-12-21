@@ -1,11 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "FF"
+    "B"
   ],
   "key": {
-    "F": {
-      "item": "prehistoric_survival:flint_shard"
+    "B": {
+      "item": "minecraft:barrier"
     }
   },
   "result": {

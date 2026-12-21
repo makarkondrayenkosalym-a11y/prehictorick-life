@@ -1,0 +1,172 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/oak_log",
+    "side": "minecraft:block/oak_log",
+    "end": "minecraft:block/oak_log_top",
+    "kindling": "minecraft:block/oak_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        3,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#end"
+        },
+        "east": {
+          "texture": "#end"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        0
+      ],
+      "to": [
+        10,
+        3,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#end"
+        },
+        "south": {
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        3,
+        7
+      ],
+      "to": [
+        12,
+        4,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#kindling"
+        },
+        "up": {
+          "texture": "#kindling"
+        },
+        "north": {
+          "texture": "#kindling"
+        },
+        "south": {
+          "texture": "#kindling"
+        },
+        "west": {
+          "texture": "#kindling"
+        },
+        "east": {
+          "texture": "#kindling"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        3,
+        4
+      ],
+      "to": [
+        9,
+        4,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#kindling"
+        },
+        "up": {
+          "texture": "#kindling"
+        },
+        "north": {
+          "texture": "#kindling"
+        },
+        "south": {
+          "texture": "#kindling"
+        },
+        "west": {
+          "texture": "#kindling"
+        },
+        "east": {
+          "texture": "#kindling"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        5
+      ],
+      "to": [
+        11,
+        5,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#kindling"
+        },
+        "up": {
+          "texture": "#kindling"
+        },
+        "north": {
+          "texture": "#kindling"
+        },
+        "south": {
+          "texture": "#kindling"
+        },
+        "west": {
+          "texture": "#kindling"
+        },
+        "east": {
+          "texture": "#kindling"
+        }
+      }
+    }
+  ]
+}

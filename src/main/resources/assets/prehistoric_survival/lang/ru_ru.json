@@ -136,5 +136,10 @@
   "message.prehistoric_survival.hud.disabled": "Панель воды, сил и температуры скрыта.",
   "message.prehistoric_survival.cold.warning": "Ты слишком долго находишься на холоде. Скорость снижена: согрейся у костра или факела.",
   "message.prehistoric_survival.progress.stone_axe_head": "5. Оббей голову топора кремнёвым топором: %s",
-  "message.prehistoric_survival.progress.stone_pickaxe_head": "6. Оббей голову кирки кремнёвой киркой: %s"
+  "message.prehistoric_survival.progress.stone_pickaxe_head": "6. Оббей голову кирки кремнёвой киркой: %s",
+  "block.prehistoric_survival.campfire_base": "Основание костра",
+  "item.prehistoric_survival.campfire_base": "Основание костра",
+  "message.prehistoric_survival.campfire.ignition_failed": "Искра не поймала трут. Кремень израсходован. Попробуй ещё: шанс каждой попытки — 20%.",
+  "message.prehistoric_survival.campfire.ignition_success": "Трут загорелся! Костёр разгорелся.",
+  "message.prehistoric_survival.campfire.use_flint": "Нужен кремнёвый осколок или кремень."
 }

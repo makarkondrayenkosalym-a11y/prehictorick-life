@@ -1,19 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " S ",
-    "SCS",
-    "LLL"
+    "B"
   ],
   "key": {
-    "S": {
-      "item": "minecraft:stick"
-    },
-    "C": {
-      "item": "minecraft:charcoal"
-    },
-    "L": {
-      "tag": "minecraft:logs"
+    "B": {
+      "item": "minecraft:barrier"
     }
   },
   "result": {

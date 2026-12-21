@@ -7,6 +7,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -140,6 +141,12 @@ public final class PrimitiveForaging {
     public static final RegistryObject<Block> LOOSE_CHARCOAL = BLOCKS.register("loose_charcoal",
             () -> new ForagePatchBlock(COAL_FRAGMENT, 1, 1, SoundType.STONE.getHitSound(), SoundType.STONE, COAL_SHAPE));
 
+    /** Unlit kindling base; a flint strike has a 20% chance to turn it into a live vanilla campfire. */
+    public static final RegistryObject<Block> CAMPFIRE_BASE = BLOCKS.register(
+            "campfire_base", CampfireBaseBlock::new);
+    public static final RegistryObject<Item> CAMPFIRE_BASE_ITEM = ITEMS.register(
+            "campfire_base", () -> new BlockItem(CAMPFIRE_BASE.get(), new Item.Properties()));
+
     private PrimitiveForaging() {}
 
     public static void register(IEventBus modBus) {
@@ -155,6 +162,9 @@ public final class PrimitiveForaging {
             event.accept(STONE_HATCHET);
             event.accept(STONE_PICKAXE);
         }
+        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(CAMPFIRE_BASE_ITEM);
+        }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(FLINT_PEBBLE);
             event.accept(DRY_BRANCH);
@@ -165,7 +175,6 @@ public final class PrimitiveForaging {
             event.accept(STONE_AXE_HEAD);
             event.accept(STONE_PICKAXE_HEAD);
             event.accept(COAL_FRAGMENT);
-            event.accept(FLINT_SPARK);
         }
     }
 
