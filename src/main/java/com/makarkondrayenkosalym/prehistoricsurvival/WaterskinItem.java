@@ -84,12 +84,9 @@ public final class WaterskinItem extends Item {
             SurvivalNeeds.restoreHydration(player, clean ? 35.0D : 16.0D);
             setWaterUnits(stack, waterUnits(stack) - 1);
             if (!clean) {
-                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                        net.minecraft.world.effect.MobEffects.HUNGER, 180, 0, true, true));
-                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                        net.minecraft.world.effect.MobEffects.CONFUSION, 80, 0, true, true));
+                SurvivalIllnesses.exposeToDirtyWater(player);
                 player.displayClientMessage(Component.literal(
-                        "Грязная вода вызвала недомогание! Очисти оставшуюся воду.")
+                        "Грязная вода может вызвать кишечную инфекцию. Очисти оставшуюся воду.")
                         .withStyle(ChatFormatting.RED), true);
             } else {
                 player.displayClientMessage(Component.literal(
