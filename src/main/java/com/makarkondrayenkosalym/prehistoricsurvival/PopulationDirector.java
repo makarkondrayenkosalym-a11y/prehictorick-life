@@ -250,7 +250,7 @@ public final class PopulationDirector {
                 || id.getNamespace().equals(UNEARTHED)
                 || id.getNamespace().equals(ALEXSMOBS)
                 || isCrocodilianPath(id.getPath().toLowerCase(java.util.Locale.ROOT))
-                || id.getPath().toLowerCase(java.util.Locale.ROOT).contains("titanoboa");
+                || isAdditionalLandPredatorPath(id.getPath().toLowerCase(java.util.Locale.ROOT));
     }
 
     private static boolean isAquaticCategory(MobCategory category) {
@@ -317,6 +317,12 @@ public final class PopulationDirector {
 
     private static boolean isCrocodilianPath(String name) {
         return containsAnyPath(name, "alligator", "caiman", "crocodile", "gharial", "gator");
+    }
+
+    private static boolean isAdditionalLandPredatorPath(String name) {
+        return containsAnyPath(name, "titanoboa", "baryonyx", "suchomimus", "irritator",
+                "guanlong", "monolophosaurus", "acrocanthosaurus", "concavenator",
+                "gorgosaurus", "tyrannotitan");
     }
 
     private static boolean isMangroveBiome(String biomePath) {
@@ -1353,7 +1359,8 @@ public final class PopulationDirector {
             if (id == null) continue;
             String namespace = id.getNamespace();
             String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
-            boolean optionalWetlandPredator = isCrocodilianPath(path) || path.contains("titanoboa");
+            boolean optionalWetlandPredator = isCrocodilianPath(path)
+                    || isAdditionalLandPredatorPath(path);
             if (!namespace.equals(FAUNA) && !namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)
                     && !namespace.equals("alexsmobs") && !namespace.equals(UNEARTHED)
                     && !optionalWetlandPredator) continue;
