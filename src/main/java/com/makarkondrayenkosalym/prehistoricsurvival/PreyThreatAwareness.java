@@ -109,10 +109,12 @@ public final class PreyThreatAwareness {
         public boolean canUse() {
             if (!prey.isAlive() || prey.isNoAi() || prey.isPassenger()
                     || prey.getTarget() != null || prey.tickCount < nextScanTick
-                    || !(prey.level() instanceof ServerLevel level)
-                    || !consumeScan(level)) return false;
+                    || !(prey.level() instanceof ServerLevel level)) return false;
 
+            // Advance the local cooldown even when the shared budget is full;
+            // otherwise crowded areas would retry the same denied scan every tick.
             nextScanTick = prey.tickCount + 42 + prey.getRandom().nextInt(40);
+            if (!consumeScan(level)) return false;
             threat = findNearbyPredator();
             return threat != null;
         }
