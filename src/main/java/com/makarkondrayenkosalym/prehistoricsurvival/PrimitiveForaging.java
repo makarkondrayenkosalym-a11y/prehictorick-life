@@ -7,11 +7,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Tiers;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -22,7 +23,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import net.minecraft.world.item.ItemStack;
 
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class PrimitiveForaging {
@@ -37,12 +37,33 @@ public final class PrimitiveForaging {
             ITEMS.register("dry_branch", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> FLINT_SHARD =
             ITEMS.register("flint_shard", () -> new Item(new Item.Properties()));
+
+    /** A short, weak but serviceable first tool. */
     public static final RegistryObject<Item> FLINT_HATCHET =
-            ITEMS.register("flint_hatchet", () -> new AxeItem(Tiers.WOOD, 3.0F, -3.25F,
-                    new Item.Properties().durability(96)));
+            ITEMS.register("flint_hatchet", () -> new AxeItem(Tiers.WOOD, 2.0F, -3.4F,
+                    new Item.Properties().durability(72)));
+    public static final RegistryObject<Item> FLINT_PICKAXE =
+            ITEMS.register("flint_pickaxe", () -> new PickaxeItem(Tiers.WOOD, 1, -3.1F,
+                    new Item.Properties().durability(84)));
+
+    public static final RegistryObject<Item> TREE_BARK =
+            ITEMS.register("tree_bark", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BARK_CORD =
+            ITEMS.register("bark_cord", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ROUGH_STONE =
+            ITEMS.register("rough_stone", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STONE_TOOL_HEAD =
+            ITEMS.register("stone_tool_head", () -> new Item(new Item.Properties()));
+
     public static final RegistryObject<Item> STONE_HATCHET =
             ITEMS.register("stone_hatchet", () -> new AxeItem(Tiers.STONE, 4.0F, -3.1F,
                     new Item.Properties().durability(240)));
+    public static final RegistryObject<Item> STONE_PICKAXE =
+            ITEMS.register("stone_pickaxe", () -> new PickaxeItem(Tiers.STONE, 1, -2.8F,
+                    new Item.Properties().durability(220)));
+
+    // Kept registered so older worlds containing this item remain loadable. It is no longer
+    // part of progression: stone tools are earned through materials, not a timed manual.
     public static final RegistryObject<Item> STONEWORKING_MANUAL =
             ITEMS.register("stoneworking_manual", StoneworkingManualItem::new);
 
@@ -69,13 +90,18 @@ public final class PrimitiveForaging {
     private static void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FLINT_HATCHET);
+            event.accept(FLINT_PICKAXE);
             event.accept(STONE_HATCHET);
+            event.accept(STONE_PICKAXE);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(FLINT_PEBBLE);
             event.accept(DRY_BRANCH);
             event.accept(FLINT_SHARD);
-            event.accept(STONEWORKING_MANUAL);
+            event.accept(TREE_BARK);
+            event.accept(BARK_CORD);
+            event.accept(ROUGH_STONE);
+            event.accept(STONE_TOOL_HEAD);
         }
     }
 
@@ -84,6 +110,7 @@ public final class PrimitiveForaging {
         if (!event.getState().is(BlockTags.LOGS)) return;
         Player player = event.getPlayer();
         if (player.isCreative() || player.isSpectator()) return;
+
         Item heldItem = player.getMainHandItem().getItem();
         if (heldItem == FLINT_HATCHET.get()) return;
         if (PrimitiveProgression.isStoneAgeUnlocked(player) && heldItem instanceof AxeItem) return;
@@ -95,6 +122,30 @@ public final class PrimitiveForaging {
             data.putLong("prehistoric_survival_next_woodcut_hint", now);
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.woodcutting.need_hatchet"), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void collectPrimitiveMaterials(BlockEvent.BreakEvent event) {
+        Player player = event.getPlayer();
+        if (player.level().isClientSide || player.isCreative() || player.isSpectator()) return;
+
+        ItemStack held = player.getMainHandItem();
+        if (event.getState().is(BlockTags.LOGS) && held.is(FLINT_HATCHET.get())) {
+            giveMaterial(player, TREE_BARK.get(), 1);
+        }
+
+        boolean naturalStone = event.getState().is(BlockTags.BASE_STONE_OVERWORLD)
+                || event.getState().is(Blocks.COBBLESTONE);
+        if (naturalStone && held.is(FLINT_PICKAXE.get())) {
+            giveMaterial(player, ROUGH_STONE.get(), 1);
+        }
+    }
+
+    private static void giveMaterial(Player player, Item item, int count) {
+        ItemStack stack = new ItemStack(item, count);
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
         }
     }
 }
