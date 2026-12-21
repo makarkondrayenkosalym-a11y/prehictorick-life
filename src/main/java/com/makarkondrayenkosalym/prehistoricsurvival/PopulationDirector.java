@@ -191,7 +191,7 @@ public final class PopulationDirector {
         List<MobSpawnSettings.SpawnerData> additions = new ArrayList<>();
         Set<String> present = new HashSet<>();
         double multiplier = densityMultiplier();
-        boolean river = biomePath.contains("river");
+        boolean river = biome.is(BiomeTags.IS_RIVER) || biomePath.contains("river");
 
         for (MobSpawnSettings.SpawnerData entry : original) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
@@ -265,7 +265,7 @@ public final class PopulationDirector {
         // Fish / marine life can be registered as CREATURE by the source mod.
         // Never allow these species into ordinary land spawn tables.
         if (isAquaticPath(name)) {
-            if (isFreshwaterAquaticPath(name)) return river || swamp;
+            if (isFreshwaterAquaticPath(name)) return !ocean;
             if (name.contains("megalodon") || name.contains("livyatan")) return ocean && deepOcean;
             if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean && (cold || deepOcean);
             if (name.contains("leedsichthys") || name.contains("protosphyraena")
@@ -346,7 +346,7 @@ public final class PopulationDirector {
         // Every remaining registered prehistoric land species is allowed across
         // terrestrial biome families. Specific climate / habitat exclusions above
         // still narrow specialist species. This creates a broad 15+ species pool.
-        if (isSupportedPopulationNamespace(id)) return !ocean && !river;
+        if (isSupportedPopulationNamespace(id)) return !ocean;
 
         return landCommon || biome.is(BiomeTags.IS_BADLANDS)
                 || biome.is(BiomeTags.IS_TAIGA) || (!ocean && !swamp && !river);
