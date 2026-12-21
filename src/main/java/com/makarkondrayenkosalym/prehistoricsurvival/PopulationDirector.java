@@ -918,6 +918,10 @@ public final class PopulationDirector {
         source.sendSuccess(() -> Component.literal("§7Существа в радиусе 64 блоков: §f"
                 + nearby.size() + " §7(доисторические хищники threat 5+: §c"
                 + predatorCountReport + "§7)"), false);
+        source.sendSuccess(() -> Component.literal("§6Ночные охотники — диагностика"), false);
+        for (String line : NightHuntManager.diagnosticSummary(player)) {
+            source.sendSuccess(() -> Component.literal("§7" + line), false);
+        }
         for (Map.Entry<String, Integer> entry : byMod.entrySet()) {
             source.sendSuccess(() -> Component.literal("§8• §7" + entry.getKey() + ": §f" + entry.getValue()), false);
         }
