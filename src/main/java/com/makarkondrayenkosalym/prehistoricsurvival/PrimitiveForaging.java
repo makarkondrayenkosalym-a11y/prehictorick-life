@@ -167,6 +167,11 @@ public final class PrimitiveForaging {
         if (!validHatchet) return;
 
         BlockPos root = event.getPos();
+        BlockState ground = level.getBlockState(root.below());
+        boolean naturalSoil = ground.is(BlockTags.DIRT) || ground.is(BlockTags.SAND)
+                || ground.is(Blocks.PODZOL) || ground.is(Blocks.MYCELIUM)
+                || ground.is(Blocks.MUD) || ground.is(Blocks.ROOTED_DIRT);
+        if (!naturalSoil) return;
         List<BlockPos> logs = findConnectedTreeLogs(level, root);
         if (logs.size() < 3) return;
 
