@@ -108,27 +108,26 @@ public class MeatFoodItem extends Item {
         ChatFormatting freshnessColor = freshness >= 70 ? ChatFormatting.GREEN
                 : freshness >= 30 ? ChatFormatting.GOLD : ChatFormatting.RED;
 
-        tooltip.add(Component.literal("Свежесть: " + freshness + "%").withStyle(freshnessColor));
-        tooltip.add(Component.literal("Сытость: " + nutritionAtFreshness(freshness)
-                + " ед. голода").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.prehistoric_survival.freshness", freshness).withStyle(freshnessColor));
+        tooltip.add(Component.translatable("tooltip.prehistoric_survival.nutrition", nutritionAtFreshness(freshness)).withStyle(ChatFormatting.GRAY));
 
         if (stack.getTag() != null && stack.getTag().getBoolean(CLEAN_HARVEST_TAG)) {
-            tooltip.add(Component.literal("Качество: аккуратная разделка")
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.clean_harvest")
                     .withStyle(ChatFormatting.GOLD));
         }
         if (smoked) {
-            tooltip.add(Component.literal("Копчёное: срок хранения значительно увеличен.")
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.smoked")
                     .withStyle(ChatFormatting.GOLD));
         } else {
-            tooltip.add(Component.literal("Сырое мясо портится быстрее. Копчение продлевает хранение.")
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.raw")
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
         if (freshness <= 25) {
-            tooltip.add(Component.literal("Опасно: возможны тошнота и пищевое отравление.")
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.spoiled_warning")
                     .withStyle(ChatFormatting.RED));
         }
         if (bonusEffect) {
-            tooltip.add(Component.literal("Свежий деликатес даёт краткий бонус скорости и восстановления.")
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.bonus_effect")
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
     }
