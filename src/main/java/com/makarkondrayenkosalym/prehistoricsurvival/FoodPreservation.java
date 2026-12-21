@@ -14,13 +14,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Stores spoilage on each food stack. Carried food ages normally; food placed in
- * the camp cache is paused completely until it is taken out again.
+ * Stores spoilage on each food stack. Carried food ages normally; food inside
+ * the camp cache ages at one quarter speed (four times slower).
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class FoodPreservation {
     private static final String ITEM_LAST_TIME = "PrehistoricLastSpoilageTime";
     private static final String AGE = "PrehistoricSpoilageTicks";
+    private static final double STORED_FOOD_AGE_RATE = 0.25D;
     private static final long RAW_MEAT_LIFETIME = 48_000L;
     private static final long RAW_FISH_LIFETIME = 36_000L;
     private static final long COOKED_MEAT_LIFETIME = 120_000L;
@@ -98,11 +99,10 @@ public final class FoodPreservation {
         stack.getOrCreateTag().putLong(ITEM_LAST_TIME, now);
     }
 
-    /** Camp cache preservation: do not add age while the item is inside storage. */
+    /** Camp cache preservation: stored provisions age at one quarter of carried-food speed. */
     public static ItemStack advanceStoredStack(ItemStack stack, long now) {
         if (!isPerishable(stack)) return stack;
-        stampIfMissing(stack, now);
-        refreshTimestamp(stack, now);
+        advanceStack(stack, now, STORED_FOOD_AGE_RATE);
         return stack;
     }
 
