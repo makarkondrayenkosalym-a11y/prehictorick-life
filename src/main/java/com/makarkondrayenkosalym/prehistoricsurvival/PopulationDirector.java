@@ -171,10 +171,16 @@ public final class PopulationDirector {
 
     private static double speciesDensityMultiplier(ResourceLocation id, String path, double configured) {
         if (!id.getNamespace().equals(ALEXSMOBS)) {
-            return isSmallInsectPath(path) ? 0.35D : configured;
+            if (isSmallInsectPath(path)) return 0.35D;
+            // Keep the Megalodon at its current density; trim other aquatic
+            // species slightly so ocean / river life does not crowd the world.
+            if (path.contains("megalodon")) return configured;
+            if (isOceanApex(path)) return configured * 0.95D;
+            if (isAquaticPath(path)) return configured * 0.90D;
+            return configured;
         }
         if (ALEXSMOBS_INSECTS.contains(path)) return 0.35D;
-        if (ALEXSMOBS_PROTECTED_AQUATIC.contains(path)) return 1.25D;
+        if (ALEXSMOBS_PROTECTED_AQUATIC.contains(path)) return 1.10D;
         return 1.0D;
     }
 
@@ -356,7 +362,7 @@ public final class PopulationDirector {
         return containsAnyPath(name, "allosaurus", "carnotaurus", "ceratosaurus",
                 "torvosaurus", "spinosaurus", "megalania", "giganotosaurus",
                 "carcharodontosaurus", "mapusaurus", "ulughbegsaurus",
-                "yangchuanosaurus", "majunga", "therizino", "smilodon",
+                "yangchuanosaurus", "majunga", "hwachavenator", "therizino", "smilodon",
                 "saurosuchus", "postosuchus", "herrerasaurus");
     }
 
@@ -412,8 +418,16 @@ public final class PopulationDirector {
                 || isSmallInsectPath(name) || isFlyingWildlifePath(name)
                 || !isBroadOverworldLandBiome(biome, biomePath)) return 0;
 
-        // Keep true habitat specialists out of secondary ranges.
-        if (isRareApex(id) || containsAnyPath(name, "yutyrannus", "mammoth", "iceberg",
+        // Keep true habitat specialists in their preferred regions. T. rex is
+        // the exception: it may rarely roam any warm terrestrial biome so that
+        // plains and ordinary forests always have a possible apex encounter.
+        if (isRareApex(id)) {
+            if (name.contains("tyrannosaurus") || name.equals("rex")) {
+                return isColdLandBiome(biome, biomePath) ? 0 : 5;
+            }
+            return 0;
+        }
+        if (containsAnyPath(name, "yutyrannus", "mammoth", "iceberg",
                 "smilodon", "ammit", "serpopard", "dodo", "harpy", "dimorphodon",
                 "pteranodon", "anuro", "spinosaurus", "purussaurus", "alligator",
                 "caiman", "brachychampsa", "calsoyasuchus", "barinasuchus",
@@ -426,9 +440,9 @@ public final class PopulationDirector {
         boolean large = isLargeHerbivorePath(name) || isHadrosauridPath(name)
                 || isLargePredatorPath(name);
         if (predator) {
-            if (small) return 10;
-            if (large) return 7;
-            return 9;
+            if (small) return 12;
+            if (large) return 8;
+            return 10;
         }
         if (small) return 12;
         if (large) return 8;
@@ -489,6 +503,7 @@ public final class PopulationDirector {
         boolean river = biome.is(BiomeTags.IS_RIVER) || biomePath.contains("river");
         boolean desert = isAridBiome(biome, biomePath);
         boolean savanna = isSavannaBiome(biome, biomePath);
+        boolean plains = isPlainsBiome(biomePath);
 
         for (MobSpawnSettings.SpawnerData entry : original) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
@@ -531,9 +546,9 @@ public final class PopulationDirector {
                 int threat = riverSpecies == null ? 5 : riverSpecies.threat();
                 speciesMultiplier *= threat >= 9 ? 0.40D : threat >= 8 ? 0.60D : 0.90D;
             } else if (isPackPredatorPath(speciesPath)) {
-                speciesMultiplier *= 1.45D;
-            } else if (isPredatorPath(speciesPath)) {
-                speciesMultiplier *= 1.45D;
+                speciesMultiplier *= 1.65D;
+            } else if (isPredatorPath(speciesPath) || isJournalPredator(id, entry.type.getCategory())) {
+                speciesMultiplier *= 1.60D;
             }
             if (river && isRiverPredator(id)) speciesMultiplier *= 1.75D;
             int entryWeight = entry.getWeight().asInt();
@@ -574,6 +589,14 @@ public final class PopulationDirector {
                 if (preferredSavannaWeight > 0) {
                     int targetWeight = Math.min(240,
                             (int) Math.round(preferredSavannaWeight * multiplier));
+                    extraWeight = Math.max(extraWeight, Math.max(0, targetWeight - entryWeight));
+                }
+            }
+            if (plains) {
+                int preferredPlainsWeight = plainsSpeciesWeight(speciesPath);
+                if (preferredPlainsWeight > 0) {
+                    int targetWeight = Math.min(240,
+                            (int) Math.round(preferredPlainsWeight * multiplier));
                     extraWeight = Math.max(extraWeight, Math.max(0, targetWeight - entryWeight));
                 }
             }
@@ -622,6 +645,23 @@ public final class PopulationDirector {
 
     private static boolean isSavannaBiome(Holder<Biome> biome, String path) {
         return biome.is(BiomeTags.IS_SAVANNA) || path.contains("savanna");
+    }
+
+    private static boolean isPlainsBiome(String path) {
+        return containsAnyPath(path, "plains", "meadow", "prairie", "grassland",
+                "steppe", "lowland", "veld");
+    }
+
+    /** Balanced predator tiers for open grasslands. T. rex remains a rare solo apex. */
+    private static int plainsSpeciesWeight(String name) {
+        if (name.contains("tyrannosaurus") || name.equals("rex")) return 3;
+        if (containsAnyPath(name, "coelophysis", "megapnosaurus", "kayentavenator",
+                "tanycolagreus", "dilophosaurus", "velociraptor", "veloci",
+                "utahraptor", "dakotaraptor", "austroraptor", "phorusrhac")) return 10;
+        if (containsAnyPath(name, "allosaurus", "ceratosaurus", "sinraptor",
+                "carnotaurus", "hwachavenator", "majunga", "ulughbegsaurus",
+                "herrerasaurus", "yangchuanosaurus")) return 7;
+        return 0;
     }
 
     private static int aridSpeciesWeight(String name) {
@@ -688,16 +728,20 @@ public final class PopulationDirector {
     }
 
     private static int forestSpeciesWeight(String name) {
-        if (name.contains("tyrannosaurus") || name.equals("rex")) return 2;
+        if (name.contains("tyrannosaurus") || name.equals("rex")) return 3;
         if (name.contains("triceratops")) return 20;
         if (containsAnyPath(name, "ankylosaurus", "stegosaurus", "iguanodon")) return 18;
         if (containsAnyPath(name, "parasaurolophus", "edmontosaurus", "gryposaurus",
                 "lambeosaurus", "saurolophus")) return 22;
         if (name.contains("brachiosaurus")) return 10;
+        // Forests get a visible mix of small pack hunters, medium theropods,
+        // and a rare apex instead of being dominated by herbivore herds.
         if (containsAnyPath(name, "allosaurus", "ceratosaurus", "torvosaurus", "sinraptor",
-                "carnotaurus", "dilophosaurus")) return 11;
+                "carnotaurus", "dilophosaurus", "hwachavenator", "majunga",
+                "ulughbegsaurus")) return 12;
         if (containsAnyPath(name, "dakotaraptor", "utahraptor", "velociraptor", "veloci",
-                "coelophysis", "megapnosaurus", "kayentavenator", "tanycolagreus")) return 18;
+                "austroraptor", "coelophysis", "megapnosaurus", "kayentavenator",
+                "tanycolagreus")) return 18;
         if (containsAnyPath(name, "dryosaurus", "camptosaurus", "thescelosaurus",
                 "stegosaurus", "pachycephalosaurus", "ornithomimus",
                 "gargoyleosaurus", "beipiaosaurus", "psittacosaurus")) return 24;
@@ -1017,6 +1061,10 @@ public final class PopulationDirector {
         if (savanna) {
             int savannaWeight = savannaSpeciesWeight(name);
             if (savannaWeight > 0) return savannaWeight;
+        }
+        if (isPlainsBiome(biomePath)) {
+            int plainsWeight = plainsSpeciesWeight(name);
+            if (plainsWeight > 0) return plainsWeight;
         }
         boolean cold = biomePath.contains("snow") || biomePath.contains("ice")
                 || biomePath.contains("frozen") || biomePath.contains("grove")
