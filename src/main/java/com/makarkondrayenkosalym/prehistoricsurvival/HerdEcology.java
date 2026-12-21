@@ -6,9 +6,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,7 +20,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -32,7 +30,6 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -59,9 +56,6 @@ public final class HerdEcology {
     private static final String DEFENSE_CHILD_X = "prehistoric_survival_family_child_x";
     private static final String DEFENSE_CHILD_Y = "prehistoric_survival_family_child_y";
     private static final String DEFENSE_CHILD_Z = "prehistoric_survival_family_child_z";
-    private static final String DEFENSE_ATTACKER_UUID = "prehistoric_survival_family_attacker_uuid";
-    private static final String DEFENSE_COUNTERATTACK = "prehistoric_survival_family_counterattack";
-    private static final String NEXT_HERD_ALARM = "prehistoric_survival_next_herd_alarm";
     private static final String MIGRATION_SEASON = "prehistoric_survival_migration_season";
     private static final String MIGRATION_RETRY_AT = "prehistoric_survival_migration_retry_at";
     private static final String MIGRATION_ACTIVE = "prehistoric_survival_migration_active";
@@ -159,19 +153,6 @@ public final class HerdEcology {
             "unearthed_journey:livyatan"
     );
 
-    private static final Set<String> DEFENSIVE_HERBIVORES = Set.of(
-            "prehistoricfauna:triceratops",
-            "prehistoricfauna:ankylosaurus",
-            "prehistoricfauna:stegosaurus",
-            "prehistoricfauna:pachycephalosaurus",
-            "prehistoricfauna:pinacosaurus",
-            "prehistoricfauna:udanoceratops",
-            "prehistoricfauna:gargoyleosaurus",
-            "prehistoricfauna:scelidosaurus",
-            "prehistoricfauna:scutellosaurus",
-            "alexsmobs:bison"
-    );
-
     private static final Set<Mob> GOALS_INSTALLED =
             Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<ServerLevel, TickBudget> SPATIAL_BUDGETS = new WeakHashMap<>();
@@ -221,79 +202,32 @@ public final class HerdEcology {
         mob.goalSelector.addGoal(8, new HerdGrazingGoal(mob));
     }
 
-    private static boolean isDefensiveHerbivore(Mob mob) {
-        return DEFENSIVE_HERBIVORES.contains(registryId(mob));
-    }
-
-    private static boolean isThreateningPredator(Mob mob) {
-        String id = registryId(mob);
-        if (PREDATOR_SPECIES.contains(id)) return true;
-        JournalData.Species species = JournalData.species(id);
-        return species != null && species.threat() >= 5
-                && species.group().toLowerCase(Locale.ROOT).contains("хищ");
-    }
-
-    @SubscribeEvent
-    public static void onHerdThreatTargeted(LivingChangeTargetEvent event) {
-        if (event.getEntity().level().isClientSide()
-                || !(event.getEntity() instanceof Mob hunter)
-                || !(event.getNewTarget() instanceof Mob prey)
-                || !isThreateningPredator(hunter)
-                || !HERD_SPECIES.contains(registryId(prey))) return;
-
-        raiseHerdAlarm(prey, hunter);
-    }
-
     @SubscribeEvent
     public static void onHerdMemberHurt(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide()
                 || !(event.getEntity() instanceof Mob injured)
-                || event.getAmount() <= 0.0F
-                || !HERD_SPECIES.contains(registryId(injured))) return;
+                || event.getAmount() <= 0.0F) return;
 
-        Entity attackerEntity = event.getSource().getEntity();
-        if (!(attackerEntity instanceof LivingEntity attacker) || attacker == injured) return;
-        raiseHerdAlarm(injured, attacker);
-    }
-
-    private static void raiseHerdAlarm(Mob injured, LivingEntity attacker) {
-        if (!attacker.isAlive() || attacker.level() != injured.level()
-                || !(injured.level() instanceof ServerLevel level)) return;
-
-        long now = level.getGameTime();
-        CompoundTag injuredData = injured.getPersistentData();
-        if (now < injuredData.getLong(NEXT_HERD_ALARM)) return;
-        // A predator that repeatedly changes targets must not trigger an expensive
-        // full herd scan every few ticks.
-        injuredData.putLong(NEXT_HERD_ALARM, now + 80L);
+        if (!HERD_SPECIES.contains(registryId(injured))) return;
+        Entity attacker = event.getSource().getEntity();
+        if (attacker == null || attacker == injured) return;
 
         AABB area = injured.getBoundingBox().inflate(ALARM_RADIUS, 8.0D, ALARM_RADIUS);
-        List<Mob> members = level.getEntitiesOfClass(Mob.class, area,
-                candidate -> candidate.isAlive() && candidate.getType() == injured.getType()
-                        && !candidate.isNoAi());
+        List<Mob> members = injured.level().getEntitiesOfClass(Mob.class, area,
+                candidate -> candidate.isAlive() && candidate.getType() == injured.getType());
         members.sort(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(injured)));
 
         boolean juvenileUnderAttack = PrehistoricSurvival.isHerdFamiliesEnabled()
                 && injured instanceof AgeableMob ageable && ageable.isBaby();
-        boolean defensiveSpecies = isDefensiveHerbivore(injured);
         int alerted = 0;
         int guardians = 0;
-        int counterattackers = 0;
-
         for (Mob member : members) {
             if (alerted >= MAX_ALARMED_MEMBERS) break;
-
-            if (juvenileUnderAttack && member instanceof AgeableMob adult && !adult.isBaby()
-                    && guardians < 2) {
-                setDefense(adult, injured, attacker, defensiveSpecies);
-                guardians++;
-            } else if (!juvenileUnderAttack && defensiveSpecies
+            if (juvenileUnderAttack && member != injured
                     && member instanceof AgeableMob adult && !adult.isBaby()
-                    && counterattackers < 2 && member.getTarget() == null) {
-                // Only robust adults stand their ground. Calves and non-defensive
-                // herd species keep the panic response.
-                member.setTarget(attacker);
-                counterattackers++;
+                    && guardians < 2) {
+                setDefense(adult, injured, attacker);
+                guardians++;
             } else {
                 setPanic(member, attacker);
             }
@@ -301,18 +235,15 @@ public final class HerdEcology {
         }
     }
 
-    private static void setDefense(AgeableMob guardian, Mob juvenile,
-                                   LivingEntity attacker, boolean canCounterattack) {
+    private static void setDefense(AgeableMob guardian, Mob juvenile, Entity attacker) {
         CompoundTag tag = guardian.getPersistentData();
-        tag.putInt(DEFENSE_TICKS, Math.max(tag.getInt(DEFENSE_TICKS), 180));
+        tag.putInt(DEFENSE_TICKS, Math.max(tag.getInt(DEFENSE_TICKS), 140));
         tag.putDouble(DEFENSE_THREAT_X, attacker.getX());
         tag.putDouble(DEFENSE_THREAT_Y, attacker.getY());
         tag.putDouble(DEFENSE_THREAT_Z, attacker.getZ());
         tag.putDouble(DEFENSE_CHILD_X, juvenile.getX());
         tag.putDouble(DEFENSE_CHILD_Y, juvenile.getY());
         tag.putDouble(DEFENSE_CHILD_Z, juvenile.getZ());
-        tag.putUUID(DEFENSE_ATTACKER_UUID, attacker.getUUID());
-        tag.putBoolean(DEFENSE_COUNTERATTACK, canCounterattack);
     }
 
     private static void setPanic(Mob member, Entity attacker) {
@@ -768,20 +699,6 @@ public final class HerdEcology {
                 moveBetweenThreatAndJuvenile();
                 repathDelay = 12;
             }
-            if (guardian.getPersistentData().getBoolean(DEFENSE_COUNTERATTACK)
-                    && guardian.getPersistentData().hasUUID(DEFENSE_ATTACKER_UUID)
-                    && guardian.level() instanceof ServerLevel level) {
-                Entity attacker = level.getEntity(guardian.getPersistentData().getUUID(DEFENSE_ATTACKER_UUID));
-                if (attacker instanceof LivingEntity livingAttacker && livingAttacker.isAlive()
-                        && guardian.distanceToSqr(livingAttacker) <= 30.25D) {
-                    // The adult first puts itself between the young animal and the
-                    // threat; only when the hunter closes in does it commit to combat.
-                    guardian.getNavigation().stop();
-                    guardian.setTarget(livingAttacker);
-                    guardian.getPersistentData().putInt(DEFENSE_TICKS, 0);
-                    guardian.getPersistentData().putBoolean(DEFENSE_COUNTERATTACK, false);
-                }
-            }
         }
 
         private void moveBetweenThreatAndJuvenile() {
@@ -813,8 +730,6 @@ public final class HerdEcology {
         @Override
         public void stop() {
             guardian.getPersistentData().putInt(DEFENSE_TICKS, 0);
-            guardian.getPersistentData().putBoolean(DEFENSE_COUNTERATTACK, false);
-            guardian.getPersistentData().remove(DEFENSE_ATTACKER_UUID);
         }
     }
 
