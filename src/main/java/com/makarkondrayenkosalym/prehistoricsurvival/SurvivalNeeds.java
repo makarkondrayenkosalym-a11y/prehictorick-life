@@ -146,6 +146,9 @@ public final class SurvivalNeeds {
         } else {
             stamina += 0.20D;
         }
+        if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
+            stamina += 0.18D;
+        }
         stamina = clamp(stamina, 0.0D, 100.0D);
         values.putDouble(STAMINA, stamina);
         if (stamina <= 1.0D && player.isSprinting()) player.setSprinting(false);
