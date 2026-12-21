@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,7 +83,9 @@ public final class SawhorseBlock extends Block {
         if (!creative) {
             log.shrink(1);
             EquipmentSlot breakSlot = saw == player.getOffhandItem()
-                    ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
+                    ? EquipmentSlot.OFFHAND
+                    : sawSlot == player.getInventory().selected
+                        ? EquipmentSlot.MAINHAND : EquipmentSlot.MAINHAND;
             saw.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(breakSlot));
             player.getInventory().setChanged();
         }

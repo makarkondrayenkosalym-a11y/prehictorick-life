@@ -60,8 +60,9 @@ public final class BedrollBlock extends BedBlock {
         }
         if (serverPlayer.isSleeping()) return InteractionResult.CONSUME;
 
-        if (headState.getValue(BlockStateProperties.OCCUPIED)
-                || !level.getEntitiesOfClass(Player.class,
+        // Do not persist the OCCUPIED state. Direct sleepers don't use vanilla's
+        // wake-up callback to clear it, so a saved flag would permanently lock the bed.
+        if (!level.getEntitiesOfClass(Player.class,
                     new AABB(headPos).inflate(1.0D, 0.6D, 1.0D),
                     other -> other != player && other.isSleeping()).isEmpty()) {
             player.displayClientMessage(Component.translatable(
@@ -72,7 +73,6 @@ public final class BedrollBlock extends BedBlock {
         // BedBlock's built-in placement/state logic is retained, but this direct
         // call bypasses the normal bed's nearby-monster restriction and spawn setting.
         serverPlayer.startSleeping(headPos);
-        level.setBlock(headPos, headState.setValue(BlockStateProperties.OCCUPIED, true), 3);
         serverPlayer.serverLevel().updateSleepingPlayerList();
         level.playSound(null, headPos, SoundEvents.ARMOR_EQUIP_LEATHER,
                 SoundSource.BLOCKS, 0.8F, 0.8F);

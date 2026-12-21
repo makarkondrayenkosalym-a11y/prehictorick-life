@@ -28,7 +28,7 @@ public final class DryingRackBlockEntityRenderer implements BlockEntityRenderer<
             ItemStack item = rack.getItem(slot);
             if (item.isEmpty()) continue;
             poseStack.pushPose();
-            poseStack.translate(POSITIONS[slot][0], 0.55D, POSITIONS[slot][1]);
+            poseStack.translate(POSITIONS[slot][0], 0.64D, POSITIONS[slot][1]);
             poseStack.scale(0.25F, 0.25F, 0.25F);
             itemRenderer.renderStatic(item, ItemDisplayContext.FIXED, packedLight, packedOverlay,
                     poseStack, buffers, level, slot);
