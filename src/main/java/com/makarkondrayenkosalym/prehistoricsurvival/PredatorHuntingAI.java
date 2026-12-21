@@ -114,6 +114,13 @@ public final class PredatorHuntingAI {
         if (!(event.getEntity() instanceof Mob hunter) || hunter.level().isClientSide()
                 || !isPredator(hunter)) return;
 
+        // A successful kill pauses the whole target selector, including native
+        // source-mod goals, not only this add-on's extra prey-scanning goal.
+        if (hunter.getPersistentData().getLong(HUNT_REST_UNTIL) > hunter.level().getGameTime()) {
+            event.setNewTarget(null);
+            return;
+        }
+
         // Predators must not hunt other catalogued predators, including through
         // the creature mods' native target goals.
         if (event.getNewTarget() instanceof Mob prey && isPredator(prey)) {
