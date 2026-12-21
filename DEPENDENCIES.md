@@ -26,6 +26,17 @@ These two mods are optional at the code level, but install them on both the serv
 
 Unusual Prehistory's own built-in natural_prehistoric_mob_spawns data pack is disabled by default. Keep it disabled initially: Prehistoric Survival 1.9.2 retains curated natural spawn entries for compatible U.P. creatures. Enabling both systems can add extra duplicates or species outside the addon's biome distribution.
 
+## Optional crocodilian and Titanoboa expansions — server and every client
+
+These are optional integrations, not hard dependencies. Prehistoric Survival detects their living entities by registry path, so crocodilian habitats and journal entries can work without hard-coding every species ID.
+
+| Mod | Minecraft / loader | What it adds | Integration notes |
+|---|---|---|---|
+| [ProjectGator](https://www.curseforge.com/minecraft/mc-mods/projectgator) | 1.20.1 · Forge · 1.2.0 | American alligator, saltwater and Nile crocodiles, black caiman, gharial and additional variants. | Requires GeckoLib. Crocodilians are added to suitable jungle / swamp / mangrove / river habitats and use shoreline-aware ground placement. |
+| [Not Enough Dinosaurs](https://www.curseforge.com/minecraft/mc-mods/notenoughdinosaurs) | 1.20.1 · Forge · 1.3.0 beta | Additional dinosaurs, including Titanoboa. | Titanoboa is recognised by registry path and receives a rare jungle habitat entry when the mod is installed. |
+
+Install the same optional gameplay mods and their required libraries on the server and every client. Keep backups when changing creature-mod versions; the addon does not bundle or redistribute their entity assets.
+
 ## World generation — server and every client
 
 | Mod | Selected version / file | Purpose |
