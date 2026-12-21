@@ -60,6 +60,8 @@ public final class WildlifeTracking {
     private static final String LAST_HUNT_ALERT = "prehistoric_survival_last_hunt_alert";
     private static final String PACK_TARGET_MARKER = "prehistoric_survival_pack_shared_target";
     private static final String NEXT_GENERIC_HUNT_ALERT = "prehistoric_survival_next_generic_hunt_alert";
+    private static final String NEXT_NEARBY_GROWL = "prehistoric_survival_next_nearby_growl";
+    private static final String PREDATOR_NEXT_GROWL = "prehistoric_survival_predator_next_growl";
 
     private static final long TRACK_LIFETIME_TICKS = 24_000L;
     private static final long FRESH_TRACK_TICKS = 1_200L;
@@ -70,7 +72,7 @@ public final class WildlifeTracking {
     private static final int MAX_TRACKS_PER_DIMENSION = 512;
     private static final int MAX_TERRITORIES_PER_DIMENSION = 64;
     private static final int PARTICLE_REFRESH_TICKS = 10;
-    private static final int MAX_VISIBLE_TRACKS_PER_PLAYER = 18;
+    private static final int MAX_VISIBLE_TRACKS_PER_PLAYER = 24;
 
     private static final Set<String> APEX_SPECIES = Set.of(
             "prehistoricfauna:tyrannosaurus",
@@ -201,10 +203,17 @@ public final class WildlifeTracking {
     private static boolean isTrackedPredator(String id) {
         if (APEX_SPECIES.contains(id) || PACK_SPECIES.contains(id)
                 || SMALL_SPECIES.contains(id) || AQUATIC_SPECIES.contains(id)) return true;
-        if (!id.startsWith("unusualprehistory:")
-                && !id.startsWith("shineals_prehistoric_expansion:")) return false;
+
+        // Use the journal's ecological role instead of an arbitrary threat
+        // threshold. Otherwise PF predators such as Dilophosaurus, Ceratosaurus
+        // and Sinraptor are catalogued but never receive predator tracking,
+        // territory warnings or player-acquisition goals.
         JournalData.Species species = JournalData.species(id);
-        return species != null && species.threat() >= 5;
+        if (species == null) return false;
+        String group = species.group().toLowerCase(java.util.Locale.ROOT);
+        return group.contains("хищ") || group.contains("опас")
+                || group.contains("агрессив") || group.contains("predator")
+                || group.contains("carnivore");
     }
 
     private static boolean isCatalogueSpecies(String id) {
@@ -245,6 +254,19 @@ public final class WildlifeTracking {
         if (!predator && !isCatalogueSpecies(id)) return;
 
         if (predator && HUNT_GOALS_INSTALLED.add(mob)) {
+            // Expand player awareness by threat tier. This also improves the
+            // existing prey-selection goal, which uses the same follow-range
+            // attribute, without replacing the source mod's native attack AI.
+            JournalData.Species record = JournalData.species(id);
+            int threat = record == null ? 3 : record.threat();
+            double desiredFollowRange = threat >= 9 ? 48.0D
+                    : threat >= 7 ? 42.0D
+                    : threat >= 5 ? 35.0D : 28.0D;
+            var followRange = mob.getAttribute(Attributes.FOLLOW_RANGE);
+            if (followRange != null) {
+                followRange.setBaseValue(Math.max(followRange.getBaseValue(), desiredFollowRange));
+            }
+
             // Keep native attack goals; only add target acquisition to catalogued predators.
             if (SHORELINE_SPECIES.contains(id)) {
                 mob.targetSelector.addGoal(3, new ShorelinePlayerTargetGoal(mob));
@@ -396,6 +418,7 @@ public final class WildlifeTracking {
                 || player.tickCount % 20 != 0 || !(player.level() instanceof ServerLevel level)) return;
 
         TrackingData data = data(level);
+        playNearbyPredatorWarning(player, level);
         String previousId = player.getPersistentData().getString(CURRENT_TERRITORY);
         Territory previous = data.territoryById(previousId);
         Territory current = previous != null && previous.contains(player.blockPosition())
@@ -431,6 +454,61 @@ public final class WildlifeTracking {
             };
             player.displayClientMessage(Component.literal(
                     clues[level.random.nextInt(clues.length)]), true);
+        }
+    }
+
+    /**
+     * Nearby predators give an occasional low growl before they are visible or
+     * have committed to an attack. The sound comes from a nearby entity position,
+     * is rate-limited per player and predator, and never reveals its species.
+     */
+    private static void playNearbyPredatorWarning(Player player, ServerLevel level) {
+        if (player.isCreative() || player.isSpectator()) return;
+        long now = level.getGameTime();
+        CompoundTag playerData = player.getPersistentData();
+        if (now < playerData.getLong(NEXT_NEARBY_GROWL)) return;
+
+        Mob nearest = null;
+        double nearestDistance = 26.0D * 26.0D;
+        AABB search = player.getBoundingBox().inflate(26.0D, 12.0D, 26.0D);
+        for (Mob candidate : level.getEntitiesOfClass(Mob.class, search,
+                mob -> mob != null && mob.isAlive() && !mob.isNoAi()
+                        && !mob.isInWaterOrBubble() && isTrackedPredator(registryId(mob)))) {
+            double distance = candidate.distanceToSqr(player);
+            if (distance < 4.0D || distance >= nearestDistance) continue;
+            nearest = candidate;
+            nearestDistance = distance;
+        }
+        if (nearest == null) return;
+
+        CompoundTag predatorData = nearest.getPersistentData();
+        if (now < predatorData.getLong(PREDATOR_NEXT_GROWL)) {
+            playerData.putLong(NEXT_NEARBY_GROWL, now + 60L);
+            return;
+        }
+        if (level.random.nextInt(100) >= 60) {
+            playerData.putLong(NEXT_NEARBY_GROWL, now + 80L);
+            return;
+        }
+
+        JournalData.Species record = JournalData.species(registryId(nearest));
+        int threat = record == null ? 3 : record.threat();
+        float pitch = threat >= 7
+                ? 0.62F + level.random.nextFloat() * 0.16F
+                : 0.72F + level.random.nextFloat() * 0.18F;
+        if (threat >= 6) {
+            level.playSound(null, nearest.blockPosition(), SoundEvents.RAVAGER_ROAR,
+                    SoundSource.HOSTILE, 1.35F, pitch);
+        } else {
+            level.playSound(null, nearest.blockPosition(), SoundEvents.WOLF_GROWL,
+                    SoundSource.HOSTILE, 1.30F, pitch);
+        }
+
+        predatorData.putLong(PREDATOR_NEXT_GROWL, now + 160L + level.random.nextInt(120));
+        playerData.putLong(NEXT_NEARBY_GROWL, now + 220L + level.random.nextInt(180));
+        if (level.random.nextInt(100) < 40) {
+            player.displayClientMessage(Component.literal(
+                    "Неподалёку раздаётся низкое рычание..."), true);
         }
     }
 
@@ -570,8 +648,8 @@ public final class WildlifeTracking {
                 double z = track.position.getZ() + 0.5D;
                 double dx = x - player.getX();
                 double dz = z - player.getZ();
-                if (dx * dx + dz * dz > 52.0D * 52.0D
-                        || Math.abs(track.position.getY() - player.blockPosition().getY()) > 18) continue;
+                if (dx * dx + dz * dz > 64.0D * 64.0D
+                        || Math.abs(track.position.getY() - player.blockPosition().getY()) > 22) continue;
 
                 long age = now - track.createdAt;
                 double ageFade = age < FRESH_TRACK_TICKS ? 1.0D

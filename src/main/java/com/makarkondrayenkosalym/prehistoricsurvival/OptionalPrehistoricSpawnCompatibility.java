@@ -141,12 +141,24 @@ public final class OptionalPrehistoricSpawnCompatibility {
         return reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
     }
 
+    /**
+     * Boss encounters from Prehistoric Fauna are not part of this survival
+     * ecosystem. Block only natural/chunk-generation placement; spawn eggs,
+     * commands and spawners retain their normal behavior.
+     */
+    private static boolean isExcludedBossNaturalSpawn(EntityType<?> type) {
+        var id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+        if (id == null) return false;
+        String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        return path.contains("corrupt") || path.equals("genas") || path.contains("genas_");
+    }
+
     private static boolean canSpawnOnNaturalGround(EntityType<Entity> type,
                                                     ServerLevelAccessor level,
                                                     MobSpawnType reason,
                                                     BlockPos pos,
                                                     RandomSource random) {
-        if (!naturalReason(reason)) return false;
+        if (isExcludedBossNaturalSpawn(type) || !naturalReason(reason)) return false;
         BlockPos groundPos = pos.below();
         BlockPos headPos = pos.above();
         if (!level.hasChunkAt(groundPos) || !level.hasChunkAt(pos) || !level.hasChunkAt(headPos)) return false;

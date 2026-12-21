@@ -698,3 +698,15 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Allow attacked resting predators to retaliate against players while retaining the rest restriction against proactive wildlife hunting.
 - [ ] Verify push/PR builds and inspect the final JAR metadata.
 - [ ] Runtime-test hit/wake/retaliation of a resting Dilong in Forge 47.4.23 + Prehistoric Fauna 2.3.3.
+
+
+## 1.10.35 — Predator tiers, warning growls and tracking polish
+
+- Expand the secondary land-predator roster so small, medium and large terrestrial hunters can appear across warm Overworld land biomes; retain cold and aquatic habitat specialists.
+- Give T. rex a low-weight warm-land fallback and stronger dedicated forest / plains weighting while preserving solitary, rare-apex behavior.
+- Increase predator selection pressure in forests and grasslands, including Dilophosaurus, Coelophysis, Megapnosaurus, Ceratosaurus, Sinraptor, Austroraptor, Hwachavenator and Majunga.
+- Reclassify tracked predators from the journal's ecological role rather than a threat-score threshold. Lower-threat PF predators now receive territory tracking and player-acquisition behavior.
+- Raise player awareness ranges by predator threat tier and add rate-limited proximity growl cues that do not identify the species.
+- Increase the number and distance of visible footprint particles so spoor is easier to notice and follow.
+- Slightly reduce non-Megalodon aquatic spawn pressure; Megalodon selection weight is explicitly unchanged.
+- Runtime verification remains pending; build and asset validation are required before release.
