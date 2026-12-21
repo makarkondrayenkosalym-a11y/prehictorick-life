@@ -207,7 +207,7 @@ public final class HerdEcology {
      * herbivores discovered by the Field Journal in supported prehistoric mods.
      * The classification is cached by registry ID; optional mods remain optional.
      */
-    private static boolean isHerdSpecies(Mob mob) {
+    static boolean isHerdSpecies(Mob mob) {
         String id = registryId(mob);
         if (HERD_SPECIES.contains(id)) return true;
         if (id.isEmpty() || mob.getType().getCategory() != MobCategory.CREATURE) return false;
