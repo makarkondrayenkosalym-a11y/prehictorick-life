@@ -193,13 +193,14 @@ public final class PopulationDirector {
     }
 
     private static boolean isSupportedPopulationNamespace(ResourceLocation id) {
+        // Integrate all registered Alex's Mobs wildlife as well. Hostile mobs,
+        // MISC entities and ordinary small fish are filtered separately below;
+        // source-mod spawn predicates and biome tables remain in control.
         return id.getNamespace().equals(FAUNA)
                 || id.getNamespace().equals(UNUSUAL)
                 || id.getNamespace().equals(SHINEAL)
                 || id.getNamespace().equals(UNEARTHED)
-                || (id.getNamespace().equals(ALEXSMOBS)
-                && (id.getPath().equals("caiman")
-                || ALEXSMOBS_INSECTS.contains(id.getPath().toLowerCase(java.util.Locale.ROOT))));
+                || id.getNamespace().equals(ALEXSMOBS);
     }
 
     private static boolean isAquaticCategory(MobCategory category) {
@@ -383,6 +384,12 @@ public final class PopulationDirector {
                             Math.max(0, preferredTotalWeight - entry.getWeight().asInt()));
                 }
             }
+            if (isFlyingWildlifePath(speciesPath)) {
+                int preferredFlightWeight = Math.min(240,
+                        (int) Math.round(flyingSpeciesWeight(speciesPath) * multiplier));
+                extraWeight = Math.max(extraWeight,
+                        Math.max(0, preferredFlightWeight - entry.getWeight().asInt()));
+            }
             if (extraWeight > 0) {
                 int[] group = groupSize(id, entry.type.getCategory());
                 additions.add(new MobSpawnSettings.SpawnerData(
@@ -478,8 +485,21 @@ public final class PopulationDirector {
     }
 
     private static boolean isFlyingWildlifePath(String name) {
-        return containsAnyPath(name, "anuro", "anurognathus", "dimorphodon",
-                "pteranodon", "harpy", "phorusrhacidae", "phorusrhacos", "pterodaustro");
+        // Keep flightless terror birds out of this group. Match known pterosaur
+        // families by registry path so newly installed expansion species are
+        // included without hard dependencies or fabricated EntityType IDs.
+        return containsAnyPath(name, "anuro", "dimorphodon", "pteranodon", "harpy",
+                "pterodaustro", "pterosaur", "pterodactyl", "quetzalcoatlus",
+                "rhamphorhynch", "tapejara", "ornithocheir", "anhanguera",
+                "azhdarch", "nyctosaurus", "eudimorphodon", "dsungaripterus",
+                "germanodactylus");
+    }
+
+    private static int flyingSpeciesWeight(String name) {
+        if (containsAnyPath(name, "harpy", "quetzalcoatlus", "azhdarch")) return 6;
+        if (name.contains("pteranodon")) return 10;
+        if (containsAnyPath(name, "dimorphodon", "pterodaustro")) return 12;
+        return 14;
     }
 
     private static boolean journalHabitatMatches(ResourceLocation id, String path,
@@ -619,6 +639,14 @@ public final class PopulationDirector {
         if (name.contains("ammit")) return desert;
         if (name.contains("serpopard")) return desert || savanna;
         if (name.contains("dodo")) return coniferousForest || path.contains("juniper");
+        // Pterosaurs and other confirmed flying species should not disappear
+        // outside one narrow biome. Let them use the full Overworld land roster,
+        // including wetlands, river valleys, deserts, cold forests and coasts.
+        if (isFlyingWildlifePath(name)) return !ocean && (landCommon || swamp || river);
+        // Small terrestrial dinosaurs should also populate more than woodland
+        // edges: retain Dodo's specific conifer rule above, but allow the other
+        // compact species to use all major land habitat families.
+        if (isSmallWildlifePath(name)) return !ocean && (landCommon || swamp || river);
         if (name.contains("anurognathus")) return forest || jungle;
         if (name.contains("pteranodon")) return jungle;
         if (name.contains("therizino")) return forest || jungle;
@@ -759,17 +787,11 @@ public final class PopulationDirector {
             return isFreshwaterAquaticPath(name) ? 8 : 12;
         }
 
+        if (isSmallInsectPath(name)) return name.contains("cockroach") ? 18 : 12;
+        if (isFlyingWildlifePath(name)) return flyingSpeciesWeight(name);
         if (isForestBiome(biome, biomePath)) {
             int forestWeight = forestSpeciesWeight(name);
             if (forestWeight > 0) return forestWeight;
-        }
-        if (isSmallInsectPath(name)) return name.contains("cockroach") ? 18 : 12;
-        if (isFlyingWildlifePath(name)) {
-            if (name.contains("harpy")) return 2;
-            if (name.contains("phorusrhac")) return 10;
-            if (name.contains("pteranodon")) return 7;
-            if (name.contains("dimorphodon")) return 12;
-            return 18;
         }
         if (isSmallWildlifePath(name)) return 18;
         if (name.contains("brachiosaurus")) return savanna ? 22 : 14;
@@ -805,10 +827,12 @@ public final class PopulationDirector {
                 || name.contains("jaekelopterus") || name.contains("harpy")) {
             return new int[]{1, 1};
         }
-        if (name.contains("pteranodon")) return new int[]{1, 2};
-        if (name.contains("dimorphodon")) return new int[]{2, 4};
-        if (name.contains("anuro")) return new int[]{3, 6};
+        if (name.contains("pteranodon")) return new int[]{2, 3};
+        if (name.contains("dimorphodon")) return new int[]{3, 5};
+        if (name.contains("pterodaustro")) return new int[]{3, 6};
+        if (name.contains("anuro")) return new int[]{4, 7};
         if (name.contains("phorusrhac")) return new int[]{1, 2};
+        if (isFlyingWildlifePath(name)) return new int[]{2, 4};
         if (name.contains("serpopard")) return new int[]{1, 2};
         if (isRiverPredator(id)) {
             JournalData.Species riverSpecies = JournalData.species(id.toString());
@@ -1004,6 +1028,7 @@ public final class PopulationDirector {
         int smallWildlifeCount = 0;
         int flyingWildlifeCount = 0;
         int insectCount = 0;
+        int alexWildlifeCount = 0;
         for (EntityType<?> candidate : optionalTypes()) {
             ResourceLocation candidateId = ForgeRegistries.ENTITY_TYPES.getKey(candidate);
             if (candidateId == null) continue;
@@ -1013,6 +1038,7 @@ public final class PopulationDirector {
             if (isSmallInsectPath(candidatePath)) insectCount++;
             if (isSmallWildlifePath(candidatePath)) smallWildlifeCount++;
             if (isFlyingWildlifePath(candidatePath)) flyingWildlifeCount++;
+            if (candidateId.getNamespace().equals(ALEXSMOBS)) alexWildlifeCount++;
         }
         String rosterSummary = rosterByMod.entrySet().stream()
                 .map(entry -> entry.getKey() + " " + entry.getValue())
@@ -1026,9 +1052,11 @@ public final class PopulationDirector {
         final int smallWildlifeReport = smallWildlifeCount;
         final int flyingWildlifeReport = flyingWildlifeCount;
         final int insectReport = insectCount;
+        final int alexWildlifeReport = alexWildlifeCount;
         source.sendSuccess(() -> Component.literal("§7Мелкая фауна: §f" + smallWildlifeReport
                 + " §7· летающие виды: §f" + flyingWildlifeReport
-                + " §7· насекомые Alex's Mobs: §f" + insectReport), false);
+                + " §7· насекомые Alex's Mobs: §f" + insectReport
+                + " §7· безопасная фауна Alex's Mobs: §f" + alexWildlifeReport), false);
 
         final int predatorCountReport = predatorCount;
         source.sendSuccess(() -> Component.literal("§7Существа в радиусе 64 блоков: §f"
