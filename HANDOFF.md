@@ -896,3 +896,26 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Retained baseline LivingHurtEvent herd alarm, herd panic, juvenile parent interposition / follow and wildfire escape.
 - FoodWebEcology and persistent carcass resources remain unchanged.
 - 1.10.4 is a conservative mitigation, not a confirmed root-cause fix: no user crash report or latest.log was attached to the conversation. The exact failure origin remains unverified until the failing crash report is supplied.
+
+
+# Prehistoric Survival 1.10.4.1 — verified crash diagnosis and hotfix
+
+## Crash cause
+- User crash log from 2026-12-21 (Minecraft 1.20.1, Forge 47.4.23, Java 17) reports `Exception ticking world`.
+- Root exception: `java.lang.UnsupportedOperationException` from `Collections$UnmodifiableCollection.removeIf`.
+- Failing method: `PopulationDirector.onPotentialSpawns(PopulationDirector.java:113)`, called while Forge / Minecraft calculates natural potential spawns.
+- The mod attempted to remove excluded entries directly from `event.getSpawnerDataList()`; Forge exposes this event collection as an unmodifiable view.
+- This trace does not implicate the 1.10.3 herbivore target-change / counterattack code, shaders, GPU or memory.
+
+## Changes in 1.10.4.1
+- Replaced mutation of the Forge event collection with a defensive `ArrayList` snapshot.
+- Kept excluded-entity checks during population multiplier and optional-species processing; did not disable biome filters or natural mob caps.
+- Updated version metadata and crash / roadmap documentation.
+- Development branch: `fix/1.10.5-immutable-spawn-list`.
+- `main` was not changed.
+
+## Validation / remaining work
+- GitHub Actions build and JAR packaging must pass before this hotfix is considered build-verified.
+- Full client runtime testing still needs a fresh world using the user's exact modpack (Forge 47.4.23), with attention to the first natural spawn cycle, biome spawn distribution and server tick stability.
+- Duplicate SpawnPlacements warnings and third-party resource-pack / recipe warnings are separate issues; they are not the cause of the supplied crash.
+- Next roadmap feature: 1.10.5 Nests and young — bounded nest sites, guarded clutches and juvenile routines, preserving native creature AI and loaded-chunk-only work.
