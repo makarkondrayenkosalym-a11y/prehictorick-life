@@ -10,7 +10,7 @@ The versions below are the selected 1.20.1 modpack profile, not a claim that eve
 |---|---|---|
 | [Prehistoric Fauna](https://www.curseforge.com/minecraft/mc-mods/prehistoric-fauna) | 2.3.3 · Forge 1.20.1 | Main dinosaur roster |
 | [Unearthed Journey](https://www.curseforge.com/minecraft/mc-mods/unearthed-journey) | 2.2.3 · Forge 1.20.1 | Additional prehistoric creatures and Pebas wetland biome; project is marked discontinued, so keep a backup |
-| [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | 4.8.6 · Forge 1.20.1 | Required library for Unearthed Journey 2.2.3 |
+| [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | 4.8.6 · Forge 1.20.1 | Required library for Unearthed Journey 2.2.3 and Unusual Prehistory 1.5.0.3 |
 | [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Bison, crocodiles and a small set of modern wildlife |
 | [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel/files/7476570) | 2.6.3 · Forge 1.20.1 | Required library for Alex's Mobs |
 | Prehistoric Survival | 1.10.32 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
@@ -19,6 +19,8 @@ The versions below are the selected 1.20.1 modpack profile, not a claim that eve
 ## Optional prehistoric expansions — server and every client
 
 These two mods are optional at the code level, but install them on both the server and every joining client to use their creatures. Prehistoric Survival detects their registered living mobs at runtime and adds them to its ecosystem systems.
+
+**GeckoLib is also required by Unusual Prehistory 1.5.0.3.** ShineaL's Prehistoric Expansion 1.5.2 is different: its official project description says GeckoLib is required only for versions before PE 1.5.
 
 | Mod | Selected version / loader | Purpose |
 |---|---|---|
