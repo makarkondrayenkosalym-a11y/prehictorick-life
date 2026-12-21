@@ -36,7 +36,13 @@ The current development branch is a descendant of both the old immutable-list fi
 
 ## Build and validation boundary
 
-- GitHub Actions build for 1.10.30 must pass before distributing the JAR.
+- GitHub Actions push run **50775541774** and PR run **50775550809** both completed successfully; Gradle build and JAR upload passed for head commit `25163625692a609018824c4093259dd188e72f9a`.
+- Artifact: `prehistoric-survival-1.10.30`, ID `17427405764`.
+- JAR: `prehistoric_survival-1.10.30.jar`, 574,422 bytes.
+- JAR SHA-256: `00feb3ce8aaad79b1d30ac5ae954ade7655943ce9d975595c0cb253883a487ca`.
+- Verified `mods.toml` declares version `1.10.30`; `PrehistoricFaunaRetaliationGoalMixin.class` and `PopulationDirector.class` are present; mixin JSON registers the retaliation guard.
+- Inspected bytecode metadata: the mixin's `@Inject` contains `require = 0`.
+- All 188 JSON resources inside the JAR parse successfully.
 - CI verifies compilation and packaging. It does not execute the full modpack or reproduce the original runtime crash.
 - Required runtime regression: Prehistoric Fauna 2.3.3 + full mod set; cause target rejection / null-clearing during Dilong retaliation, repeat night hunts, verify the server continues ticking, and verify valid attackers still trigger retaliation.
 - Also test first natural spawn cycles and confirm no mutation of Forge's spawn list.
