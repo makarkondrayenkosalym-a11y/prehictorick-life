@@ -15,5 +15,7 @@ public final class DryingRackClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(PrimitiveForaging.DRYING_RACK_BLOCK_ENTITY.get(),
                 DryingRackBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(PrimitiveForaging.SAWHORSE_BLOCK_ENTITY.get(),
+                SawhorseBlockEntityRenderer::new);
     }
 }

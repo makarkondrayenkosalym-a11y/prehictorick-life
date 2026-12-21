@@ -20,7 +20,9 @@ public final class RainCollectorBlockEntity extends BlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, RainCollectorBlockEntity collector) {
-        if (level.isClientSide || level.getGameTime() % 20L != 0L || collector.water >= CAPACITY) return;
+        if (level.isClientSide || level.getGameTime() % 20L != 0L) return;
+        collector.syncWaterLevel();
+        if (collector.water >= CAPACITY) return;
         if (level.isRainingAt(pos.above()) && level.canSeeSky(pos.above())) {
             collector.rainTicks += 20;
             if (collector.rainTicks >= TICKS_PER_CHARGE) {
@@ -52,9 +54,19 @@ public final class RainCollectorBlockEntity extends BlockEntity {
         return result;
     }
 
+    private void syncWaterLevel() {
+        if (level == null || level.isClientSide) return;
+        BlockState state = getBlockState();
+        if (state.hasProperty(RainCollectorBlock.WATER_LEVEL)
+                && state.getValue(RainCollectorBlock.WATER_LEVEL) != water) {
+            level.setBlock(worldPosition, state.setValue(RainCollectorBlock.WATER_LEVEL, water), 3);
+        }
+    }
+
     private void notifyUpdate() {
         setChanged();
         if (level != null && !level.isClientSide) {
+            syncWaterLevel();
             BlockState state = getBlockState();
             level.sendBlockUpdated(worldPosition, state, state, 3);
         }

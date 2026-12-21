@@ -168,6 +168,9 @@ public final class PrimitiveForaging {
     public static final RegistryObject<Item> SAWHORSE_ITEM = ITEMS.register("sawhorse",
             () -> new CampEquipmentBlockItem(SAWHORSE.get(),
                     "tooltip.prehistoric_survival.block.sawhorse"));
+    public static final RegistryObject<BlockEntityType<SawhorseBlockEntity>> SAWHORSE_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("sawhorse", () ->
+                    BlockEntityType.Builder.of(SawhorseBlockEntity::new, SAWHORSE.get()).build(null));
     public static final RegistryObject<Item> HAND_SAW = ITEMS.register("hand_saw", HandSawItem::new);
 
     public static final RegistryObject<Block> RAIN_COLLECTOR = BLOCKS.register(

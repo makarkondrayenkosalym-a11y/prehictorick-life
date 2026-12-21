@@ -20,12 +20,15 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class RainCollectorBlock extends BaseEntityBlock {
+    public static final IntegerProperty WATER_LEVEL = IntegerProperty.create("water_level", 0, 3);
     private static final VoxelShape SHAPE = Shapes.or(
             Block.box(2, 0, 2, 4, 9, 4), Block.box(12, 0, 2, 14, 9, 4),
             Block.box(2, 0, 12, 4, 9, 14), Block.box(12, 0, 12, 14, 9, 14),
@@ -36,6 +39,12 @@ public final class RainCollectorBlock extends BaseEntityBlock {
     public RainCollectorBlock() {
         super(BlockBehaviour.Properties.copy(Blocks.BARREL).strength(1.7F)
                 .sound(SoundType.WOOD).noOcclusion());
+        registerDefaultState(defaultBlockState().setValue(WATER_LEVEL, 0));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(WATER_LEVEL);
     }
 
     @Override

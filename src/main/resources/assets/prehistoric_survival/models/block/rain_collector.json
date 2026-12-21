@@ -2,10 +2,11 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": true,
   "textures": {
-    "particle": "minecraft:block/spruce_planks",
-    "log": "minecraft:block/spruce_log",
-    "log_top": "minecraft:block/spruce_log_top",
-    "planks": "minecraft:block/spruce_planks"
+    "particle": "prehistoric_survival:block/rain_collector",
+    "log": "prehistoric_survival:block/rain_collector",
+    "log_top": "prehistoric_survival:block/rain_collector",
+    "planks": "prehistoric_survival:block/rain_collector",
+    "water": "prehistoric_survival:block/rain_water"
   },
   "elements": [
     {
