@@ -318,7 +318,7 @@ public final class HerdEcology {
             if (alerted >= MAX_ALARMED_MEMBERS) break;
             if (juvenileUnderAttack && member != injured
                     && member instanceof AgeableMob adult && !adult.isBaby()
-                    && guardians < 2) {
+                    && guardians < MAX_FAMILY_GUARDIANS) {
                 setDefense(adult, injured, attacker);
                 guardians++;
             } else {
@@ -403,7 +403,7 @@ public final class HerdEcology {
 
     /**
      * Senses a predator before it lands the first hit. Per-entity cooldowns,
-     * staggered tick phases and the shared per-level spatial budget keep this
+     * staggered tick phases and a separate per-level scan budget keep this
      * from turning into one full-radius search per herd animal every tick.
      */
     private static final class HerdThreatAwarenessGoal extends Goal {
