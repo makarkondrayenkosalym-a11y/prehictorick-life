@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "CC ",
+    "CCM",
     "CA ",
     " B "
   ],
@@ -14,6 +14,9 @@
     },
     "B": {
       "item": "prehistoric_survival:dry_branch"
+    },
+    "M": {
+      "item": "prehistoric_survival:stoneworking_manual"
     }
   },
   "result": {
