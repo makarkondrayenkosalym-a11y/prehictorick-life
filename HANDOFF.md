@@ -1050,3 +1050,25 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Verify natural zombie / skeleton / drowned suppression and verify spawn eggs, commands and spawners still work.
 - No forced spawning or mob-cap bypass was added. Higher natural weights do not guarantee simultaneous mob counts; mob caps, spawn attempts, water placement and available habitat still apply.
 - Check server TPS over multiple in-game days; this is intentionally a dangerous aquatic profile.
+
+
+---
+
+# Prehistoric Survival 1.10.9 — River megafauna extension
+
+- Branch: `feature/1.10.9-river-megafauna`
+- Base: merged `feature/1.10.8-aquatic-danger-no-undead` tree.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.9
+- `main` remains unchanged.
+
+## Changes
+- Added `unearthed_journey:megalodon`, `unearthed_journey:livyatan`, `unusualprehistory:dunk` and `shineals_prehistoric_expansion:dunkleosteus` to the river predator weight set.
+- Megalodon, Livyatan and Dunkleosteus are now candidate-eligible in river biomes as well as oceans.
+- Their aquatic path classification and IN_WATER placement remain in force; water must be present at the spawn position and below. No ground placement is created for these species.
+- Narrow rivers may naturally reject their entity boxes; wide river channels can produce the intended dangerous encounter.
+- Natural mob caps and ordinary spawn checks remain unchanged.
+
+## Validation boundary
+- CI build / artifact package and JAR metadata inspection required before distribution.
+- Runtime verification remains needed in wide rivers and multiple ocean biomes with the full mod set.
