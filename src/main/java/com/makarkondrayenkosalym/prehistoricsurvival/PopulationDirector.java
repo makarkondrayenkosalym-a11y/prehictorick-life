@@ -467,4 +467,5 @@ public final class PopulationDirector {
         source.sendSuccess(() -> Component.literal(
                 "§8Это локальный срез. Вес спавна не гарантирует появление: действуют mob cap, свет, поверхность и другие проверки."), false);
         return 1;
-    }}
+    }
+}
