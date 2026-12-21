@@ -35,6 +35,10 @@ The line `Птицы внезапно смолкли. В зарослях что
 
 ## Build and verification
 
-- GitHub Actions build for 1.10.27 is the authoritative compile/package check.
-- This is not yet a full in-game test. Test desert / badlands / savanna / forest variety, river crocodilians, Hippocampus suppression, dense-world TPS, and tracking decals in the full modpack.
+- GitHub Actions push run **50773335124** and PR run **50773343842** both completed successfully; Gradle build and JAR upload passed.
+- Artifact: `prehistoric-survival-1.10.27`, Actions artifact ID `17425613460`.
+- JAR: `prehistoric_survival-1.10.27.jar`, 570,812 bytes.
+- JAR SHA-256: `9552c6a217e153c887a6f009c00446a76ce3dcb0826023e1793ace8cafc67cf0`.
+- The archive contains 395 entries; all 188 JSON resources parse successfully. Verified the JAR contains PopulationDirector, TrackingParticle / TrackingParticleTypes, MeatRegistry, PreyThreatAwareness, HerdEcology and MobCategoryMixin; mods.toml declares version 1.10.27.
+- In-game testing remains outstanding. Test desert / Badlands / savanna / forest variety, river crocodilians, Hippocampus suppression, dense-world TPS, and tracking decals in the full modpack. Natural spawn selection remains subject to source-mod placement checks, mob caps, light, collision and player distance.
 - No changes are made to `main`.
