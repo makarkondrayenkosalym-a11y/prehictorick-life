@@ -118,13 +118,22 @@ public final class NightHuntManager {
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         if (id == null) return false;
         JournalData.Species species = JournalData.species(id.toString());
-        return species != null && species.threat() >= 5
-                && !species.group().toLowerCase(Locale.ROOT).contains("вод")
+        return species != null && species.threat() >= 2
+                && isLandPredatorSpecies(species)
                 && !isAquatic(id.getPath());
+    }
+
+    private static boolean isLandPredatorSpecies(JournalData.Species species) {
+        String group = species.group().toLowerCase(Locale.ROOT);
+        return group.contains("хищ") && !group.contains("вод");
     }
 
     private static List<EntityType<?>> candidateTypes(ServerLevel level, ServerPlayer player) {
         long day = Math.max(0L, level.getDayTime() / 24000L);
+        // Keep the first days readable: small threat-2/3 hunters first,
+        // threat-4+ packs after day 5, and threat-5+ hunters after day 15.
+        int minimumThreat = day < 5L ? 2 : day < 15L ? 4 : 5;
+        int maximumThreat = 8;
         String biomePath = level.getBiome(player.blockPosition()).unwrapKey()
                 .map(key -> key.location().getPath().toLowerCase(Locale.ROOT)).orElse("");
         boolean forest = level.getBiome(player.blockPosition()).is(BiomeTags.IS_FOREST)
@@ -141,9 +150,6 @@ public final class NightHuntManager {
                     "prehistoricfauna:coelophysis",
                     "prehistoricfauna:megapnosaurus",
                     "prehistoricfauna:kayentavenator",
-                    "prehistoricfauna:hesperornithoides",
-                    "prehistoricfauna:tanycolagreus",
-                    "prehistoricfauna:macelognathus",
                     "prehistoricfauna:dilophosaurus"));
         } else if (forest) {
             ids.addAll(List.of(
@@ -177,9 +183,7 @@ public final class NightHuntManager {
 
         if (day >= 15L) {
             ids.addAll(List.of(
-                    "prehistoricfauna:allosaurus", "prehistoricfauna:torvosaurus",
-                    "prehistoricfauna:sinraptor", "prehistoricfauna:herrerasaurus",
-                    "prehistoricfauna:postosuchus", "prehistoricfauna:saurosuchus",
+                    "prehistoricfauna:allosaurus",
                     "unusualprehistory:hwachavenator"));
         }
 
@@ -199,8 +203,9 @@ public final class NightHuntManager {
                 continue;
             }
             JournalData.Species species = JournalData.species(value);
-            if (species == null || species.threat() < 5
-                    || species.group().toLowerCase(Locale.ROOT).contains("вод")) continue;
+            if (species == null || species.threat() < minimumThreat
+                    || species.threat() > maximumThreat
+                    || !isLandPredatorSpecies(species)) continue;
             available.add(type);
         }
         return available;

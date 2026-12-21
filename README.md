@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.9.7  
+**Development snapshot:** 1.9.8  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -278,3 +278,13 @@ Validation boundary: source changes are prepared for CI compilation. Spawn distr
 - New settings in the common config control night-hunt threshold, accumulation window, cooldown, chance, local cap and group size.
 
 **Validation boundary:** CI confirms source compilation and JAR packaging. Actual spawn balance, third-party mob AI, nighttime performance and river combat require in-game playtesting.
+
+
+## 1.9.8 — Night-hunt progression correction
+
+- Fixed an eligibility mismatch that prevented the first-five-days small-predator pool from spawning: its threat-2/3 species were being filtered out by a global threat-5 minimum.
+- Night hunts now use stage-based threat bands: threat 2–3 before day 5, threat 4–8 from day 5, and threat 5–8 from day 15. Apex and aquatic exclusions remain in force.
+- Local predator caps now count all catalogued land predators from threat 2 upward, so early hunting groups cannot bypass the cap.
+- Removed candidate IDs without a Field Journal species profile from the night-hunt pools; only documented, classified predators can be selected.
+
+**Validation boundary:** CI verifies compilation and packaging. Night frequency, candidate presence in the exact dependency build, third-party target AI and multiplayer balance still need in-game testing.

@@ -761,3 +761,17 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 
 ## Verification boundary
 - CI compilation and JAR packaging are not proof of in-game balance. Verify in the full Forge 47.4.23 pack: noise accumulation / cooldown, day-based predator selection, no chunk loads, no spawning in view or water, river warning distances, third-party attack AI and multiplayer per-player caps.
+
+
+# Prehistoric Survival 1.9.8 — night-hunt progression correction
+
+## Changes
+- Fixed the day-1–4 hunting pool. The previous code selected threat-2/3 small predators, then rejected every candidate with a hard-coded threat-5 minimum. Early noise responses could therefore never spawn.
+- Added explicit stage bands: threat 2–3 before day 5, threat 4–8 from day 5, and threat 5–8 from day 15. Apex and aquatic exclusions remain active.
+- Candidate validation now requires a catalogued land-predator profile. Removed several unprofiled IDs from the night-hunt candidates instead of silently relying on registry-only IDs.
+- The local hunting cap now counts catalogued land predators beginning at threat 2, preventing small early packs from bypassing the cap.
+- Version bumped to 1.9.8.
+
+## Validation boundary
+- CI compilation / packaging confirms source compatibility and JAR creation, not in-game mob registry availability or third-party combat AI.
+- Test nights 1–4, 5–14 and 15+ in the full Forge 47.4.23 modpack; confirm a response can appear, the local cap is respected and apex / aquatic predators are not pulled into the land-hunt system.

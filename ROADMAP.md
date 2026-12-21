@@ -309,3 +309,12 @@ The addon's registry sweep operates only on live Mob-category entity types and i
 - [x] Enforce per-player cooldown, response chance, local predator cap, loaded-chunk checks, safe natural ground, dark spawn locations and out-of-view placement.
 - [x] Add tracking-skill-based warning distance and close-range aquatic predator ambushes during swimming.
 - [ ] Test night response frequency, spawn quality, aquatic targeting and server performance in the full modpack.
+
+
+## 1.9.8 — Night-hunt progression correction
+
+- [x] Fix the day-1–4 contradiction: threat-2/3 hunters are now eligible during the small-predator phase.
+- [x] Unlock threat-4+ land predators from day 5 and threat-5+ from day 15, with a threat-8 ceiling and the existing apex / aquatic exclusions.
+- [x] Count every catalogued land predator from threat 2 upward against the local hunting cap.
+- [x] Remove night-hunt candidate IDs that have no matching Field Journal species profile.
+- [ ] Verify actual candidate availability, warning messages, spawn spacing and multiplayer caps in the full Forge 47.4.23 pack.
