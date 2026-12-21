@@ -86,10 +86,21 @@
   "item.prehistoric_survival.herbal_medicine": "Herbal Medicine",
   "item.prehistoric_survival.flint_pebble": "Flint Pebble",
   "item.prehistoric_survival.dry_branch": "Dry Branch",
-  "item.prehistoric_survival.flint_shard": "Knapped Flint",
+  "item.prehistoric_survival.flint_shard": "Flint",
   "item.prehistoric_survival.flint_hatchet": "Flint Hatchet",
   "item.prehistoric_survival.stone_hatchet": "Stone Hatchet",
   "block.prehistoric_survival.loose_stones": "Loose Stones",
   "block.prehistoric_survival.fallen_branches": "Fallen Branches",
-  "message.prehistoric_survival.woodcutting.need_hatchet": "You cannot fell a tree by hand. Gather pebbles and branches to craft a flint hatchet."
+  "message.prehistoric_survival.woodcutting.need_hatchet": "You cannot fell a tree by hand. Gather pebbles and branches to craft a flint hatchet.",
+  "item.prehistoric_survival.primitive_guide": "Field Crafting Guide",
+  "tooltip.prehistoric_survival.primitive_guide": "Right-click to open primitive tool recipes.",
+  "screen.prehistoric_survival.primitive_guide.title": "Field Crafting Guide",
+  "screen.prehistoric_survival.primitive_guide.close": "Close",
+  "screen.prehistoric_survival.primitive_guide.intro": "Primitive tools for wilderness survival",
+  "screen.prehistoric_survival.primitive_guide.gather": "Collect loose pebbles and fallen branches from ground patches (right-click).",
+  "screen.prehistoric_survival.primitive_guide.flint": "Two pebbles in a row → one piece of flint.",
+  "screen.prehistoric_survival.primitive_guide.hatchet": "Flint + two branches in an L shape → flint hatchet.",
+  "screen.prehistoric_survival.primitive_guide.chop": "The flint hatchet can chop logs. Durability: 96.",
+  "screen.prehistoric_survival.primitive_guide.upgrade": "Upgrade: 3 cobblestone + flint hatchet + branch → stone hatchet.",
+  "screen.prehistoric_survival.primitive_guide.world": "Pebble and branch patches generate in newly created chunks."
 }

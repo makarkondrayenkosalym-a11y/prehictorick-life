@@ -86,10 +86,21 @@
   "item.prehistoric_survival.herbal_medicine": "Лекарство из трав",
   "item.prehistoric_survival.flint_pebble": "Кремнёвый камешек",
   "item.prehistoric_survival.dry_branch": "Сухая веточка",
-  "item.prehistoric_survival.flint_shard": "Осколок кремня",
+  "item.prehistoric_survival.flint_shard": "Кремень",
   "item.prehistoric_survival.flint_hatchet": "Кремнёвый топор",
   "item.prehistoric_survival.stone_hatchet": "Каменный топор",
   "block.prehistoric_survival.loose_stones": "Камешки",
   "block.prehistoric_survival.fallen_branches": "Упавшие веточки",
-  "message.prehistoric_survival.woodcutting.need_hatchet": "Ствол голыми руками не срубить. Найди камешки и веточки и сделай кремнёвый топор."
+  "message.prehistoric_survival.woodcutting.need_hatchet": "Ствол голыми руками не срубить. Найди камешки и веточки и сделай кремнёвый топор.",
+  "item.prehistoric_survival.primitive_guide": "Полевой справочник",
+  "tooltip.prehistoric_survival.primitive_guide": "ПКМ — открыть рецепты примитивных инструментов.",
+  "screen.prehistoric_survival.primitive_guide.title": "Полевой справочник",
+  "screen.prehistoric_survival.primitive_guide.close": "Закрыть",
+  "screen.prehistoric_survival.primitive_guide.intro": "Примитивные инструменты для выживания",
+  "screen.prehistoric_survival.primitive_guide.gather": "Собирай камешки и веточки с природных кучек на земле (ПКМ).",
+  "screen.prehistoric_survival.primitive_guide.flint": "Два камешка в ряд → один кремень.",
+  "screen.prehistoric_survival.primitive_guide.hatchet": "Кремень + две веточки (Г-образно) → кремнёвый топор.",
+  "screen.prehistoric_survival.primitive_guide.chop": "Кремнёвый топор рубит брёвна. Прочность: 96.",
+  "screen.prehistoric_survival.primitive_guide.upgrade": "Улучшение: 3 булыжника + кремнёвый топор + веточка → каменный топор.",
+  "screen.prehistoric_survival.primitive_guide.world": "Камешки и веточки появляются при генерации новых чанков."
 }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:book" },
+    { "item": "prehistoric_survival:flint_shard" }
+  ],
+  "result": {
+    "item": "prehistoric_survival:primitive_guide",
+    "count": 1
+  }
+}

@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
@@ -44,6 +43,8 @@ public final class PrimitiveForaging {
     public static final RegistryObject<Item> STONE_HATCHET =
             ITEMS.register("stone_hatchet", () -> new AxeItem(Tiers.STONE, 4.0F, -3.1F,
                     new Item.Properties().durability(240)));
+    public static final RegistryObject<Item> PRIMITIVE_GUIDE =
+            ITEMS.register("primitive_guide", PrimitiveCraftingGuideItem::new);
 
     private static final VoxelShape STONE_SHAPE = Shapes.or(
             Block.box(2, 0, 3, 8, 3, 9), Block.box(8, 0, 5, 14, 2, 10),
@@ -69,6 +70,7 @@ public final class PrimitiveForaging {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FLINT_HATCHET);
             event.accept(STONE_HATCHET);
+            event.accept(PRIMITIVE_GUIDE);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(FLINT_PEBBLE);
