@@ -546,8 +546,9 @@ public final class PopulationDirector {
             boolean desertAmmit = speciesPath.contains("ammit") && desert;
             boolean coldLand = isColdLandBiome(biome, biomePath);
             boolean coldYutyrannus = speciesPath.contains("yutyrannus") && coldLand;
+            boolean titanoboaHabitat = speciesPath.contains("titanoboa") && jungle;
             if (isRareApex(id) && !tyrannosaurHabitat && !desertAmmit
-                    && !coldYutyrannus) continue;
+                    && !coldYutyrannus && !titanoboaHabitat) continue;
             if (!habitatMatches(id, entry.type.getCategory(), biome, biomePath)) {
                 int roamingBase = secondaryLandSpawnWeight(id, entry.type.getCategory(), biome, biomePath);
                 if (roamingBase > 0) {
@@ -664,6 +665,10 @@ public final class PopulationDirector {
             int baseWeight = preferredHabitat ? baseWeight(id, type.getCategory(), biomePath, biome)
                     : roamingBase;
             String speciesPath = id.getPath().toLowerCase(java.util.Locale.ROOT);
+            if (jungle) {
+                int preferredJungleWeight = jungleSpeciesWeight(speciesPath);
+                if (preferredJungleWeight > 0) baseWeight = preferredJungleWeight;
+            }
             double speciesMultiplier = speciesDensityMultiplier(id, speciesPath, multiplier);
             if (isCrocodilianPath(speciesPath) && (jungle || biomePath.contains("swamp")
                     || isMangroveBiome(biomePath))) {
