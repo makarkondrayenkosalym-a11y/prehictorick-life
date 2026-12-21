@@ -8,7 +8,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PickaxeItem;
@@ -22,13 +21,13 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.DeferredRegister;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -67,6 +66,8 @@ public final class PrimitiveForaging {
             DeferredRegister.create(ForgeRegistries.BLOCKS, PrehistoricSurvival.MOD_ID);
     private static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, PrehistoricSurvival.MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, PrehistoricSurvival.MOD_ID);
 
     public static final RegistryObject<Item> FLINT_PEBBLE =
             ITEMS.register("flint_pebble", () -> new Item(new Item.Properties()));
@@ -122,6 +123,8 @@ public final class PrimitiveForaging {
             ITEMS.register("coal_fragment", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> FLINT_SPARK =
             ITEMS.register("flint_spark", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> TINDER_BUNDLE =
+            ITEMS.register("tinder_bundle", TinderBundleItem::new);
 
     private static final VoxelShape STONE_SHAPE = Shapes.or(
             Block.box(2, 0, 3, 8, 3, 9), Block.box(8, 0, 5, 14, 2, 10),
@@ -151,37 +154,25 @@ public final class PrimitiveForaging {
             "drying_rack", DryingRackBlock::new);
     public static final RegistryObject<Item> DRYING_RACK_ITEM = ITEMS.register(
             "drying_rack", () -> new BlockItem(DRYING_RACK.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<DryingRackBlockEntity>> DRYING_RACK_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("drying_rack", () ->
+                    BlockEntityType.Builder.of(DryingRackBlockEntity::new, DRYING_RACK.get()).build(null));
 
     private PrimitiveForaging() {}
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
         ITEMS.register(modBus);
-        modBus.addListener(PrimitiveForaging::addCreativeItems);
     }
 
-    private static void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(FLINT_HATCHET);
-            event.accept(FLINT_PICKAXE);
-            event.accept(STONE_HATCHET);
-            event.accept(STONE_PICKAXE);
-        }
-        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(CAMPFIRE_BASE_ITEM);
-            event.accept(DRYING_RACK_ITEM);
-        }
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            event.accept(FLINT_PEBBLE);
-            event.accept(DRY_BRANCH);
-            event.accept(FLINT_SHARD);
-            event.accept(TREE_BARK);
-            event.accept(BARK_CORD);
-            event.accept(ROUGH_STONE);
-            event.accept(STONE_AXE_HEAD);
-            event.accept(STONE_PICKAXE_HEAD);
-            event.accept(COAL_FRAGMENT);
-        }
+    public static List<RegistryObject<Item>> itemsForCreativeTab() {
+        return List.of(
+                FLINT_PEBBLE, DRY_BRANCH, FLINT_SHARD, FLINT_HATCHET, FLINT_PICKAXE,
+                TREE_BARK, BARK_CORD, ROUGH_STONE, STONE_AXE_HEAD, STONE_PICKAXE_HEAD,
+                STONE_TOOL_HEAD, STONE_HATCHET, STONE_PICKAXE, STONEWORKING_MANUAL,
+                COAL_FRAGMENT, FLINT_SPARK, TINDER_BUNDLE, CAMPFIRE_BASE_ITEM, DRYING_RACK_ITEM
+        );
     }
 
     @SubscribeEvent

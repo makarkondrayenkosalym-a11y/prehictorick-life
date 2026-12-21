@@ -1,40 +1,120 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Primitive wooden frame for drying wet clothes and equipment nearby. */
-public final class DryingRackBlock extends Block {
+import java.util.List;
+
+/** Primitive wooden frame: dries wet clothes nearby and preserves up to six pieces of meat. */
+public final class DryingRackBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Shapes.or(
             Block.box(2, 0, 2, 4, 15, 4),
             Block.box(12, 0, 2, 14, 15, 4),
             Block.box(2, 0, 12, 4, 15, 14),
             Block.box(12, 0, 12, 14, 15, 14),
             Block.box(1, 13, 1, 15, 15, 15),
-            Block.box(1, 8, 1, 15, 10, 15)
+            Block.box(1, 8, 1, 15, 10, 15),
+            Block.box(3, 10, 3, 13, 11, 13)
     );
 
     public DryingRackBlock() {
         super(BlockBehaviour.Properties.copy(Blocks.OAK_FENCE)
-                .strength(1.2F, 2.0F)
-                .sound(SoundType.WOOD)
-                .noOcclusion());
+                .strength(1.2F, 2.0F).sound(SoundType.WOOD).noOcclusion());
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
-                               CollisionContext context) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new DryingRackBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                  BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type,
+                PrimitiveForaging.DRYING_RACK_BLOCK_ENTITY.get(), DryingRackBlockEntity::tick);
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof DryingRackBlockEntity rack)) return InteractionResult.PASS;
+        ItemStack held = player.getItemInHand(hand);
+
+        if (held.isEmpty()) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+            List<ItemStack> collected = rack.takeReady(player.isCrouching()
+                    ? DryingRackBlockEntity.SLOT_COUNT : 1);
+            if (collected.isEmpty()) {
+                if (rack.occupiedCount() == 0) {
+                    player.displayClientMessage(Component.translatable(
+                            "message.prehistoric_survival.drying_rack.empty").withStyle(ChatFormatting.GRAY), true);
+                } else {
+                    player.displayClientMessage(Component.translatable(
+                            "message.prehistoric_survival.drying_rack.waiting",
+                            rack.occupiedCount(), rack.readyCount()).withStyle(ChatFormatting.GOLD), true);
+                }
+                return InteractionResult.CONSUME;
+            }
+            for (ItemStack item : collected) {
+                if (!player.getInventory().add(item)) player.drop(item, false);
+            }
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.drying_rack.collected", collected.size())
+                    .withStyle(ChatFormatting.GREEN), true);
+            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.55F, 0.85F);
+            return InteractionResult.CONSUME;
+        }
+
+        if (MeatRegistry.driedVariant(held).isEmpty()) return InteractionResult.PASS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.canSeeSky(pos.above())) {
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.drying_rack.cover_required").withStyle(ChatFormatting.RED), true);
+            return InteractionResult.CONSUME;
+        }
+
+        int inserted = rack.addFood(held,
+                player.isCrouching() ? DryingRackBlockEntity.SLOT_COUNT : 1,
+                player.getAbilities().instabuild);
+        if (inserted <= 0) {
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.drying_rack.full").withStyle(ChatFormatting.RED), true);
+            return InteractionResult.CONSUME;
+        }
+        player.displayClientMessage(Component.translatable(
+                "message.prehistoric_survival.drying_rack.inserted", inserted, rack.occupiedCount())
+                .withStyle(ChatFormatting.AQUA), true);
+        level.playSound(null, pos, SoundType.WOOD.getPlaceSound(), SoundSource.BLOCKS, 0.65F, 0.95F);
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 

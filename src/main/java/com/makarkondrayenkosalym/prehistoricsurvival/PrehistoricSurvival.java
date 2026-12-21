@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -24,9 +25,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Snowball;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -52,7 +54,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
@@ -196,6 +197,8 @@ public final class PrehistoricSurvival {
             DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     private static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
     public static final RegistryObject<Block> HUNTING_SNARE_BLOCK =
             BLOCKS.register("hunting_snare", HuntingSnareBlock::new);
     public static final RegistryObject<Block> WILD_NEST_BLOCK =
@@ -232,6 +235,41 @@ public final class PrehistoricSurvival {
             () -> new SwordItem(Tiers.STONE, 3, -1.90F, new Item.Properties().durability(500)));
     public static final RegistryObject<Item> FIELD_SPEAR = ITEMS.register("field_spear",
             () -> new SwordItem(Tiers.IRON, 3, -3.10F, new Item.Properties().durability(650)));
+
+    public static final RegistryObject<CreativeModeTab> SURVIVAL_ITEMS_TAB =
+            CREATIVE_TABS.register("survival_items", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.prehistoric_survival.items"))
+                    .icon(() -> new ItemStack(WATERSKIN.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(WATERSKIN.get());
+                        output.accept(WATER_FILTER.get());
+                        output.accept(BANDAGE.get());
+                        output.accept(SPLINT.get());
+                        output.accept(HERBAL_MEDICINE.get());
+                        output.accept(FIELD_KNIFE.get());
+                        output.accept(CLUB.get());
+                        output.accept(BONE_SPEAR.get());
+                        output.accept(REINFORCED_SPEAR.get());
+                        output.accept(MACHETE.get());
+                        output.accept(FIELD_SPEAR.get());
+                        output.accept(HUNTING_SNARE.get());
+                        output.accept(WILD_NEST.get());
+                        output.accept(HUNT_TROPHY.get());
+                        output.accept(CampCacheRegistry.CAMP_CACHE_ITEM.get());
+                        output.accept(RAW_GAME_MEAT.get());
+                        output.accept(SMALL_GAME_MEAT.get());
+                        output.accept(LARGE_GAME_MEAT.get());
+                        output.accept(DRIED_MEAT.get());
+                        output.accept(SMALL_DRIED_MEAT.get());
+                        output.accept(LARGE_DRIED_MEAT.get());
+                        for (RegistryObject<Item> item : PrimitiveForaging.itemsForCreativeTab()) {
+                            output.accept(item.get());
+                        }
+                        for (RegistryObject<Item> item : MeatRegistry.itemsForCreativeTab()) {
+                            output.accept(item.get());
+                        }
+                    })
+                    .build());
 
     static {
         CONFIG_BUILDER.push("wetlands");
@@ -548,37 +586,10 @@ public final class PrehistoricSurvival {
         PrimitiveForaging.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
-        modBus.addListener(this::addCreativeItems);
+        CREATIVE_TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CONFIG);
         JournalNetwork.register();
         MinecraftForge.EVENT_BUS.register(new GameplayEvents());
-    }
-
-    private void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            event.accept(BONE_SPEAR);
-            event.accept(REINFORCED_SPEAR);
-            event.accept(FIELD_KNIFE);
-            event.accept(CLUB);
-            event.accept(MACHETE);
-            event.accept(FIELD_SPEAR);
-        }
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(WATERSKIN);
-            event.accept(WATER_FILTER);
-            event.accept(BANDAGE);
-            event.accept(SPLINT);
-            event.accept(HERBAL_MEDICINE);
-            event.accept(HUNTING_SNARE);
-            event.accept(WILD_NEST);
-        }
-        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
-            event.accept(DRIED_MEAT);
-            event.accept(RAW_GAME_MEAT);
-        }
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            event.accept(HUNT_TROPHY);
-        }
     }
 
     private static PredatorProfile profileFor(String registryId) {

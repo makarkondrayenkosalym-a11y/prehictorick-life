@@ -409,9 +409,9 @@ public final class SurvivalNeeds {
         ItemStack held = player.getItemInHand(event.getHand());
         if (!(held.getItem() instanceof WaterskinItem)) return;
 
-        var fluid = event.getLevel().getFluidState(event.getPos());
-        if (fluid.is(FluidTags.WATER) && fluid.isSource()) {
-            boolean contaminated = isContaminatedWater(event.getLevel(), event.getPos());
+        BlockPos waterPos = findWaterskinSource(player, event.getLevel(), event.getPos());
+        if (waterPos != null) {
+            boolean contaminated = isContaminatedWater(event.getLevel(), waterPos);
             net.minecraft.world.InteractionHand filterHand =
                     event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
                             ? net.minecraft.world.InteractionHand.OFF_HAND
@@ -426,6 +426,7 @@ public final class SurvivalNeeds {
             }
             WaterskinItem.refill(held, !contaminated || filtered);
             event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     filtered ? "Фляга наполнена и очищена фильтром: 3 порции."
                             : contaminated ? "Фляга наполнена болотной водой. Она загрязнена!"
@@ -444,6 +445,52 @@ public final class SurvivalNeeds {
                     "Ты прокипятил воду у костра. Теперь она безопасна.")
                     .withStyle(ChatFormatting.GREEN), true);
         }
+    }
+
+    /**
+     * Resolve source water along the player's view ray. RightClickBlock often reports
+     * the solid floor under a shallow pool, which is not the fluid block being targeted.
+     */
+    private static BlockPos findWaterskinSource(ServerPlayer player, Level level, BlockPos clickedPos) {
+        net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+        net.minecraft.world.phys.Vec3 look = player.getLookAngle().normalize();
+        net.minecraft.world.phys.Vec3 end = eye.add(look.scale(6.0D));
+
+        net.minecraft.world.phys.BlockHitResult fluidHit = level.clip(new net.minecraft.world.level.ClipContext(
+                eye, end,
+                net.minecraft.world.level.ClipContext.Block.OUTLINE,
+                net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY,
+                player));
+        if (fluidHit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            BlockPos hitPos = fluidHit.getBlockPos();
+            var hitFluid = level.getFluidState(hitPos);
+            if (hitFluid.is(FluidTags.WATER) && hitFluid.isSource()) return hitPos.immutable();
+        }
+
+        // Bounded fallback for modded fluid shapes and clicks on submerged terrain.
+        BlockPos best = null;
+        double bestDistance = 2.25D;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = 0; dy <= 2; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos candidate = clickedPos.offset(dx, dy, dz);
+                    if (!level.hasChunkAt(candidate)) continue;
+                    var fluid = level.getFluidState(candidate);
+                    if (!fluid.is(FluidTags.WATER) || !fluid.isSource()) continue;
+
+                    net.minecraft.world.phys.Vec3 center = net.minecraft.world.phys.Vec3.atCenterOf(candidate);
+                    double alongRay = center.subtract(eye).dot(look);
+                    if (alongRay < 0.0D || alongRay > 6.0D) continue;
+                    net.minecraft.world.phys.Vec3 nearestPoint = eye.add(look.scale(alongRay));
+                    double distance = center.distanceToSqr(nearestPoint);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = candidate.immutable();
+                    }
+                }
+            }
+        }
+        return best;
     }
 
     private static boolean isContaminatedWater(Level level, BlockPos pos) {

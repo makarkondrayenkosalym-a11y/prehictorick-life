@@ -142,11 +142,20 @@
   "message.prehistoric_survival.campfire.ignition_failed": "Искра не поймала трут. Кремень израсходован. Попробуй ещё: шанс каждой попытки — 20%.",
   "message.prehistoric_survival.campfire.ignition_success": "Трут загорелся! Костёр разгорелся.",
   "message.prehistoric_survival.campfire.use_flint": "Нужен кремнёвый осколок или кремень.",
-  "block.prehistoric_survival.drying_rack": "Сушилка для одежды",
-  "item.prehistoric_survival.drying_rack": "Сушилка для одежды",
+  "block.prehistoric_survival.drying_rack": "Сушилка для еды и одежды",
+  "item.prehistoric_survival.drying_rack": "Сушилка для еды и одежды",
   "message.prehistoric_survival.campfire.fuel_added": "Топливо добавлено. Примерный запас: %s мин.",
   "message.prehistoric_survival.campfire.fuel_full": "Костёр уже заполнен топливом. Больше добавить нельзя.",
   "message.prehistoric_survival.campfire.needs_fuel": "Костёр остыл. Сначала добавь топливо, затем разожги его кремнём.",
   "message.prehistoric_survival.campfire.relit": "Искра поймала трут — костёр снова горит!",
-  "message.prehistoric_survival.wetness.warning": "Одежда промокла. Мокрая одежда быстрее охлаждает тело и мешает восстановлению сил. Сушись у костра или под крышей на сушилке."
+  "message.prehistoric_survival.wetness.warning": "Одежда промокла. Мокрая одежда быстрее охлаждает тело и мешает восстановлению сил. Сушись у костра или под крышей на сушилке.",
+  "itemGroup.prehistoric_survival.items": "Доисторическое выживание",
+  "item.prehistoric_survival.tinder_bundle": "Пучок трута",
+  "tooltip.prehistoric_survival.tinder_bundle": "Плотно связанная сухая трава и кора. Даёт костру 2 минуты топлива.",
+  "message.prehistoric_survival.drying_rack.inserted": "На сушилку помещено кусков: %s. Занято мест: %s/6.",
+  "message.prehistoric_survival.drying_rack.full": "Все шесть мест заняты. Забери готовую еду или подожди.",
+  "message.prehistoric_survival.drying_rack.cover_required": "Для сушки продуктов сушилку нужно поставить под крышей.",
+  "message.prehistoric_survival.drying_rack.empty": "Сушилка пуста.",
+  "message.prehistoric_survival.drying_rack.waiting": "Занято мест: %s/6. Готово: %s. Сушка продолжается под крышей.",
+  "message.prehistoric_survival.drying_rack.collected": "Забрано готовых порций: %s."
 }

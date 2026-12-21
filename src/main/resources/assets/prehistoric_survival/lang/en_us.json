@@ -142,11 +142,20 @@
   "message.prehistoric_survival.campfire.ignition_failed": "The tinder did not catch. The flint was used up. Try again: each strike has a 20% chance.",
   "message.prehistoric_survival.campfire.ignition_success": "The tinder caught! The campfire is burning.",
   "message.prehistoric_survival.campfire.use_flint": "Use a flint shard or flint to strike the campfire base.",
-  "block.prehistoric_survival.drying_rack": "Clothes Drying Rack",
-  "item.prehistoric_survival.drying_rack": "Clothes Drying Rack",
+  "block.prehistoric_survival.drying_rack": "Food and Clothes Drying Rack",
+  "item.prehistoric_survival.drying_rack": "Food and Clothes Drying Rack",
   "message.prehistoric_survival.campfire.fuel_added": "Fuel added. Approximate remaining time: %s min.",
   "message.prehistoric_survival.campfire.fuel_full": "The campfire is already at maximum fuel capacity.",
   "message.prehistoric_survival.campfire.needs_fuel": "The campfire has gone cold. Add fuel first, then relight it with flint.",
   "message.prehistoric_survival.campfire.relit": "The spark caught — the campfire is burning again!",
-  "message.prehistoric_survival.wetness.warning": "Your clothes are soaked. Wet clothes cool you faster and slow stamina recovery. Dry off by a fire or under a roof near a drying rack."
+  "message.prehistoric_survival.wetness.warning": "Your clothes are soaked. Wet clothes cool you faster and slow stamina recovery. Dry off by a fire or under a roof near a drying rack.",
+  "itemGroup.prehistoric_survival.items": "Prehistoric Survival",
+  "item.prehistoric_survival.tinder_bundle": "Tinder Bundle",
+  "tooltip.prehistoric_survival.tinder_bundle": "A tightly bound bundle of dry grass and bark. Adds 2 minutes of campfire fuel.",
+  "message.prehistoric_survival.drying_rack.inserted": "Placed %s pieces on the rack. Occupied slots: %s/6.",
+  "message.prehistoric_survival.drying_rack.full": "All six slots are occupied. Collect finished food or wait.",
+  "message.prehistoric_survival.drying_rack.cover_required": "Place the drying rack under a roof to dry food.",
+  "message.prehistoric_survival.drying_rack.empty": "The drying rack is empty.",
+  "message.prehistoric_survival.drying_rack.waiting": "Occupied slots: %s/6. Ready: %s. Drying continues under a roof.",
+  "message.prehistoric_survival.drying_rack.collected": "Collected finished portions: %s."
 }

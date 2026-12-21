@@ -70,6 +70,7 @@ public final class CampfireFuelSystem extends SavedData {
     }
 
     private static long fuelValue(ItemStack stack) {
+        if (stack.is(PrimitiveForaging.TINDER_BUNDLE.get())) return 2_400L; // 2 minutes
         if (stack.is(PrimitiveForaging.DRY_BRANCH.get())) return 1_200L; // 1 minute
         if (stack.is(Items.STICK)) return 400L; // 20 seconds
         if (stack.is(PrimitiveForaging.COAL_FRAGMENT.get())) return 600L; // 30 seconds
