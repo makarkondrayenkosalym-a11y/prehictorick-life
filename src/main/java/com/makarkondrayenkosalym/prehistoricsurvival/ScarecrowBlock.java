@@ -1,5 +1,7 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
+import net.minecraft.world.level.block.RenderShape;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -31,6 +33,11 @@ public final class ScarecrowBlock extends BaseEntityBlock {
     public ScarecrowBlock() {
         super(BlockBehaviour.Properties.copy(Blocks.OAK_FENCE)
                 .strength(1.0F, 1.5F).sound(SoundType.WOOD).noOcclusion());
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
