@@ -37,7 +37,9 @@
 - Native source-mod movement, attack and animation goals are not replaced.
 
 ## Validation
-- Static source checks and GitHub Actions compile/package are pending for this head.
+- Static source review completed; the GitHub Actions run for source commit `03dd90359a0620b79bd59b3efdcbb4e7359961de` completed successfully (run #50767212288).
+- The uploaded JAR was inspected: `mods.toml` reports `prehistoric_survival` version `1.10.24`; `HerdEcology.class`, `WildlifeBodyProfile.class` and `PopulationDirector.class` are present.
+- JAR SHA-256: `3c56671893a1bb6cdb27788b115c06fb372394786ab1dd796d1c06df675fb35d`.
 - In-game testing is still needed for detection ranges, false alarms, guardian positioning, regrouping, dense-herd TPS and multiplayer.
 - No changes were made to spawn caps or item drops. Existing entity NBT fields remain compatible; only additive panic-strength and next-scan cooldown keys are stored.
 
