@@ -1115,6 +1115,9 @@ public final class PopulationDirector {
     private static int territoryDomain(ResourceLocation id) {
         String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
         if (isOceanApex(name)) return 3;
+        // Crocodilians form visible local groups, especially ProjectGator / Caiman
+        // groups in mangroves. Do not cancel their nearby same-species members.
+        if (isCrocodilianPath(name)) return 0;
         if (isRiverPredator(id) || name.contains("spinosaurus")) return 2;
         return isLargeTerritorialPredator(id) ? 1 : 0;
     }
@@ -1349,8 +1352,11 @@ public final class PopulationDirector {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
             if (id == null) continue;
             String namespace = id.getNamespace();
+            String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+            boolean optionalWetlandPredator = isCrocodilianPath(path) || path.contains("titanoboa");
             if (!namespace.equals(FAUNA) && !namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)
-                    && !namespace.equals("alexsmobs") && !namespace.equals(UNEARTHED)) continue;
+                    && !namespace.equals("alexsmobs") && !namespace.equals(UNEARTHED)
+                    && !optionalWetlandPredator) continue;
             byMod.merge(namespace, 1, Integer::sum);
             species.merge(id.toString(), 1, Integer::sum);
             JournalData.Species entry = JournalData.species(id.toString());
