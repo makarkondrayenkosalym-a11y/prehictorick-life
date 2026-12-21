@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.4.1  
+**Development snapshot:** 1.10.5  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -377,3 +377,14 @@ The unverified 1.10.3 target-change alarm / adult counterattack extension was ro
 - Did not disable natural mob caps, habitat filters, or the configured population profiles.
 
 **Validation boundary:** GitHub Actions compilation and JAR packaging verify source compatibility. A fresh-world test with the full modpack is still required to confirm natural spawning and stability during the first world ticks.
+
+
+## 1.10.5 — Nests and young (implementation; playtesting pending)
+
+- Selected compatible ageable species from Prehistoric Fauna, ShineaL's Prehistoric Expansion, Unusual Prehistory and Alex's Mobs can build a wild nest on suitable natural ground. Nest attempts are staggered and controlled by the common config option `nestEcologyEnabled`; they also respect `mobGriefing`.
+- Nests visibly show zero to three eggs. Right-clicking a recorded nest displays the species, clutch size and approximate remaining hatch time. Player-built decorative nests do not create a clutch.
+- Clutches and parent links persist in dimension-local SavedData. Incubation takes about one to one-and-a-half in-game days; hatching pauses while a catalogued high-threat predator is close or no adult of the same species is guarding the area.
+- Eggs hatch into baby entities of the recorded species. A local population ceiling limits each clutch, and nests expire after six in-game days if conditions never become safe.
+- Parents receive a bounded return-to-nest goal. The system uses only local entity queries, caps records at 48 per dimension, and skips nest positions in unloaded chunks; it does not force chunk loads or scan the whole world.
+
+**Validation boundary:** CI compilation / packaging does not confirm that every optional creature mod exposes the selected species as an `AgeableMob`. Test nest construction, parent return behaviour, egg rendering, predator delay, hatchling spawn and save/reload in a fresh world with each optional mod combination before treating 1.10.5 as fully verified.
