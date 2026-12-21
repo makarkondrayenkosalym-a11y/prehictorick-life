@@ -427,7 +427,7 @@ The unverified 1.10.3 target-change alarm / adult counterattack extension was ro
 ## 1.10.8 — Dangerous rivers and seas; remove vanilla undead spawns
 
 - Raised river / wetland predator weights: giant crocodilians, alligators, caimans, Barinasuchus, Kaprosuchus, Spinosaurus and other river hunters are strongly favoured in freshwater habitats.
-- Added further freshwater danger and water-warning coverage for Hyneria, Ophiоdon, Palaeophis, Diplocaulus and related aquatic hunters.
+- Added further freshwater danger and water-warning coverage for Hyneria, Ophiodon, Palaeophis, Diplocaulus and related aquatic hunters.
 - Expanded ocean distribution: Megalodon, Livyatan and Dunkleosteus are eligible throughout ocean biomes rather than being restricted to deep / cold ocean variants. Other marine predators and large aquatic species keep their ocean habitat filters.
 - Expanded River Ambush warnings to trigger as the player approaches nearby water; actual attacks still require the player and hunter to be swimming. Detection range is longer and includes more freshwater / marine predator IDs.
 - Added `disableVanillaUndeadNaturalSpawns=true`: vanilla zombies, skeletons and drowned are cancelled only for natural / chunk-generation spawns. Spawn eggs, commands and spawners remain available.
