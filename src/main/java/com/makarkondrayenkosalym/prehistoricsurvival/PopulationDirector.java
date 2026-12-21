@@ -260,7 +260,9 @@ public final class PopulationDirector {
         return containsAnyPath(name, "brachiosaurus", "brontosaurus", "camarasaurus",
                 "mamenchisaurus", "shunosaurus", "omeisaurus", "mammoth",
                 "paracer", "megatherium", "amargasaurus", "stegosaurus",
-                "ankylosaurus", "triceratops", "therizinosaurus");
+                "ankylosaurus", "triceratops", "antarctopelta", "dongbeititan",
+                "abrosaurus", "diplodocus", "suuwassea", "tuojiangosaurus",
+                "gigantspinosaurus", "huayangosaurus", "bashanosaurus");
     }
 
     private static boolean isHerbivorePath(String name) {
@@ -658,7 +660,9 @@ public final class PopulationDirector {
         if (isRiverPredator(id)) {
             JournalData.Species riverSpecies = JournalData.species(id.toString());
             int threat = riverSpecies == null ? 5 : riverSpecies.threat();
-            return threat >= 8 ? new int[]{1, 2} : new int[]{2, 4};
+            return threat >= 9 ? new int[]{1, 1}
+                    : threat >= 8 ? new int[]{1, 2}
+                    : threat >= 6 ? new int[]{2, 3} : new int[]{2, 4};
         }
         if (isPackPredatorPath(name) || PACK_PREDATORS.contains(id.toString())) {
             return new int[]{4, 7};
