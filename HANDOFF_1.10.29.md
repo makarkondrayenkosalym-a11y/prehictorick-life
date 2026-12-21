@@ -25,9 +25,9 @@ Bring back a visibly dense, varied prehistoric ecosystem: every major Overworld 
   - small herbivores: 12
   - medium herbivores: 10
   - large herbivores: 8
-  - small predators: 8
-  - medium predators: 7
-  - large predators: 5
+  - small predators: 10
+  - medium predators: 9
+  - large predators: 7
 - Expanded the recognized small dinosaur / small predator roster by registry path (only existing registered EntityTypes are used).
 - Increased the augmentation for pack and ordinary predators from 1.15x / 1.25x to 1.45x.
 - Removed the remaining 0.85x modifier that had slightly reduced large-herbivore spawn augmentation.
