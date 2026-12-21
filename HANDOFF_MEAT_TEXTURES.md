@@ -1,6 +1,6 @@
 # Unique Meat Texture Pack — handoff for main development
 
-**Target:** Prehistoric Survival 1.10.19 · Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
+**Target:** Prehistoric Survival 1.10.21 · Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
 **Branch:** `feature/unique-meat-textures`  
 **Scope:** resource assets only. No Java files, item registrations, loot tables, recipes, food values, harvesting rules or mob behavior are changed.
 
@@ -37,7 +37,7 @@ Existing `small_dried_meat`, `dried_meat` and `large_dried_meat` models now poin
 
 ## Main-chat integration checklist
 
-1. Cherry-pick or merge this resource-only branch into the current ecosystem branch. It is based on the 1.10.19 development head.
+1. Cherry-pick or merge this resource-only branch into the current ecosystem branch. It is based on the 1.10.21 development head.
 2. Register only the new IDs the gameplay design will actually use. The existing `small_game_meat`, `raw_game_meat`, `large_game_meat` and three dried-meat IDs already exist.
 3. Add harvesting/drop logic by body tier and species. Suggested mapping: insects → `insect_meat`; small wildlife → `small_game_meat`; medium animals → `raw_game_meat`; large bodies → `large_game_meat`; juveniles → `juvenile_game_meat`. Reserve species-specific drops and `prime_delicacy` for selected exceptional species instead of dropping a unique cut on every kill.
 4. Add recipes and balanced food values for newly registered IDs. These have intentionally not been guessed in this asset branch.
