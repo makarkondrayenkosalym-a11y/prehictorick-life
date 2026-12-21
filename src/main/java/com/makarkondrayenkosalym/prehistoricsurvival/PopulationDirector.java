@@ -471,6 +471,7 @@ public final class PopulationDirector {
 
         List<MobSpawnSettings.SpawnerData> basePrehistoricEntries = new ArrayList<>();
         List<MobSpawnSettings.SpawnerData> populationDirectorEntries = new ArrayList<>();
+        Set<String> uniqueBiomeSpecies = new HashSet<>();
         int baseWeight = 0;
         int addedWeight = 0;
         for (MobCategory category : MobCategory.values()) {
@@ -481,12 +482,15 @@ public final class PopulationDirector {
                 if (id == null || !isSupportedPopulationNamespace(id)
                         || isExcludedNaturalCreature(id)) continue;
                 basePrehistoricEntries.add(entry);
+                uniqueBiomeSpecies.add(id.toString());
                 baseWeight += entry.getWeight().asInt();
             }
             List<MobSpawnSettings.SpawnerData> additions =
                     additionalSpawnEntries(category, biome, biomePath, base);
             populationDirectorEntries.addAll(additions);
             for (MobSpawnSettings.SpawnerData entry : additions) {
+                ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
+                if (id != null) uniqueBiomeSpecies.add(id.toString());
                 addedWeight += entry.getWeight().asInt();
             }
         }
@@ -514,7 +518,13 @@ public final class PopulationDirector {
         final int baseWeightReport = baseWeight;
         final int addedCountReport = populationDirectorEntries.size();
         final int addedWeightReport = addedWeight;
-        source.sendSuccess(() -> Component.literal("§7Доисторические виды в исходной таблице всех категорий: §f"
+        final int uniqueSpeciesReport = uniqueBiomeSpecies.size();
+        String speciesPoolStatus = uniqueSpeciesReport >= 15
+                ? "§aцель 15+ по пулу достигнута"
+                : "§eпул пока меньше 15";
+        source.sendSuccess(() -> Component.literal("§7Уникальные доисторические виды, доступные в пуле биома: §f"
+                + uniqueSpeciesReport + " §8(" + speciesPoolStatus + "§8)"), false);
+        source.sendSuccess(() -> Component.literal("§7Виды в исходных таблицах всех категорий: §f"
                 + baseCountReport + " §7(суммарный вес: §f" + baseWeightReport + "§7)"), false);
         source.sendSuccess(() -> Component.literal("§7Дополнительные записи Population Director для этого биома: §a"
                 + addedCountReport + " §7(суммарный вес: §f" + addedWeightReport + "§7)"), false);
