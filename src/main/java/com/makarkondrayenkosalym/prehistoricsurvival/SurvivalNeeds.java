@@ -30,6 +30,12 @@ public final class SurvivalNeeds {
     private static final String STAMINA = "Stamina";
     private static final String TEMPERATURE = "BodyTemperature";
     private static final String DEHYDRATION_TICKS = "DehydrationTicks";
+    private static final String WETNESS = "Wetness";
+    private static final String CARRY_LOAD = "CarryLoad";
+    private static final String NEXT_ENVIRONMENT_SCAN = "NextEnvironmentScan";
+    private static final String ROOFED_SHELTER = "RoofedShelter";
+    private static final String NEAR_FIRE = "NearFire";
+    private static final String CAMP_COMFORT = "CampComfort";
 
     private SurvivalNeeds() {}
 
@@ -46,6 +52,8 @@ public final class SurvivalNeeds {
         if (!values.contains(HYDRATION)) values.putDouble(HYDRATION, 100.0D);
         if (!values.contains(STAMINA)) values.putDouble(STAMINA, 100.0D);
         if (!values.contains(TEMPERATURE)) values.putDouble(TEMPERATURE, 50.0D);
+        if (!values.contains(WETNESS)) values.putDouble(WETNESS, 0.0D);
+        if (!values.contains(CARRY_LOAD)) values.putDouble(CARRY_LOAD, 0.0D);
         return values;
     }
 
@@ -79,10 +87,14 @@ public final class SurvivalNeeds {
             values.putDouble(STAMINA, 100.0D);
             values.putDouble(TEMPERATURE, 50.0D);
             values.putLong(DEHYDRATION_TICKS, 0L);
+            values.putDouble(WETNESS, 0.0D);
+            values.putDouble(CARRY_LOAD, 0.0D);
             if (player.tickCount % 40 == 0) sendSnapshot(player, values);
             return;
         }
 
+        updateCampConditions(player, values);
+        updateWetness(player, values);
         updateHydration(player, values);
         updateStamina(player, values);
         updateTemperature(player, values);
@@ -105,6 +117,7 @@ public final class SurvivalNeeds {
         if (player.isOnFire()) loss += 0.05D;
         loss *= PrehistoricSurvival.getThirstDrainMultiplier();
         loss *= ClimateEcology.thirstMultiplier(player);
+        loss *= SurvivalIllnesses.thirstMultiplier(player);
         double survivalEfficiency = Math.min(0.18D,
                 Math.max(0, JournalData.skillLevel(player, "SurvivalExperience") - 1) * 0.02D);
         loss *= 1.0D - survivalEfficiency;
@@ -122,8 +135,9 @@ public final class SurvivalNeeds {
         double stamina = values.getDouble(STAMINA);
         double survivalEfficiency = Math.min(0.18D,
                 Math.max(0, JournalData.skillLevel(player, "SurvivalExperience") - 1) * 0.02D);
+        double loadRatio = clamp(values.getDouble(CARRY_LOAD) / 100.0D, 0.0D, 1.25D);
         if (player.isSprinting()) {
-            stamina -= 1.0D - survivalEfficiency;
+            stamina -= (1.0D + loadRatio * 0.72D) * (1.0D - survivalEfficiency);
             if (player.isInWater()) stamina -= 0.35D * (1.0D - survivalEfficiency);
         } else if (player.isSleeping()) {
             stamina += 1.25D;
@@ -143,14 +157,14 @@ public final class SurvivalNeeds {
             return;
         }
         double current = values.getDouble(TEMPERATURE);
-        double target = ambientTemperature(player);
+        double target = ambientTemperature(player, values);
         double maximumStep = (player.isInWater() ? 0.13D : 0.045D)
                 * PrehistoricSurvival.getTemperatureChangeMultiplier();
         values.putDouble(TEMPERATURE,
                 clamp(current + clamp(target - current, -maximumStep, maximumStep), 0.0D, 100.0D));
     }
 
-    private static double ambientTemperature(ServerPlayer player) {
+    private static double ambientTemperature(ServerPlayer player, CompoundTag values) {
         Level level = player.level();
         BlockPos pos = player.blockPosition();
         double biomeTemperature = level.getBiome(pos).value().getBaseTemperature();
@@ -167,6 +181,10 @@ public final class SurvivalNeeds {
         }
         if (player.isInWater()) target -= 34.0D;
         if (player.isOnFire()) target += 34.0D;
+        target += ClimateEcology.seasonalTemperatureModifier(level, pos);
+        target -= values.getDouble(WETNESS) * 0.11D;
+        if (values.getBoolean(NEAR_FIRE)) target += (50.0D - target) * 0.18D + 1.5D;
+        if (values.getBoolean(CAMP_COMFORT)) target += (50.0D - target) * 0.16D;
 
         int leather = countLeatherArmour(player);
         if (target < 50.0D) target += (50.0D - target) * 0.12D * leather;
@@ -204,6 +222,12 @@ public final class SurvivalNeeds {
             player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 60, 0, true, false));
         }
 
+        double carryLoad = values.getDouble(CARRY_LOAD);
+        if (carryLoad >= 88.0D) {
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
+            if (carryLoad >= 112.0D) player.setSprinting(false);
+        }
+
         if (PrehistoricSurvival.isBodyTemperatureEnabled()) {
             if (temperature <= 20.0D || temperature >= 82.0D)
                 player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
@@ -212,6 +236,78 @@ public final class SurvivalNeeds {
             if ((temperature <= 7.0D || temperature >= 93.0D) && player.tickCount % 200 == 0) {
                 player.hurt(player.damageSources().starve(), 1.0F);
             }
+        }
+    }
+
+    private static void updateCampConditions(ServerPlayer player, CompoundTag values) {
+        long now = player.level().getGameTime();
+        if (now < values.getLong(NEXT_ENVIRONMENT_SCAN)) return;
+        values.putLong(NEXT_ENVIRONMENT_SCAN, now + 100L);
+
+        ExpeditionCamp.CampState camp = ExpeditionCamp.scan(player);
+        boolean wasComfortable = values.getBoolean(CAMP_COMFORT);
+        values.putBoolean(ROOFED_SHELTER, camp.roofed());
+        values.putBoolean(NEAR_FIRE, camp.nearFire());
+        values.putBoolean(CAMP_COMFORT, camp.comfortable());
+        if (!wasComfortable && camp.comfortable()) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Лагерь обустроен: укрытие и костёр помогают восстановиться и согреться.")
+                    .withStyle(ChatFormatting.GREEN), true);
+        }
+
+        double load = calculateCarryLoad(player);
+        values.putDouble(CARRY_LOAD, load);
+        if (load >= 88.0D && player.tickCount % 600 == 0) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Вы перегружены. Сбросьте часть вещей: бег будет быстрее расходовать силы.")
+                    .withStyle(ChatFormatting.GOLD), true);
+        }
+    }
+
+    private static double calculateCarryLoad(ServerPlayer player) {
+        double score = 0.0D;
+        net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.isEmpty()) continue;
+            var item = stack.getItem();
+            if (item instanceof net.minecraft.world.item.BlockItem) {
+                score += stack.getCount() * 0.045D;
+            } else if (item.getMaxDamage() > 0) {
+                score += 1.05D;
+            } else if (item.isEdible()) {
+                score += stack.getCount() * 0.022D;
+            } else {
+                score += stack.getCount() * 0.035D;
+            }
+        }
+        return clamp(score / 70.0D * 100.0D, 0.0D, 125.0D);
+    }
+
+    private static void updateWetness(ServerPlayer player, CompoundTag values) {
+        double wetness = values.getDouble(WETNESS);
+        BlockPos pos = player.blockPosition();
+        boolean roofed = values.getBoolean(ROOFED_SHELTER);
+        boolean nearFire = values.getBoolean(NEAR_FIRE);
+
+        if (player.isInWaterOrBubble()) {
+            wetness += 1.10D;
+        } else if (player.level().isRainingAt(pos) && player.level().canSeeSky(pos)) {
+            wetness += 0.26D;
+        } else if (nearFire) {
+            wetness -= 1.35D;
+        } else if (roofed) {
+            wetness -= 0.34D;
+        } else {
+            wetness -= 0.16D;
+        }
+
+        wetness = clamp(wetness, 0.0D, 100.0D);
+        values.putDouble(WETNESS, wetness);
+        if (wetness >= 70.0D && player.tickCount % 400 == 0) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Одежда промокла. Ищи укрытие или сушись у костра — мокрая одежда ускоряет охлаждение.")
+                    .withStyle(ChatFormatting.AQUA), true);
         }
     }
 
