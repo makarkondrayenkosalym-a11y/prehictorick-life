@@ -726,6 +726,11 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Make a comfortable camp provide a modest stamina recovery bonus and reduce hydration drain while the player is resting there.
 - [x] Correct Camp Cache ageing to 0.25× carried-food rate (four times slower) instead of refreshing spoilage timestamps without adding age.
 - [x] Update the Field Journal guide with hunting, permit, tracking, hydration, camp setup and preservation instructions.
+- [x] Discover supported Not Enough Dinosaurs land species by registry path even when its namespace differs: Dimetrodon, Irritator, Guanlong, Nigersaurus, Edmontonia, Ajnabia, Oviraptor, Tapejara, Protoceratops and Shunosaurus.
+- [x] Classify new NED herbivores as herd wildlife, Dimetrodon / Irritator / Guanlong as dangerous hunters, and Spinosaurus as a semi-aquatic predator; apply suitable swamp / jungle / open-land habitat rules.
+- [x] Keep crocodilian groups from being cancelled by apex-territory separation; optional crocodiles may form local groups, while Titanoboa and other apex threats retain rare / solitary treatment.
+- [x] Include registry-path matched optional creatures in /prehistoric diagnose so their nearby counts are not hidden by unfamiliar namespaces.
+- [x] Store the camp-cache ageing multiplier in item NBT so tooltips and actual freshness show the same quarter-speed rate; clear the marker when food leaves storage.
 - [x] Update optional dependency documentation for ProjectGator and Not Enough Dinosaurs.
 
 ### Runtime checks still required
