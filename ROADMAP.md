@@ -496,3 +496,11 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Test river and ocean species distribution with all four prehistoric creature mods installed.
 - [ ] Verify zombie / skeleton / drowned absence for natural and chunk-generation spawns; confirm spawners and spawn eggs still work.
 - [ ] Check server TPS and mob variety in long river / ocean tests.
+
+
+## 1.10.9 — River megafauna extension
+- [x] Add Megalodon, Livyatan and Dunkleosteus to the river candidate pool as rare large-water threats, while retaining ocean eligibility.
+- [x] Keep all three water-only through the aquatic placement predicate; no dry-land spawn path is added.
+- [x] Keep large entities subject to ordinary spawn placement, collision and natural mob-cap checks.
+- [ ] Build and inspect the JAR.
+- [ ] Test wide rivers and ocean biomes with the full modpack; confirm water-only placement and actual encounter rate.
