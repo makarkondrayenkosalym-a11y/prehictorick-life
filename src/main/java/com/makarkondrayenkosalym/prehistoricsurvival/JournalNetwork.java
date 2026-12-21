@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative sync for the field journal and survival HUD. */
 public final class JournalNetwork {
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PrehistoricSurvival.MOD_ID, "journal"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -153,6 +153,7 @@ public final class JournalNetwork {
             buffer.writeVarInt(value.huntingXpProgress());
             buffer.writeVarInt(value.survivalXpProgress());
             writeStrings(buffer, value.discoveredIds());
+            writeStrings(buffer, value.trackEvidenceIds());
             writeStrings(buffer, value.completedQuests());
             ExpeditionData.Snapshot expedition = value.expedition();
             buffer.writeVarInt(expedition.discoveries());
@@ -173,7 +174,7 @@ public final class JournalNetwork {
                     buffer.readVarInt(), buffer.readLong(),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                    readStrings(buffer), readStrings(buffer),
+                    readStrings(buffer), readStrings(buffer), readStrings(buffer),
                     new ExpeditionData.Snapshot(
                             buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                             buffer.readLong(), buffer.readVarInt(), readStrings(buffer)),
