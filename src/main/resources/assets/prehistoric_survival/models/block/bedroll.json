@@ -2,8 +2,11 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "prehistoric_survival:block/bedroll",
-    "cloth": "prehistoric_survival:block/bedroll"
+    "particle": "minecraft:block/brown_wool",
+    "cloth": "minecraft:block/brown_wool",
+    "canvas": "minecraft:block/brown_wool",
+    "pillow": "minecraft:block/light_gray_wool",
+    "leather": "minecraft:block/brown_concrete"
   },
   "elements": [
     {

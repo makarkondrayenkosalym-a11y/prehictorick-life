@@ -2,12 +2,12 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": true,
   "textures": {
-    "particle": "prehistoric_survival:block/scarecrow_straw",
-    "log": "prehistoric_survival:block/scarecrow_wood",
-    "log_top": "prehistoric_survival:block/scarecrow_wood",
-    "cloth": "prehistoric_survival:block/scarecrow_cloth",
-    "straw": "prehistoric_survival:block/scarecrow_straw",
-    "cap": "prehistoric_survival:block/scarecrow_cap"
+    "particle": "minecraft:block/hay_block_side",
+    "log": "minecraft:block/spruce_log",
+    "log_top": "minecraft:block/spruce_log_top",
+    "cloth": "minecraft:block/brown_wool",
+    "straw": "minecraft:block/hay_block_side",
+    "cap": "minecraft:block/dark_oak_planks"
   },
   "elements": [
     {

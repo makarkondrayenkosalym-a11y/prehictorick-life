@@ -2,11 +2,11 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": true,
   "textures": {
-    "particle": "prehistoric_survival:block/sawhorse",
-    "log": "prehistoric_survival:block/sawhorse",
-    "log_top": "prehistoric_survival:block/sawhorse",
-    "planks": "prehistoric_survival:block/sawhorse",
-    "dark": "prehistoric_survival:block/sawhorse"
+    "particle": "minecraft:block/spruce_planks",
+    "log": "minecraft:block/spruce_log",
+    "log_top": "minecraft:block/spruce_log_top",
+    "planks": "minecraft:block/spruce_planks",
+    "dark": "minecraft:block/stripped_spruce_log"
   },
   "elements": [
     {
