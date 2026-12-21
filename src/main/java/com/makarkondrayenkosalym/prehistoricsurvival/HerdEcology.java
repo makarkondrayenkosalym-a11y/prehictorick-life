@@ -46,6 +46,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HerdEcology {
     private static final String PANIC_TICKS = "prehistoric_survival_herd_panic_ticks";
+    private static final String PANIC_STRENGTH = "prehistoric_survival_herd_panic_strength";
     private static final String THREAT_X = "prehistoric_survival_herd_threat_x";
     private static final String THREAT_Y = "prehistoric_survival_herd_threat_y";
     private static final String THREAT_Z = "prehistoric_survival_herd_threat_z";
@@ -313,7 +314,11 @@ public final class HerdEcology {
 
     private static void setDefense(AgeableMob guardian, Mob juvenile, Entity attacker) {
         CompoundTag tag = guardian.getPersistentData();
-        tag.putInt(DEFENSE_TICKS, Math.max(tag.getInt(DEFENSE_TICKS), 140));
+        JournalData.Species predator = attacker instanceof Mob hunter
+                ? JournalData.species(registryId(hunter)) : null;
+        int threat = predator == null ? 2 : Math.max(2, predator.threat());
+        int defenseDuration = Math.min(210, 140 + threat * 6);
+        tag.putInt(DEFENSE_TICKS, Math.max(tag.getInt(DEFENSE_TICKS), defenseDuration));
         tag.putDouble(DEFENSE_THREAT_X, attacker.getX());
         tag.putDouble(DEFENSE_THREAT_Y, attacker.getY());
         tag.putDouble(DEFENSE_THREAT_Z, attacker.getZ());
@@ -329,6 +334,7 @@ public final class HerdEcology {
         int threat = predator == null ? 2 : Math.max(2, predator.threat());
         int duration = Math.min(200, ALARM_DURATION_TICKS + threat * 10);
         tag.putInt(PANIC_TICKS, Math.max(tag.getInt(PANIC_TICKS), duration));
+        tag.putInt(PANIC_STRENGTH, Math.max(tag.getInt(PANIC_STRENGTH), threat));
         tag.putDouble(THREAT_X, attacker.getX());
         tag.putDouble(THREAT_Y, attacker.getY());
         tag.putDouble(THREAT_Z, attacker.getZ());
@@ -463,7 +469,9 @@ public final class HerdEcology {
         @Override
         public void tick() {
             CompoundTag tag = mob.getPersistentData();
-            tag.putInt(PANIC_TICKS, Math.max(0, tag.getInt(PANIC_TICKS) - 1));
+            int remainingPanic = Math.max(0, tag.getInt(PANIC_TICKS) - 1);
+            tag.putInt(PANIC_TICKS, remainingPanic);
+            if (remainingPanic == 0) tag.remove(PANIC_STRENGTH);
             if (--repathDelay <= 0) {
                 moveAwayFromThreat();
                 repathDelay = 12;
@@ -484,8 +492,11 @@ public final class HerdEcology {
                     mob.getX() + away.x * distance, mob.getY(), mob.getZ() + away.z * distance);
             if (!mob.level().hasChunkAt(destination) || !mob.level().hasChunkAt(destination.below())) return;
             if (!mob.level().getBlockState(destination.below()).blocksMotion()) return;
+            int threatStrength = Math.max(1, Math.min(10,
+                    mob.getPersistentData().getInt(PANIC_STRENGTH)));
+            double fleeSpeed = 1.12D + threatStrength * 0.018D;
             mob.getNavigation().moveTo(destination.getX() + 0.5D, destination.getY(),
-                    destination.getZ() + 0.5D, 1.20D);
+                    destination.getZ() + 0.5D, fleeSpeed);
         }
     }
 
