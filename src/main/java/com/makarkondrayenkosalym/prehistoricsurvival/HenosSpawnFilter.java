@@ -1,6 +1,7 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
@@ -10,31 +11,35 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * Prevents the Genos entity from the One Punch Man add-on from joining naturally
- * generated prehistoric worlds. Explicit spawn eggs, commands and spawners remain usable.
+ * Prevents the Prehistoric Fauna Henos boss from appearing in ordinary world
+ * populations. It is not added to expanded spawn lists, and any remaining
+ * natural, structure or chunk-generation attempt is cancelled here as a final guard.
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class GenosSpawnFilter {
-    private GenosSpawnFilter() {}
+public final class HenosSpawnFilter {
+    private static final String NAMESPACE = "prehistoricfauna";
+    private static final String PATH = "henos";
+
+    private HenosSpawnFilter() {}
+
+    public static boolean isHenos(EntityType<?> type) {
+        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+        return id != null && id.getNamespace().equals(NAMESPACE) && id.getPath().equals(PATH);
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
         Mob mob = event.getEntity();
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
-        if (id == null || !id.getPath().toLowerCase(java.util.Locale.ROOT).contains("genos")) {
-            return;
-        }
+        if (!isHenos(mob.getType())) return;
 
         MobSpawnType type = event.getSpawnType();
-        boolean naturalWorldSpawn = type == MobSpawnType.NATURAL
+        boolean automaticSpawn = type == MobSpawnType.NATURAL
                 || type == MobSpawnType.CHUNK_GENERATION
                 || type == MobSpawnType.STRUCTURE
                 || type == MobSpawnType.PATROL
                 || type == MobSpawnType.REINFORCEMENT;
 
-        if (naturalWorldSpawn) {
-            event.setSpawnCancelled(true);
-        }
+        if (automaticSpawn) event.setSpawnCancelled(true);
     }
 }
