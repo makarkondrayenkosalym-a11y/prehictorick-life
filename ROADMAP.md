@@ -748,3 +748,12 @@ The following sequence is the product direction. A milestone is complete only af
 - Optional creature mods remain optional; integrations are resolved from registered entity IDs at runtime.
 - main remains untouched. This milestone is a proposal for the active feature line until its build and playtest are reviewed.
 
+
+
+## 1.10.37 — Camp rest validation
+
+- Camp-rest progression now counts only genuine stationary rest at a prepared camp, not walking or standing while moving.
+- Stamina recovery and hydration conservation use the same stationary predicate as the shared expedition objective, preventing progress / benefit mismatches.
+- Swimming, riding, sprinting, airborne movement and horizontal movement above the small idle threshold do not count as resting.
+- The check uses existing server-side movement data and adds no world scans, entity searches or chunk loads.
+- Runtime verification remains required for multiplayer movement jitter and unusual modded movement abilities.
