@@ -81,7 +81,7 @@ public final class FieldHarvesting {
             if (bodyTier >= 2) hideCount += 1;
         }
 
-        addDrop(event, mob, RawGameMeatItem.create(meatCount, cleanHarvest));
+        addDrop(event, mob, RawGameMeatItem.create(meatCount, cleanHarvest, bodyTier));
         if (hideCount > 0) addDrop(event, mob, new ItemStack(Items.LEATHER, hideCount));
         if (boneCount > 0) addDrop(event, mob, new ItemStack(Items.BONE, boneCount));
 

@@ -16,12 +16,24 @@ public final class RawGameMeatItem extends Item {
     private static final String CLEAN_HARVEST = "CleanFieldHarvest";
 
     public RawGameMeatItem() {
+        this(5, 0.35F);
+    }
+
+    public RawGameMeatItem(int nutrition, float saturation) {
         super(new Item.Properties().food(new FoodProperties.Builder()
-                .nutrition(5).saturationMod(0.35F).meat().build()));
+                .nutrition(nutrition).saturationMod(saturation).meat().build()));
     }
 
     public static ItemStack create(int count, boolean cleanHarvest) {
-        ItemStack stack = new ItemStack(PrehistoricSurvival.RAW_GAME_MEAT.get(), count);
+        return create(count, cleanHarvest, 2);
+    }
+
+    public static ItemStack create(int count, boolean cleanHarvest, int bodyTier) {
+        net.minecraft.world.item.Item meat = bodyTier <= 1
+                ? PrehistoricSurvival.SMALL_GAME_MEAT.get()
+                : bodyTier >= 4 ? PrehistoricSurvival.LARGE_GAME_MEAT.get()
+                : PrehistoricSurvival.RAW_GAME_MEAT.get();
+        ItemStack stack = new ItemStack(meat, count);
         if (cleanHarvest) {
             stack.getOrCreateTag().putBoolean(CLEAN_HARVEST, true);
         }
@@ -37,6 +49,13 @@ public final class RawGameMeatItem extends Item {
                 ? "Качество: аккуратная разделка"
                 : "Качество: обычная полевая добыча")
                 .withStyle(clean ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+        if (stack.is(PrehistoricSurvival.SMALL_GAME_MEAT.get())) {
+            tooltip.add(Component.literal("Небольшой кусочек мяса мелкой добычи.")
+                    .withStyle(ChatFormatting.GRAY));
+        } else if (stack.is(PrehistoricSurvival.LARGE_GAME_MEAT.get())) {
+            tooltip.add(Component.literal("Большая мясная порция сытной добычи.")
+                    .withStyle(ChatFormatting.GOLD));
+        }
         tooltip.add(Component.literal("Приготовьте или законсервируйте мясо до порчи.")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }

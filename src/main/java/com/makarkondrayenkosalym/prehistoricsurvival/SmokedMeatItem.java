@@ -13,14 +13,20 @@ import java.util.List;
 /** Shelf-stable food made by smoking raw meat or fish. */
 public final class SmokedMeatItem extends Item {
     public SmokedMeatItem() {
+        this(6, 0.65F);
+    }
+
+    public SmokedMeatItem(int nutrition, float saturation) {
         super(new Item.Properties().food(new FoodProperties.Builder()
-                .nutrition(6).saturationMod(0.65F).meat().build()));
+                .nutrition(nutrition).saturationMod(saturation).meat().build()));
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.literal("Питательность: 6 единиц голода.")
+        int nutrition = stack.is(PrehistoricSurvival.SMALL_DRIED_MEAT.get()) ? 3
+                : stack.is(PrehistoricSurvival.LARGE_DRIED_MEAT.get()) ? 9 : 6;
+        tooltip.add(Component.literal("Питательность: " + nutrition + " единиц голода.")
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Копчение удаляет влагу и надолго сохраняет добычу.")
                 .withStyle(ChatFormatting.GOLD));

@@ -22,16 +22,16 @@ public abstract class MobCategoryMixin {
         if (category == MobCategory.MONSTER) {
             expanded = Math.max(original, 128);
         } else if (category == MobCategory.CREATURE) {
-            expanded = Math.max(original, 96);
+            expanded = Math.max(original, 128);
         } else if (category == MobCategory.AMBIENT) {
-            expanded = Math.max(original, 40);
+            expanded = Math.max(original, 56);
         } else if (category == MobCategory.WATER_CREATURE) {
-            expanded = Math.max(original, 24);
+            expanded = Math.max(original, 40);
         } else if (category == MobCategory.WATER_AMBIENT) {
-            expanded = Math.max(original, 24);
+            expanded = Math.max(original, 18);
         } else if (category == MobCategory.AXOLOTLS
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE) {
-            expanded = Math.max(original, 10);
+            expanded = Math.max(original, 12);
         }
 
         if (expanded != original) {
