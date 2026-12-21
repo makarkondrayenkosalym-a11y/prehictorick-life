@@ -19,18 +19,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * The dinosaur's normal AI and all valid retaliation targets remain untouched.
  */
 @Pseudo
-@Mixin(targets = "superlord.prehistoricfauna.common.entity.goal.DinosaurHurtByTargetGoal")
+@Mixin(targets = "superlord.prehistoricfauna.common.entity.goal.DinosaurHurtByTargetGoal", remap = false)
 public abstract class PrehistoricFaunaRetaliationGoalMixin {
     @Inject(
-            method = "start",
+            method = "m_8056_",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/LivingEntity;getUUID()Ljava/util/UUID;"
+                    target = "Lnet/minecraft/world/entity/LivingEntity;m_20148_()Ljava/util/UUID;",
+                    remap = false
             ),
             cancellable = true,
             // Optional compatibility guard: if a future Prehistoric Fauna release
             // changes this exact call site, do not crash mixin application itself.
-            require = 0
+            require = 1,
+            remap = false
     )
     private void prehistoricSurvival$guardMissingRetaliationTarget(CallbackInfo ci) {
         // targetMob is declared on Minecraft's TargetGoal superclass, not on
