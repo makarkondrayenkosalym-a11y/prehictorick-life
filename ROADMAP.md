@@ -487,7 +487,7 @@ The following sequence is the product direction. A milestone is complete only af
 ## 1.10.8 — Dangerous freshwater and marine ecosystems; remove vanilla undead
 - [x] Raise river / wetland candidate weights for crocodilians and freshwater predators.
 - [x] Include Spinosaurus among the river / wetland danger species.
-- [x] Expand river fauna and warning recognition to Hyneria, Ophiоdon, Palaeophis, Diplocaulus and configured river hunters.
+- [x] Expand river fauna and warning recognition to Hyneria, Ophiodon, Palaeophis, Diplocaulus and configured river hunters.
 - [x] Make Megalodon, Livyatan and Dunkleosteus eligible throughout ocean biomes, not only deep / cold variants.
 - [x] Expand marine predator awareness for ocean crossings; warnings can occur near the bank, attacks still require swimming.
 - [x] Add default-on natural spawn suppression for vanilla zombies, skeletons and drowned (spawn eggs, commands and spawners stay functional).
