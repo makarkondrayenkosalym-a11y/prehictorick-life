@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "prehistoricfauna:portal_chamber",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "salt": 3718287,
+    "spacing": 180,
+    "separation": 120,
+    "type": "minecraft:random_spread"
+  }
+}

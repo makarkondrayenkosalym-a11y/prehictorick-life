@@ -1,0 +1,36 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#minecraft:is_river",
+  "spawners": [
+    {
+      "type": "prehistoricfauna:brachychampsa",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:calsoyasuchus",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "alexsmobs:caiman",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "alexsmobs:catfish",
+      "weight": 11,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "shineals_prehistoric_expansion:spinosaurus",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 2
+    }
+  ]
+}

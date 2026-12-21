@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#prehistoric_survival:prehistoric_wetlands",
+  "features": "prehistoric_survival:ancient_swamp_tree",
+  "step": "vegetal_decoration"
+}

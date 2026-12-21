@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "item": "minecraft:porkchop"
+  },
+  "result": "prehistoric_survival:dried_meat",
+  "experience": 0.15,
+  "cookingtime": 300
+}

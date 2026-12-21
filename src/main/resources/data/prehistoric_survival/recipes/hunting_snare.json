@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" T ", "STS", " L "],
+  "key": {
+    "T": { "item": "minecraft:stick" },
+    "S": { "item": "minecraft:string" },
+    "L": { "item": "minecraft:leather" }
+  },
+  "result": {
+    "item": "prehistoric_survival:hunting_snare",
+    "count": 1
+  }
+}

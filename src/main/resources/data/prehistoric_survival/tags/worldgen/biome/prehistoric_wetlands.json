@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:allows_surface_slime_spawns",
+    {
+      "id": "unearthed_journey:pebas",
+      "required": false
+    }
+  ]
+}

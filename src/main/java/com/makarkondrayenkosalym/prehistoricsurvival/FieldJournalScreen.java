@@ -1,0 +1,671 @@
+package com.makarkondrayenkosalym.prehistoricsurvival;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** Compact field notebook with bestiary, quests, skills and a first-time guide. */
+public final class FieldJournalScreen extends Screen {
+    private static final int PANEL_WIDTH = 640;
+    private static final int PANEL_HEIGHT = 300;
+    private final JournalData.Snapshot snapshot;
+    private Tab tab = Tab.BESTIARY;
+    private int speciesPage;
+    private Button previousPageButton;
+    private Button nextPageButton;
+    private Button[] tabButtons = new Button[0];
+    private EditBox speciesSearchBox;
+    private JournalData.Species selectedSpecies;
+    private LivingEntity previewEntity;
+    private long detailOpenedAt;
+
+    private enum Tab {
+        BESTIARY, QUESTS, SKILLS, EXPEDITION, SURVIVAL, GUIDE
+    }
+
+    public FieldJournalScreen(JournalData.Snapshot snapshot) {
+        super(Component.literal("Полевой журнал"));
+        this.snapshot = snapshot;
+    }
+
+    @Override
+    protected void init() {
+        int panelWidth = panelWidth();
+        int panelHeight = panelHeight();
+        int left = (this.width - panelWidth) / 2;
+        int top = (this.height - panelHeight) / 2;
+        int tabY = top + 34;
+
+        String[] labels = panelWidth < 440
+                ? new String[]{"Виды", "Задачи", "Навыки", "Эксп.", "Нужды", "Инфо"}
+                : panelWidth < 540
+                ? new String[]{"Виды", "Задания", "Навыки", "Эксп.", "Нужды", "Справка"}
+                : new String[]{"Виды", "Задания", "Навыки", "Экспедиция", "Выживание", "Справка"};
+        tabButtons = new Button[Tab.values().length];
+        int tabGap = 5;
+        int tabWidth = (panelWidth - 32 - tabGap * (tabButtons.length - 1)) / tabButtons.length;
+        for (int i = 0; i < tabButtons.length; i++) {
+            Tab target = Tab.values()[i];
+            int x = left + 16 + i * (tabWidth + tabGap);
+            tabButtons[i] = addRenderableWidget(Button.builder(Component.literal(labels[i]),
+                    button -> selectTab(target))
+                    .bounds(x, tabY, tabWidth, 20).build());
+        }
+
+        speciesSearchBox = new EditBox(this.font, left + 84, top + 76,
+                panelWidth - 102, 18, Component.literal(""));
+        speciesSearchBox.setMaxLength(40);
+        speciesSearchBox.setHint(Component.literal("Название, группа, среда обитания..."));
+        speciesSearchBox.setBordered(true);
+        speciesSearchBox.setTextColor(0xFF3B3022);
+        speciesSearchBox.setTextColorUneditable(0xFF6B5A43);
+        speciesSearchBox.setResponder(value -> {
+            speciesPage = 0;
+            updatePageButtonVisibility();
+        });
+        addRenderableWidget(speciesSearchBox);
+
+        previousPageButton = addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
+            speciesPage = Math.max(0, speciesPage - 1);
+            updatePageButtonVisibility();
+        }).bounds(left + 14, top + panelHeight - 27, 24, 18).build());
+        nextPageButton = addRenderableWidget(Button.builder(Component.literal("▶"), b -> {
+            int pages = Math.max(1, (filteredSpecies().size() + 7) / 8);
+            speciesPage = Math.min(pages - 1, speciesPage + 1);
+            updatePageButtonVisibility();
+        }).bounds(left + 42, top + panelHeight - 27, 24, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
+                .bounds(left + panelWidth - 82, top + panelHeight - 27, 70, 18).build());
+        updatePageButtonVisibility();
+    }
+
+    private void selectTab(Tab next) {
+        tab = next;
+        speciesPage = 0;
+        selectedSpecies = null;
+        previewEntity = null;
+        updatePageButtonVisibility();
+    }
+
+    private void openSpecies(JournalData.Species species) {
+        selectedSpecies = species;
+        detailOpenedAt = System.currentTimeMillis();
+        previewEntity = null;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) return;
+        ResourceLocation id = ResourceLocation.tryParse(species.id());
+        if (id == null) return;
+        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(id);
+        if (type == null) return;
+        Entity entity = type.create(minecraft.level);
+        if (entity instanceof LivingEntity living) {
+            if (living instanceof Mob mob) {
+                mob.setNoAi(true);
+                mob.setSilent(true);
+            }
+            previewEntity = living;
+        }
+        updatePageButtonVisibility();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            int panelWidth = panelWidth();
+            int left = (this.width - panelWidth) / 2;
+            int top = (this.height - panelHeight()) / 2;
+            if (selectedSpecies != null) {
+                if (mouseX >= left + 14 && mouseX <= left + 220
+                        && mouseY >= top + 76 && mouseY <= top + 101) {
+                    selectedSpecies = null;
+                    previewEntity = null;
+                    updatePageButtonVisibility();
+                    return true;
+                }
+            } else if (tab == Tab.BESTIARY) {
+                List<JournalData.Species> visibleSpecies = filteredSpecies();
+                int start = speciesPage * 8;
+                int cardWidth = (panelWidth - 38) / 2;
+                for (int i = 0; i < 8 && start + i < visibleSpecies.size(); i++) {
+                    JournalData.Species species = visibleSpecies.get(start + i);
+                    if (!snapshot.discoveredIds().contains(species.id())) continue;
+                    int column = i / 4;
+                    int row = i % 4;
+                    int x = left + 14 + column * (cardWidth + 10);
+                    int y = top + 112 + row * 39;
+                    if (mouseX >= x && mouseX <= x + cardWidth
+                            && mouseY >= y - 3 && mouseY <= y + 33) {
+                        openSpecies(species);
+                        return true;
+                    }
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void updatePageButtonVisibility() {
+        boolean visible = tab == Tab.BESTIARY && selectedSpecies == null;
+        int pages = Math.max(1, (filteredSpecies().size() + 7) / 8);
+        speciesPage = Math.max(0, Math.min(speciesPage, pages - 1));
+        if (previousPageButton != null) {
+            previousPageButton.visible = visible;
+            previousPageButton.active = visible && speciesPage > 0;
+        }
+        if (nextPageButton != null) {
+            nextPageButton.visible = visible;
+            nextPageButton.active = visible && speciesPage < pages - 1;
+        }
+        if (speciesSearchBox != null) {
+            speciesSearchBox.visible = visible;
+            if (!visible) speciesSearchBox.setFocused(false);
+        }
+        updateSelectedTabButtons();
+    }
+
+    private void updateSelectedTabButtons() {
+        for (int i = 0; i < tabButtons.length; i++) {
+            if (tabButtons[i] != null) tabButtons[i].active = tab != Tab.values()[i];
+        }
+    }
+
+    private List<JournalData.Species> filteredSpecies() {
+        String query = speciesSearchBox == null ? "" : speciesSearchBox.getValue().trim()
+                .toLowerCase(Locale.ROOT);
+        if (query.isEmpty()) return JournalData.species();
+        List<JournalData.Species> matches = new ArrayList<>();
+        for (JournalData.Species species : JournalData.species()) {
+            if (species.name().toLowerCase(Locale.ROOT).contains(query)
+                    || species.group().toLowerCase(Locale.ROOT).contains(query)
+                    || species.habitat().toLowerCase(Locale.ROOT).contains(query)
+                    || species.behaviour().toLowerCase(Locale.ROOT).contains(query)
+                    || species.id().toLowerCase(Locale.ROOT).contains(query)) {
+                matches.add(species);
+            }
+        }
+        return matches;
+    }
+
+    private int panelWidth() {
+        return Math.max(320, Math.min(PANEL_WIDTH, this.width - 24));
+    }
+
+    private int panelHeight() {
+        return Math.max(270, Math.min(PANEL_HEIGHT, this.height - 24));
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        int panelWidth = panelWidth();
+        int panelHeight = panelHeight();
+        int left = (this.width - panelWidth) / 2;
+        int top = (this.height - panelHeight) / 2;
+
+        // Leather cover, inset parchment, visible stitching and a narrow bound spine.
+        graphics.fill(left - 5, top - 5, left + panelWidth + 5, top + panelHeight + 5, 0xA0000000);
+        graphics.fill(left - 3, top - 3, left + panelWidth + 3, top + panelHeight + 3, 0xFF352217);
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFF6D482B);
+        graphics.fill(left + 7, top + 5, left + panelWidth - 7, top + panelHeight - 5, 0xFFB88C58);
+        graphics.fill(left + 11, top + 7, left + panelWidth - 11, top + panelHeight - 7, 0xFFE7D6B2);
+        graphics.fill(left + panelWidth / 2 - 3, top + 8,
+                left + panelWidth / 2 + 3, top + panelHeight - 9, 0xFFB18A5D);
+        graphics.fill(left + panelWidth / 2 - 1, top + 8,
+                left + panelWidth / 2 + 1, top + panelHeight - 9, 0xFFD8C39C);
+        for (int lineY = top + 72; lineY < top + panelHeight - 31; lineY += 16) {
+            graphics.fill(left + 16, lineY, left + panelWidth / 2 - 8, lineY + 1, 0x35A58C68);
+            graphics.fill(left + panelWidth / 2 + 8, lineY, left + panelWidth - 16, lineY + 1, 0x35A58C68);
+        }
+
+        graphics.fill(left + 15, top + 8, left + panelWidth - 15, top + 28, 0xFFCFB98F);
+        graphics.drawString(font, "ПОЛЕВОЙ ЖУРНАЛ  /  PREHISTORIC SURVIVAL",
+                left + 19, top + 12, 0xFF49321F, false);
+
+        int tabGap = 5;
+        int tabWidth = (panelWidth - 32 - tabGap * 5) / 6;
+        int activeIndex = tab.ordinal();
+        int activeX = left + 16 + activeIndex * (tabWidth + tabGap);
+        graphics.fill(activeX, top + 33, activeX + tabWidth, top + 55, 0xFF52674B);
+        graphics.fill(activeX, top + 53, activeX + tabWidth, top + 55, 0xFFD8B878);
+
+        String playerSummary = "УРОВЕНЬ " + snapshot.level()
+                + "    •    ОПЫТ " + snapshot.xpProgress() + "/100"
+                + "    •    ОТКРЫТО " + snapshot.discoveries() + "/" + snapshot.totalSpecies();
+        graphics.drawString(font, trim(playerSummary, Math.max(28, (panelWidth - 38) / 6)),
+                left + 19, top + 60, 0xFF60452C, false);
+        int xpX = left + 19;
+        int xpY = top + 70;
+        int xpWidth = panelWidth - 38;
+        graphics.fill(xpX, xpY, xpX + xpWidth, xpY + 4, 0xFF8C795C);
+        int xpFill = xpWidth * Math.max(0, Math.min(100, snapshot.xpProgress())) / 100;
+        if (xpFill > 0) graphics.fill(xpX, xpY, xpX + xpFill, xpY + 4, 0xFF65885A);
+
+        switch (tab) {
+            case BESTIARY -> renderBestiary(graphics, left, top, mouseX, mouseY);
+            case QUESTS -> renderQuests(graphics, left, top);
+            case SKILLS -> renderSkills(graphics, left, top);
+            case EXPEDITION -> renderExpedition(graphics, left, top);
+            case SURVIVAL -> renderSurvival(graphics, left, top);
+            case GUIDE -> renderGuide(graphics, left, top);
+        }
+
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void renderBestiary(GuiGraphics graphics, int left, int top,
+                                int mouseX, int mouseY) {
+        if (selectedSpecies != null) {
+            renderSpeciesDetail(graphics, left, top, mouseX, mouseY);
+            return;
+        }
+
+        List<JournalData.Species> all = filteredSpecies();
+        int pages = Math.max(1, (all.size() + 7) / 8);
+        speciesPage = Math.max(0, Math.min(speciesPage, pages - 1));
+        int start = speciesPage * 8;
+        int cardWidth = (panelWidth() - 38) / 2;
+
+        graphics.drawString(font, "ПОИСК", left + 17, top + 81, 0xFF624E36, false);
+        graphics.drawString(font,
+                "Записи с зелёной меткой изучены. Нажми на карточку, чтобы открыть подробный профиль.",
+                left + 16, top + 99, 0xFF806744, false);
+
+        if (all.isEmpty()) {
+            graphics.fill(left + 22, top + 139, left + panelWidth() - 22, top + 205, 0xFFD9C9A6);
+            graphics.drawCenteredString(font, "Ничего не найдено",
+                    left + panelWidth() / 2, top + 157, 0xFF49321F);
+            graphics.drawCenteredString(font, "Попробуй другое название, группу или биом.",
+                    left + panelWidth() / 2, top + 173, 0xFF806744);
+        }
+
+        for (int i = 0; i < 8 && start + i < all.size(); i++) {
+            JournalData.Species species = all.get(start + i);
+            boolean discovered = snapshot.discoveredIds().contains(species.id());
+            int column = i / 4;
+            int row = i % 4;
+            int x = left + 14 + column * (cardWidth + 10);
+            int y = top + 112 + row * 39;
+            boolean hovered = mouseX >= x && mouseX <= x + cardWidth
+                    && mouseY >= y - 3 && mouseY <= y + 33;
+
+            graphics.fill(x - 1, y - 4, x + cardWidth + 1, y + 34,
+                    hovered && discovered ? 0xFF6B7958 : 0xFF8B704C);
+            graphics.fill(x, y - 3, x + cardWidth, y + 33,
+                    discovered ? 0xFFF0E2C2 : 0xFFDCCBA8);
+            int accent = discovered ? threatColor(species.threat()) : 0xFF8A765A;
+            graphics.fill(x, y - 3, x + 4, y + 33, accent);
+            if (hovered && discovered) {
+                graphics.fill(x + 4, y - 3, x + cardWidth, y + 33, 0x337F9B65);
+            }
+
+            if (discovered) {
+                boolean compactCard = cardWidth < 230;
+                graphics.drawString(font, trim(species.name(), Math.max(12, cardWidth / 6 - (compactCard ? 7 : 13))),
+                        x + 8, y, 0xFF3C2C1D, false);
+                graphics.drawString(font, (compactCard ? "У" : "УГРОЗА ") + species.threat() + "/10",
+                        x + cardWidth - (compactCard ? 43 : 68), y, accent, false);
+                graphics.drawString(font, trim(species.group() + "  •  " + species.habitat(),
+                                Math.max(20, cardWidth / 6 - 4)),
+                        x + 8, y + 11, 0xFF68583F, false);
+                graphics.drawString(font, trim(species.behaviour(), Math.max(20, cardWidth / 6 - 4)),
+                        x + 8, y + 22, 0xFF75664E, false);
+            } else {
+                graphics.drawString(font, "Неизвестный вид №" + (start + i + 1),
+                        x + 8, y, 0xFF55452F, false);
+                graphics.drawString(font, "Среда: " + trim(species.habitat(),
+                                Math.max(20, cardWidth / 6 - 13)),
+                        x + 8, y + 11, 0xFF66543B, false);
+                graphics.drawString(font, "Найди животное, чтобы открыть запись.",
+                        x + 8, y + 22, 0xFF66543B, false);
+            }
+        }
+
+        String query = speciesSearchBox == null ? "" : speciesSearchBox.getValue().trim();
+        String pageText = "Страница " + (speciesPage + 1) + "/" + pages
+                + "   •   " + all.size() + " видов"
+                + (query.isEmpty() ? "   •   " + snapshot.discoveries() + " изучено" : "   •   фильтр: " + query);
+        graphics.drawString(font, trim(pageText, Math.max(24, (panelWidth() - 120) / 6)),
+                left + 78, top + panelHeight() - 22, 0xFF5C452C, false);
+    }
+
+    private static int threatColor(int threat) {
+        if (threat >= 8) return 0xFFC35C4D;
+        if (threat >= 5) return 0xFFB58A48;
+        return 0xFF68865B;
+    }
+
+    private void renderSpeciesDetail(GuiGraphics graphics, int left, int top,
+                                     int mouseX, int mouseY) {
+        int panelTop = top + 77;
+        int panelBottom = top + panelHeight() - 18;
+        graphics.fill(left + 12, panelTop, left + panelWidth() - 12, panelBottom, 0xFF4A3423);
+        graphics.fill(left + 15, panelTop + 3, left + panelWidth() - 15, panelBottom - 3, 0xFFF0E1BF);
+
+        double elapsed = Math.max(0L, System.currentTimeMillis() - detailOpenedAt);
+        double progress = Math.min(1.0D, elapsed / 220.0D);
+        double eased = 1.0D - (1.0D - progress) * (1.0D - progress);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0D, (1.0D - eased) * 10.0D, 0.0D);
+
+        boolean compact = panelWidth() < 520;
+        int portraitWidth = compact ? 92 : 145;
+        int portraitLeft = left + 22;
+        int textX = left + (compact ? 126 : 184);
+        int textMax = Math.max(18, (left + panelWidth() - 24 - textX) / 6);
+        int textY = top + 94;
+
+        graphics.drawString(font, "← НАЗАД К БЕСТИАРИЮ",
+                left + 23, top + 82, 0xFF5C452C, false);
+        graphics.fill(portraitLeft, top + 102, portraitLeft + portraitWidth, top + 245, 0xFFD7C39B);
+        graphics.fill(portraitLeft + 2, top + 104, portraitLeft + portraitWidth - 2,
+                top + 243, 0xFFBDA47B);
+        if (previewEntity != null) {
+            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics,
+                    portraitLeft + portraitWidth / 2, top + 180,
+                    compact ? 38 : 54, (float) mouseX, (float) mouseY, previewEntity);
+        } else {
+            graphics.drawCenteredString(font, "Модель недоступна",
+                    portraitLeft + portraitWidth / 2, top + 170, 0xFF66543B);
+        }
+
+        JournalData.Species species = selectedSpecies;
+        String group = species.group().toLowerCase(Locale.ROOT);
+        boolean discovered = snapshot.discoveredIds().contains(species.id());
+        boolean tracksKnown = snapshot.trackEvidenceIds().contains(species.id());
+
+        graphics.drawString(font, trim(species.name(), textMax), textX, textY,
+                0xFF352719, false);
+        graphics.drawString(font, trim(species.group(), textMax), textX, textY + 13,
+                0xFF665035, false);
+        graphics.drawString(font, "Среда: " + trim(species.habitat(), Math.max(12, textMax - 7)),
+                textX, textY + 26, 0xFF58462F, false);
+        graphics.drawString(font, "Поведение: " + trim(species.behaviour(), Math.max(12, textMax - 11)),
+                textX, textY + 39, 0xFF58462F, false);
+
+        graphics.drawString(font, "Опасность: " + species.threat() + "/10",
+                textX, textY + 56, 0xFF713D2F, false);
+        int threatBarWidth = Math.max(52, Math.min(100, textMax * 6 - 92));
+        graphics.fill(textX, textY + 68, textX + threatBarWidth, textY + 74, 0xFFBDB39D);
+        graphics.fill(textX, textY + 68, textX + threatBarWidth * species.threat() / 10,
+                textY + 74, threatColor(species.threat()));
+
+        graphics.drawString(font, "Рацион: " + trim(dietLabel(group), Math.max(12, textMax - 8)),
+                textX, textY + 82, 0xFF3F5D39, false);
+        graphics.drawString(font, "Размер: " + trim(sizeLabel(group), Math.max(12, textMax - 8)),
+                textX, textY + 95, 0xFF58462F, false);
+        graphics.drawString(font, "Тактика: " + trim(tacticsLabel(group), Math.max(12, textMax - 8)),
+                textX, textY + 108, 0xFF58462F, false);
+        graphics.drawString(font, "Следы: " + (tracksKnown ? "изучены" : "ещё не изучены"),
+                textX, textY + 121, tracksKnown ? 0xFF3F5D39 : 0xFF806744, false);
+        String researchState = discovered && tracksKnown ? "вид изучен, следы подтверждены"
+                : discovered ? "вид изучен, следы не исследованы"
+                : tracksKnown ? "есть опознанный след" : "полевые данные отсутствуют";
+        graphics.drawString(font, "Исследование: " + trim(researchState, Math.max(12, textMax - 14)),
+                textX, textY + 134, 0xFF58462F, false);
+
+        String harvest = group.contains("рыба")
+                ? "Улов: примерно 1–2 рыбы."
+                : "Добыча: около " + estimatedMeatYield(species) + " порций мяса.";
+        graphics.drawString(font, trim(harvest, textMax), textX, textY + 148,
+                0xFF3F5D39, false);
+        graphics.drawString(font, "Польза: " + trim(usefulness(species), Math.max(12, textMax - 8)),
+                textX, textY + 161, 0xFF58462F, false);
+
+        graphics.pose().popPose();
+    }
+
+    private static String dietLabel(String group) {
+        if (group.contains("травояд") || group.contains("стадо")) return "растительная пища";
+        if (group.contains("рыба")) return "водная добыча / рыба";
+        if (group.contains("хищ")) return "животная добыча";
+        if (group.contains("птица") || group.contains("летун")) return "рацион зависит от вида";
+        return "пока не установлен";
+    }
+
+    private static String sizeLabel(String group) {
+        if (group.contains("мелкий") || group.contains("маленький")) return "небольшой";
+        if (group.contains("крупный") || group.contains("крупное")
+                || group.contains("стадо")) return "крупный";
+        return "точный класс неизвестен";
+    }
+
+    private static String tacticsLabel(String group) {
+        if (group.contains("стайный")) return "групповая охота";
+        if (group.contains("водный") || group.contains("полувод")
+                || group.contains("болотный")) return "охота у воды / засада";
+        if (group.contains("хищ")) return "наземная охота";
+        if (group.contains("травояд")) return "пастьба / защита";
+        return "смотри полевую заметку";
+    }
+
+    private static String estimatedMeatYield(JournalData.Species species) {
+        int tier = Math.max(1, Math.min(5, (species.threat() + 1) / 2));
+        String group = species.group().toLowerCase(java.util.Locale.ROOT);
+        if (group.contains("мелкий") || species.id().equals("prehistoricfauna:dryosaurus")
+                || species.id().equals("prehistoricfauna:protoceratops")
+                || species.id().equals("prehistoricfauna:psittacosaurus")) {
+            tier = Math.max(1, tier - 1);
+        }
+        if (group.contains("крупное") || group.contains("крупный")
+                || group.contains("стадо") || species.id().equals("alexsmobs:bison")) {
+            tier = Math.min(5, tier + 1);
+        }
+        return tier + "–" + (tier + 1);
+    }
+
+    private static String usefulness(JournalData.Species species) {
+        String group = species.group().toLowerCase(java.util.Locale.ROOT);
+        if (group.contains("рыба")) return "источник рыбы и водных ресурсов";
+        if (group.contains("травояд") || group.contains("стадо")
+                || group.contains("птица") || group.contains("животное")) {
+            return "мясо, кожа и кости для снаряжения";
+        }
+        return species.threat() >= 5
+                ? "опасный трофей; охота требует подготовки"
+                : "полевая добыча и материалы для лагеря";
+    }
+
+    private void renderQuests(GuiGraphics graphics, int left, int top) {
+        QuestView[] quests = {
+                new QuestView("first_observation", "Первое наблюдение",
+                        "Заметь любое животное из бестиария.", snapshot.discoveries(), 1, 25),
+                new QuestView("five_species", "Каталог исследователя",
+                        "Открой пять разных видов.", snapshot.discoveries(), 5, 60),
+                new QuestView("first_hunt", "Первый трофей",
+                        "Добудь одно животное из каталога.", snapshot.hunts(), 1, 35),
+                new QuestView("seasoned_hunter", "Опытный охотник",
+                        "Заверши пять успешных охот.", snapshot.hunts(), 5, 90),
+                new QuestView("veteran_hunter", "Ветеран охоты",
+                        "Заверши двенадцать успешных охот.", snapshot.hunts(), 12, 180),
+                new QuestView("three_tracks", "Следопыт",
+                        "Исследуй три отпечатка следов.", snapshot.tracksInspected(), 3, 40),
+                new QuestView("one_day", "Первые сутки в дикой природе",
+                        "Проведи один игровой день в мире.", (int) Math.min(24_000L, snapshot.survivalTicks()),
+                        24_000, 50)
+        };
+
+        graphics.drawString(font, "Задания выполняются автоматически. Прогресс общий для каждого игрока.",
+                left + 14, top + 80, 0xFF624E36, false);
+        for (int i = 0; i < quests.length; i++) {
+            QuestView quest = quests[i];
+            int y = top + 97 + i * 21;
+            boolean done = snapshot.completedQuests().contains(quest.id());
+            int progress = Math.min(quest.current(), quest.goal());
+            graphics.fill(left + 12, y - 3, left + panelWidth() - 18, y + 18,
+                    done ? 0x4D6F8F56 : 0x337B6546);
+            graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
+                            + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
+                    left + 16, y, done ? 0xFF365B35 : 0xFF49321F, false);
+            int questBarWidth = panelWidth() - 54;
+            graphics.fill(left + 18, y + 12, left + 18 + questBarWidth, y + 16, 0xFF303A34);
+            int width = (int) (questBarWidth * Math.min(1.0D, (double) progress / quest.goal()));
+            if (width > 0) graphics.fill(left + 18, y + 12, left + 18 + width, y + 16,
+                    done ? 0xFF79AA70 : 0xFFB69A62);
+        }
+    }
+
+    private void renderSkills(GuiGraphics graphics, int left, int top) {
+        graphics.drawString(font, "Навыки улучшаются действиями. Уровень и опыт сохраняются за игроком.",
+                left + 14, top + 80, 0xFF624E36, false);
+        drawSkill(graphics, left + 18, top + 103, "Исследователь", snapshot.researchLevel(),
+                snapshot.researchXpProgress(), "Замечает животных дальше: +1 блок за каждые 2 уровня.");
+        drawSkill(graphics, left + 18, top + 133, "Следопыт", snapshot.trackingLevel(),
+                snapshot.trackingXpProgress(), "Дальше видит следы и раньше замечает угрозу в воде.");
+        drawSkill(graphics, left + 18, top + 163, "Охотник", snapshot.huntingLevel(),
+                snapshot.huntingXpProgress(), "Каждые 3 уровня дают +1 единицу добычи.");
+        drawSkill(graphics, left + 18, top + 193, "Выживальщик", snapshot.survivalLevel(),
+                snapshot.survivalXpProgress(), "Каждый уровень после первого снижает расход воды и сил.");
+        graphics.drawString(font, "Допуск: крупная добыча — охотник ур.3 + костяное; опасная — ур.6 + усиленное; апекс — ур.11.",
+                left + 18, top + 228, 0xFF806744, false);
+    }
+
+    private void drawSkill(GuiGraphics graphics, int x, int y, String name, int level,
+                           int xpProgress, String effect) {
+        int skillPanelWidth = panelWidth() - 56;
+        graphics.fill(x, y - 2, x + skillPanelWidth, y + 29, 0xD6D7C39F);
+        graphics.fill(x, y - 2, x + 3, y + 29, 0xFF98744B);
+        graphics.drawString(font, name + "  •  уровень " + level
+                + "  •  опыт " + xpProgress + "/100", x + 6, y, 0xFF4A3624, false);
+        graphics.drawString(font, effect, x + 6, y + 11, 0xFF6B583D, false);
+        int skillBarWidth = skillPanelWidth - 20;
+        graphics.fill(x + 6, y + 23, x + 6 + skillBarWidth, y + 27, 0xFF303A34);
+        int width = skillBarWidth * Math.max(0, Math.min(100, xpProgress)) / 100;
+        if (width > 0) graphics.fill(x + 6, y + 23, x + 6 + width, y + 27, 0xFFB69A62);
+    }
+
+    private void renderExpedition(GuiGraphics graphics, int left, int top) {
+        ExpeditionData.Snapshot expedition = snapshot.expedition();
+        graphics.drawString(font, "ОБЩАЯ ЭКСПЕДИЦИЯ СЕРВЕРА",
+                left + 14, top + 80, 0xFF49321F, false);
+        graphics.drawString(font, "Цели общие для сервера; награды ждут участника до следующего входа.",
+                left + 14, top + 94, 0xFF49321F, false);
+        graphics.drawString(font, "Участников экспедиции: " + expedition.participants(),
+                left + 14, top + 107, 0xFF806744, false);
+
+        TeamQuestView[] quests = {
+                new TeamQuestView("team_discovery", "Общая разведка",
+                        expedition.discoveries(), 10, 45, "Открыть 10 разных видов всей группой"),
+                new TeamQuestView("team_hunting", "Совместная охота",
+                        expedition.hunts(), 5, 60, "Вместе добыть 5 существ из бестиария"),
+                new TeamQuestView("team_tracking", "Следы экспедиции",
+                        expedition.trackInspections(), 10, 45, "Изучить 10 следов всем сервером"),
+                new TeamQuestView("team_survival", "Пять player-дней",
+                        (int) Math.min(120_000L, expedition.playerTicks()), 120_000, 75,
+                        "Набрать пять игровых дней суммарно всеми участниками"),
+                new TeamQuestView("team_camp", "Обустроенный лагерь",
+                        (int) Math.min(12_000L, expedition.campRestTicks()), 12_000, 70,
+                        "Провести 10 минут спокойного отдыха в подготовленных лагерях")
+        };
+
+        for (int i = 0; i < quests.length; i++) {
+            TeamQuestView quest = quests[i];
+            int y = top + 126 + i * 28;
+            boolean done = expedition.completedQuests().contains(quest.id());
+            int progress = Math.min(quest.current(), quest.goal());
+            graphics.fill(left + 12, y - 3, left + panelWidth() - 18, y + 18,
+                    done ? 0x4D6F8F56 : 0x337B6546);
+            graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
+                            + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
+                    left + 16, y, done ? 0xFF365B35 : 0xFF49321F, false);
+            graphics.drawString(font, quest.description(), left + 24, y + 11, 0xFF665139, false);
+            graphics.fill(left + 24, y + 17, left + panelWidth() - 22, y + 20, 0xFF303A34);
+            int width = (int) ((panelWidth() - 46) * Math.min(1.0D, (double) progress / quest.goal()));
+            if (width > 0) graphics.fill(left + 24, y + 17, left + 24 + width, y + 20,
+                    done ? 0xFF79AA70 : 0xFFB69A62);
+        }
+    }
+
+    private void renderSurvival(GuiGraphics graphics, int left, int top) {
+        graphics.drawString(font, "СОСТОЯНИЕ ЭКСПЕДИЦИИ",
+                left + 16, top + 80, 0xFF49321F, false);
+        drawNeedBar(graphics, left + 20, top + 111, "Вода", snapshot.hydration(),
+                snapshot.hydration() > 25 ? 0xFF568AA1 : 0xFFB85D4D);
+        drawNeedBar(graphics, left + 20, top + 151, "Силы", snapshot.stamina(),
+                snapshot.stamina() > 25 ? 0xFF7E9665 : 0xFFB88C4B);
+        int temp = snapshot.bodyTemperature();
+        int tempColor = temp < 20 || temp > 82 ? 0xFFB85D4D : 0xFF9E8055;
+        drawNeedBar(graphics, left + 20, top + 191, "Температура", temp, tempColor);
+
+        graphics.drawString(font, "Температура тела: " + tempState(temp),
+                left + 20, top + 220, 0xFF624E36, false);
+        graphics.drawString(font, "Бинт останавливает кровотечение, шина лечит растяжение.",
+                left + 20, top + 234, 0xFF796347, false);
+        graphics.drawString(font, "Фильтр в левой руке очищает болотную воду при наполнении фляги.",
+                left + 20, top + 247, 0xFF796347, false);
+    }
+
+    private void drawNeedBar(GuiGraphics graphics, int x, int y, String label, int value, int color) {
+        graphics.drawString(font, label, x, y, 0xFF49321F, false);
+        int barX = x + 118;
+        int barWidth = Math.max(100, panelWidth() - 250);
+        graphics.fill(barX - 1, y + 1, barX + barWidth + 1, y + 12, 0xFF594A36);
+        graphics.fill(barX, y + 2, barX + barWidth, y + 11, 0xFF343C35);
+        int width = barWidth * Math.max(0, Math.min(100, value)) / 100;
+        if (width > 0) graphics.fill(barX, y + 2, barX + width, y + 11, color);
+        graphics.drawString(font, value + "%", barX + barWidth + 10, y, 0xFF49321F, false);
+    }
+
+    private static String tempState(int value) {
+        if (value <= 10) return "опасное переохлаждение";
+        if (value <= 20) return "холодно";
+        if (value >= 92) return "опасный перегрев";
+        if (value >= 82) return "слишком жарко";
+        return "комфортно";
+    }
+
+    private void renderGuide(GuiGraphics graphics, int left, int top) {
+        String[] lines = {
+                "PREHISTORIC SURVIVAL — ПАМЯТКА ЭКСПЕДИЦИИ",
+                "J — журнал; смотри на новое животное около 3 секунд, чтобы изучить его.",
+                "Открытия сохраняются. Shift + ПКМ по следу — осмотр вида, размера, свежести и направления.",
+                "Нож в основной руке при убийстве даёт аккуратную разделку и больше добычи.",
+                "Опасная охота требует опыта, открытий, следов и подходящего копья.",
+                "Крупные хищники требуют усиленного копья и предыдущих успешных охот.",
+                "Ловушка ловит только небольших травоядных.",
+                "Фляга: присядь и ПКМ по источнику воды; фильтр во второй руке очищает болотную воду.",
+                "Грязную воду можно прокипятить у горящего костра.",
+                "Бинт останавливает кровотечение; шина лечит растяжение.",
+                "Сырое мясо портится; копчёное хранится дольше.",
+                "Тайник: бочка + кожа + нити. В нём мясо портится в 4 раза медленнее.",
+                "Комфортный лагерь: крыша, горящий костёр и кровать/сундук/бочка/тайник рядом.",
+                "В лагере быстрее восстанавливаются силы, медленнее уходит вода; отдых даёт общий прогресс."
+        };
+        for (int i = 0; i < lines.length; i++) {
+            graphics.drawString(font, lines[i], left + 16, top + 82 + i * 13,
+                    i == 0 ? 0xFF49321F : 0xFF624E36, false);
+        }
+    }
+
+    private static String trim(String value, int maxChars) {
+        if (value.length() <= maxChars) return value;
+        return value.substring(0, Math.max(0, maxChars - 1)) + "…";
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private record QuestView(String id, String title, String description,
+                             int current, int goal, int reward) {
+    }
+
+    private record TeamQuestView(String id, String title, int current, int goal,
+                                 int reward, String description) {
+    }
+}

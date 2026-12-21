@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_forest",
+  "features": "prehistoric_survival:ancient_forest_tree",
+  "step": "vegetal_decoration"
+}

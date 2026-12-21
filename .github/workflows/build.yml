@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main, "feature/**" ]
+    branches: [ main, "feature/**", "fix/**" ]
   pull_request:
   workflow_dispatch:
 
@@ -24,11 +24,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.1.1'
+      - name: Read mod version
+        run: echo "MOD_VERSION=$(sed -n 's/^mod_version=//p' gradle.properties)" >> "$GITHUB_ENV"
       - name: Build mod
         run: gradle build --no-daemon
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: prehistoric-survival
+          name: prehistoric-survival-${{ env.MOD_VERSION }}
           path: build/libs/*.jar
           if-no-files-found: error

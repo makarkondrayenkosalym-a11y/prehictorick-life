@@ -1,0 +1,147 @@
+package com.makarkondrayenkosalym.prehistoricsurvival;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Server-persisted injuries with separate treatments and gradual consequences. */
+@Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class SurvivalInjuries {
+    private static final String ROOT = "prehistoric_survival_injuries";
+    private static final String BLEEDING_TICKS = "BleedingTicks";
+    private static final String BLEEDING_PULSE = "BleedingPulse";
+    private static final String SPRAIN_TICKS = "SprainTicks";
+    private static final String INJURY_COOLDOWN = "InjuryCooldown";
+    private static final String UNTREATED_TICKS = "UntreatedTicks";
+    private static final String INFECTION_ROLLED = "InfectionRolled";
+
+    private SurvivalInjuries() {}
+
+    private static CompoundTag data(ServerPlayer player) {
+        CompoundTag persistent = player.getPersistentData();
+        if (!persistent.contains(ROOT, Tag.TAG_COMPOUND)) persistent.put(ROOT, new CompoundTag());
+        return persistent.getCompound(ROOT);
+    }
+
+    public static boolean treat(ServerPlayer player, boolean sprain) {
+        CompoundTag values = data(player);
+        String key = sprain ? SPRAIN_TICKS : BLEEDING_TICKS;
+        if (values.getLong(key) <= 0L) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    sprain ? "Шина сейчас не нужна." : "Кровотечения нет.")
+                    .withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
+        values.putLong(key, 0L);
+        if (!sprain) {
+            values.putLong(BLEEDING_PULSE, 0L);
+            values.putLong(UNTREATED_TICKS, 0L);
+        }
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                sprain ? "Нога зафиксирована шиной." : "Кровотечение остановлено бинтом.")
+                .withStyle(ChatFormatting.GREEN), true);
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void onPlayerHurt(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getEntity().level().isClientSide()
+                || !player.isAlive() || player.isCreative() || player.isSpectator()
+                || !PrehistoricSurvival.isInjuriesEnabled() || event.getAmount() < 3.0F) return;
+
+        CompoundTag values = data(player);
+        long now = player.level().getGameTime();
+        if (now < values.getLong(INJURY_COOLDOWN)) return;
+
+        if (event.getSource().is(DamageTypes.FALL) && event.getAmount() >= 4.5F) {
+            long duration = event.getAmount() >= 8.0F ? 2400L : 1400L;
+            values.putLong(SPRAIN_TICKS, Math.max(values.getLong(SPRAIN_TICKS), duration));
+            values.putLong(INJURY_COOLDOWN, now + 300L);
+            player.setSprinting(false);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Вы подвернули ногу! Наложите шину, чтобы восстановиться.")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
+
+        if (event.getSource().getEntity() != null && player.getRandom().nextFloat() < 0.28F) {
+            long bleedingDuration = event.getAmount() >= 6.0F ? 1800L : 1200L;
+            values.putLong(BLEEDING_TICKS, Math.max(values.getLong(BLEEDING_TICKS), bleedingDuration));
+            values.putLong(UNTREATED_TICKS, 0L);
+            values.putBoolean(INFECTION_ROLLED, false);
+            values.putLong(INJURY_COOLDOWN, now + 300L);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Рана кровоточит! Используйте бинт.")
+                    .withStyle(ChatFormatting.RED), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(LivingEvent.LivingTickEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
+        CompoundTag values = data(player);
+
+        if (!PrehistoricSurvival.isInjuriesEnabled() || !player.isAlive()
+                || player.isCreative() || player.isSpectator()) {
+            values.putLong(BLEEDING_TICKS, 0L);
+            values.putLong(BLEEDING_PULSE, 0L);
+            values.putLong(UNTREATED_TICKS, 0L);
+            values.putLong(SPRAIN_TICKS, 0L);
+            return;
+        }
+
+        long bleeding = values.getLong(BLEEDING_TICKS);
+        if (bleeding > 0L) {
+            bleeding = Math.max(0L, bleeding - 20L);
+            values.putLong(BLEEDING_TICKS, bleeding);
+            long untreated = values.getLong(UNTREATED_TICKS) + 20L;
+            values.putLong(UNTREATED_TICKS, untreated);
+            if (untreated >= 400L && !values.getBoolean(INFECTION_ROLLED)) {
+                values.putBoolean(INFECTION_ROLLED, true);
+                SurvivalIllnesses.contractWoundInfection(player);
+            }
+            values.putLong(BLEEDING_PULSE, values.getLong(BLEEDING_PULSE) + 20L);
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
+            if (values.getLong(BLEEDING_PULSE) >= 120L) {
+                values.putLong(BLEEDING_PULSE, 0L);
+                player.hurt(player.damageSources().generic(), 0.5F);
+            }
+            if (bleeding == 0L) {
+                values.putLong(UNTREATED_TICKS, 0L);
+                player.displayClientMessage(
+                        net.minecraft.network.chat.Component.literal("Кровотечение постепенно остановилось.")
+                                .withStyle(ChatFormatting.GREEN), true);
+            }
+        }
+
+        long sprain = values.getLong(SPRAIN_TICKS);
+        if (sprain > 0L) {
+            sprain = Math.max(0L, sprain - 20L);
+            values.putLong(SPRAIN_TICKS, sprain);
+            player.setSprinting(false);
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
+            if (sprain == 0L) player.displayClientMessage(
+                    net.minecraft.network.chat.Component.literal("Растяжение прошло. Вы снова можете нормально двигаться.")
+                            .withStyle(ChatFormatting.GREEN), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        if (!(event.getOriginal() instanceof ServerPlayer original)
+                || !(event.getEntity() instanceof ServerPlayer replacement)) return;
+        CompoundTag oldData = original.getPersistentData();
+        if (oldData.contains(ROOT, Tag.TAG_COMPOUND)) {
+            replacement.getPersistentData().put(ROOT, oldData.getCompound(ROOT).copy());
+        }
+    }
+}

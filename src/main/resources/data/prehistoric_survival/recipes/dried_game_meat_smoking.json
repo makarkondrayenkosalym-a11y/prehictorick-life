@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "item": "prehistoric_survival:raw_game_meat"
+  },
+  "result": "prehistoric_survival:dried_meat",
+  "experience": 0.15,
+  "cookingtime": 300
+}

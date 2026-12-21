@@ -1,0 +1,162 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#minecraft:is_plains",
+  "spawners": [
+    {
+      "type": "prehistoricfauna:edmontosaurus",
+      "weight": 24,
+      "minCount": 4,
+      "maxCount": 8
+    },
+    {
+      "type": "prehistoricfauna:triceratops",
+      "weight": 12,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:camptosaurus",
+      "weight": 16,
+      "minCount": 3,
+      "maxCount": 6
+    },
+    {
+      "type": "prehistoricfauna:dryosaurus",
+      "weight": 10,
+      "minCount": 3,
+      "maxCount": 5
+    },
+    {
+      "type": "prehistoricfauna:ankylosaurus",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "prehistoricfauna:stegosaurus",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:ornithomimus",
+      "weight": 9,
+      "minCount": 2,
+      "maxCount": 5
+    },
+    {
+      "type": "prehistoricfauna:anzu",
+      "weight": 5,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "prehistoricfauna:pachycephalosaurus",
+      "weight": 7,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:dakotaraptor",
+      "weight": 11,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:allosaurus",
+      "weight": 7,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:brachiosaurus",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "prehistoricfauna:tyrannosaurus",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "shineals_prehistoric_expansion:phorusrhacidae",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "shineals_prehistoric_expansion:carnotaurus",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "shineals_prehistoric_expansion:utahraptor",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:ceratosaurus",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:sinraptor",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:sarahsaurus",
+      "weight": 5,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:tanycolagreus",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 3
+    },
+    {
+      "type": "prehistoricfauna:dilophosaurus",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 3
+    },
+    {
+      "type": "prehistoricfauna:coelophysis",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:megapnosaurus",
+      "weight": 7,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "unusualprehistory:austroraptor",
+      "weight": 6,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "unusualprehistory:hwachavenator",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "unusualprehistory:majunga",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 2
+    }
+  ]
+}

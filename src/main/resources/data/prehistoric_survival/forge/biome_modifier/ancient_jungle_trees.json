@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_jungle",
+  "features": "prehistoric_survival:ancient_jungle_tree",
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["L L", "LSL", " L "],
+  "key": {
+    "L": { "item": "minecraft:leather" },
+    "S": { "item": "minecraft:string" }
+  },
+  "result": {
+    "item": "prehistoric_survival:waterskin",
+    "count": 1
+  }
+}

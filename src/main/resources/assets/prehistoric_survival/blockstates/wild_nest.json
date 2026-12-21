@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "eggs=0": {
+      "model": "prehistoric_survival:block/wild_nest"
+    },
+    "eggs=1": {
+      "model": "prehistoric_survival:block/wild_nest_1"
+    },
+    "eggs=2": {
+      "model": "prehistoric_survival:block/wild_nest_2"
+    },
+    "eggs=3": {
+      "model": "prehistoric_survival:block/wild_nest_3"
+    }
+  }
+}
