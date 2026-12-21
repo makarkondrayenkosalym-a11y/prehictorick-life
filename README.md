@@ -3,12 +3,19 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.36  
+**Development snapshot:** 1.10.37  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.10.37 — Camp rest validation
+
+- Camp rest now requires a genuinely stationary survivor on safe ground, rather than counting every moment spent walking under a roof.
+- The camp's stamina recovery, hydration conservation and shared expedition rest objective all use the same stationary-rest predicate.
+- Swimming, riding, sprinting, airborne movement and ordinary walking no longer advance the camp-rest objective.
+- The check uses the server-authoritative player movement vector and does not add block scans, entity searches or chunk loads.
 
 ## 1.10.36 — Jungle predators, crocodilian wetlands and expedition camps
 
