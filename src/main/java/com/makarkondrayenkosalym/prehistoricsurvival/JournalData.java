@@ -198,7 +198,8 @@ public final class JournalData {
             boolean optionalWildlife = containsAny(path, "titanoboa", "baryonyx", "suchomimus",
                     "irritator", "guanlong", "monolophosaurus", "acrocanthosaurus",
                     "concavenator", "gorgosaurus", "tyrannotitan", "nigersaurus",
-                    "edmontonia", "ajnabia", "dimetrodon", "oviraptor", "tapejara");
+                    "edmontonia", "ajnabia", "dimetrodon", "oviraptor", "tapejara",
+                    "protoceratops", "shunosaurus", "spinosaurus");
             if (!supportedNamespace && !crocodilian && !optionalWildlife) continue;
             if (key.equals("unusualprehistory:iceberg_mammoth")
                     || key.equals("unusualprehistory:iceberg_smilodon")
@@ -238,7 +239,9 @@ public final class JournalData {
                 || path.contains("tartuosteus") || path.contains("hippocampus");
         boolean crocodilian = containsAny(path, "alligator", "caiman", "crocodile", "gharial", "gator");
         boolean titanoboa = path.contains("titanoboa");
-        boolean herbivore = containsAny(path, "nigersaurus", "edmontonia", "ajnabia", "shunosaurus");
+        boolean herbivore = containsAny(path, "nigersaurus", "edmontonia", "ajnabia",
+                "shunosaurus", "protoceratops");
+        boolean semiAquaticPredator = path.contains("spinosaurus");
         boolean aquatic = fish || category == MobCategory.WATER_CREATURE
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE
                 || path.contains("purussaurus") || crocodilian;
@@ -247,18 +250,24 @@ public final class JournalData {
         int threat = threatFor(path, category);
         boolean dangerous = threat >= 5;
         String group = titanoboa ? "Крупный наземный хищник"
+                : semiAquaticPredator ? "Полуводный хищник"
                 : herbivore ? "Травоядное стадо"
                 : fish ? (dangerous ? "Доисторическая хищная рыба" : "Доисторическая рыба")
                 : aquatic ? (dangerous ? "Водный хищник" : "Водное животное")
                 : flying ? (dangerous ? "Летающий хищник" : "Летающее животное")
                 : dangerous || hostile ? "Опасный хищник" : "Доисторическое животное";
         String habitat = titanoboa ? "Джунгли и влажные тропические низины"
+                : semiAquaticPredator ? "Болота, реки и мелководье"
+                : herbivore ? "Леса, джунгли, равнины и открытые луга"
                 : crocodilian ? "Джунгли, мангровые заросли, болота и берега рек"
                 : aquatic ? "Океаны, реки и водоёмы — зависит от вида"
                 : flying ? "Леса, равнины, горы, влажные низины и побережья"
                 : "Подходящие леса, равнины и открытые биомы";
         String behaviour = titanoboa
                 ? "Крупная засадная змея тропических зарослей. Не подходи без подготовки."
+                : semiAquaticPredator
+                ? "Охотится у воды и в заболоченных низинах. Берег может быть опасен."
+                : herbivore ? "Стадное травоядное. При угрозе может защищаться и уходить группой."
                 : crocodilian
                 ? "Полуводный засадный хищник. Следи за кромкой воды и густыми зарослями."
                 : aquatic ? "Изучай с берега или на безопасной глубине."
