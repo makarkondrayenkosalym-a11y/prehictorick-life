@@ -73,6 +73,7 @@ public final class HerdEcology {
     private static final double COHESION_RADIUS = 22.0D;
     private static final double COHESION_DISTANCE = 9.0D;
     private static final int MAX_SPATIAL_SEARCHES_PER_LEVEL_TICK = 4;
+    private static final int MAX_THREAT_SCANS_PER_LEVEL_TICK = 2;
     private static final int WATER_SEARCH_RADIUS = 10;
     private static final int THREAT_DETECTION_RADIUS = 17;
     private static final int MAX_FAMILY_GUARDIANS = 2;
@@ -188,6 +189,7 @@ public final class HerdEcology {
     private static final Set<Mob> GOALS_INSTALLED =
             Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<ServerLevel, TickBudget> SPATIAL_BUDGETS = new WeakHashMap<>();
+    private static final Map<ServerLevel, TickBudget> THREAT_SCAN_BUDGETS = new WeakHashMap<>();
     private static final Map<String, Boolean> HERD_CLASSIFICATION = new ConcurrentHashMap<>();
     private static final Map<String, Boolean> PREDATOR_CLASSIFICATION = new ConcurrentHashMap<>();
 
@@ -247,6 +249,19 @@ public final class HerdEcology {
             budget.used = 0;
         }
         if (budget.used >= MAX_SPATIAL_SEARCHES_PER_LEVEL_TICK) return false;
+        budget.used++;
+        return true;
+    }
+
+    /** Awareness has its own small budget so it cannot starve migration, grazing or water seeking. */
+    private static boolean consumeThreatScanBudget(ServerLevel level) {
+        long now = level.getGameTime();
+        TickBudget budget = THREAT_SCAN_BUDGETS.computeIfAbsent(level, ignored -> new TickBudget());
+        if (budget.tick != now) {
+            budget.tick = now;
+            budget.used = 0;
+        }
+        if (budget.used >= MAX_THREAT_SCANS_PER_LEVEL_TICK) return false;
         budget.used++;
         return true;
     }
@@ -403,11 +418,12 @@ public final class HerdEcology {
             if (!(mob.level() instanceof ServerLevel level) || !mob.isAlive()
                     || mob.isNoAi() || mob.isPassenger() || mob.getTarget() != null
                     || mob.getPersistentData().getInt(PANIC_TICKS) > 0
+                    || mob.getPersistentData().getInt(DEFENSE_TICKS) > 0
                     || mob.tickCount % 60 != Math.floorMod(mob.getId(), 60)) return false;
 
             CompoundTag data = mob.getPersistentData();
             long now = level.getGameTime();
-            if (now < data.getLong(NEXT_THREAT_SCAN) || !consumeSpatialBudget(level)) return false;
+            if (now < data.getLong(NEXT_THREAT_SCAN) || !consumeThreatScanBudget(level)) return false;
             data.putLong(NEXT_THREAT_SCAN, now + 90L + mob.getRandom().nextInt(71));
 
             AABB area = mob.getBoundingBox().inflate(THREAT_DETECTION_RADIUS, 9.0D,
