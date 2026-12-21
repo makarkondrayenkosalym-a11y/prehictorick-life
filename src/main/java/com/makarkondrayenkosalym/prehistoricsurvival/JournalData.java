@@ -195,7 +195,10 @@ public final class JournalData {
                     || namespace.equals("minecraft");
             boolean crocodilian = containsAny(path, "alligator", "caiman", "crocodile",
                     "gharial", "gator");
-            if (!supportedNamespace && !crocodilian && !path.contains("titanoboa")) continue;
+            boolean optionalPredator = containsAny(path, "titanoboa", "baryonyx", "suchomimus",
+                    "irritator", "guanlong", "monolophosaurus", "acrocanthosaurus",
+                    "concavenator", "gorgosaurus", "tyrannotitan");
+            if (!supportedNamespace && !crocodilian && !optionalPredator) continue;
             if (key.equals("unusualprehistory:iceberg_mammoth")
                     || key.equals("unusualprehistory:iceberg_smilodon")
                     || path.endsWith("_skeleton") || path.endsWith("_skull")
@@ -280,7 +283,9 @@ public final class JournalData {
                 "stethacanthus", "protosphyraena", "encrusted", "sludge",
                 "saurosuchus", "postosuchus", "herrerasaurus", "sinraptor",
                 "yangchuanosaurus", "poposaurus", "byronosaurus", "dilong",
-                "halszkaraptor", "baryonyx", "suchomimus")) return 7;
+                "halszkaraptor", "baryonyx", "suchomimus", "irritator", "guanlong",
+                "monolophosaurus", "acrocanthosaurus", "concavenator", "gorgosaurus",
+                "tyrannotitan")) return 7;
 
         if (containsAny(path, "dilophosaurus", "coelophysis", "megapnosaurus",
                 "kayentavenator", "hesperornithoides", "tanycolagreus",
