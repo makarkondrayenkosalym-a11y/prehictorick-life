@@ -21,6 +21,8 @@ public final class SurvivalInjuries {
     private static final String BLEEDING_PULSE = "BleedingPulse";
     private static final String SPRAIN_TICKS = "SprainTicks";
     private static final String INJURY_COOLDOWN = "InjuryCooldown";
+    private static final String UNTREATED_TICKS = "UntreatedTicks";
+    private static final String INFECTION_ROLLED = "InfectionRolled";
 
     private SurvivalInjuries() {}
 
@@ -40,7 +42,10 @@ public final class SurvivalInjuries {
             return false;
         }
         values.putLong(key, 0L);
-        if (!sprain) values.putLong(BLEEDING_PULSE, 0L);
+        if (!sprain) {
+            values.putLong(BLEEDING_PULSE, 0L);
+            values.putLong(UNTREATED_TICKS, 0L);
+        }
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                 sprain ? "Нога зафиксирована шиной." : "Кровотечение остановлено бинтом.")
                 .withStyle(ChatFormatting.GREEN), true);
@@ -69,7 +74,10 @@ public final class SurvivalInjuries {
         }
 
         if (event.getSource().getEntity() != null && player.getRandom().nextFloat() < 0.28F) {
-            values.putLong(BLEEDING_TICKS, Math.max(values.getLong(BLEEDING_TICKS), 1200L));
+            long bleedingDuration = event.getAmount() >= 6.0F ? 1800L : 1200L;
+            values.putLong(BLEEDING_TICKS, Math.max(values.getLong(BLEEDING_TICKS), bleedingDuration));
+            values.putLong(UNTREATED_TICKS, 0L);
+            values.putBoolean(INFECTION_ROLLED, false);
             values.putLong(INJURY_COOLDOWN, now + 300L);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "Рана кровоточит! Используйте бинт.")
@@ -86,6 +94,7 @@ public final class SurvivalInjuries {
                 || player.isCreative() || player.isSpectator()) {
             values.putLong(BLEEDING_TICKS, 0L);
             values.putLong(BLEEDING_PULSE, 0L);
+            values.putLong(UNTREATED_TICKS, 0L);
             values.putLong(SPRAIN_TICKS, 0L);
             return;
         }
@@ -94,15 +103,24 @@ public final class SurvivalInjuries {
         if (bleeding > 0L) {
             bleeding = Math.max(0L, bleeding - 20L);
             values.putLong(BLEEDING_TICKS, bleeding);
+            long untreated = values.getLong(UNTREATED_TICKS) + 20L;
+            values.putLong(UNTREATED_TICKS, untreated);
+            if (untreated >= 400L && !values.getBoolean(INFECTION_ROLLED)) {
+                values.putBoolean(INFECTION_ROLLED, true);
+                SurvivalIllnesses.contractWoundInfection(player);
+            }
             values.putLong(BLEEDING_PULSE, values.getLong(BLEEDING_PULSE) + 20L);
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
             if (values.getLong(BLEEDING_PULSE) >= 120L) {
                 values.putLong(BLEEDING_PULSE, 0L);
                 player.hurt(player.damageSources().generic(), 0.5F);
             }
-            if (bleeding == 0L) player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal("Кровотечение постепенно остановилось.")
-                            .withStyle(ChatFormatting.GREEN), true);
+            if (bleeding == 0L) {
+                values.putLong(UNTREATED_TICKS, 0L);
+                player.displayClientMessage(
+                        net.minecraft.network.chat.Component.literal("Кровотечение постепенно остановилось.")
+                                .withStyle(ChatFormatting.GREEN), true);
+            }
         }
 
         long sprain = values.getLong(SPRAIN_TICKS);
