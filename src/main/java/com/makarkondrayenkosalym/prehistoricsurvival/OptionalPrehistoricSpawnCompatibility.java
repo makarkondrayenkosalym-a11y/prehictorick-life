@@ -59,7 +59,7 @@ public final class OptionalPrehistoricSpawnCompatibility {
             // namespace. Resolve those by registry path instead of hard-binding
             // the addon to a specific creature mod.
             boolean integratedWildlife = isShorelineAmbusherPath(path)
-                    || isAdditionalLandPredatorPath(path);
+                    || isKnownOptionalWildlifePath(path);
             if (!prehistoric && !integratedWildlife) continue;
 
             if (isFishOrSquidPath(path)) continue;
@@ -140,12 +140,15 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 || path.contains("gharial") || path.contains("gator");
     }
 
-    private static boolean isAdditionalLandPredatorPath(String path) {
+    private static boolean isKnownOptionalWildlifePath(String path) {
         return path.contains("titanoboa") || path.contains("baryonyx")
                 || path.contains("suchomimus") || path.contains("irritator")
                 || path.contains("guanlong") || path.contains("monolophosaurus")
                 || path.contains("acrocanthosaurus") || path.contains("concavenator")
-                || path.contains("gorgosaurus") || path.contains("tyrannotitan");
+                || path.contains("gorgosaurus") || path.contains("tyrannotitan")
+                || path.contains("nigersaurus") || path.contains("edmontonia")
+                || path.contains("ajnabia") || path.contains("dimetrodon")
+                || path.contains("oviraptor") || path.contains("tapejara");
     }
 
     private static boolean isDeepWaterPath(String path) {
