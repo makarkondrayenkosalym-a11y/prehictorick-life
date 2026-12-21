@@ -989,3 +989,38 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - CI build and artifact upload are required; inspect the packaged JAR metadata before distributing.
 - Runtime verification remains open: check first world tick, command output and natural populations in plains, forests, jungle, desert, swamp, river and ocean with the complete dependency set.
 - Compare actual nearby mob counts over a few in-game days; a candidate listed by the diagnostic is eligible under the add-on's rules, not guaranteed to appear on every spawn attempt.
+
+
+---
+
+# Prehistoric Survival 1.10.7 — Dense biome populations and water-only fish
+
+- Branch: `feature/1.10.7-biome-density-rivers`
+- Base: `feature/1.10.5-nests-and-young` at the merged 1.10.6 source line.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.7
+- `main` remains unchanged.
+
+## Diagnosed problems
+- Some fish-like entities can be registered by creature mods as `MobCategory.CREATURE`. The previous generic land fallback could include them in land-biome spawn tables, while the optional placement bridge treated non-water categories as ground creatures.
+- PopulationDirector included all registered Prehistoric Fauna / Unusual Prehistory / ShineaL entities but only a four-species whitelist from Unearthed Journey.
+- Very Abundant had a 3× weight multiplier and common herds were still relatively small.
+
+## Changes
+- Added a registry-path based aquatic classification covering fish, killifish, carp-like fish, freshwater fish, marine species and several known aquatic invertebrates.
+- Fish-like species registered as `CREATURE` now receive `IN_WATER` placement through the same safe two-water-block check as ordinary aquatic mobs.
+- Freshwater killifish / carp-like species are candidate-spawned only in river / swamp biomes; named ocean species remain ocean-only or deep-ocean biased.
+- Extended PopulationDirector's full dynamic sweep to all non-MISC living entities in four prehistoric namespaces: `prehistoricfauna`, `unearthed_journey`, `unusualprehistory`, and `shineals_prehistoric_expansion`.
+- Retained explicit exclusions for U.P. iceberg display entities and the known sludge / encrusted anomalies. Alex's Mobs integration remains curated to the river Caiman, rather than importing its whole modern-animal roster into the prehistoric pool.
+- Added all live Unearthed Journey creatures to JournalData's dynamic catalogue.
+- Raised `very_abundant` multiplier to 5×. Common herd groups now target 4–8, while predator pack sizes continue to scale down with threat.
+- River crocodilians / freshwater predators receive a 1.75× additional river-biome weight factor and their own group sizing.
+- Taiga / conifer / spruce / pine biomes are treated as forest; T. rex is eligible there at a rare apex weight.
+- No forced spawns, mob-cap bypasses or chunk loading were added.
+
+## Validation boundary
+- CI build and artifact packaging are required before distributing 1.10.7.
+- Full runtime test remains necessary with the exact installed mod versions. Use `/prehistoric diagnose` in taiga / coniferous forest, temperate forest, jungle, plains, desert, swamp, river and ocean.
+- Confirm that the killifish / fish-like species only appear in actual water, that river ambush species can appear near freshwater, and that each biome has 15+ eligible prehistoric species where the installed roster allows it.
+- Higher spawn weights do not bypass the natural mob cap, light, spawn placement, collision, biome attempts or local player distance. A 15+ species pool is not a promise of 15 simultaneously loaded mobs in every biome.
+- Watch server TPS over multiple in-game days; the 5× profile can make the natural pool much more aggressive.
