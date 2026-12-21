@@ -23,7 +23,12 @@ The branch already contains `WildlifeTracking`, `TrackingParticle`, `TrackingPar
 
 ## Checks
 - JSON biome modifiers are edited as parsed JSON, with duplicate entity IDs rejected by the editing script.
-- GitHub Actions build status: pending at handoff creation.
+- GitHub Actions push build #50782236892: success.
+- GitHub Actions PR build #50782245551: success.
+- Artifact ID: 17428943440 (`prehistoric-survival-1.10.35`).
+- JAR SHA-256: `0e368738f619896a4d1e8d1974775f64f937f76fc2c0dded5c4d14a88eadca2c`.
+- ZIP SHA-256: `45dabbd6a1174c6620c4d332c9fb7313b26e6efd4ae612c0aef53bcf8398cf67`.
+- All 188 JSON resources inside the built JAR parse successfully.
 - Full in-game spawn / sound / multiplayer testing has not been performed by the assistant.
 - Existing mobs in already-generated chunks are not respawned or repositioned by these changes.
 
