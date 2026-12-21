@@ -123,5 +123,7 @@
   "message.prehistoric_survival.progress.flint_pickaxe": "3. Изготовь кремнёвую кирку: %s",
   "message.prehistoric_survival.progress.rough_stone": "4. Добывай каменные сколы киркой и оббей заготовку: %s",
   "message.prehistoric_survival.progress.stone_tools": "5. Создай улучшенные каменные инструменты: %s",
-  "message.prehistoric_survival.progress.stone_unlocked": "Каменный этап освоен: теперь доступны улучшенные инструменты."
+  "message.prehistoric_survival.progress.stone_unlocked": "Каменный этап освоен: теперь доступны улучшенные инструменты.",
+  "message.prehistoric_survival.woodcutting.tree_felled": "Дерево повалено целиком: бревен собрано — %s.",
+  "message.prehistoric_survival.foraging.gather_by_hand": "Подбери ресурс правой кнопкой мыши. Он восстановится через несколько минут."
 }
