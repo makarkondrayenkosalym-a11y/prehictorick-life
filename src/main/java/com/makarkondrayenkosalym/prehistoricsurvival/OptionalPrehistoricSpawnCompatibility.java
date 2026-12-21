@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * Gives the optional prehistoric ecosystem mods safe natural placement rules.
+ * Gives optional prehistoric and crocodilian creature packs safe natural placement rules.
  * The biome and mob-cap checks are still performed by Minecraft's natural spawner.
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
