@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    "RA "
+  ],
+  "key": {
+    "R": {
+      "item": "prehistoric_survival:rough_stone"
+    },
+    "A": {
+      "item": "prehistoric_survival:flint_hatchet"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:stone_axe_head",
+    "count": 1
+  }
+}

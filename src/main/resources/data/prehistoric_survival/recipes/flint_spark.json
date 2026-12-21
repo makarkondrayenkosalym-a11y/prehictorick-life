@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FF"
+  ],
+  "key": {
+    "F": {
+      "item": "prehistoric_survival:flint_shard"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:flint_spark",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#prehistoric_survival:coal_fields",
+  "features": [
+    "prehistoric_survival:loose_charcoal"
+  ],
+  "step": "vegetal_decoration"
+}

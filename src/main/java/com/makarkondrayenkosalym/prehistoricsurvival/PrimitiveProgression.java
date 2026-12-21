@@ -19,10 +19,7 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Material-based primitive progression. There is deliberately no timer:
- * each step is unlocked by gathering and crafting the material needed by the next tool.
- */
+/** Material-based primitive progression. There is deliberately no artificial timer. */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class PrimitiveProgression {
     private static final String FLINT_HATCHET_MADE = "prehistoric_survival_flint_hatchet_made";
@@ -30,6 +27,8 @@ public final class PrimitiveProgression {
     private static final String BARK_CORD_MADE = "prehistoric_survival_bark_cord_made";
     private static final String FLINT_PICKAXE_MADE = "prehistoric_survival_flint_pickaxe_made";
     private static final String ROUGH_STONE_FOUND = "prehistoric_survival_rough_stone_found";
+    private static final String STONE_AXE_HEAD_MADE = "prehistoric_survival_stone_axe_head_made";
+    private static final String STONE_PICKAXE_HEAD_MADE = "prehistoric_survival_stone_pickaxe_head_made";
     private static final String STONE_AGE_UNLOCKED = "prehistoric_survival_stone_age_unlocked";
 
     private PrimitiveProgression() {}
@@ -37,7 +36,8 @@ public final class PrimitiveProgression {
     public static boolean isStoneAgeUnlocked(Player player) {
         CompoundTag data = player.getPersistentData();
         return data.getBoolean(STONE_AGE_UNLOCKED)
-                || hasItem(player, PrimitiveForaging.STONE_TOOL_HEAD.get())
+                || hasItem(player, PrimitiveForaging.STONE_AXE_HEAD.get())
+                || hasItem(player, PrimitiveForaging.STONE_PICKAXE_HEAD.get())
                 || hasItem(player, PrimitiveForaging.STONE_HATCHET.get())
                 || hasItem(player, PrimitiveForaging.STONE_PICKAXE.get())
                 || hasItem(player, Items.STONE_AXE)
@@ -76,8 +76,13 @@ public final class PrimitiveProgression {
             data.putBoolean(BARK_CORD_MADE, true);
         } else if (output.is(PrimitiveForaging.FLINT_PICKAXE.get())) {
             data.putBoolean(FLINT_PICKAXE_MADE, true);
-        } else if (output.is(PrimitiveForaging.STONE_TOOL_HEAD.get())
-                || output.is(PrimitiveForaging.STONE_HATCHET.get())
+        } else if (output.is(PrimitiveForaging.STONE_AXE_HEAD.get())) {
+            data.putBoolean(STONE_AXE_HEAD_MADE, true);
+            data.putBoolean(STONE_AGE_UNLOCKED, true);
+        } else if (output.is(PrimitiveForaging.STONE_PICKAXE_HEAD.get())) {
+            data.putBoolean(STONE_PICKAXE_HEAD_MADE, true);
+            data.putBoolean(STONE_AGE_UNLOCKED, true);
+        } else if (output.is(PrimitiveForaging.STONE_HATCHET.get())
                 || output.is(PrimitiveForaging.STONE_PICKAXE.get())
                 || output.is(Items.STONE_SHOVEL) || output.is(Items.STONE_HOE)) {
             data.putBoolean(STONE_AGE_UNLOCKED, true);
@@ -146,7 +151,14 @@ public final class PrimitiveProgression {
 
     private static void sendProgress(ServerPlayer player) {
         CompoundTag data = player.getPersistentData();
+        boolean axeHead = data.getBoolean(STONE_AXE_HEAD_MADE)
+                || hasItem(player, PrimitiveForaging.STONE_AXE_HEAD.get())
+                || hasItem(player, PrimitiveForaging.STONE_HATCHET.get());
+        boolean pickaxeHead = data.getBoolean(STONE_PICKAXE_HEAD_MADE)
+                || hasItem(player, PrimitiveForaging.STONE_PICKAXE_HEAD.get())
+                || hasItem(player, PrimitiveForaging.STONE_PICKAXE.get());
         boolean stoneUnlocked = isStoneAgeUnlocked(player);
+
         player.sendSystemMessage(Component.translatable(
                 "message.prehistoric_survival.progress.title").withStyle(ChatFormatting.GOLD));
         sendStep(player, "flint_hatchet", data.getBoolean(FLINT_HATCHET_MADE)
@@ -158,7 +170,9 @@ public final class PrimitiveProgression {
                 || hasItem(player, PrimitiveForaging.FLINT_PICKAXE.get()));
         sendStep(player, "rough_stone", data.getBoolean(ROUGH_STONE_FOUND)
                 || countItem(player, PrimitiveForaging.ROUGH_STONE.get()) > 0
-                || hasItem(player, PrimitiveForaging.STONE_TOOL_HEAD.get()));
+                || axeHead || pickaxeHead);
+        sendStep(player, "stone_axe_head", axeHead);
+        sendStep(player, "stone_pickaxe_head", pickaxeHead);
         sendStep(player, "stone_tools", stoneUnlocked);
         if (stoneUnlocked) {
             player.sendSystemMessage(Component.translatable(

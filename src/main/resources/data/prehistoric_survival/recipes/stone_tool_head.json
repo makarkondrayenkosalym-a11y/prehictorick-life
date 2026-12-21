@@ -1,12 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "RR",
-    "R "
+    "BBB"
   ],
   "key": {
-    "R": {
-      "item": "prehistoric_survival:rough_stone"
+    "B": {
+      "item": "minecraft:barrier"
     }
   },
   "result": {

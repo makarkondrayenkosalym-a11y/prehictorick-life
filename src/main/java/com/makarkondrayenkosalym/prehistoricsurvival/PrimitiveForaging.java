@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -13,7 +14,6 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -42,12 +42,23 @@ import java.util.Set;
 public final class PrimitiveForaging {
     private static final String TREE_FELLING = "prehistoric_survival_tree_felling_active";
     private static final int MAX_TREE_LOGS = 48;
-    private static final Tier FLINT_TIER = new Tier() {
+
+    private static final Tier FLINT_AXE_TIER = new Tier() {
         @Override public int getUses() { return 72; }
-        @Override public float getSpeed() { return 1.25F; }
+        @Override public float getSpeed() { return 0.45F; }
         @Override public float getAttackDamageBonus() { return 0.0F; }
         @Override public int getLevel() { return 0; }
         @Override public int getEnchantmentValue() { return 4; }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.EMPTY; }
+    };
+
+    private static final Tier FLINT_PICK_TIER = new Tier() {
+        @Override public int getUses() { return 84; }
+        // Deliberately slower than a wooden pickaxe: primitive stoneworking is laborious.
+        @Override public float getSpeed() { return 0.28F; }
+        @Override public float getAttackDamageBonus() { return 0.0F; }
+        @Override public int getLevel() { return 0; }
+        @Override public int getEnchantmentValue() { return 3; }
         @Override public Ingredient getRepairIngredient() { return Ingredient.EMPTY; }
     };
 
@@ -63,13 +74,21 @@ public final class PrimitiveForaging {
     public static final RegistryObject<Item> FLINT_SHARD =
             ITEMS.register("flint_shard", () -> new Item(new Item.Properties()));
 
-    /** Small, deliberately slow first-stage tools. */
+    /** A short, weak and very slow first-stage axe. The crafting remainder preserves it when knapping. */
     public static final RegistryObject<Item> FLINT_HATCHET =
-            ITEMS.register("flint_hatchet", () -> new AxeItem(FLINT_TIER, 2.0F, -3.4F,
-                    new Item.Properties().durability(72)));
+            ITEMS.register("flint_hatchet", () -> new AxeItem(FLINT_AXE_TIER, 1.0F, -3.8F,
+                    new Item.Properties().durability(72)) {
+                @Override public boolean hasCraftingRemainingItem() { return true; }
+                @Override public ItemStack getCraftingRemainingItem(ItemStack stack) { return stack.copy(); }
+            });
+
+    /** Primitive pickaxe: it can work natural stone, but does so slowly. */
     public static final RegistryObject<Item> FLINT_PICKAXE =
-            ITEMS.register("flint_pickaxe", () -> new PickaxeItem(FLINT_TIER, 1, -3.1F,
-                    new Item.Properties().durability(84)));
+            ITEMS.register("flint_pickaxe", () -> new PickaxeItem(FLINT_PICK_TIER, 0.0F, -3.6F,
+                    new Item.Properties().durability(84)) {
+                @Override public boolean hasCraftingRemainingItem() { return true; }
+                @Override public ItemStack getCraftingRemainingItem(ItemStack stack) { return stack.copy(); }
+            });
 
     public static final RegistryObject<Item> TREE_BARK =
             ITEMS.register("tree_bark", () -> new Item(new Item.Properties()));
@@ -77,6 +96,13 @@ public final class PrimitiveForaging {
             ITEMS.register("bark_cord", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ROUGH_STONE =
             ITEMS.register("rough_stone", () -> new Item(new Item.Properties()));
+
+    public static final RegistryObject<Item> STONE_AXE_HEAD =
+            ITEMS.register("stone_axe_head", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STONE_PICKAXE_HEAD =
+            ITEMS.register("stone_pickaxe_head", () -> new Item(new Item.Properties()));
+
+    /** Legacy item retained only so older inventories remain loadable. */
     public static final RegistryObject<Item> STONE_TOOL_HEAD =
             ITEMS.register("stone_tool_head", () -> new Item(new Item.Properties()));
 
@@ -87,9 +113,14 @@ public final class PrimitiveForaging {
             ITEMS.register("stone_pickaxe", () -> new PickaxeItem(Tiers.STONE, 1, -2.8F,
                     new Item.Properties().durability(220)));
 
-    // Retained only to keep old saves containing the earlier 1.10.39 item loadable.
+    // Kept registered so worlds containing the earlier 1.10.39 manual still load.
     public static final RegistryObject<Item> STONEWORKING_MANUAL =
             ITEMS.register("stoneworking_manual", StoneworkingManualItem::new);
+
+    public static final RegistryObject<Item> COAL_FRAGMENT =
+            ITEMS.register("coal_fragment", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> FLINT_SPARK =
+            ITEMS.register("flint_spark", () -> new Item(new Item.Properties()));
 
     private static final VoxelShape STONE_SHAPE = Shapes.or(
             Block.box(2, 0, 3, 8, 3, 9), Block.box(8, 0, 5, 14, 2, 10),
@@ -97,11 +128,17 @@ public final class PrimitiveForaging {
     private static final VoxelShape BRANCH_SHAPE = Shapes.or(
             Block.box(1, 0, 6, 15, 2, 8), Block.box(5, 0, 2, 8, 1, 13),
             Block.box(10, 0, 7, 14, 1, 10));
+    private static final VoxelShape COAL_SHAPE = Shapes.or(
+            Block.box(2, 0, 4, 8, 3, 10), Block.box(7, 0, 2, 13, 2, 8),
+            Block.box(8, 0, 8, 12, 1, 13));
 
     public static final RegistryObject<Block> LOOSE_STONES = BLOCKS.register("loose_stones",
             () -> new ForagePatchBlock(FLINT_PEBBLE, 1, 2, SoundType.STONE.getHitSound(), SoundType.STONE, STONE_SHAPE));
     public static final RegistryObject<Block> FALLEN_BRANCHES = BLOCKS.register("fallen_branches",
             () -> new ForagePatchBlock(DRY_BRANCH, 1, 2, SoundType.WOOD.getHitSound(), SoundType.WOOD, BRANCH_SHAPE));
+    /** Rare coal fragments on natural clearings and forest floors. */
+    public static final RegistryObject<Block> LOOSE_CHARCOAL = BLOCKS.register("loose_charcoal",
+            () -> new ForagePatchBlock(COAL_FRAGMENT, 1, 1, SoundType.STONE.getHitSound(), SoundType.STONE, COAL_SHAPE));
 
     private PrimitiveForaging() {}
 
@@ -125,7 +162,10 @@ public final class PrimitiveForaging {
             event.accept(TREE_BARK);
             event.accept(BARK_CORD);
             event.accept(ROUGH_STONE);
-            event.accept(STONE_TOOL_HEAD);
+            event.accept(STONE_AXE_HEAD);
+            event.accept(STONE_PICKAXE_HEAD);
+            event.accept(COAL_FRAGMENT);
+            event.accept(FLINT_SPARK);
         }
     }
 
@@ -150,8 +190,8 @@ public final class PrimitiveForaging {
     }
 
     /**
-     * Fell a connected natural tree from its lowest log. A nearby leaf canopy is required,
-     * so log walls, houses and player-built beams are not treated as trees.
+     * Fell a connected natural tree from its lowest log. A nearby leaf canopy and
+     * natural soil are required; player-built log walls and beams are ignored.
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void fellNaturalTree(BlockEvent.BreakEvent event) {
@@ -172,9 +212,9 @@ public final class PrimitiveForaging {
                 || ground.is(Blocks.PODZOL) || ground.is(Blocks.MYCELIUM)
                 || ground.is(Blocks.MUD) || ground.is(Blocks.ROOTED_DIRT);
         if (!naturalSoil) return;
+
         List<BlockPos> logs = findConnectedTreeLogs(level, root);
         if (logs.size() < 3) return;
-
         int lowestY = logs.stream().mapToInt(BlockPos::getY).min().orElse(root.getY());
         if (root.getY() != lowestY || !hasNearbyLeaves(level, logs)) return;
 
@@ -200,10 +240,8 @@ public final class PrimitiveForaging {
             player.getPersistentData().putBoolean("prehistoric_survival_tree_bark_found", true);
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.woodcutting.tree_felled", felled), true);
-            if (felled > 1) {
-                player.getMainHandItem().hurtAndBreak(felled - 1, player,
-                        p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
-            }
+            player.getMainHandItem().hurtAndBreak(felled, player,
+                    p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
         }
     }
 
@@ -220,12 +258,10 @@ public final class PrimitiveForaging {
                     || Math.abs(pos.getZ() - root.getZ()) > 4
                     || pos.getY() < root.getY() - 1
                     || pos.getY() > root.getY() + 18) continue;
-            if (!level.getBlockState(pos).is(BlockTags.LOGS)) continue;
+            if (!level.hasChunkAt(pos) || !level.getBlockState(pos).is(BlockTags.LOGS)) continue;
 
             found.add(pos);
-            for (Direction direction : Direction.values()) {
-                queue.addLast(pos.relative(direction));
-            }
+            for (Direction direction : Direction.values()) queue.addLast(pos.relative(direction));
         }
         return found;
     }
@@ -235,7 +271,9 @@ public final class PrimitiveForaging {
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dy = -1; dy <= 4; dy++) {
                     for (int dz = -3; dz <= 3; dz++) {
-                        if (level.getBlockState(log.offset(dx, dy, dz)).is(BlockTags.LEAVES)) return true;
+                        BlockPos leafPos = log.offset(dx, dy, dz);
+                        if (level.hasChunkAt(leafPos)
+                                && level.getBlockState(leafPos).is(BlockTags.LEAVES)) return true;
                     }
                 }
             }
@@ -245,6 +283,7 @@ public final class PrimitiveForaging {
 
     @SubscribeEvent
     public static void collectPrimitiveMaterials(BlockEvent.BreakEvent event) {
+        if (event.isCanceled()) return;
         Player player = event.getPlayer();
         if (player.level().isClientSide || player.isCreative() || player.isSpectator()) return;
         if (player.getPersistentData().getBoolean(TREE_FELLING)) return;
@@ -268,7 +307,9 @@ public final class PrimitiveForaging {
     public static void preventForagePatchBreaking(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
         if (player.isCreative() || player.isSpectator()) return;
-        if (event.getState().is(LOOSE_STONES.get()) || event.getState().is(FALLEN_BRANCHES.get())) {
+        if (event.getState().is(LOOSE_STONES.get())
+                || event.getState().is(FALLEN_BRANCHES.get())
+                || event.getState().is(LOOSE_CHARCOAL.get())) {
             event.setCanceled(true);
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.foraging.gather_by_hand"), true);
@@ -277,8 +318,6 @@ public final class PrimitiveForaging {
 
     private static void giveMaterial(Player player, Item item, int count) {
         ItemStack stack = new ItemStack(item, count);
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
-        }
+        if (!player.getInventory().add(stack)) player.drop(stack, false);
     }
 }

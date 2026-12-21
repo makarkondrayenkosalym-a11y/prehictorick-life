@@ -1,6 +1,7 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
@@ -26,6 +27,12 @@ public final class FieldJournalClientEvents {
         if (event.phase != TickEvent.Phase.END || Minecraft.getInstance().player == null) return;
         if (FieldJournalClient.OPEN_JOURNAL.consumeClick()) {
             JournalNetwork.requestJournal();
+        }
+        if (FieldJournalClient.TOGGLE_SURVIVAL_HUD.consumeClick()) {
+            boolean visible = SurvivalHud.toggleVisibility();
+            Minecraft.getInstance().player.displayClientMessage(Component.translatable(
+                    visible ? "message.prehistoric_survival.hud.enabled"
+                            : "message.prehistoric_survival.hud.disabled"), true);
         }
     }
 }

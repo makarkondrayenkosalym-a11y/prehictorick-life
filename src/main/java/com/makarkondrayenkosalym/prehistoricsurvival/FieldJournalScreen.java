@@ -26,6 +26,7 @@ public final class FieldJournalScreen extends Screen {
     private final JournalData.Snapshot snapshot;
     private Tab tab = Tab.BESTIARY;
     private int speciesPage;
+    private int guidePage;
     private Button previousPageButton;
     private Button nextPageButton;
     private Button[] tabButtons = new Button[0];
@@ -37,6 +38,23 @@ public final class FieldJournalScreen extends Screen {
     private enum Tab {
         BESTIARY, QUESTS, SKILLS, EXPEDITION, SURVIVAL, GUIDE
     }
+
+    private static final int GUIDE_LINES_PER_PAGE = 5;
+    private static final String[] GUIDE_LINES = {
+            "ПОЛЕВОЙ СПРАВОЧНИК — ПРИМИТИВНОЕ РЕМЕСЛО",
+            "J — открыть журнал. H — скрыть или вернуть панель ВОДА / СИЛЫ / ТЕМП.",
+            "2 кремнёвых камешка дают осколок. Осколок и ветки нужны для кремнёвого топора.",
+            "Руби нижнее бревно натурального дерева: связанный ствол упадёт целиком, кора выпадет с каждого бревна.",
+            "3 коры превращаются в верёвку. Кремнёвая кирка требует осколок, веточки и верёвку.",
+            "Кремнёвая кирка добывает каменные сколы очень медленно; обычный булыжник тоже остаётся.",
+            "4 каменных скола + кремнёвый топор дают заготовку головы топора. Сам топор возвращается.",
+            "4 каменных скола + кремнёвая кирка дают заготовку головы кирки. Кирка возвращается.",
+            "Переплавь булыжник в печи, чтобы получить камень. Камень, заготовка, кора и ветки дают каменный инструмент.",
+            "Редкие угольные кусочки лежат на земле. 3 кусочка дают уголь, а 2 осколка кремня — искру для костра.",
+            "Узлы камней, веток и угольков восстанавливаются после сбора через несколько игровых минут.",
+            "Пять минут в сильном холоде вызывают замедление. Факел, фонарь или костёр постепенно согревают.",
+            "/prehistoric progression показывает, какие материалы и инструменты уже освоены."
+    };
 
     public FieldJournalScreen(JournalData.Snapshot snapshot) {
         super(Component.literal("Полевой журнал"));
@@ -81,12 +99,16 @@ public final class FieldJournalScreen extends Screen {
         addRenderableWidget(speciesSearchBox);
 
         previousPageButton = addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
-            speciesPage = Math.max(0, speciesPage - 1);
+            if (tab == Tab.GUIDE) guidePage = Math.max(0, guidePage - 1);
+            else speciesPage = Math.max(0, speciesPage - 1);
             updatePageButtonVisibility();
         }).bounds(left + 14, top + panelHeight - 27, 24, 18).build());
         nextPageButton = addRenderableWidget(Button.builder(Component.literal("▶"), b -> {
-            int pages = Math.max(1, (filteredSpecies().size() + 7) / 8);
-            speciesPage = Math.min(pages - 1, speciesPage + 1);
+            if (tab == Tab.GUIDE) guidePage = Math.min(guidePageCount() - 1, guidePage + 1);
+            else {
+                int pages = Math.max(1, (filteredSpecies().size() + 7) / 8);
+                speciesPage = Math.min(pages - 1, speciesPage + 1);
+            }
             updatePageButtonVisibility();
         }).bounds(left + 42, top + panelHeight - 27, 24, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
@@ -97,6 +119,7 @@ public final class FieldJournalScreen extends Screen {
     private void selectTab(Tab next) {
         tab = next;
         speciesPage = 0;
+        guidePage = 0;
         selectedSpecies = null;
         previewEntity = null;
         updatePageButtonVisibility();
@@ -159,21 +182,30 @@ public final class FieldJournalScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    private int guidePageCount() {
+        return Math.max(1, (GUIDE_LINES.length + GUIDE_LINES_PER_PAGE - 1) / GUIDE_LINES_PER_PAGE);
+    }
+
     private void updatePageButtonVisibility() {
-        boolean visible = tab == Tab.BESTIARY && selectedSpecies == null;
-        int pages = Math.max(1, (filteredSpecies().size() + 7) / 8);
-        speciesPage = Math.max(0, Math.min(speciesPage, pages - 1));
+        boolean bestiaryVisible = tab == Tab.BESTIARY && selectedSpecies == null;
+        boolean guideVisible = tab == Tab.GUIDE;
+        boolean visible = bestiaryVisible || guideVisible;
+        int pages = guideVisible ? guidePageCount()
+                : Math.max(1, (filteredSpecies().size() + 7) / 8);
+        if (guideVisible) guidePage = Math.max(0, Math.min(guidePage, pages - 1));
+        else speciesPage = Math.max(0, Math.min(speciesPage, pages - 1));
+        int currentPage = guideVisible ? guidePage : speciesPage;
         if (previousPageButton != null) {
             previousPageButton.visible = visible;
-            previousPageButton.active = visible && speciesPage > 0;
+            previousPageButton.active = visible && currentPage > 0;
         }
         if (nextPageButton != null) {
             nextPageButton.visible = visible;
-            nextPageButton.active = visible && speciesPage < pages - 1;
+            nextPageButton.active = visible && currentPage < pages - 1;
         }
         if (speciesSearchBox != null) {
-            speciesSearchBox.visible = visible;
-            if (!visible) speciesSearchBox.setFocused(false);
+            speciesSearchBox.visible = bestiaryVisible;
+            if (!bestiaryVisible) speciesSearchBox.setFocused(false);
         }
         updateSelectedTabButtons();
     }
@@ -629,26 +661,18 @@ public final class FieldJournalScreen extends Screen {
     }
 
     private void renderGuide(GuiGraphics graphics, int left, int top) {
-        String[] lines = {
-                "PREHISTORIC SURVIVAL — ПАМЯТКА ЭКСПЕДИЦИИ",
-                "J — журнал; смотри на новое животное около 3 секунд, чтобы изучить его.",
-                "Открытия сохраняются. Shift + ПКМ по следу — осмотр вида, размера, свежести и направления.",
-                "Нож в основной руке при убийстве даёт аккуратную разделку и больше добычи.",
-                "Опасная охота требует опыта, открытий, следов и подходящего копья.",
-                "Крупные хищники требуют усиленного копья и предыдущих успешных охот.",
-                "Ловушка ловит только небольших травоядных.",
-                "Фляга: присядь и ПКМ по источнику воды; фильтр во второй руке очищает болотную воду.",
-                "Грязную воду можно прокипятить у горящего костра.",
-                "Бинт останавливает кровотечение; шина лечит растяжение.",
-                "Сырое мясо портится; копчёное хранится дольше.",
-                "Тайник: бочка + кожа + нити. В нём мясо портится в 4 раза медленнее.",
-                "Комфортный лагерь: крыша, горящий костёр и кровать/сундук/бочка/тайник рядом.",
-                "В лагере быстрее восстанавливаются силы, медленнее уходит вода; отдых даёт общий прогресс."
-        };
-        for (int i = 0; i < lines.length; i++) {
-            graphics.drawString(font, lines[i], left + 16, top + 82 + i * 13,
-                    i == 0 ? 0xFF49321F : 0xFF624E36, false);
+        int start = guidePage * GUIDE_LINES_PER_PAGE;
+        int end = Math.min(GUIDE_LINES.length, start + GUIDE_LINES_PER_PAGE);
+        for (int i = start; i < end; i++) {
+            int row = i - start;
+            int y = top + 86 + row * 32;
+            graphics.fill(left + 14, y - 5, left + panelWidth() - 16, y + 23,
+                    row % 2 == 0 ? 0x227B6546 : 0x1B6D573C);
+            graphics.drawString(font, trim(GUIDE_LINES[i], Math.max(28, (panelWidth() - 40) / 6)),
+                    left + 20, y, i == 0 ? 0xFF49321F : 0xFF624E36, false);
         }
+        graphics.drawString(font, "Страница " + (guidePage + 1) + "/" + guidePageCount(),
+                left + 82, top + panelHeight() - 22, 0xFF5C452C, false);
     }
 
     private static String trim(String value, int maxChars) {

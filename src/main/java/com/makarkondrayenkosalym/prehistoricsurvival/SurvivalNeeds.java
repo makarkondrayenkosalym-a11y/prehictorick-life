@@ -12,7 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -36,6 +38,9 @@ public final class SurvivalNeeds {
     private static final String ROOFED_SHELTER = "RoofedShelter";
     private static final String NEAR_FIRE = "NearFire";
     private static final String CAMP_COMFORT = "CampComfort";
+    private static final String NEAR_HEAT_SOURCE = "NearHeatSource";
+    private static final String COLD_EXPOSURE_TICKS = "ColdExposureTicks";
+    private static final String COLD_WARNING_SENT = "ColdWarningSent";
 
     private SurvivalNeeds() {}
 
@@ -89,6 +94,8 @@ public final class SurvivalNeeds {
             values.putLong(DEHYDRATION_TICKS, 0L);
             values.putDouble(WETNESS, 0.0D);
             values.putDouble(CARRY_LOAD, 0.0D);
+            values.putInt(COLD_EXPOSURE_TICKS, 0);
+            values.putBoolean(COLD_WARNING_SENT, false);
             if (player.tickCount % 40 == 0) sendSnapshot(player, values);
             return;
         }
@@ -98,6 +105,7 @@ public final class SurvivalNeeds {
         updateHydration(player, values);
         updateStamina(player, values);
         updateTemperature(player, values);
+        updateColdExposure(player, values);
 
         if (player.tickCount % 20 == 0) {
             if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
@@ -193,7 +201,11 @@ public final class SurvivalNeeds {
         if (player.isOnFire()) target += 34.0D;
         target += ClimateEcology.seasonalTemperatureModifier(level, pos);
         target -= values.getDouble(WETNESS) * 0.11D;
-        if (values.getBoolean(NEAR_FIRE)) target += (50.0D - target) * 0.18D + 1.5D;
+        if (values.getBoolean(NEAR_FIRE)) {
+            target += (50.0D - target) * 0.24D + 2.5D;
+        } else if (values.getBoolean(NEAR_HEAT_SOURCE)) {
+            target += (50.0D - target) * 0.12D + 1.0D;
+        }
         if (values.getBoolean(CAMP_COMFORT)) target += (50.0D - target) * 0.16D;
 
         int leather = countLeatherArmour(player);
@@ -239,6 +251,10 @@ public final class SurvivalNeeds {
         }
 
         if (PrehistoricSurvival.isBodyTemperatureEnabled()) {
+            if (values.getInt(COLD_EXPOSURE_TICKS) >= 6_000) {
+                int severity = values.getInt(COLD_EXPOSURE_TICKS) >= 12_000 ? 1 : 0;
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, severity, true, false));
+            }
             if (temperature <= 20.0D || temperature >= 82.0D)
                 player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
             if (temperature <= 10.0D || temperature >= 92.0D)
@@ -258,6 +274,7 @@ public final class SurvivalNeeds {
         boolean wasComfortable = values.getBoolean(CAMP_COMFORT);
         values.putBoolean(ROOFED_SHELTER, camp.roofed());
         values.putBoolean(NEAR_FIRE, camp.nearFire());
+        values.putBoolean(NEAR_HEAT_SOURCE, camp.nearFire() || hasNearbyHeatSource(player));
         values.putBoolean(CAMP_COMFORT, camp.comfortable());
         if (!wasComfortable && camp.comfortable()) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
@@ -272,6 +289,58 @@ public final class SurvivalNeeds {
                     "Вы перегружены. Сбросьте часть вещей: бег будет быстрее расходовать силы.")
                     .withStyle(ChatFormatting.GOLD), true);
         }
+    }
+
+    /**
+     * Cold exposure accumulates for five minutes in genuinely cold surroundings.
+     * A torch / lantern reduces exposure; a campfire also warms the body faster.
+     */
+    private static void updateColdExposure(ServerPlayer player, CompoundTag values) {
+        if (!PrehistoricSurvival.isBodyTemperatureEnabled()) {
+            values.putInt(COLD_EXPOSURE_TICKS, 0);
+            values.putBoolean(COLD_WARNING_SENT, false);
+            return;
+        }
+
+        double ambient = ambientTemperature(player, values);
+        int exposure = Math.max(0, values.getInt(COLD_EXPOSURE_TICKS));
+        if (values.getBoolean(NEAR_HEAT_SOURCE)) {
+            exposure = Math.max(0, exposure - 20);
+        } else if (ambient <= 32.0D) {
+            exposure = Math.min(24_000, exposure + 10);
+        } else {
+            exposure = Math.max(0, exposure - 10);
+        }
+        values.putInt(COLD_EXPOSURE_TICKS, exposure);
+
+        if (exposure >= 6_000 && !values.getBoolean(COLD_WARNING_SENT)) {
+            values.putBoolean(COLD_WARNING_SENT, true);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.prehistoric_survival.cold.warning").withStyle(ChatFormatting.AQUA), true);
+        }
+        if (exposure == 0) values.putBoolean(COLD_WARNING_SENT, false);
+    }
+
+    private static boolean hasNearbyHeatSource(ServerPlayer player) {
+        Level level = player.level();
+        BlockPos center = player.blockPosition();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dy = -1; dy <= 2; dy++) {
+                for (int dz = -5; dz <= 5; dz++) {
+                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (!level.hasChunkAt(cursor)) continue;
+                    BlockState state = level.getBlockState(cursor);
+                    if (state.getBlock() instanceof CampfireBlock
+                            && state.hasProperty(BlockStateProperties.LIT)
+                            && state.getValue(BlockStateProperties.LIT)) return true;
+                    if (state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH)
+                            || state.is(Blocks.SOUL_TORCH) || state.is(Blocks.SOUL_WALL_TORCH)
+                            || state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static double calculateCarryLoad(ServerPlayer player) {

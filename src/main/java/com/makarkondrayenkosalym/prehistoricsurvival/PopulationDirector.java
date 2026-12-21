@@ -1279,11 +1279,20 @@ public final class PopulationDirector {
     @SubscribeEvent
     public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
         MobSpawnType spawnType = event.getSpawnType();
-        if (spawnType != MobSpawnType.NATURAL
-                && spawnType != MobSpawnType.CHUNK_GENERATION) return;
-
         EntityType<?> type = event.getEntity().getType();
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+
+        // Never allow cinematic Mowzie boss encounters to appear through natural,
+        // structure or other world-generated spawn paths. Commands, eggs and
+        // spawners remain available for players who explicitly want them.
+        boolean explicitPlayerSpawn = spawnType == MobSpawnType.SPAWN_EGG
+                || spawnType == MobSpawnType.COMMAND || spawnType == MobSpawnType.SPAWNER;
+        if (id != null && isExcludedBossNaturalSpawn(id) && !explicitPlayerSpawn) {
+            event.setSpawnCancelled(true);
+            return;
+        }
+        if (spawnType != MobSpawnType.NATURAL
+                && spawnType != MobSpawnType.CHUNK_GENERATION) return;
         boolean disableAlexMobsMonster = PrehistoricSurvival.isAlexMobsMonstersNaturalSpawnsDisabled()
                 && id != null && isAlexMobsNaturalMonster(id, type);
         boolean disableSlime = PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()

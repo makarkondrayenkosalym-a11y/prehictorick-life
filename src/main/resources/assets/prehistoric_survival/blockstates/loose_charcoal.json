@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "harvested=false": {
+      "model": "prehistoric_survival:block/loose_charcoal"
+    },
+    "harvested=true": {
+      "model": "prehistoric_survival:block/forage_patch_depleted"
+    }
+  }
+}

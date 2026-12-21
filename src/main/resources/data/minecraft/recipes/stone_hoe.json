@@ -1,12 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "SB",
-    " C"
+    "HS ",
+    " B ",
+    " C "
   ],
   "key": {
+    "H": {
+      "item": "prehistoric_survival:stone_axe_head"
+    },
     "S": {
-      "item": "prehistoric_survival:stone_tool_head"
+      "item": "minecraft:stone"
     },
     "B": {
       "item": "prehistoric_survival:dry_branch"
