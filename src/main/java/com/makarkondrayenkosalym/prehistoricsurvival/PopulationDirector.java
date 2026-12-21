@@ -250,7 +250,7 @@ public final class PopulationDirector {
                 || id.getNamespace().equals(UNEARTHED)
                 || id.getNamespace().equals(ALEXSMOBS)
                 || isCrocodilianPath(id.getPath().toLowerCase(java.util.Locale.ROOT))
-                || isAdditionalLandPredatorPath(id.getPath().toLowerCase(java.util.Locale.ROOT));
+                || isKnownOptionalWildlifePath(id.getPath().toLowerCase(java.util.Locale.ROOT));
     }
 
     private static boolean isAquaticCategory(MobCategory category) {
@@ -319,10 +319,11 @@ public final class PopulationDirector {
         return containsAnyPath(name, "alligator", "caiman", "crocodile", "gharial", "gator");
     }
 
-    private static boolean isAdditionalLandPredatorPath(String name) {
+    private static boolean isKnownOptionalWildlifePath(String name) {
         return containsAnyPath(name, "titanoboa", "baryonyx", "suchomimus", "irritator",
                 "guanlong", "monolophosaurus", "acrocanthosaurus", "concavenator",
-                "gorgosaurus", "tyrannotitan");
+                "gorgosaurus", "tyrannotitan", "nigersaurus", "edmontonia",
+                "ajnabia", "dimetrodon", "oviraptor", "tapejara");
     }
 
     private static boolean isMangroveBiome(String biomePath) {
@@ -356,7 +357,7 @@ public final class PopulationDirector {
                 "purussaurus", "livyatan", "megalodon", "dunkleosteus",
                 "baryonyx", "suchomimus", "irritator", "guanlong", "monolophosaurus",
                 "acrocanthosaurus", "concavenator", "gorgosaurus", "tyrannotitan",
-                "titanoboa");
+                "titanoboa", "dimetrodon");
     }
 
     private static boolean isLargeHerbivorePath(String name) {
@@ -365,7 +366,8 @@ public final class PopulationDirector {
                 "paracer", "megatherium", "amargasaurus", "stegosaurus",
                 "ankylosaurus", "triceratops", "antarctopelta", "dongbeititan",
                 "abrosaurus", "diplodocus", "suuwassea", "tuojiangosaurus",
-                "gigantspinosaurus", "huayangosaurus", "bashanosaurus");
+                "gigantspinosaurus", "huayangosaurus", "bashanosaurus",
+                "nigersaurus", "edmontonia");
     }
 
     private static boolean isHerbivorePath(String name) {
@@ -374,7 +376,8 @@ public final class PopulationDirector {
                 "pinacosaurus", "udanoceratops", "plesiohadros", "scelidosaurus",
                 "pachycephalosaurus", "gargoyleosaurus", "scutellosaurus",
                 "beipiaosaurus", "incisivosaurus", "anzu", "dodo", "placerias",
-                "ischigualastia", "exaeretodon", "thescelosaurus");
+                "ischigualastia", "exaeretodon", "thescelosaurus",
+                "nigersaurus", "edmontonia", "ajnabia");
     }
 
     private static boolean isSmallHerbivorePath(String name) {
@@ -1032,6 +1035,7 @@ public final class PopulationDirector {
         if (name.contains("smilodon")) return cold || forest || plains;
         if (isCrocodilianPath(name) || name.contains("purussaurus")) return jungle || swamp || river;
         if (name.contains("titanoboa")) return jungle || swamp;
+        if (name.contains("dimetrodon")) return swamp || river;
         if (name.contains("spinosaurus")) return swamp || river || desert;
         if (name.contains("barinasuchus") || name.contains("kaprosuchus")
                 || name.contains("beelz") || name.contains("sludge")
@@ -1360,7 +1364,7 @@ public final class PopulationDirector {
             String namespace = id.getNamespace();
             String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
             boolean optionalWetlandPredator = isCrocodilianPath(path)
-                    || isAdditionalLandPredatorPath(path);
+                    || isKnownOptionalWildlifePath(path);
             if (!namespace.equals(FAUNA) && !namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)
                     && !namespace.equals("alexsmobs") && !namespace.equals(UNEARTHED)
                     && !optionalWetlandPredator) continue;
