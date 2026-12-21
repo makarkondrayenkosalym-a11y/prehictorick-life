@@ -58,7 +58,8 @@ public final class OptionalPrehistoricSpawnCompatibility {
             // Optional crocodilian packs and Titanoboa do not share one stable
             // namespace. Resolve those by registry path instead of hard-binding
             // the addon to a specific creature mod.
-            boolean integratedWildlife = isShorelineAmbusherPath(path) || path.contains("titanoboa");
+            boolean integratedWildlife = isShorelineAmbusherPath(path)
+                    || isAdditionalLandPredatorPath(path);
             if (!prehistoric && !integratedWildlife) continue;
 
             if (isFishOrSquidPath(path)) continue;
@@ -137,6 +138,14 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 || path.contains("purussaurus") || path.contains("alligator")
                 || path.contains("caiman") || path.contains("crocodile")
                 || path.contains("gharial") || path.contains("gator");
+    }
+
+    private static boolean isAdditionalLandPredatorPath(String path) {
+        return path.contains("titanoboa") || path.contains("baryonyx")
+                || path.contains("suchomimus") || path.contains("irritator")
+                || path.contains("guanlong") || path.contains("monolophosaurus")
+                || path.contains("acrocanthosaurus") || path.contains("concavenator")
+                || path.contains("gorgosaurus") || path.contains("tyrannotitan");
     }
 
     private static boolean isDeepWaterPath(String path) {
