@@ -107,8 +107,7 @@ public final class MeatRegistry {
         int separator = path.indexOf(':');
         if (separator >= 0) path = path.substring(separator + 1);
 
-        if (containsAny(path, "insect", "beetle", "ant", "grub", "larva", "locust",
-                "mantis", "mosquito", "moth", "cricket", "grasshopper", "spider", "scorpion")) {
+        if (isInsectSpecies(path)) {
             return INSECT_MEAT.get();
         }
 
@@ -127,11 +126,15 @@ public final class MeatRegistry {
         String path = speciesId.toLowerCase(Locale.ROOT);
         int separator = path.indexOf(':');
         if (separator >= 0) path = path.substring(separator + 1);
-        if (path.equals("bee") || path.endsWith("_bee") || path.startsWith("bee_")
+        boolean namedAnt = path.equals("ant") || path.equals("ants")
+                || path.startsWith("ant_") || path.startsWith("ants_")
+                || path.endsWith("_ant") || path.endsWith("_ants")
+                || path.contains("_ant_") || path.contains("_ants_");
+        if (namedAnt || path.equals("bee") || path.endsWith("_bee") || path.startsWith("bee_")
                 || path.equals("jaekelopterus")) return true;
-        return containsAny(path, "insect", "beetle", "ant", "grub", "larva", "locust",
+        return containsAny(path, "insect", "arthropod", "beetle", "grub", "larva", "locust",
                 "mantis", "mosquito", "moth", "cricket", "grasshopper", "spider", "scorpion",
-                "cockroach", "centipede", "caterpillar", "termite", "wasp", "hornet",
+                "cockroach", "centipede", "millipede", "caterpillar", "termite", "wasp", "hornet",
                 "dragonfly", "firefly", "leech", "worm", "tarantula");
     }
 
