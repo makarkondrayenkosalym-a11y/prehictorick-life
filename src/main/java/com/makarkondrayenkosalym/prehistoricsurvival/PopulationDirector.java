@@ -112,38 +112,55 @@ public final class PopulationDirector {
         Holder<Biome> biome = level.getBiome(event.getPos());
         ResourceLocation biomeId = biome.unwrapKey().map(key -> key.location()).orElse(null);
         String biomePath = biomeId == null ? "" : biomeId.getPath().toLowerCase(java.util.Locale.ROOT);
-        double multiplier = densityMultiplier();
 
-        // Forge exposes the biome spawn entries as an unmodifiable view here.
-        // Work from a defensive snapshot; never mutate the event's collection.
-        // Excluded optional anomalies are skipped below when applying this add-on's
-        // density multiplier and additional-species expansion.
+        // Keep the Forge event's immutable source list untouched. The same builder
+        // is used by /prehistoric diagnose so its report matches the add-on's
+        // actual candidate and weighting logic for this biome/category.
         List<MobSpawnSettings.SpawnerData> original =
                 new ArrayList<>(event.getSpawnerDataList());
+        for (MobSpawnSettings.SpawnerData additional : additionalSpawnEntries(
+                event.getMobCategory(), biome, biomePath, original)) {
+            event.addSpawnerData(additional);
+        }
+    }
+
+    private static boolean isSupportedPopulationNamespace(ResourceLocation id) {
+        return id.getNamespace().equals(FAUNA)
+                || id.getNamespace().equals(UNUSUAL)
+                || id.getNamespace().equals(SHINEAL)
+                || (id.getNamespace().equals(UNEARTHED)
+                && UNEARTHED_NATURAL_SPECIES.contains(id.getPath()));
+    }
+
+    /**
+     * Builds exactly the extra entries this add-on contributes for one biome
+     * category. It does not mutate the supplied base list or spawn entities.
+     */
+    private static List<MobSpawnSettings.SpawnerData> additionalSpawnEntries(
+            MobCategory category, Holder<Biome> biome, String biomePath,
+            List<MobSpawnSettings.SpawnerData> original) {
+        List<MobSpawnSettings.SpawnerData> additions = new ArrayList<>();
         Set<String> present = new HashSet<>();
+        double multiplier = densityMultiplier();
+
         for (MobSpawnSettings.SpawnerData entry : original) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
             if (id == null || isExcludedNaturalCreature(id)) continue;
             present.add(id.toString());
 
-            boolean supportedNamespace = id.getNamespace().equals(FAUNA)
-                    || id.getNamespace().equals(UNUSUAL)
-                    || id.getNamespace().equals(SHINEAL)
-                    || (id.getNamespace().equals(UNEARTHED)
-                    && UNEARTHED_NATURAL_SPECIES.contains(id.getPath()));
-            if (!supportedNamespace || multiplier <= 1.0D) continue;
+            if (!isSupportedPopulationNamespace(id) || multiplier <= 1.0D) continue;
             if (isRareApex(id)) continue;
             if (!habitatMatches(id, entry.type.getCategory(), biome, biomePath)) continue;
 
             int extraWeight = (int) Math.round(entry.getWeight().asInt() * (multiplier - 1.0D));
             if (extraWeight > 0) {
-                event.addSpawnerData(new MobSpawnSettings.SpawnerData(
+                additions.add(new MobSpawnSettings.SpawnerData(
                         entry.type, extraWeight, entry.minCount, entry.maxCount));
             }
         }
 
         for (var type : optionalTypes()) {
-            if (type.getCategory() != event.getMobCategory()) continue;
+            if (type.getCategory() != category) continue;
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
             if (id == null || isExcludedNaturalCreature(id)
                     || present.contains(id.toString())
@@ -152,8 +169,9 @@ public final class PopulationDirector {
             int baseWeight = baseWeight(id, type.getCategory());
             int weight = Math.max(1, Math.min(90, (int) Math.round(baseWeight * multiplier)));
             int[] group = groupSize(id, type.getCategory());
-            event.addSpawnerData(new MobSpawnSettings.SpawnerData(type, weight, group[0], group[1]));
+            additions.add(new MobSpawnSettings.SpawnerData(type, weight, group[0], group[1]));
         }
+        return additions;
     }
 
     private static boolean habitatMatches(ResourceLocation id, MobCategory category,
@@ -353,7 +371,10 @@ public final class PopulationDirector {
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = (ServerLevel) player.level();
         BlockPos pos = player.blockPosition();
-        ResourceLocation biomeId = level.getBiome(pos).unwrapKey().map(key -> key.location()).orElse(null);
+        Holder<Biome> biome = level.getBiome(pos);
+        ResourceLocation biomeId = biome.unwrapKey().map(key -> key.location()).orElse(null);
+        String biomePath = biomeId == null ? "" : biomeId.getPath().toLowerCase(java.util.Locale.ROOT);
+
         List<Mob> nearby = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(64.0D),
                 mob -> mob.isAlive() && mob.distanceToSqr(player) <= 4096.0D);
 
@@ -365,44 +386,78 @@ public final class PopulationDirector {
             if (id == null) continue;
             String namespace = id.getNamespace();
             if (!namespace.equals(FAUNA) && !namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)
-                    && !namespace.equals("alexsmobs") && !namespace.equals("unearthed_journey")) continue;
+                    && !namespace.equals("alexsmobs") && !namespace.equals(UNEARTHED)) continue;
             byMod.merge(namespace, 1, Integer::sum);
-            species.merge(id.getPath(), 1, Integer::sum);
+            species.merge(id.toString(), 1, Integer::sum);
             JournalData.Species entry = JournalData.species(id.toString());
             if (entry != null && entry.threat() >= 5) predatorCount++;
         }
 
-        List<MobSpawnSettings.SpawnerData> baseEntries =
-                level.getBiome(pos).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap();
-        List<MobSpawnSettings.SpawnerData> prehistoricEntries = new ArrayList<>();
-        int totalWeight = 0;
-        for (MobSpawnSettings.SpawnerData entry : baseEntries) {
-            ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
-            if (id == null) continue;
-            if (!id.getNamespace().equals(FAUNA) && !id.getNamespace().equals(UNUSUAL)
-                    && !id.getNamespace().equals(SHINEAL)
-                    && !(id.getNamespace().equals(UNEARTHED)
-                    && UNEARTHED_NATURAL_SPECIES.contains(id.getPath()))) continue;
-            prehistoricEntries.add(entry);
-            totalWeight += entry.getWeight().asInt();
+        List<MobSpawnSettings.SpawnerData> basePrehistoricEntries = new ArrayList<>();
+        List<MobSpawnSettings.SpawnerData> populationDirectorEntries = new ArrayList<>();
+        int baseWeight = 0;
+        int addedWeight = 0;
+        for (MobCategory category : MobCategory.values()) {
+            List<MobSpawnSettings.SpawnerData> base =
+                    new ArrayList<>(biome.value().getMobSettings().getMobs(category).unwrap());
+            for (MobSpawnSettings.SpawnerData entry : base) {
+                ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
+                if (id == null || !isSupportedPopulationNamespace(id)
+                        || isExcludedNaturalCreature(id)) continue;
+                basePrehistoricEntries.add(entry);
+                baseWeight += entry.getWeight().asInt();
+            }
+            List<MobSpawnSettings.SpawnerData> additions =
+                    additionalSpawnEntries(category, biome, biomePath, base);
+            populationDirectorEntries.addAll(additions);
+            for (MobSpawnSettings.SpawnerData entry : additions) {
+                addedWeight += entry.getWeight().asInt();
+            }
         }
-        prehistoricEntries.sort(Comparator.comparingInt(
+        populationDirectorEntries.sort(Comparator.comparingInt(
                 (MobSpawnSettings.SpawnerData entry) -> entry.getWeight().asInt()).reversed());
 
         source.sendSuccess(() -> Component.literal("§6[Prehistoric Survival] Диагностика экосистемы"), false);
         source.sendSuccess(() -> Component.literal("§7Биом: §f"
                 + (biomeId == null ? "unknown" : biomeId.toString())), false);
-        source.sendSuccess(() -> Component.literal("§7Профиль: §f"
+        source.sendSuccess(() -> Component.literal("§7Профиль плотности: §f"
                 + PrehistoricSurvival.getPopulationDensityProfile()), false);
+        source.sendSuccess(() -> Component.literal("§7Ванильные слизни: "
+                + (PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
+                ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
+
         final int predatorCountReport = predatorCount;
-        final int totalWeightReport = totalWeight;
-        source.sendSuccess(() -> Component.literal("§7Загруженные существа в радиусе 64 блоков: §f"
-                + nearby.size() + " §7(доисторические хищники: §c" + predatorCountReport + "§7)"), false);
+        source.sendSuccess(() -> Component.literal("§7Существа в радиусе 64 блоков: §f"
+                + nearby.size() + " §7(доисторические хищники threat 5+: §c"
+                + predatorCountReport + "§7)"), false);
         for (Map.Entry<String, Integer> entry : byMod.entrySet()) {
             source.sendSuccess(() -> Component.literal("§8• §7" + entry.getKey() + ": §f" + entry.getValue()), false);
         }
-        source.sendSuccess(() -> Component.literal("§7Доисторические записи в таблице CREATURE: §f"
-                + prehistoricEntries.size() + " §7(вес: §f" + totalWeightReport + "§7)"), false);
+
+        final int baseCountReport = basePrehistoricEntries.size();
+        final int baseWeightReport = baseWeight;
+        final int addedCountReport = populationDirectorEntries.size();
+        final int addedWeightReport = addedWeight;
+        source.sendSuccess(() -> Component.literal("§7Доисторические виды в исходной таблице всех категорий: §f"
+                + baseCountReport + " §7(суммарный вес: §f" + baseWeightReport + "§7)"), false);
+        source.sendSuccess(() -> Component.literal("§7Дополнительные записи Population Director для этого биома: §a"
+                + addedCountReport + " §7(суммарный вес: §f" + addedWeightReport + "§7)"), false);
+
+        if (populationDirectorEntries.isEmpty()) {
+            source.sendSuccess(() -> Component.literal(
+                    "§cНовых подходящих записей нет. Проверьте установленные моды и категорию биома."), false);
+        } else {
+            source.sendSuccess(() -> Component.literal("§7Самые весомые добавления (первые 8):"), false);
+            for (MobSpawnSettings.SpawnerData entry : populationDirectorEntries.stream().limit(8).toList()) {
+                ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
+                if (id == null) continue;
+                String categoryName = entry.type.getCategory().name().toLowerCase(java.util.Locale.ROOT);
+                source.sendSuccess(() -> Component.literal("§8• §f" + id
+                        + " §7вес " + entry.getWeight().asInt()
+                        + " · группа " + entry.minCount + "–" + entry.maxCount
+                        + " · " + categoryName), false);
+            }
+        }
 
         String summary = species.entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
@@ -410,7 +465,6 @@ public final class PopulationDirector {
                 .reduce((first, second) -> first + ", " + second).orElse("поблизости пока никого нет");
         source.sendSuccess(() -> Component.literal("§7Виды рядом: §f" + summary), false);
         source.sendSuccess(() -> Component.literal(
-                "§8Это локальный срез загруженных мобов, а не глобальный mob cap."), false);
+                "§8Это локальный срез. Вес спавна не гарантирует появление: действуют mob cap, свет, поверхность и другие проверки."), false);
         return 1;
-    }
-}
+    }}
