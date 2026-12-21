@@ -57,6 +57,36 @@ public final class PredatorHuntingAI {
         return key == null ? "" : key.toString();
     }
 
+    private static String speciesPath(Mob mob) {
+        String id = registryId(mob);
+        int separator = id.indexOf(':');
+        return (separator >= 0 ? id.substring(separator + 1) : id)
+                .toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean pathContains(Mob mob, String... fragments) {
+        String path = speciesPath(mob);
+        for (String fragment : fragments) {
+            if (path.contains(fragment)) return true;
+        }
+        return false;
+    }
+
+    private static int predatorThreat(Mob mob) {
+        JournalData.Species entry = species(mob);
+        if (entry != null && entry.threat() > 0) return entry.threat();
+        if (pathContains(mob, "tyrannosaur", "rex", "allosaurus", "carnotaurus",
+                "spinosaurus", "megalodon", "livyatan", "purussaurus", "ammit",
+                "giganotosaurus", "mapusaurus", "carcharodontosaurus")) return 9;
+        if (pathContains(mob, "ceratosaurus", "torvosaurus", "sinraptor",
+                "yangchuanosaurus", "majunga", "ulughbegsaurus", "kaprosuchus",
+                "barinasuchus", "saurosuchus", "postosuchus", "megalania",
+                "smilodon", "harpy", "serpopard", "dilophosaurus")) return 8;
+        if (pathContains(mob, "velociraptor", "veloci", "utahraptor", "austroraptor",
+                "dakotaraptor", "phorusrhac", "pteranodon", "dunk", "hyneria")) return 7;
+        return 5;
+    }
+
     private static JournalData.Species species(Mob mob) {
         return JournalData.species(registryId(mob));
     }
@@ -66,24 +96,43 @@ public final class PredatorHuntingAI {
     }
 
     private static boolean isPredator(Mob mob) {
-        JournalData.Species species = species(mob);
-        return species != null && group(species).contains("хищ");
+        JournalData.Species entry = species(mob);
+        if (entry != null) {
+            String group = group(entry);
+            if (group.contains("хищ") || group.contains("опасн")
+                    || group.contains("агрессив")) return true;
+        }
+        return pathContains(mob, "tyrannosaur", "rex", "allosaurus", "carnotaurus",
+                "ceratosaurus", "torvosaurus", "spinosaurus", "megalania", "smilodon",
+                "serpopard", "ammit", "harpy", "palaeosaniwa", "saurosuchus",
+                "postosuchus", "poposaurus", "herrerasaurus", "pteranodon",
+                "hwachavenator", "majunga", "yangchuanosaurus", "mapusaurus",
+                "giganotosaurus", "carcharodontosaurus", "megaraptor",
+                "ulughbegsaurus", "dilophosaurus", "barinasuchus", "kaprosuchus",
+                "purussaurus", "megalodon", "livyatan", "dunkleosteus");
     }
 
     private static boolean isPackHunter(Mob mob) {
-        JournalData.Species species = species(mob);
-        return species != null && group(species).contains("стай");
+        JournalData.Species entry = species(mob);
+        if (entry != null && group(entry).contains("стай")) return true;
+        return pathContains(mob, "velociraptor", "veloci", "utahraptor", "austroraptor",
+                "dakotaraptor", "phorusrhac", "coelophysis", "megapnosaurus",
+                "sinraptor", "byronosaurus", "changyuraptor", "zhenyuanlong", "dilong");
     }
 
     private static boolean isAquaticHunter(Mob mob) {
-        JournalData.Species species = species(mob);
-        String group = group(species);
-        return group.contains("водн") || group.contains("морск")
-                || group.contains("полувод") || group.contains("болот");
+        JournalData.Species entry = species(mob);
+        String speciesGroup = group(entry);
+        if (speciesGroup.contains("водн") || speciesGroup.contains("морск")
+                || speciesGroup.contains("полувод") || speciesGroup.contains("болот")) return true;
+        return pathContains(mob, "megalodon", "livyatan", "dunk", "hyneria",
+                "palaeophis", "ophiodon", "purussaurus", "alligator", "caiman",
+                "spinosaurus", "barinasuchus", "kaprosuchus");
     }
 
     private static boolean isMarineHunter(Mob mob) {
-        return MARINE_HUNTERS.contains(registryId(mob));
+        return MARINE_HUNTERS.contains(registryId(mob))
+                || pathContains(mob, "megalodon", "livyatan", "dunkleosteus", "jaekelopterus");
     }
 
     @SubscribeEvent
@@ -146,7 +195,7 @@ public final class PredatorHuntingAI {
 
         int alerted = 0;
         for (Mob member : pack) {
-            if (alerted >= 2) break;
+            if (alerted >= 3) break;
             member.getPersistentData().putBoolean(SHARED_TARGET, true);
             member.setTarget(prey);
             alerted++;
@@ -179,23 +228,23 @@ public final class PredatorHuntingAI {
         if (isMarineHunter(hunter) && !isAquaticPrey(prey, preySpecies)) return false;
         if (prey.isInWaterOrBubble() && !aquaticHunter) return false;
 
-        double hunterThreat = hunterSpecies == null ? 3.0D : hunterSpecies.threat();
+        double hunterThreat = predatorThreat(hunter);
         double preyThreat = preySpecies == null ? 1.0D : preySpecies.threat();
         boolean supported = packCount >= 2;
 
-        // A lone small hunter chooses manageable prey. A real pack can challenge
-        // larger animals; apex species have a wider but still bounded prey range.
-        double allowedThreat = Math.max(1.0D, hunterThreat - (supported ? 1.0D : 2.0D));
-        if (hunterThreat >= 9.0D) allowedThreat = Math.min(6.0D, hunterThreat - 2.0D);
+        // Apex predators can challenge large herbivores, while a pack can
+        // overwhelm prey that a lone mid-sized hunter would avoid.
+        double allowedThreat = Math.max(1.0D, hunterThreat - (supported ? 0.75D : 1.5D));
+        if (hunterThreat >= 9.0D) allowedThreat = Math.max(allowedThreat, 8.0D);
         if (preyThreat > allowedThreat) return false;
 
-        double sizeMultiplier = supported ? 2.45D : 1.9D;
-        if (hunterThreat >= 9.0D) sizeMultiplier += 0.65D;
-        double maxPreyWidth = Math.max(1.0D, hunter.getBbWidth() * sizeMultiplier + 0.45D);
+        double sizeMultiplier = supported ? 2.75D : 2.1D;
+        if (hunterThreat >= 9.0D) sizeMultiplier += 0.8D;
+        double maxPreyWidth = Math.max(1.0D, hunter.getBbWidth() * sizeMultiplier + 0.55D);
         if (prey.getBbWidth() > maxPreyWidth) return false;
 
         double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
-        double detectionRange = Math.max(14.0D, Math.min(46.0D, followRange * 0.78D));
+        double detectionRange = Math.max(18.0D, Math.min(58.0D, followRange * 0.90D));
         if (hunter.distanceToSqr(prey) > detectionRange * detectionRange) return false;
         return !checkSight || hunter.hasLineOfSight(prey) || hunter.distanceToSqr(prey) <= 12.0D * 12.0D;
     }
@@ -244,7 +293,7 @@ public final class PredatorHuntingAI {
             this.hunter = hunter;
             setFlags(EnumSet.of(Flag.TARGET));
             double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
-            memoryRange = Math.min(68.0D, Math.max(26.0D, followRange * 1.15D));
+            memoryRange = Math.min(84.0D, Math.max(32.0D, followRange * 1.35D));
         }
 
         @Override
@@ -259,14 +308,14 @@ public final class PredatorHuntingAI {
             if (existing != null) hunter.setTarget(null);
             if (hunter.tickCount < nextScanTick) return false;
 
-            nextScanTick = hunter.tickCount + 35 + hunter.getRandom().nextInt(25);
+            nextScanTick = hunter.tickCount + 25 + hunter.getRandom().nextInt(20);
             selectedPrey = findPrey();
             return selectedPrey != null;
         }
 
         private Mob findPrey() {
             double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
-            double range = Math.max(14.0D, Math.min(46.0D, followRange * 0.78D));
+            double range = Math.max(18.0D, Math.min(58.0D, followRange * 0.90D));
             AABB area = hunter.getBoundingBox().inflate(range, Math.min(14.0D, range * 0.45D), range);
             int packCount = isPackHunter(hunter) ? nearbyPackCount(hunter) : 1;
             List<Mob> candidates = hunter.level().getEntitiesOfClass(Mob.class, area,

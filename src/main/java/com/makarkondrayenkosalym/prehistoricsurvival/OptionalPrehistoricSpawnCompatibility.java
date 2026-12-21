@@ -98,7 +98,7 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 || path.contains("stethacanthus") || path.contains("tartuosteus")
                 || path.contains("hippocampus") || path.contains("jawless_fish")
                 || path.contains("panacanthocaris") || path.contains("ammon")
-                || path.contains("scau") || path.contains("eryon")
+                || path.contains("anomalocaris") || path.contains("scau") || path.contains("eryon")
                 || path.contains("purussaurus") || path.equals("alligator")
                 || path.contains("caiman");
     }
