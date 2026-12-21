@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RR",
+    "R "
+  ],
+  "key": {
+    "R": {
+      "item": "prehistoric_survival:rough_stone"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:stone_tool_head",
+    "count": 1
+  }
+}
