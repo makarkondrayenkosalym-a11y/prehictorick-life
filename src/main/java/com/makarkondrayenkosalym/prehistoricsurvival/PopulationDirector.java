@@ -512,7 +512,8 @@ public final class PopulationDirector {
         return RIVER_PREDATORS.contains(id.toString())
                 || name.contains("purussaurus") || name.contains("brachychampsa")
                 || name.contains("calsoyasuchus") || name.contains("barinasuchus")
-                || name.contains("kaprosuchus") || isCrocodilianPath(name);
+                || name.contains("kaprosuchus") || name.contains("spinosaurus")
+                || isCrocodilianPath(name);
     }
 
     /**
@@ -683,6 +684,11 @@ public final class PopulationDirector {
                 if (preferredJungleWeight > 0) baseWeight = preferredJungleWeight;
             }
             double speciesMultiplier = speciesDensityMultiplier(id, speciesPath, multiplier);
+            if (isRiverPredator(id)) {
+                JournalData.Species riverSpecies = JournalData.species(id.toString());
+                int threat = riverSpecies == null ? 5 : riverSpecies.threat();
+                speciesMultiplier *= threat >= 9 ? 0.40D : threat >= 8 ? 0.60D : 0.90D;
+            }
             if (isCrocodilianPath(speciesPath) && (jungle || biomePath.contains("swamp")
                     || isMangroveBiome(biomePath))) {
                 speciesMultiplier *= isMangroveBiome(biomePath) && speciesPath.contains("caiman")
@@ -1168,7 +1174,7 @@ public final class PopulationDirector {
 
         if (cold && containsAnyPath(name, "changyuraptor", "dilong", "sinosauropteryx",
                 "zhenyuanlong", "repenomamus")) return 22;
-        if (name.contains("spinosaurus")) return 18;
+        if (name.contains("spinosaurus")) return 10;
         if (isCrocodilianPath(name)) {
             if (name.contains("albino")) return 1;
             return id.getNamespace().equals(ALEXSMOBS) && name.contains("caiman") ? 9 : 4;
