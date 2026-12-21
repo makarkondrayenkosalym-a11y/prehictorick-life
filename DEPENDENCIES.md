@@ -33,7 +33,7 @@ These are optional integrations, not hard dependencies. Prehistoric Survival det
 | Mod | Minecraft / loader | What it adds | Integration notes |
 |---|---|---|---|
 | [ProjectGator](https://www.curseforge.com/minecraft/mc-mods/projectgator) | 1.20.1 · Forge · 1.2.0 | American alligator, saltwater and Nile crocodiles, black caiman, gharial and additional variants. | Requires GeckoLib. Crocodilians are added to suitable jungle / swamp / mangrove / river habitats and use shoreline-aware ground placement. |
-| [Not Enough Dinosaurs](https://www.curseforge.com/minecraft/mc-mods/notenoughdinosaurs) | 1.20.1 · Forge · 1.3.0 beta | Additional dinosaurs, including Titanoboa. | Titanoboa is recognised by registry path and receives a rare jungle habitat entry when the mod is installed. |
+| [Not Enough Dinosaurs](https://www.curseforge.com/minecraft/mc-mods/notenoughdinosaurs) | 1.20.1 · Forge · 1.3.0 beta | Additional dinosaurs and reptiles, including Titanoboa, Dimetrodon, Irritator, Guanlong, Nigersaurus, Edmontonia, Ajnabia and Tapejara. | Recognised by registry path: Titanoboa is rare in jungle, Dimetrodon is wetland-biased, and selected land species enter the journal / habitat pools. |
 
 Install the same optional gameplay mods and their required libraries on the server and every client. Keep backups when changing creature-mod versions; the addon does not bundle or redistribute their entity assets.
 
