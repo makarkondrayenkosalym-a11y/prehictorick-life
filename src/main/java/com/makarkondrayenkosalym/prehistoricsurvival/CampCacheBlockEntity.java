@@ -51,6 +51,7 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
             for (ItemStack stack : items) {
                 if (FoodPreservation.isPerishable(stack)) {
                     FoodPreservation.refreshTimestamp(stack, now);
+                    FoodPreservation.markCampStored(stack);
                 }
             }
             pauseAfterLoad = false;
@@ -64,6 +65,7 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
 
             if (!PrehistoricSurvival.isFoodSpoilageEnabled()) {
                 FoodPreservation.refreshTimestamp(stack, now);
+                FoodPreservation.markCampStored(stack);
                 changed = true;
                 continue;
             }
@@ -79,19 +81,23 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
         // Account for the final quarter-speed interval before a provision leaves
         // camp storage; it must not be charged at full inventory spoilage speed.
         ageStoredFoodNow();
-        return super.removeItem(slot, amount);
+        ItemStack extracted = super.removeItem(slot, amount);
+        FoodPreservation.clearCampStorage(extracted);
+        return extracted;
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
         ageStoredFoodNow();
-        return super.removeItemNoUpdate(slot);
+        ItemStack extracted = super.removeItemNoUpdate(slot);
+        FoodPreservation.clearCampStorage(extracted);
+        return extracted;
     }
 
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (this.level != null && !this.level.isClientSide) {
-            FoodPreservation.refreshTimestamp(stack, currentWorldTime());
+            FoodPreservation.enterCampStorage(stack, currentWorldTime());
         }
         super.setItem(slot, stack);
     }
