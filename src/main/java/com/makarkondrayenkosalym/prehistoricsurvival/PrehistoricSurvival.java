@@ -176,6 +176,7 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_SLIME_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_BAT_NATURAL_SPAWNS;
+    private static final ForgeConfigSpec.BooleanValue REDUCE_VANILLA_CREEPER_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.BooleanValue DISABLE_ALEXSMOBS_MONSTERS_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_FOLLOW_RANGE;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_NIGHT_MULTIPLIER;
@@ -205,12 +206,20 @@ public final class PrehistoricSurvival {
             () -> new SwordItem(Tiers.STONE, 0, -2.6F, new Item.Properties().durability(180)));
     public static final RegistryObject<Item> WATER_FILTER = ITEMS.register("water_filter", WaterFilterItem::new);
     public static final RegistryObject<Item> RAW_GAME_MEAT = ITEMS.register("raw_game_meat", RawGameMeatItem::new);
+    public static final RegistryObject<Item> SMALL_GAME_MEAT = ITEMS.register("small_game_meat",
+            () -> new RawGameMeatItem(2, 0.12F));
+    public static final RegistryObject<Item> LARGE_GAME_MEAT = ITEMS.register("large_game_meat",
+            () -> new RawGameMeatItem(8, 0.78F));
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
             () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
     public static final RegistryObject<Item> BANDAGE = ITEMS.register("bandage", () -> new TreatmentItem(false));
     public static final RegistryObject<Item> SPLINT = ITEMS.register("splint", () -> new TreatmentItem(true));
     public static final RegistryObject<Item> DRIED_MEAT = ITEMS.register("dried_meat", SmokedMeatItem::new);
+    public static final RegistryObject<Item> SMALL_DRIED_MEAT = ITEMS.register("small_dried_meat",
+            () -> new SmokedMeatItem(3, 0.22F));
+    public static final RegistryObject<Item> LARGE_DRIED_MEAT = ITEMS.register("large_dried_meat",
+            () -> new SmokedMeatItem(9, 0.92F));
     public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
             () -> new SwordItem(Tiers.IRON, 3, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
@@ -434,6 +443,9 @@ public final class PrehistoricSurvival {
         DISABLE_VANILLA_BAT_NATURAL_SPAWNS = CONFIG_BUILDER
                 .comment("Prevent vanilla bats from spawning naturally. Spawn eggs, commands and spawners still work.")
                 .define("disableVanillaBatNaturalSpawns", true);
+        REDUCE_VANILLA_CREEPER_NATURAL_SPAWNS = CONFIG_BUILDER
+                .comment("Reduce vanilla creeper natural and chunk-generation spawns by 80%. Spawn eggs, commands and spawners remain unaffected.")
+                .define("reduceVanillaCreeperNaturalSpawns", true);
         DISABLE_ALEXSMOBS_MONSTERS_NATURAL_SPAWNS = CONFIG_BUILDER
                 .comment("Prevent Alex's Mobs MONSTER-category mobs and named hostile monsters such as Farseer from spawning naturally. Sharks and aquatic wildlife are preserved. Spawn eggs, commands and spawners still work.")
                 .define("disableAlexsMobsHostileNaturalSpawns", true);
@@ -489,6 +501,7 @@ public final class PrehistoricSurvival {
     public static boolean isVanillaSlimeNaturalSpawnsDisabled() { return DISABLE_VANILLA_SLIME_NATURAL_SPAWNS.get(); }
     public static boolean isVanillaUndeadNaturalSpawnsDisabled() { return DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS.get(); }
     public static boolean isVanillaBatNaturalSpawnsDisabled() { return DISABLE_VANILLA_BAT_NATURAL_SPAWNS.get(); }
+    public static boolean isVanillaCreeperNaturalSpawnsReduced() { return REDUCE_VANILLA_CREEPER_NATURAL_SPAWNS.get(); }
     public static boolean isAlexMobsMonstersNaturalSpawnsDisabled() { return DISABLE_ALEXSMOBS_MONSTERS_NATURAL_SPAWNS.get(); }
     public static boolean isSeasonalHerdMigrationEnabled() { return SEASONAL_HERD_MIGRATION_ENABLED.get(); }
     public static int getHerdMigrationDistance() { return HERD_MIGRATION_DISTANCE.get(); }
