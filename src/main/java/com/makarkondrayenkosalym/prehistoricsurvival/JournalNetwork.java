@@ -160,6 +160,7 @@ public final class JournalNetwork {
             buffer.writeVarInt(expedition.hunts());
             buffer.writeVarInt(expedition.trackInspections());
             buffer.writeLong(expedition.playerTicks());
+            buffer.writeLong(expedition.campRestTicks());
             buffer.writeVarInt(expedition.participants());
             writeStrings(buffer, expedition.completedQuests());
             buffer.writeVarInt(value.hydration());
@@ -177,7 +178,7 @@ public final class JournalNetwork {
                     readStrings(buffer), readStrings(buffer), readStrings(buffer),
                     new ExpeditionData.Snapshot(
                             buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                            buffer.readLong(), buffer.readVarInt(), readStrings(buffer)),
+                            buffer.readLong(), buffer.readLong(), buffer.readVarInt(), readStrings(buffer)),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
             return new JournalSync(value);
         }

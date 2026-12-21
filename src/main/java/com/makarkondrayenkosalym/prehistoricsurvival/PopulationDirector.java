@@ -175,6 +175,12 @@ public final class PopulationDirector {
             // Keep the Megalodon at its current density; trim other aquatic
             // species slightly so ocean / river life does not crowd the world.
             if (path.contains("megalodon")) return configured;
+            // Optional crocodilian packs contain many similar species. Keep the
+            // full roster available without letting eleven crocodile variants
+            // consume the entire CREATURE cap in every wetland.
+            if (isCrocodilianPath(path)) {
+                return configured * (path.contains("albino") ? 0.05D : 0.15D);
+            }
             if (isOceanApex(path)) return configured * 0.95D;
             if (isAquaticPath(path)) return configured * 0.90D;
             return configured;
@@ -235,14 +241,16 @@ public final class PopulationDirector {
     }
 
     private static boolean isSupportedPopulationNamespace(ResourceLocation id) {
-        // Integrate all registered Alex's Mobs wildlife as well. Hostile mobs,
-        // MISC entities and ordinary small fish are filtered separately below;
-        // source-mod spawn predicates and biome tables remain in control.
+        // Core creature packs are integrated dynamically. Crocodilians and
+        // Titanoboa are also discovered by registry path so compatible add-ons
+        // can integrate without a hard dependency or a guessed namespace.
         return id.getNamespace().equals(FAUNA)
                 || id.getNamespace().equals(UNUSUAL)
                 || id.getNamespace().equals(SHINEAL)
                 || id.getNamespace().equals(UNEARTHED)
-                || id.getNamespace().equals(ALEXSMOBS);
+                || id.getNamespace().equals(ALEXSMOBS)
+                || isCrocodilianPath(id.getPath().toLowerCase(java.util.Locale.ROOT))
+                || isKnownOptionalWildlifePath(id.getPath().toLowerCase(java.util.Locale.ROOT));
     }
 
     private static boolean isAquaticCategory(MobCategory category) {
@@ -272,8 +280,8 @@ public final class PopulationDirector {
                 || name.contains("hippocampus") || name.contains("jawless_fish")
                 || name.contains("panacanthocaris") || name.contains("ammon")
                 || name.contains("scau") || name.contains("eryon")
-                || name.contains("purussaurus") || name.equals("alligator")
-                || name.contains("caiman") || name.contains("anomalocaris");
+                || name.contains("purussaurus") || isCrocodilianPath(name)
+                || name.contains("anomalocaris");
     }
 
     private static boolean isFreshwaterAquaticPath(String name) {
@@ -284,7 +292,7 @@ public final class PopulationDirector {
                 || name.contains("scau") || name.contains("eryon")
                 || name.contains("diplocaulus") || name.contains("jawless_fish")
                 || name.contains("panacanthocaris") || name.contains("purussaurus")
-                || name.equals("alligator") || name.contains("caiman");
+                || isCrocodilianPath(name);
     }
 
     private static boolean isSmallAquaticPath(String name) {
@@ -307,6 +315,30 @@ public final class PopulationDirector {
         return false;
     }
 
+    private static boolean isCrocodilianPath(String name) {
+        return containsAnyPath(name, "alligator", "caiman", "crocodile", "gharial", "gator");
+    }
+
+    private static boolean isKnownOptionalWildlifePath(String name) {
+        return containsAnyPath(name, "titanoboa", "baryonyx", "suchomimus", "irritator",
+                "guanlong", "monolophosaurus", "acrocanthosaurus", "concavenator",
+                "gorgosaurus", "tyrannotitan", "nigersaurus", "edmontonia",
+                "ajnabia", "dimetrodon", "oviraptor", "tapejara", "protoceratops",
+                "shunosaurus", "spinosaurus");
+    }
+
+    private static boolean isMangroveBiome(String biomePath) {
+        return biomePath.contains("mangrove");
+    }
+
+    private static int[] spawnGroup(ResourceLocation id, MobCategory category, String biomePath) {
+        String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        if (isMangroveBiome(biomePath) && name.contains("caiman")) return new int[]{3, 5};
+        if (name.contains("albino")) return new int[]{1, 1};
+        if (isCrocodilianPath(name)) return new int[]{2, 3};
+        return groupSize(id, category);
+    }
+
     private static boolean isPackPredatorPath(String name) {
         return containsAnyPath(name, "dakotaraptor", "velociraptor", "veloci",
                 "utahraptor", "austroraptor", "sinraptor", "coelophysis",
@@ -323,7 +355,10 @@ public final class PopulationDirector {
                 "pteranodon", "hwachavenator", "majunga", "yangchuanosaurus",
                 "mapusaurus", "giganotosaurus", "carcharodontosaurus", "megaraptor",
                 "ulughbegsaurus", "dilophosaurus", "barinasuchus", "kaprosuchus",
-                "purussaurus", "livyatan", "megalodon", "dunkleosteus");
+                "purussaurus", "livyatan", "megalodon", "dunkleosteus",
+                "baryonyx", "suchomimus", "irritator", "guanlong", "monolophosaurus",
+                "acrocanthosaurus", "concavenator", "gorgosaurus", "tyrannotitan",
+                "titanoboa", "dimetrodon");
     }
 
     private static boolean isLargeHerbivorePath(String name) {
@@ -332,7 +367,8 @@ public final class PopulationDirector {
                 "paracer", "megatherium", "amargasaurus", "stegosaurus",
                 "ankylosaurus", "triceratops", "antarctopelta", "dongbeititan",
                 "abrosaurus", "diplodocus", "suuwassea", "tuojiangosaurus",
-                "gigantspinosaurus", "huayangosaurus", "bashanosaurus");
+                "gigantspinosaurus", "huayangosaurus", "bashanosaurus",
+                "nigersaurus", "edmontonia");
     }
 
     private static boolean isHerbivorePath(String name) {
@@ -341,7 +377,8 @@ public final class PopulationDirector {
                 "pinacosaurus", "udanoceratops", "plesiohadros", "scelidosaurus",
                 "pachycephalosaurus", "gargoyleosaurus", "scutellosaurus",
                 "beipiaosaurus", "incisivosaurus", "anzu", "dodo", "placerias",
-                "ischigualastia", "exaeretodon", "thescelosaurus");
+                "ischigualastia", "exaeretodon", "thescelosaurus",
+                "nigersaurus", "edmontonia", "ajnabia");
     }
 
     private static boolean isSmallHerbivorePath(String name) {
@@ -363,7 +400,9 @@ public final class PopulationDirector {
                 "torvosaurus", "spinosaurus", "megalania", "giganotosaurus",
                 "carcharodontosaurus", "mapusaurus", "ulughbegsaurus",
                 "yangchuanosaurus", "majunga", "hwachavenator", "therizino", "smilodon",
-                "saurosuchus", "postosuchus", "herrerasaurus");
+                "saurosuchus", "postosuchus", "herrerasaurus", "baryonyx", "suchomimus",
+                "irritator", "monolophosaurus", "acrocanthosaurus", "concavenator",
+                "gorgosaurus", "tyrannotitan", "titanoboa");
     }
 
     private static boolean isJournalPredator(ResourceLocation id, MobCategory category) {
@@ -473,8 +512,8 @@ public final class PopulationDirector {
         return RIVER_PREDATORS.contains(id.toString())
                 || name.contains("purussaurus") || name.contains("brachychampsa")
                 || name.contains("calsoyasuchus") || name.contains("barinasuchus")
-                || name.contains("kaprosuchus") || name.contains("caiman")
-                || name.contains("alligator");
+                || name.contains("kaprosuchus") || name.contains("spinosaurus")
+                || isCrocodilianPath(name);
     }
 
     /**
@@ -504,6 +543,7 @@ public final class PopulationDirector {
         boolean desert = isAridBiome(biome, biomePath);
         boolean savanna = isSavannaBiome(biome, biomePath);
         boolean plains = isPlainsBiome(biomePath);
+        boolean jungle = biome.is(BiomeTags.IS_JUNGLE) || biomePath.contains("jungle");
 
         for (MobSpawnSettings.SpawnerData entry : original) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
@@ -520,14 +560,15 @@ public final class PopulationDirector {
             boolean desertAmmit = speciesPath.contains("ammit") && desert;
             boolean coldLand = isColdLandBiome(biome, biomePath);
             boolean coldYutyrannus = speciesPath.contains("yutyrannus") && coldLand;
+            boolean titanoboaHabitat = speciesPath.contains("titanoboa") && jungle;
             if (isRareApex(id) && !tyrannosaurHabitat && !desertAmmit
-                    && !coldYutyrannus) continue;
+                    && !coldYutyrannus && !titanoboaHabitat) continue;
             if (!habitatMatches(id, entry.type.getCategory(), biome, biomePath)) {
                 int roamingBase = secondaryLandSpawnWeight(id, entry.type.getCategory(), biome, biomePath);
                 if (roamingBase > 0) {
                     int roamingWeight = Math.max(1,
                             Math.min(180, (int) Math.round(roamingBase * multiplier)));
-                    int[] roamingGroup = groupSize(id, entry.type.getCategory());
+                    int[] roamingGroup = spawnGroup(id, entry.type.getCategory(), biomePath);
                     additions.add(new MobSpawnSettings.SpawnerData(
                             entry.type, roamingWeight, roamingGroup[0], roamingGroup[1]));
                 }
@@ -546,9 +587,14 @@ public final class PopulationDirector {
                 int threat = riverSpecies == null ? 5 : riverSpecies.threat();
                 speciesMultiplier *= threat >= 9 ? 0.40D : threat >= 8 ? 0.60D : 0.90D;
             } else if (isPackPredatorPath(speciesPath)) {
-                speciesMultiplier *= 1.65D;
+                speciesMultiplier *= 1.75D;
             } else if (isPredatorPath(speciesPath) || isJournalPredator(id, entry.type.getCategory())) {
-                speciesMultiplier *= 1.60D;
+                speciesMultiplier *= 1.70D;
+            }
+            if (isCrocodilianPath(speciesPath) && (jungle || biomePath.contains("swamp")
+                    || isMangroveBiome(biomePath))) {
+                speciesMultiplier *= isMangroveBiome(biomePath) && speciesPath.contains("caiman")
+                        ? 1.85D : isMangroveBiome(biomePath) ? 1.35D : 1.20D;
             }
             if (river && isRiverPredator(id)) speciesMultiplier *= 1.75D;
             int entryWeight = entry.getWeight().asInt();
@@ -600,10 +646,18 @@ public final class PopulationDirector {
                     extraWeight = Math.max(extraWeight, Math.max(0, targetWeight - entryWeight));
                 }
             }
+            if (jungle) {
+                int preferredJungleWeight = jungleSpeciesWeight(speciesPath);
+                if (preferredJungleWeight > 0) {
+                    int targetWeight = Math.min(240,
+                            (int) Math.round(preferredJungleWeight * multiplier));
+                    extraWeight = Math.max(extraWeight, Math.max(0, targetWeight - entryWeight));
+                }
+            }
             // Keep each species entry under the same 240 cap used by optional additions.
             extraWeight = Math.min(extraWeight, Math.max(0, 240 - entryWeight));
             if (extraWeight > 0) {
-                int[] group = groupSize(id, entry.type.getCategory());
+                int[] group = spawnGroup(id, entry.type.getCategory(), biomePath);
                 additions.add(new MobSpawnSettings.SpawnerData(
                         entry.type, extraWeight, group[0], group[1]));
             }
@@ -625,12 +679,27 @@ public final class PopulationDirector {
             int baseWeight = preferredHabitat ? baseWeight(id, type.getCategory(), biomePath, biome)
                     : roamingBase;
             String speciesPath = id.getPath().toLowerCase(java.util.Locale.ROOT);
+            if (jungle) {
+                int preferredJungleWeight = jungleSpeciesWeight(speciesPath);
+                if (preferredJungleWeight > 0) baseWeight = preferredJungleWeight;
+            }
             double speciesMultiplier = speciesDensityMultiplier(id, speciesPath, multiplier);
+            if (isRiverPredator(id)) {
+                JournalData.Species riverSpecies = JournalData.species(id.toString());
+                int threat = riverSpecies == null ? 5 : riverSpecies.threat();
+                speciesMultiplier *= threat >= 9 ? 0.40D : threat >= 8 ? 0.60D : 0.90D;
+            }
+            if (isCrocodilianPath(speciesPath) && (jungle || biomePath.contains("swamp")
+                    || isMangroveBiome(biomePath))) {
+                speciesMultiplier *= isMangroveBiome(biomePath) && speciesPath.contains("caiman")
+                        ? 1.85D : isMangroveBiome(biomePath) ? 1.35D : 1.20D;
+            }
+            if (isRareApex(id)) speciesMultiplier = Math.min(speciesMultiplier, 1.35D);
             if (river && isRiverPredator(id)) speciesMultiplier *= 1.75D;
             int maximumWeight = preferredHabitat ? 240 : 180;
             int weight = Math.max(1,
                     Math.min(maximumWeight, (int) Math.round(baseWeight * speciesMultiplier)));
-            int[] group = groupSize(id, type.getCategory());
+            int[] group = spawnGroup(id, type.getCategory(), biomePath);
             additions.add(new MobSpawnSettings.SpawnerData(type, weight, group[0], group[1]));
         }
         return additions;
@@ -657,10 +726,28 @@ public final class PopulationDirector {
         if (name.contains("tyrannosaurus") || name.equals("rex")) return 3;
         if (containsAnyPath(name, "coelophysis", "megapnosaurus", "kayentavenator",
                 "tanycolagreus", "dilophosaurus", "velociraptor", "veloci",
-                "utahraptor", "dakotaraptor", "austroraptor", "phorusrhac")) return 10;
+                "utahraptor", "dakotaraptor", "austroraptor", "phorusrhac",
+                "guanlong", "byronosaurus")) return 11;
         if (containsAnyPath(name, "allosaurus", "ceratosaurus", "sinraptor",
                 "carnotaurus", "hwachavenator", "majunga", "ulughbegsaurus",
-                "herrerasaurus", "yangchuanosaurus")) return 7;
+                "herrerasaurus", "yangchuanosaurus", "baryonyx", "suchomimus",
+                "irritator", "gorgosaurus", "tyrannotitan")) return 8;
+        return 0;
+    }
+
+    /** Jungle habitats need their own terrestrial predator ladder. */
+    private static int jungleSpeciesWeight(String name) {
+        if (name.contains("titanoboa")) return 3;
+        if (name.contains("tyrannosaurus") || name.equals("rex")) return 2;
+        if (containsAnyPath(name, "coelophysis", "megapnosaurus", "kayentavenator",
+                "tanycolagreus", "dilophosaurus", "velociraptor", "veloci",
+                "utahraptor", "austroraptor", "byronosaurus", "guanlong")) return 15;
+        if (containsAnyPath(name, "allosaurus", "ceratosaurus", "sinraptor",
+                "herrerasaurus", "baryonyx", "suchomimus", "irritator",
+                "monolophosaurus", "acrocanthosaurus", "concavenator",
+                "gorgosaurus", "tyrannotitan", "mapusaurus", "megaraptor")) return 10;
+        if (containsAnyPath(name, "psittacosaurus", "beipiaosaurus", "incisivosaurus",
+                "ankylosaurus", "triceratops", "stegosaurus", "camptosaurus")) return 20;
         return 0;
     }
 
@@ -882,8 +969,7 @@ public final class PopulationDirector {
         // other cold land biomes; retain their normal ocean / warm-water habitats.
         if (isAquaticPath(name)) {
             if (coldLand) return false;
-            if (name.contains("purussaurus") || name.equals("alligator")
-                    || name.contains("caiman")) return river || swamp;
+            if (isCrocodilianPath(name)) return jungle || river || swamp;
             if (name.contains("megalodon") || name.contains("livyatan")
                     || name.contains("shark") || name.contains("whale") || name.contains("orca")
                     || name.contains("cachalot") || name.contains("seal")
@@ -901,8 +987,7 @@ public final class PopulationDirector {
 
         if (isAquaticCategory(category)) {
             if (coldLand) return false;
-            if (name.contains("purussaurus") || name.equals("alligator")
-                    || name.contains("caiman")) return swamp || river;
+            if (isCrocodilianPath(name) || name.contains("purussaurus")) return jungle || swamp || river;
             if (name.contains("megalodon") || name.contains("livyatan")
                     || name.contains("shark") || name.contains("whale") || name.contains("orca")
                     || name.contains("cachalot") || name.contains("seal")
@@ -955,8 +1040,9 @@ public final class PopulationDirector {
         if (name.contains("carnotaurus")) return desert || savanna || plains || (forest && !cold);
         if (name.contains("amargasaurus")) return savanna;
         if (name.contains("smilodon")) return cold || forest || plains;
-        if (name.contains("purussaurus") || name.equals("alligator")
-                || name.contains("caiman")) return swamp || river;
+        if (isCrocodilianPath(name) || name.contains("purussaurus")) return jungle || swamp || river;
+        if (name.contains("titanoboa")) return jungle || swamp;
+        if (name.contains("dimetrodon")) return swamp || river;
         if (name.contains("spinosaurus")) return swamp || river || desert;
         if (name.contains("barinasuchus") || name.contains("kaprosuchus")
                 || name.contains("beelz") || name.contains("sludge")
@@ -1027,7 +1113,8 @@ public final class PopulationDirector {
     private static boolean isRareApex(ResourceLocation id) {
         String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
         return RARE_APEX.contains(id.toString()) || name.contains("ammit")
-                || name.equals("rex") || name.contains("tyrannosaurus");
+                || name.equals("rex") || name.contains("tyrannosaurus")
+                || name.contains("titanoboa");
     }
 
     private static boolean isLargeTerritorialPredator(ResourceLocation id) {
@@ -1038,12 +1125,16 @@ public final class PopulationDirector {
             if (group.contains("хищ") || group.contains("опасн")) return true;
         }
         return RARE_APEX.contains(id.toString()) || isOceanApex(name)
-                || name.contains("purussaurus") || name.contains("spinosaurus");
+                || name.contains("purussaurus") || name.contains("spinosaurus")
+                || name.contains("titanoboa") || isCrocodilianPath(name);
     }
 
     private static int territoryDomain(ResourceLocation id) {
         String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
         if (isOceanApex(name)) return 3;
+        // Crocodilians form visible local groups, especially ProjectGator / Caiman
+        // groups in mangroves. Do not cancel their nearby same-species members.
+        if (isCrocodilianPath(name)) return 0;
         if (isRiverPredator(id) || name.contains("spinosaurus")) return 2;
         return isLargeTerritorialPredator(id) ? 1 : 0;
     }
@@ -1077,12 +1168,17 @@ public final class PopulationDirector {
         if (name.contains("yutyrannus")) return cold ? 8 : 1;
         if (name.contains("ammit") && desert) return 2;
         if (name.contains("serpopard")) return 8;
+        if (name.contains("titanoboa")) return 4;
         if (name.contains("tyrannosaurus") || name.equals("rex")) return 6;
         if (isRareApex(id)) return 1;
 
         if (cold && containsAnyPath(name, "changyuraptor", "dilong", "sinosauropteryx",
                 "zhenyuanlong", "repenomamus")) return 22;
-        if (name.contains("spinosaurus")) return 18;
+        if (name.contains("spinosaurus")) return 10;
+        if (isCrocodilianPath(name)) {
+            if (name.contains("albino")) return 1;
+            return id.getNamespace().equals(ALEXSMOBS) && name.contains("caiman") ? 9 : 4;
+        }
         if (isRiverPredator(id)) {
             JournalData.Species riverSpecies = JournalData.species(id.toString());
             int threat = riverSpecies == null ? 5 : riverSpecies.threat();
@@ -1134,7 +1230,7 @@ public final class PopulationDirector {
         if (name.contains("yutyrannus")) return new int[]{1, 2};
         if (name.contains("tyrannosaurus") || name.equals("rex")
                 || RARE_APEX.contains(id.toString()) || name.contains("ammit")
-                || name.contains("spinosaurus") || name.contains("dunkleosteus")
+                || name.contains("titanoboa") || name.contains("spinosaurus") || name.contains("dunkleosteus")
                 || name.contains("megalodon") || name.contains("livyatan")
                 || name.contains("dunk") || name.contains("protosphyraena")
                 || name.contains("jaekelopterus") || name.contains("harpy")) {
@@ -1204,8 +1300,9 @@ public final class PopulationDirector {
         boolean disableHippocampus = id != null && spawnPath.contains("hippocampus");
         boolean disableFishOrSquid = isFishOrSquid(id)
                 || type == EntityType.SQUID || type == EntityType.GLOW_SQUID;
+        float rareApexSpawnChance = spawnPath.contains("titanoboa") ? 0.40F : 0.28F;
         boolean rareApexRejected = id != null && isRareApex(id)
-                && event.getEntity().getRandom().nextFloat() >= 0.28F;
+                && event.getEntity().getRandom().nextFloat() >= rareApexSpawnChance;
         boolean reduceCreeper = PrehistoricSurvival.isVanillaCreeperNaturalSpawnsReduced()
                 && type == EntityType.CREEPER
                 && event.getEntity().getRandom().nextFloat() >= 0.20F;
@@ -1272,8 +1369,12 @@ public final class PopulationDirector {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
             if (id == null) continue;
             String namespace = id.getNamespace();
+            String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+            boolean optionalWetlandPredator = isCrocodilianPath(path)
+                    || isKnownOptionalWildlifePath(path);
             if (!namespace.equals(FAUNA) && !namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)
-                    && !namespace.equals("alexsmobs") && !namespace.equals(UNEARTHED)) continue;
+                    && !namespace.equals("alexsmobs") && !namespace.equals(UNEARTHED)
+                    && !optionalWetlandPredator) continue;
             byMod.merge(namespace, 1, Integer::sum);
             species.merge(id.toString(), 1, Integer::sum);
             JournalData.Species entry = JournalData.species(id.toString());

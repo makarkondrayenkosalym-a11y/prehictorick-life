@@ -20,6 +20,7 @@ import java.util.UUID;
 public final class ExpeditionData extends SavedData {
     private static final String DATA_ID = "prehistoric_survival_expedition";
     private static final long FIVE_PLAYER_DAYS = 120_000L;
+    private static final long CAMP_REST_GOAL_TICKS = 12_000L;
 
     private final ListTag discoveredSpecies = new ListTag();
     private final ListTag completedQuests = new ListTag();
@@ -29,6 +30,7 @@ public final class ExpeditionData extends SavedData {
     private int hunts;
     private int trackInspections;
     private long playerTicks;
+    private long campRestTicks;
 
     private ExpeditionData() {
     }
@@ -44,6 +46,7 @@ public final class ExpeditionData extends SavedData {
         data.hunts = Math.max(0, tag.getInt("Hunts"));
         data.trackInspections = Math.max(0, tag.getInt("TrackInspections"));
         data.playerTicks = Math.max(0L, tag.getLong("PlayerTicks"));
+        data.campRestTicks = Math.max(0L, tag.getLong("CampRestTicks"));
         return data;
     }
 
@@ -113,6 +116,19 @@ public final class ExpeditionData extends SavedData {
         }
     }
 
+    /** Counts real, server-authoritative time spent resting at a prepared camp. */
+    public static void recordCampRest(ServerPlayer player, long ticks) {
+        if (ticks <= 0L || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
+        ExpeditionData data = get(player);
+        data.registerParticipant(player);
+        long previous = data.campRestTicks;
+        data.campRestTicks = Math.min(CAMP_REST_GOAL_TICKS, previous + ticks);
+        data.setDirty();
+        if (previous < CAMP_REST_GOAL_TICKS && data.campRestTicks >= CAMP_REST_GOAL_TICKS) {
+            data.updateObjectives(player);
+        }
+    }
+
     private void updateObjectives(ServerPlayer contributor) {
         completeObjective(contributor, "team_discovery",
                 discoveredSpecies.size() >= 10, 45);
@@ -122,6 +138,8 @@ public final class ExpeditionData extends SavedData {
                 trackInspections >= 10, 45);
         completeObjective(contributor, "team_survival",
                 playerTicks >= FIVE_PLAYER_DAYS, 75);
+        completeObjective(contributor, "team_camp",
+                campRestTicks >= CAMP_REST_GOAL_TICKS, 70);
     }
 
     private void completeObjective(ServerPlayer trigger, String id, boolean condition, int reward) {
@@ -157,6 +175,7 @@ public final class ExpeditionData extends SavedData {
                 data.hunts,
                 data.trackInspections,
                 data.playerTicks,
+                data.campRestTicks,
                 data.participants.size(),
                 strings(data.completedQuests)
         );
@@ -177,11 +196,13 @@ public final class ExpeditionData extends SavedData {
         tag.putInt("Hunts", hunts);
         tag.putInt("TrackInspections", trackInspections);
         tag.putLong("PlayerTicks", playerTicks);
+        tag.putLong("CampRestTicks", campRestTicks);
         return tag;
     }
 
     public record Snapshot(int discoveries, int hunts, int trackInspections,
-                           long playerTicks, int participants, List<String> completedQuests) {
+                           long playerTicks, long campRestTicks,
+                           int participants, List<String> completedQuests) {
         public Snapshot {
             completedQuests = List.copyOf(completedQuests);
         }

@@ -710,3 +710,50 @@ The following sequence is the product direction. A milestone is complete only af
 - Increase the number and distance of visible footprint particles so spoor is easier to notice and follow.
 - Slightly reduce non-Megalodon aquatic spawn pressure; Megalodon selection weight is explicitly unchanged.
 - Runtime verification remains pending; build and asset validation are required before release.
+
+## 1.10.36 — Jungle predators, crocodilian wetlands and expedition camps
+
+### Implemented in code
+- [x] Expand journal-aware predator classification with additional theropod registry-name families (Baryonyx, Suchomimus, Irritator, Guanlong, Monolophosaurus, Acrocanthosaurus, Concavenator, Gorgosaurus and Tyrannotitan).
+- [x] Raise small / medium terrestrial predator weights in plains and provide a dedicated jungle weight ladder rather than relying only on source-mod defaults.
+- [x] Resolve crocodilians by registry path across optional creature mods: alligator, caiman, crocodile, gharial and gator variants no longer depend on a single namespace being hard-coded.
+- [x] Add jungle + wetland + river habitat matching for crocodilians; keep them out of cold land and arid regions.
+- [x] Strengthen crocodilian selection in primary jungle / wetland habitats while applying a roster density factor so a large optional crocodile pack does not overwhelm the shared creature cap.
+- [x] Give mangrove caimans larger natural group sizes (3–5) and stronger selection than ordinary river caimans.
+- [x] Discover Titanoboa by registry path, classify it as a rare high-threat land predator, keep its preferred habitat to jungles / wet tropical lowlands, and retain solitary group size.
+- [x] Register optional crocodilian and Titanoboa land-placement compatibility without forcing spawns; shoreline reptiles require nearby water and natural exposed ground.
+- [x] Add comfortable-camp progression: players resting on the ground at a prepared camp contribute to a shared 12,000-tick team objective.
+- [x] Make a comfortable camp provide a modest stamina recovery bonus and reduce hydration drain while the player is resting there.
+- [x] Correct Camp Cache ageing to 0.25× carried-food rate (four times slower) instead of refreshing spoilage timestamps without adding age.
+- [x] Update the Field Journal guide with hunting, permit, tracking, hydration, camp setup and preservation instructions.
+- [x] Discover supported Not Enough Dinosaurs land species by registry path even when its namespace differs: Dimetrodon, Irritator, Guanlong, Nigersaurus, Edmontonia, Ajnabia, Oviraptor, Tapejara, Protoceratops and Shunosaurus.
+- [x] Classify new NED herbivores as herd wildlife, Dimetrodon / Irritator / Guanlong as dangerous hunters, and Spinosaurus as a semi-aquatic predator; apply suitable swamp / jungle / open-land habitat rules.
+- [x] Keep crocodilian groups from being cancelled by apex-territory separation; optional crocodiles may form local groups, while Titanoboa and other apex threats retain rare / solitary treatment.
+- [x] Include registry-path matched optional creatures in /prehistoric diagnose so their nearby counts are not hidden by unfamiliar namespaces.
+- [x] Store the camp-cache ageing multiplier in item NBT so tooltips and actual freshness show the same quarter-speed rate; clear the marker when food leaves storage.
+- [x] Update optional dependency documentation for ProjectGator and Not Enough Dinosaurs.
+
+### Runtime checks still required
+- [ ] Launch Forge 47.4.23 with the actual installed creature-mod set and confirm startup / registry registration.
+- [ ] Confirm ProjectGator crocodilians and Alex's Mobs Caiman spawn near water in jungle / swamp / mangrove, with visibly higher Caiman groups in mangrove.
+- [ ] Confirm Titanoboa appears rarely in jungle when its source mod is installed, and does not appear in dry plains or oceans.
+- [ ] Check that new predator categories enter the Field Journal, can be tracked, and use the expected hunting permits.
+- [ ] Rest at a prepared camp and verify the HUD needs, stamina regeneration and shared camp objective progress; test two-player reward delivery and save / reload.
+- [ ] Put raw meat in a Camp Cache and confirm it loses freshness at one-quarter carried-food speed; move it back to inventory and verify normal ageing resumes.
+- [ ] Use /prehistoric diagnose in jungle, mangrove swamp, ordinary swamp, river and plains; check candidate counts and actual entity caps.
+- [ ] Measure server TPS and inspect latest.log with the full modpack. CI compilation alone does not certify third-party AI or real natural-spawn frequency.
+
+### Design guardrails
+- Natural spawn tables and placement checks remain in use. No forced entity spawning, mob-cap bypass or chunk loading was introduced.
+- Optional creature mods remain optional; integrations are resolved from registered entity IDs at runtime.
+- main remains untouched. This milestone is a proposal for the active feature line until its build and playtest are reviewed.
+
+
+
+## 1.10.37 — Camp rest validation
+
+- Camp-rest progression now counts only genuine stationary rest at a prepared camp, not walking or standing while moving.
+- Stamina recovery and hydration conservation use the same stationary predicate as the shared expedition objective, preventing progress / benefit mismatches.
+- Swimming, riding, sprinting, airborne movement and horizontal movement above the small idle threshold do not count as resting.
+- The check uses existing server-side movement data and adds no world scans, entity searches or chunk loads.
+- Runtime verification remains required for multiplayer movement jitter and unusual modded movement abilities.

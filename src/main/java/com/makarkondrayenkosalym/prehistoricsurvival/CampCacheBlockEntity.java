@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Server-persistent camp cache inventory that pauses food spoilage while stored. */
+/** Server-persistent camp cache inventory; stored food spoils at one-quarter speed. */
 public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity {
     private static final int SIZE = 27;
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
@@ -51,6 +51,7 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
             for (ItemStack stack : items) {
                 if (FoodPreservation.isPerishable(stack)) {
                     FoodPreservation.refreshTimestamp(stack, now);
+                    FoodPreservation.markCampStored(stack);
                 }
             }
             pauseAfterLoad = false;
@@ -64,6 +65,7 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
 
             if (!PrehistoricSurvival.isFoodSpoilageEnabled()) {
                 FoodPreservation.refreshTimestamp(stack, now);
+                FoodPreservation.markCampStored(stack);
                 changed = true;
                 continue;
             }
@@ -75,9 +77,27 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
     }
 
     @Override
+    public ItemStack removeItem(int slot, int amount) {
+        // Account for the final quarter-speed interval before a provision leaves
+        // camp storage; it must not be charged at full inventory spoilage speed.
+        ageStoredFoodNow();
+        ItemStack extracted = super.removeItem(slot, amount);
+        FoodPreservation.clearCampStorage(extracted);
+        return extracted;
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+        ageStoredFoodNow();
+        ItemStack extracted = super.removeItemNoUpdate(slot);
+        FoodPreservation.clearCampStorage(extracted);
+        return extracted;
+    }
+
+    @Override
     public void setItem(int slot, ItemStack stack) {
         if (this.level != null && !this.level.isClientSide) {
-            FoodPreservation.refreshTimestamp(stack, currentWorldTime());
+            FoodPreservation.enterCampStorage(stack, currentWorldTime());
         }
         super.setItem(slot, stack);
     }

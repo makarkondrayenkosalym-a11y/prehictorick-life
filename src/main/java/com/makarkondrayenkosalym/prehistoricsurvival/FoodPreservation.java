@@ -14,13 +14,15 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Stores spoilage on each food stack. Carried food ages normally; food placed in
- * the camp cache is paused completely until it is taken out again.
+ * Stores spoilage on each food stack. Carried food ages normally; food inside
+ * the camp cache ages at one quarter speed (four times slower).
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class FoodPreservation {
     private static final String ITEM_LAST_TIME = "PrehistoricLastSpoilageTime";
     private static final String AGE = "PrehistoricSpoilageTicks";
+    private static final String STORED_FOOD_RATE = "PrehistoricStoredFoodRate";
+    private static final double STORED_FOOD_AGE_RATE = 0.25D;
     private static final long RAW_MEAT_LIFETIME = 48_000L;
     private static final long RAW_FISH_LIFETIME = 36_000L;
     private static final long COOKED_MEAT_LIFETIME = 120_000L;
@@ -56,6 +58,7 @@ public final class FoodPreservation {
             ItemStack stack = player.getInventory().getItem(slot);
             if (stack.isEmpty() || !isPerishable(stack)) continue;
 
+            clearCampStorage(stack);
             stampIfMissing(stack, now);
             int before = getFreshnessPercent(stack, player.level());
             advanceStack(stack, now, rate);
@@ -76,6 +79,7 @@ public final class FoodPreservation {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             if (!isPerishable(stack)) continue;
+            clearCampStorage(stack);
             stampIfMissing(stack, now);
             refreshTimestamp(stack, now);
         }
@@ -98,11 +102,40 @@ public final class FoodPreservation {
         stack.getOrCreateTag().putLong(ITEM_LAST_TIME, now);
     }
 
-    /** Camp cache preservation: do not add age while the item is inside storage. */
+    /** Mark a perishable stack as being inside camp storage. */
+    public static void markCampStored(ItemStack stack) {
+        if (isPerishable(stack)) stack.getOrCreateTag().putDouble(STORED_FOOD_RATE, STORED_FOOD_AGE_RATE);
+    }
+
+    /** Remove the storage modifier when a stack returns to a normal inventory. */
+    public static void clearCampStorage(ItemStack stack) {
+        if (stack.isEmpty() || !stack.hasTag()) return;
+        stack.getTag().remove(STORED_FOOD_RATE);
+    }
+
+    /** Age at carried-food speed up to the moment the stack enters the camp cache. */
+    public static void enterCampStorage(ItemStack stack, long now) {
+        if (!isPerishable(stack)) return;
+        if (!PrehistoricSurvival.isFoodSpoilageEnabled()) {
+            stampIfMissing(stack, now);
+            refreshTimestamp(stack, now);
+        } else {
+            advanceStack(stack, now, Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier()));
+        }
+        markCampStored(stack);
+    }
+
+    /** Camp cache preservation: stored provisions age at one quarter of carried-food speed. */
     public static ItemStack advanceStoredStack(ItemStack stack, long now) {
         if (!isPerishable(stack)) return stack;
-        stampIfMissing(stack, now);
-        refreshTimestamp(stack, now);
+        markCampStored(stack);
+        if (!PrehistoricSurvival.isFoodSpoilageEnabled()) {
+            refreshTimestamp(stack, now);
+            return stack;
+        }
+        double rate = Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
+                * STORED_FOOD_AGE_RATE;
+        advanceStack(stack, now, rate);
         return stack;
     }
 
@@ -118,8 +151,12 @@ public final class FoodPreservation {
         long now = worldTime(level);
         if (last > 0L && now > last) {
             long elapsed = Math.min(now - last, MAX_CATCH_UP);
+            double storageRate = tag.contains(STORED_FOOD_RATE, Tag.TAG_DOUBLE)
+                    ? Math.max(0.0D, Math.min(1.0D, tag.getDouble(STORED_FOOD_RATE)))
+                    : 1.0D;
             age += Math.max(0L, Math.round(elapsed
-                    * Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())));
+                    * Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
+                    * storageRate));
         }
         double remaining = 1.0D - Math.min(1.0D, age / (double) lifetime);
         return Math.max(0, Math.min(100, (int) Math.floor(remaining * 100.0D)));

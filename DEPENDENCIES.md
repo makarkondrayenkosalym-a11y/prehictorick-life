@@ -26,6 +26,17 @@ These two mods are optional at the code level, but install them on both the serv
 
 Unusual Prehistory's own built-in natural_prehistoric_mob_spawns data pack is disabled by default. Keep it disabled initially: Prehistoric Survival 1.9.2 retains curated natural spawn entries for compatible U.P. creatures. Enabling both systems can add extra duplicates or species outside the addon's biome distribution.
 
+## Optional crocodilian and Titanoboa expansions — server and every client
+
+These are optional integrations, not hard dependencies. Prehistoric Survival detects their living entities by registry path, so crocodilian habitats and journal entries can work without hard-coding every species ID.
+
+| Mod | Minecraft / loader | What it adds | Integration notes |
+|---|---|---|---|
+| [ProjectGator](https://www.curseforge.com/minecraft/mc-mods/projectgator) | 1.20.1 · Forge · 1.2.0 | American alligator, saltwater and Nile crocodiles, black caiman, gharial and additional variants. | Requires GeckoLib. Crocodilians are added to suitable jungle / swamp / mangrove / river habitats and use shoreline-aware ground placement. |
+| [Not Enough Dinosaurs](https://www.curseforge.com/minecraft/mc-mods/notenoughdinosaurs) | 1.20.1 · Forge · 1.3.0 beta | Additional dinosaurs and reptiles, including Titanoboa, Dimetrodon, Irritator, Guanlong, Nigersaurus, Edmontonia, Ajnabia and Tapejara. | Recognised by registry path: Titanoboa is rare in jungle, Dimetrodon is wetland-biased, and selected land species enter the journal / habitat pools. |
+
+Install the same optional gameplay mods and their required libraries on the server and every client. Keep backups when changing creature-mod versions; the addon does not bundle or redistribute their entity assets.
+
 ## World generation — server and every client
 
 | Mod | Selected version / file | Purpose |
@@ -59,7 +70,7 @@ Do not add another stamina/temperature/thirst overhaul on top without checking o
 
 1. Create Minecraft **1.20.1 Forge 47.2.0** and use Java 17.
 2. Install Prehistoric Fauna, Unearthed Journey, GeckoLib, Alex's Mobs, Citadel and Prehistoric Survival.
-3. Add ShineaL's Prehistoric Expansion 1.5.2 and Unusual Prehistory 1.5.0.3 if you want their creature rosters; keep U.P.'s built-in natural-spawn pack disabled at first.
+3. Add ShineaL's Prehistoric Expansion 1.5.2 and Unusual Prehistory 1.5.0.3 if you want their creature rosters; optionally add ProjectGator or Not Enough Dinosaurs for crocodilians / Titanoboa. Keep U.P.'s built-in natural-spawn pack disabled at first.
 4. Add Terralith, Tectonic and Swampier Swamps.
 5. Add True Darkness and Wick to every client.
 6. External survival mods are alternatives: do not enable Thirst Was Taken 2 while native thirst is enabled, Cold Sweat while native body temperature is enabled, or Food Spoiling while native carried-food spoilage is enabled.
