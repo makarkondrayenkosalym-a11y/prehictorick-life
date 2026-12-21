@@ -1,5 +1,7 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
+import net.minecraft.world.level.block.RenderShape;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,6 +52,11 @@ public final class DryingRackBlock extends BaseEntityBlock {
     public DryingRackBlock() {
         super(BlockBehaviour.Properties.copy(Blocks.OAK_FENCE)
                 .strength(1.2F, 2.0F).sound(SoundType.WOOD).noOcclusion());
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
