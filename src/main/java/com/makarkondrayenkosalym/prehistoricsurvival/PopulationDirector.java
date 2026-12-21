@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.phys.AABB;
@@ -204,7 +205,8 @@ public final class PopulationDirector {
 
     @SubscribeEvent
     public static void onPotentialSpawns(LevelEvent.PotentialSpawns event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || level.dimension() != Level.OVERWORLD) return;
         Holder<Biome> biome = level.getBiome(event.getPos());
         ResourceLocation biomeId = biome.unwrapKey().map(key -> key.location()).orElse(null);
         String biomePath = biomeId == null ? "" : biomeId.getPath().toLowerCase(java.util.Locale.ROOT);
@@ -364,6 +366,9 @@ public final class PopulationDirector {
     private static boolean isBroadOverworldLandBiome(Holder<Biome> biome, String path) {
         if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN)
                 || path.contains("ocean") || path.contains("deep_sea")) return false;
+        if (containsAnyPath(path, "cave", "underground", "nether", "the_end",
+                "end_highlands", "end_midlands", "small_end_islands",
+                "ocean", "deep_sea", "sea", "reef", "coral", "underwater")) return false;
         return biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_JUNGLE)
                 || biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_BADLANDS)
                 || biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL)
@@ -411,7 +416,8 @@ public final class PopulationDirector {
                 || isPredatorPath(name) || isPackPredatorPath(name);
         boolean small = isSmallHerbivorePath(name) || isSmallPredatorPath(name)
                 || isSmallWildlifePath(name);
-        boolean large = isLargeHerbivorePath(name) || isLargePredatorPath(name);
+        boolean large = isLargeHerbivorePath(name) || isHadrosauridPath(name)
+                || isLargePredatorPath(name);
         if (predator) {
             if (small) return 8;
             if (large) return 5;
@@ -420,6 +426,19 @@ public final class PopulationDirector {
         if (small) return 12;
         if (large) return 8;
         return 10;
+    }
+
+    private static String landPopulationTier(ResourceLocation id, MobCategory category) {
+        String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        if (isAquaticCategory(category) || isAquaticPath(name) || isFlyingWildlifePath(name)) return "";
+        boolean predator = isJournalPredator(id, category)
+                || isPredatorPath(name) || isPackPredatorPath(name);
+        boolean small = isSmallHerbivorePath(name) || isSmallPredatorPath(name)
+                || isSmallWildlifePath(name);
+        boolean large = isLargeHerbivorePath(name) || isHadrosauridPath(name)
+                || isLargePredatorPath(name);
+        String size = small ? "мелкие" : large ? "крупные" : "средние";
+        return size + (predator ? " хищники" : " травоядные");
     }
 
     private static boolean isOceanApex(String name) {
@@ -1187,6 +1206,7 @@ public final class PopulationDirector {
 
         Map<String, Integer> byMod = new TreeMap<>();
         Map<String, Integer> species = new TreeMap<>();
+        Map<String, Integer> landTierCounts = new TreeMap<>();
         int predatorCount = 0;
         for (Mob mob : nearby) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
@@ -1221,7 +1241,11 @@ public final class PopulationDirector {
             populationDirectorEntries.addAll(additions);
             for (MobSpawnSettings.SpawnerData entry : additions) {
                 ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
-                if (id != null) uniqueBiomeSpecies.add(id.toString());
+                if (id != null) {
+                    uniqueBiomeSpecies.add(id.toString());
+                    String tier = landPopulationTier(id, entry.type.getCategory());
+                    if (!tier.isEmpty()) landTierCounts.merge(tier, 1, Integer::sum);
+                }
                 addedWeight += entry.getWeight().asInt();
             }
         }
@@ -1327,6 +1351,12 @@ public final class PopulationDirector {
                 + baseCountReport + " §7(суммарный вес: §f" + baseWeightReport + "§7)"), false);
         source.sendSuccess(() -> Component.literal("§7Дополнительные записи Population Director для этого биома: §a"
                 + addedCountReport + " §7(суммарный вес: §f" + addedWeightReport + "§7)"), false);
+        String landTierSummary = List.of("мелкие травоядные", "средние травоядные",
+                        "крупные травоядные", "мелкие хищники", "средние хищники", "крупные хищники")
+                .stream().map(tier -> tier + " " + landTierCounts.getOrDefault(tier, 0))
+                .reduce((first, second) -> first + " · " + second).orElse("нет");
+        source.sendSuccess(() -> Component.literal("§7Наземные размерные группы в пуле: §f"
+                + landTierSummary), false);
 
         if (populationDirectorEntries.isEmpty()) {
             source.sendSuccess(() -> Component.literal(
