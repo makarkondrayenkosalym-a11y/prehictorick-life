@@ -243,6 +243,15 @@ public final class PredatorHuntingAI {
         double maxPreyWidth = Math.max(1.0D, hunter.getBbWidth() * sizeMultiplier + 0.55D);
         if (prey.getBbWidth() > maxPreyWidth) return false;
 
+        // A wide animal is not always a heavy animal. Compare the same physical
+        // size tiers used by carcasses and meat yields so solo hunters avoid
+        // oversized targets while a nearby pack can tackle one tier above them.
+        int hunterSizeTier = WildlifeBodyProfile.sizeTier(hunter);
+        int preySizeTier = WildlifeBodyProfile.sizeTier(prey);
+        int sizeAdvantage = hunterThreat >= 9.0D ? 2 : supported ? 1 : 0;
+        int maximumPreyTier = Math.min(5, hunterSizeTier + sizeAdvantage);
+        if (preySizeTier > maximumPreyTier) return false;
+
         double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
         double detectionRange = Math.max(18.0D, Math.min(58.0D, followRange * 0.90D));
         if (hunter.distanceToSqr(prey) > detectionRange * detectionRange) return false;
@@ -271,6 +280,10 @@ public final class PredatorHuntingAI {
         double distance = hunter.distanceToSqr(prey);
         double score = distance / (range * range) * 100.0D + threat * 8.0D;
         score += Math.max(0.0D, prey.getBbWidth() - hunter.getBbWidth()) * 5.0D;
+        int sizeDifference = WildlifeBodyProfile.sizeTier(prey)
+                - WildlifeBodyProfile.sizeTier(hunter);
+        if (sizeDifference > 0) score += sizeDifference * 7.0D;
+        else score -= Math.min(2, -sizeDifference) * 2.0D;
 
         float healthRatio = prey.getHealth() / Math.max(1.0F, prey.getMaxHealth());
         if (healthRatio < 0.70F) score -= 14.0D;
