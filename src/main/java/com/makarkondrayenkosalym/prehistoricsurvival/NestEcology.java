@@ -178,7 +178,9 @@ public final class NestEcology {
                 // Keep nests off water edges so a clutch is not placed inside a flooded bank.
                 boolean waterNearby = false;
                 for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    if (level.getFluidState(feet.relative(direction)).isSource()) {
+                    BlockPos neighbor = feet.relative(direction);
+                    if (level.hasChunkAt(neighbor)
+                            && level.getFluidState(neighbor).isSource()) {
                         waterNearby = true;
                         break;
                     }
@@ -518,11 +520,10 @@ public final class NestEcology {
                 double offsetX = (level.random.nextDouble() - 0.5D) * 0.9D;
                 double offsetZ = (level.random.nextDouble() - 0.5D) * 0.9D;
                 young.moveTo(nest.position.getX() + 0.5D + offsetX,
-                        nest.position.getY() + 0.1D,
+                        nest.position.getY() + 0.2D,
                         nest.position.getZ() + 0.5D + offsetZ,
                         level.random.nextFloat() * 360.0F, 0.0F);
                 young.setBaby(true);
-                young.setPersistenceRequired();
                 if (level.addFreshEntity(young)) {
                     hatched++;
                 } else {
