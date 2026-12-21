@@ -3,12 +3,26 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.35  
+**Development snapshot:** 1.10.36  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.10.36 — Jungle predators, crocodilian wetlands and expedition camps
+
+- Expands the terrestrial predator roster in jungles, forests and plains with stronger small / medium / large predator selection.
+- Discovers crocodilians by entity registry path across optional creature mods, including alligators, caimans, crocodiles and gharials, without requiring one hard-coded mod namespace.
+- Opens suitable natural habitat for crocodilians in jungle, swamp, mangrove and river biomes. Mangrove caimans receive stronger selection and larger natural group sizes.
+- Adds path-based discovery and jungle habitat weighting for Titanoboa when a compatible creature mod is installed; Titanoboa remains a rare solitary apex encounter.
+- Optional crocodilian and Titanoboa natural placement is limited to exposed natural ground near water where appropriate. Vanilla mob caps and natural spawn attempts remain active.
+- Adds a prepared-camp rest loop: a roof, a lit campfire and a nearby bed / chest / barrel / Camp Cache make a comfortable camp. Resting there restores stamina faster and reduces hydration loss.
+- Adds a shared expedition objective for 10 minutes of camp rest, with progress saved in Overworld SavedData and an experience reward for expedition participants.
+- Corrects Camp Cache freshness behavior to age stored meat at one-quarter speed (four times slower), matching the intended field-storage role.
+- Expands the in-game guide with hunting permits, clean harvesting, tracks, field water, camp setup and preservation instructions.
+
+**Validation boundary:** CI build and packaged-resource checks are required for this milestone. Natural-spawn distribution, crocodilian AI, Titanoboa behavior and multiplayer camp progress still require in-game testing with the exact installed modpack.
 
 ## 1.9.5 — General duplicate-placement crash hotfix
 
