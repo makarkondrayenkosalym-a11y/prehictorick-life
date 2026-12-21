@@ -763,7 +763,7 @@ public final class PopulationDirector {
         if (name.contains("phorusrhacidae") || name.contains("phorusrhacos")) {
             return plains || savanna;
         }
-        if (name.contains("utahraptor")) return plains || forest;
+        if (name.contains("utahraptor")) return plains || forest || savanna || desert;
         if (name.contains("velociraptor") || name.contains("dakotaraptor")) {
             return plains || savanna || forest || jungle || desert;
         }
@@ -785,11 +785,18 @@ public final class PopulationDirector {
                 || name.contains("antarctopelta") || name.contains("smilodon")
                 || name.contains("iceberg")) return cold;
         if (name.contains("gigantopith")) return jungle || forest;
-        if (name.contains("psittacosaurus")
-                || name.contains("veloci") && id.getNamespace().equals(UNUSUAL)) return jungle || forest || plains;
-        if (name.contains("trike") || name.contains("triceratops")
-                || name.contains("edmontosaurus") || name.contains("camptosaurus")) {
+        if (name.contains("psittacosaurus"))
+            return jungle || forest || plains || savanna || desert;
+        if (name.contains("veloci") && id.getNamespace().equals(UNUSUAL))
+            return jungle || forest || plains || savanna || desert;
+        if (name.contains("trike") || name.contains("triceratops")) {
+            return plains || savanna || forest || desert;
+        }
+        if (name.contains("edmontosaurus") || name.contains("camptosaurus")) {
             return plains || savanna || forest;
+        }
+        if (containsAnyPath(name, "ankylosaurus", "stegosaurus", "iguanodon")) {
+            return plains || savanna || forest || desert;
         }
         if (name.contains("anuro") || name.contains("dodo") || name.contains("anurognathus")) {
             return forest || jungle;
