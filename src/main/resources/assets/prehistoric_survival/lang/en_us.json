@@ -97,5 +97,14 @@
   "message.prehistoric_survival.stone_age.unlocked": "New stage mastered: stoneworking! You received a manual. Stone tools can now be crafted.",
   "message.prehistoric_survival.stone_age.manual_1": "Stoneworking: use this manual with cobblestone and sticks when crafting stone tools.",
   "message.prehistoric_survival.stone_age.manual_2": "The manual is returned by every recipe. Stone tools stay unlocked for this character.",
-  "message.prehistoric_survival.stone_age.progress_title": "=== Survival Progress ==="
+  "message.prehistoric_survival.stone_age.progress_title": "=== Survival Progress ===",
+  "message.prehistoric_survival.stone_age.progress_time": "Active play time: %s min. (time remaining: %s min.)",
+  "message.prehistoric_survival.stone_age.progress_stage_locked": "Stage: the Stone Age is still locked.",
+  "message.prehistoric_survival.stone_age.progress_stage_unlocked": "Stage: Stone Age unlocked.",
+  "message.prehistoric_survival.stone_age.progress_hatchet": "Flint hatchet: %s",
+  "message.prehistoric_survival.stone_age.progress_fire": "Campfire: %s",
+  "message.prehistoric_survival.stone_age.progress_hunt": "First hunt: %s",
+  "message.prehistoric_survival.stone_age.progress_done": "complete",
+  "message.prehistoric_survival.stone_age.progress_needed": "not complete",
+  "message.prehistoric_survival.stone_age.progress_manual": "The stoneworking manual lets you craft stone tools."
 }
