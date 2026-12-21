@@ -56,7 +56,7 @@ public final class PopulationDirector {
             "unusualprehistory:ophiodon_ozymandias",
             "unusualprehistory:palaeophis",
             "shineals_prehistoric_expansion:spinosaurus",
-            "unusualprehistory:diplocaulus",
+            "shineals_prehistoric_expansion:diplocaulus",
             "alexsmobs:caiman");
     private static final Set<String> EXCLUDED_OPTIONAL = Set.of(
             "unusualprehistory:iceberg_mammoth",
