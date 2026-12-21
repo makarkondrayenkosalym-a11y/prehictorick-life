@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.5.1  
+**Development snapshot:** 1.10.6  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -399,3 +399,13 @@ The unverified 1.10.3 target-change alarm / adult counterattack extension was ro
 - Existing biome habitat filters and vanilla mob caps are preserved.
 
 **Validation boundary:** CI compilation / JAR packaging verifies source compatibility. A new-world test with the full creature modpack is required to confirm actual spawn density, species distribution and slime suppression in overworld caves, slime chunks and swamps.
+
+
+## 1.10.6 — Live biome spawn diagnostics
+
+- Refactored the population candidate builder so natural-spawn handling and the diagnostic command use the same calculation.
+- `/prehistoric diagnose` now reports the current biome's supported base entries across mob categories, extra entries contributed by Population Director, summed weights, and the strongest candidates with their group sizes.
+- The diagnostic also reports whether natural vanilla slime spawning is disabled by config and clearly states that weights do not bypass mob caps, light, placement or other spawn checks.
+- No forced spawning, mob-cap bypass or chunk loading was added.
+
+**Validation boundary:** CI verifies compilation and JAR packaging. Actual species density, habitat fit and slime suppression still need a fresh-world test with the full modpack.
