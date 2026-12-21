@@ -276,7 +276,6 @@ public final class PopulationDirector {
                 || name.contains("palaeophis")) return 6;
         if (category == MobCategory.WATER_CREATURE || category == MobCategory.WATER_AMBIENT
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE || category == MobCategory.AXOLOTLS) return 12;
-        if (category == MobCategory.MONSTER) return 3;
         if (FAUNA.equals(id.getNamespace())) {
             JournalData.Species species = JournalData.species(id.toString());
             int threat = species == null ? 2 : species.threat();
@@ -287,6 +286,7 @@ public final class PopulationDirector {
             }
             return threat >= 3 ? 14 : 18;
         }
+        if (category == MobCategory.MONSTER) return 3;
         if (name.contains("ammon") || name.contains("opabinia") || name.contains("jawless")
                 || name.contains("anuro") || name.contains("kimmeridge") || name.contains("dodo")) return 12;
         if (name.contains("mammoth") || name.contains("brachi") || name.contains("paracer")
