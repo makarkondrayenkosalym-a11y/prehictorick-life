@@ -62,8 +62,9 @@ public final class OptionalPrehistoricSpawnCompatibility {
                     || isKnownOptionalWildlifePath(path);
             if (!prehistoric && !integratedWildlife) continue;
 
-            // Henos is a structure boss, never part of ordinary prehistoric mob populations.
-            if (namespace.equals("prehistoricfauna") && path.equals("henos")) continue;
+            // Henos/Genos is a structure boss, never part of ordinary prehistoric populations.
+            if (namespace.equals("prehistoricfauna")
+                    && (path.equals("henos") || path.equals("genos"))) continue;
 
             if (isFishOrSquidPath(path)) continue;
             if (path.endsWith("_skeleton") || path.endsWith("_skull")

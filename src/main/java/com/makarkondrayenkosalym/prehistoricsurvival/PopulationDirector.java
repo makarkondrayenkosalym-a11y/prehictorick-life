@@ -149,8 +149,9 @@ public final class PopulationDirector {
         String namespace = id.getNamespace().toLowerCase(java.util.Locale.ROOT);
         String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
         if (path.contains("methuselah")) return true;
-        // Prehistoric Fauna's world boss is prehistoricfauna:henos.
-        if (namespace.equals("prehistoricfauna") && path.equals("henos")) return true;
+        // Prehistoric Fauna's oversized boss is commonly referred to as Henos/Genos.
+        if (namespace.equals("prehistoricfauna")
+                && (path.equals("henos") || path.equals("genos"))) return true;
         if (namespace.equals("mowziesmobs") && MOWZIE_BOSSES.contains(path)) return true;
         return path.contains("corrupt") || path.equals("genas") || path.contains("genas_");
     }

@@ -19,13 +19,13 @@ import net.minecraftforge.registries.ForgeRegistries;
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HenosSpawnFilter {
     private static final String NAMESPACE = "prehistoricfauna";
-    private static final String PATH = "henos";
+    private static final java.util.Set<String> PATHS = java.util.Set.of("henos", "genos");
 
     private HenosSpawnFilter() {}
 
     public static boolean isHenos(EntityType<?> type) {
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
-        return id != null && id.getNamespace().equals(NAMESPACE) && id.getPath().equals(PATH);
+        return id != null && id.getNamespace().equals(NAMESPACE) && PATHS.contains(id.getPath().toLowerCase(java.util.Locale.ROOT));
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

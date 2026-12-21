@@ -11,7 +11,8 @@ import java.util.List;
 
 public final class HandSawItem extends Item {
     public HandSawItem() {
-        super(new Item.Properties().durability(180).stacksTo(1));
+        // A damageable item already has a maximum stack size of one. Do not call stacksTo() here.
+        super(new Item.Properties().durability(180));
     }
 
     @Override
