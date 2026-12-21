@@ -110,7 +110,7 @@ public final class PrimitiveProgression {
             data.putLong(LAST_ACTIVE_TICK, now);
         }
 
-        if (now - data.getLong(LAST_ACTIVE_TICK) <= ACTIVITY_GRACE_TICKS) {
+        if (data.contains(LAST_ACTIVE_TICK) && now - data.getLong(LAST_ACTIVE_TICK) <= ACTIVITY_GRACE_TICKS) {
             data.putLong(ACTIVE_TICKS, data.getLong(ACTIVE_TICKS) + 1L);
         }
 
@@ -221,22 +221,23 @@ public final class PrimitiveProgression {
 
         player.sendSystemMessage(Component.translatable(
                 "message.prehistoric_survival.stone_age.progress_title").withStyle(ChatFormatting.GOLD));
-        player.sendSystemMessage(Component.literal("Активное время: " + minutes + " / 45 мин"
-                + (unlocked ? " — этап открыт" : " — осталось примерно " + remainingMinutes + " мин"))
+        player.sendSystemMessage(Component.translatable(
+                "message.prehistoric_survival.stone_age.progress_time", minutes, remainingMinutes)
                 .withStyle(unlocked ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
-        player.sendSystemMessage(Component.literal("Кремнёвый топор: " + check(data.getBoolean(HATCHET_READY))));
-        player.sendSystemMessage(Component.literal("Костёр: " + check(data.getBoolean(FIRE_READY))));
-        player.sendSystemMessage(Component.literal("Первая охота: " + check(data.getBoolean(HUNT_READY))));
+        player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_stage_" +
+                (unlocked ? "unlocked" : "locked")));
+        player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_hatchet",
+                Component.translatable(data.getBoolean(HATCHET_READY) ? "message.prehistoric_survival.stone_age.progress_done"
+                        : "message.prehistoric_survival.stone_age.progress_needed")));
+        player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_fire",
+                Component.translatable(data.getBoolean(FIRE_READY) ? "message.prehistoric_survival.stone_age.progress_done"
+                        : "message.prehistoric_survival.stone_age.progress_needed")));
+        player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_hunt",
+                Component.translatable(data.getBoolean(HUNT_READY) ? "message.prehistoric_survival.stone_age.progress_done"
+                        : "message.prehistoric_survival.stone_age.progress_needed")));
         if (unlocked) {
-            player.sendSystemMessage(Component.literal("Каменная обработка освоена. Пособие позволяет создавать каменные инструменты.")
+            player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_manual")
                     .withStyle(ChatFormatting.GREEN));
-        } else {
-            player.sendSystemMessage(Component.literal("После выполнения всех условий пособие появится автоматически.")
-                    .withStyle(ChatFormatting.GRAY));
         }
-    }
-
-    private static String check(boolean complete) {
-        return complete ? "выполнено" : "не выполнено";
     }
 }
