@@ -1,44 +1,39 @@
-# Prehistoric Survival 1.10.30 — crash hardening handoff
+# Prehistoric Survival 1.10.30 — size-aware tracking textures
 
-**Minecraft:** 1.20.1  
-**Forge:** 47.2.0 (the supplied crash environment was Forge 47.4.23)  
-**Java:** 17  
-**Version:** 1.10.30  
-**Branch:** `feature/1.10.10-ecosystem-overhaul`  
-**PR:** #9 → `feature/1.10.5-nests-and-young`
+- Repository: `makarkondrayenkosalym-a11y/prehictorick-life`
+- Minecraft: `1.20.1`
+- Forge: `47.2.0`
+- Java: `17`
+- Work branch: `feature/1.10.26-survival-immersion`
+- Base: `feature/1.10.10-ecosystem-overhaul`
 
-## Crash report analyzed
+## Added in 1.10.30
 
-The separate branch `fix/1.10.28-pf-retaliation-null-guard` / merged PR #14 records the supplied crash:
+### Six separate footprint textures
+- Herbivores: small cloven hoof, medium three-toed broad foot, large heavy megaherbivore footprint.
+- Predators: small, medium and large three-toed claw marks with different toe spacing, pad shape and depth.
+- Blood spoor remains a separate visual mark.
+- Textures are 32×32 transparent RGBA PNGs and have independent particle definitions.
 
-- Server-side `ReportedException: Ticking entity`.
-- Ticking entity: `prehistoricfauna:dilong`.
-- Dependency: Prehistoric Fauna 2.3.3.
-- Root exception: `NullPointerException` in `DinosaurHurtByTargetGoal.start()` when inherited `targetMob` was null at `targetMob.getUUID()`.
-- Prehistoric Survival's `PredatorHuntingAI.onTargetChange` may reject a target synchronously (post-kill rest or predator-vs-predator protection) while the native retaliation goal is starting. This is the likely interaction; the log proves the PF null dereference, not which policy branch cleared that instance.
+### Correct size selection
+- New tracks store the physical size tier from `WildlifeBodyProfile.sizeTier(mob)`.
+- Tiers 1–2 use small textures; tier 3 uses medium; tiers 4–5 use large.
+- Track inspection reports the same size class.
+- Old saved spoor entries without `SizeTier` are migrated using their saved body width; no world wipe is required.
+- The visible nearby track cap is raised from 18 to 24 while keeping a bounded client particle budget.
 
-## Fix retained and hardened
+## Test checklist
+1. Compare tracks from a small raptor, a medium predator and a giant predator.
+2. Compare tracks from a small herbivore, an ornithopod-sized herbivore and a large megaherbivore.
+3. Confirm the largest textures occupy more ground area but do not cover neighboring marks.
+4. Save/reload a world created before 1.10.30 and inspect old tracks.
+5. Check track direction, age fade, blood marks and shift-right-click inspection.
+6. Test with multiple nearby animals to check particle count and frame rate.
 
-- The targeted `PrehistoricFaunaRetaliationGoalMixin` checks `targetMob == null` immediately before PF's unsafe `LivingEntity.getUUID()` invocation.
-- A null target cancels only the invalid retaliation-goal start. A valid attacker continues through PF's unchanged logic.
-- The mixin remains `@Pseudo` so Prehistoric Survival loads without the optional PF goal class.
-- Added per-injector `require = 0`: if a future PF update moves or removes that exact bytecode callsite, Mixin application will not fail solely because this optional guard's injection point is absent. This is compatibility fallback, not proof the guard still protects an unknown PF implementation.
-- No native AI, prey-selection, night-hunt, foliage-clearing or natural-spawn system is globally disabled.
-
-## Older potential-spawn crash also checked
-
-A separate older crash branch / PR #2 records `UnsupportedOperationException` in `PopulationDirector.onPotentialSpawns` from calling `removeIf` on Forge's unmodifiable potential-spawn list. The current code already includes the fix:
-- Copies `event.getSpawnerDataList()` into a defensive `ArrayList`.
-- Does not mutate Forge's event list.
-- Adds only the mod's additional entries through `event.addSpawnerData`.
-
-The current development branch is a descendant of both the old immutable-list fix and the PF retaliation crash fix. Both protections are preserved.
-
-## Build and validation boundary
-
-- GitHub Actions build for 1.10.30 must pass before distributing the JAR.
-- CI verifies compilation and packaging. It does not execute the full modpack or reproduce the original runtime crash.
-- Required runtime regression: Prehistoric Fauna 2.3.3 + full mod set; cause target rejection / null-clearing during Dilong retaliation, repeat night hunts, verify the server continues ticking, and verify valid attackers still trigger retaliation.
-- Also test first natural spawn cycles and confirm no mutation of Forge's spawn list.
-- No absolute guarantee against unrelated mod crashes is possible; retain crash logs for any distinct stack trace.
-- `main` remains untouched.
+## Build verification
+- GitHub Actions run `50775214148`, job `156687516452`: `BUILD SUCCESSFUL` (Minecraft 1.20.1 / Forge 47.2.0 / Java 17).
+- Artifact `17427006609`: `prehistoric-survival-1.10.30`.
+- Final JAR: `prehistoric_survival-1.10.30.jar` (581,284 bytes).
+- Verified in the JAR: all six 32×32 PNG textures, all six particle JSON definitions, `WildlifeTracking`, `TrackingParticleTypes` and the particle registration class.
+- JAR SHA-256: `d69132a6f62e91b263bd2388afdea5e9d84a6a91f340df50122884f2576a3f04`.
+- Build is not an in-game visual test. Test the six size classes, old-world spoor loading, track readability and particle performance before merging.
