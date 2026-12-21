@@ -106,6 +106,9 @@ public final class CampfireBaseBlock extends Block {
                     .setValue(CampfireBlock.LIT, true)
                     .setValue(CampfireBlock.FACING, player.getDirection().getOpposite());
             level.setBlock(pos, burningCampfire, 3);
+            if (level instanceof ServerLevel serverLevel) {
+                CampfireFuelSystem.startNewFire(serverLevel, pos);
+            }
             level.playSound(null, pos, SoundEvents.FIRECHARGE_USE,
                     SoundSource.BLOCKS, 0.85F, 0.92F + level.getRandom().nextFloat() * 0.16F);
             if (level instanceof ServerLevel serverLevel) {

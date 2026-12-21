@@ -39,6 +39,7 @@ public final class SurvivalNeeds {
     private static final String NEAR_FIRE = "NearFire";
     private static final String CAMP_COMFORT = "CampComfort";
     private static final String NEAR_HEAT_SOURCE = "NearHeatSource";
+    private static final String NEAR_DRYING_RACK = "NearDryingRack";
     private static final String COLD_EXPOSURE_TICKS = "ColdExposureTicks";
     private static final String COLD_WARNING_SENT = "ColdWarningSent";
 
@@ -151,13 +152,16 @@ public final class SurvivalNeeds {
         double survivalEfficiency = Math.min(0.18D,
                 Math.max(0, JournalData.skillLevel(player, "SurvivalExperience") - 1) * 0.02D);
         double loadRatio = clamp(values.getDouble(CARRY_LOAD) / 100.0D, 0.0D, 1.25D);
+        double wetnessRatio = clamp(values.getDouble(WETNESS) / 100.0D, 0.0D, 1.0D);
+        double wetSprintPenalty = 1.0D + wetnessRatio * 0.30D;
         if (player.isSprinting()) {
-            stamina -= (1.0D + loadRatio * 0.72D) * (1.0D - survivalEfficiency);
+            stamina -= (1.0D + loadRatio * 0.72D) * wetSprintPenalty
+                    * (1.0D - survivalEfficiency);
             if (player.isInWater()) stamina -= 0.35D * (1.0D - survivalEfficiency);
         } else if (player.isSleeping()) {
             stamina += 1.25D;
         } else if (player.onGround()) {
-            stamina += 0.48D;
+            stamina += 0.48D - wetnessRatio * 0.16D;
         } else {
             stamina += 0.20D;
         }
@@ -275,6 +279,7 @@ public final class SurvivalNeeds {
         values.putBoolean(ROOFED_SHELTER, camp.roofed());
         values.putBoolean(NEAR_FIRE, camp.nearFire());
         values.putBoolean(NEAR_HEAT_SOURCE, camp.nearFire() || hasNearbyHeatSource(player));
+        values.putBoolean(NEAR_DRYING_RACK, camp.nearDryingRack());
         values.putBoolean(CAMP_COMFORT, camp.comfortable());
         if (!wasComfortable && camp.comfortable()) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
@@ -307,7 +312,8 @@ public final class SurvivalNeeds {
         if (values.getBoolean(NEAR_HEAT_SOURCE)) {
             exposure = Math.max(0, exposure - 20);
         } else if (ambient <= 32.0D) {
-            exposure = Math.min(24_000, exposure + 10);
+            int coldGain = values.getDouble(WETNESS) >= 60.0D ? 14 : 10;
+            exposure = Math.min(24_000, exposure + coldGain);
         } else {
             exposure = Math.max(0, exposure - 10);
         }
@@ -375,6 +381,8 @@ public final class SurvivalNeeds {
             wetness += 0.26D;
         } else if (nearFire) {
             wetness -= 1.35D;
+        } else if (values.getBoolean(NEAR_DRYING_RACK) && roofed) {
+            wetness -= 0.95D;
         } else if (roofed) {
             wetness -= 0.34D;
         } else {
@@ -384,8 +392,8 @@ public final class SurvivalNeeds {
         wetness = clamp(wetness, 0.0D, 100.0D);
         values.putDouble(WETNESS, wetness);
         if (wetness >= 70.0D && player.tickCount % 400 == 0) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "Одежда промокла. Ищи укрытие или сушись у костра — мокрая одежда ускоряет охлаждение.")
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.prehistoric_survival.wetness.warning")
                     .withStyle(ChatFormatting.AQUA), true);
         }
     }

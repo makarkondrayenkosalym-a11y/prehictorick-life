@@ -141,5 +141,12 @@
   "item.prehistoric_survival.campfire_base": "Основание костра",
   "message.prehistoric_survival.campfire.ignition_failed": "Искра не поймала трут. Кремень израсходован. Попробуй ещё: шанс каждой попытки — 20%.",
   "message.prehistoric_survival.campfire.ignition_success": "Трут загорелся! Костёр разгорелся.",
-  "message.prehistoric_survival.campfire.use_flint": "Нужен кремнёвый осколок или кремень."
+  "message.prehistoric_survival.campfire.use_flint": "Нужен кремнёвый осколок или кремень.",
+  "block.prehistoric_survival.drying_rack": "Сушилка для одежды",
+  "item.prehistoric_survival.drying_rack": "Сушилка для одежды",
+  "message.prehistoric_survival.campfire.fuel_added": "Топливо добавлено. Примерный запас: %s мин.",
+  "message.prehistoric_survival.campfire.fuel_full": "Костёр уже заполнен топливом. Больше добавить нельзя.",
+  "message.prehistoric_survival.campfire.needs_fuel": "Костёр остыл. Сначала добавь топливо, затем разожги его кремнём.",
+  "message.prehistoric_survival.campfire.relit": "Искра поймала трут — костёр снова горит!",
+  "message.prehistoric_survival.wetness.warning": "Одежда промокла. Мокрая одежда быстрее охлаждает тело и мешает восстановлению сил. Сушись у костра или под крышей на сушилке."
 }

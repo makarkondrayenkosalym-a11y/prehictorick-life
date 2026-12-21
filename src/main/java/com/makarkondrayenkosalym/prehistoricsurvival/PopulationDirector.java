@@ -147,6 +147,7 @@ public final class PopulationDirector {
 
     private static boolean isExcludedBossNaturalSpawn(ResourceLocation id) {
         String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        if (path.contains("methuselah")) return true;
         if (id.getNamespace().equals("mowziesmobs") && MOWZIE_BOSSES.contains(path)) return true;
         return path.contains("corrupt") || path.equals("genas") || path.contains("genas_");
     }

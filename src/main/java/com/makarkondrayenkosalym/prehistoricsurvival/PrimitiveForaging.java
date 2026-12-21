@@ -147,6 +147,11 @@ public final class PrimitiveForaging {
     public static final RegistryObject<Item> CAMPFIRE_BASE_ITEM = ITEMS.register(
             "campfire_base", () -> new BlockItem(CAMPFIRE_BASE.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> DRYING_RACK = BLOCKS.register(
+            "drying_rack", DryingRackBlock::new);
+    public static final RegistryObject<Item> DRYING_RACK_ITEM = ITEMS.register(
+            "drying_rack", () -> new BlockItem(DRYING_RACK.get(), new Item.Properties()));
+
     private PrimitiveForaging() {}
 
     public static void register(IEventBus modBus) {
@@ -164,6 +169,7 @@ public final class PrimitiveForaging {
         }
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(CAMPFIRE_BASE_ITEM);
+            event.accept(DRYING_RACK_ITEM);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(FLINT_PEBBLE);

@@ -171,7 +171,8 @@ public final class OptionalPrehistoricSpawnCompatibility {
         var id = ForgeRegistries.ENTITY_TYPES.getKey(type);
         if (id == null) return false;
         String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
-        return path.contains("corrupt") || path.equals("genas") || path.contains("genas_");
+        return path.contains("methuselah")
+                || path.contains("corrupt") || path.equals("genas") || path.contains("genas_");
     }
 
     private static boolean canSpawnOnNaturalGround(EntityType<Entity> type,
