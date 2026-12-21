@@ -165,7 +165,9 @@ public final class PrimitiveProgression {
 
     @SubscribeEvent
     public static void onBlockPlaced(BlockEvent.EntityPlaceEvent event) {
-        markActivity(event.getEntity());
+        if (event.getEntity() instanceof Player player) {
+            markActivity(player);
+        }
     }
 
     @SubscribeEvent
