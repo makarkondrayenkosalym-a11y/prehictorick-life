@@ -1,5 +1,7 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
+import net.minecraft.world.level.block.RenderShape;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -45,6 +47,11 @@ public final class RainCollectorBlock extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(WATER_LEVEL);
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
