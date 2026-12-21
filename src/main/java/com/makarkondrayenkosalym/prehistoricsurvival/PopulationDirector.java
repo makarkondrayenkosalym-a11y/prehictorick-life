@@ -196,9 +196,9 @@ public final class PopulationDirector {
 
     private static double densityMultiplier() {
         return switch (PrehistoricSurvival.getPopulationDensityProfile()) {
-            case "abundant" -> 7.00D;
+            case "abundant" -> 8.00D;
             case "very_abundant" -> 18.00D;
-            default -> 1.0D;
+            default -> 4.00D;
         };
     }
 
