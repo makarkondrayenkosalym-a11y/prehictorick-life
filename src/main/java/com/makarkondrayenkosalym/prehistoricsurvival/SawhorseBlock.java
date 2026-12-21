@@ -1,5 +1,7 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
+import net.minecraft.world.level.block.RenderShape;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -41,6 +43,11 @@ public final class SawhorseBlock extends BaseEntityBlock {
     public SawhorseBlock() {
         super(BlockBehaviour.Properties.copy(Blocks.SPRUCE_PLANKS)
                 .strength(1.7F).sound(SoundType.WOOD).noOcclusion());
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
