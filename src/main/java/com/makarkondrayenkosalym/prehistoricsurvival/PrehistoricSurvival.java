@@ -105,6 +105,13 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.DoubleValue AQUATIC_NIGHT;
     private static final ForgeConfigSpec.IntValue THREAT_RAMP_DAYS;
     private static final ForgeConfigSpec.DoubleValue THREAT_RAMP_MAX_BONUS;
+    private static final ForgeConfigSpec.BooleanValue NIGHT_HUNT_RESPONSES_ENABLED;
+    private static final ForgeConfigSpec.IntValue NIGHT_HUNT_NOISE_THRESHOLD;
+    private static final ForgeConfigSpec.IntValue NIGHT_HUNT_NOISE_WINDOW_TICKS;
+    private static final ForgeConfigSpec.IntValue NIGHT_HUNT_COOLDOWN_TICKS;
+    private static final ForgeConfigSpec.IntValue NIGHT_HUNT_SPAWN_CHANCE;
+    private static final ForgeConfigSpec.IntValue NIGHT_HUNT_MAX_NEARBY_PREDATORS;
+    private static final ForgeConfigSpec.IntValue NIGHT_HUNT_GROUP_SIZE;
     private static final ForgeConfigSpec.BooleanValue FLOOD_EVENTS_ENABLED;
     private static final ForgeConfigSpec.IntValue FLOOD_RAIN_REQUIRED_TICKS;
     private static final ForgeConfigSpec.IntValue FLOOD_CHANCE_PERCENT;
@@ -232,6 +239,24 @@ public final class PrehistoricSurvival {
         AQUATIC_NIGHT = CONFIG_BUILDER.defineInRange("aquaticPredatorNightMultiplier", 1.16D, 1.0D, 2.0D);
         THREAT_RAMP_DAYS = CONFIG_BUILDER.defineInRange("daysUntilMaximumPredatorPressure", 40, 5, 200);
         THREAT_RAMP_MAX_BONUS = CONFIG_BUILDER.defineInRange("maximumProgressionFollowRangeBonus", 0.40D, 0.0D, 1.0D);
+
+        CONFIG_BUILDER.push("night_hunting");
+        NIGHT_HUNT_RESPONSES_ENABLED = CONFIG_BUILDER.comment(
+                "Repeated loud actions at night can attract a small biome-appropriate hunting group. This is bounded by cooldown and a local predator cap.")
+                .define("nightHuntResponsesEnabled", true);
+        NIGHT_HUNT_NOISE_THRESHOLD = CONFIG_BUILDER.defineInRange(
+                "nightHuntNoiseEventsToAttractPredators", 4, 2, 12);
+        NIGHT_HUNT_NOISE_WINDOW_TICKS = CONFIG_BUILDER.defineInRange(
+                "nightHuntNoiseAccumulationWindowTicks", 2400, 400, 12000);
+        NIGHT_HUNT_COOLDOWN_TICKS = CONFIG_BUILDER.defineInRange(
+                "nightHuntCooldownTicksPerPlayer", 18000, 2400, 72000);
+        NIGHT_HUNT_SPAWN_CHANCE = CONFIG_BUILDER.defineInRange(
+                "nightHuntResponseChancePercent", 60, 0, 100);
+        NIGHT_HUNT_MAX_NEARBY_PREDATORS = CONFIG_BUILDER.defineInRange(
+                "maximumNightHuntersNearOnePlayer", 6, 1, 16);
+        NIGHT_HUNT_GROUP_SIZE = CONFIG_BUILDER.defineInRange(
+                "nightHuntingGroupSize", 2, 1, 4);
+        CONFIG_BUILDER.pop();
 
         SMALL_IDS = CONFIG_BUILDER.defineList("smallPredatorEntityIds", List.of(
                 "prehistoricfauna:coelophysis", "prehistoricfauna:megapnosaurus",
@@ -457,6 +482,14 @@ public final class PrehistoricSurvival {
     public static int getWildfireRecoveryDays() { return WILDFIRE_RECOVERY_DAYS.get(); }
     public static int getWildfireHerdFleeRadius() { return WILDFIRE_HERD_FLEE_RADIUS.get(); }
     public static boolean isDinosaurSpawnCompatibilityEnabled() { return DINOSAUR_SPAWN_COMPATIBILITY_ENABLED.get(); }
+    public static boolean areNightHuntResponsesEnabled() { return NIGHT_HUNT_RESPONSES_ENABLED.get(); }
+    public static int getNightHuntNoiseThreshold() { return NIGHT_HUNT_NOISE_THRESHOLD.get(); }
+    public static int getNightHuntNoiseWindowTicks() { return NIGHT_HUNT_NOISE_WINDOW_TICKS.get(); }
+    public static int getNightHuntCooldownTicks() { return NIGHT_HUNT_COOLDOWN_TICKS.get(); }
+    public static int getNightHuntSpawnChance() { return NIGHT_HUNT_SPAWN_CHANCE.get(); }
+    public static int getNightHuntMaxNearbyPredators() { return NIGHT_HUNT_MAX_NEARBY_PREDATORS.get(); }
+    public static int getNightHuntGroupSize() { return NIGHT_HUNT_GROUP_SIZE.get(); }
+
     public static String getPopulationDensityProfile() {
         String profile = POPULATION_DENSITY_PROFILE.get();
         if (profile == null) return "balanced";
@@ -571,7 +604,10 @@ public final class PrehistoricSurvival {
             if (event.getEntity().level().isClientSide()) return;
             if (event.getEntity() instanceof Player player) {
                 applyWetlandMovement(player);
-                if (player.tickCount % 10 == 0) recordMovementNoise(player);
+                if (player.tickCount % 10 == 0) {
+                    recordMovementNoise(player);
+                    RiverAmbushManager.tick(player);
+                }
                 return;
             }
             if (!(event.getEntity() instanceof Mob mob) || mob.tickCount % 20 != 0) return;
@@ -620,6 +656,7 @@ public final class PrehistoricSurvival {
                     night ? nightRadius : dayRadius,
                     night ? nightDuration : dayDuration,
                     night ? nightInvestigators : dayInvestigators);
+            if (night) NightHuntManager.recordNoise(player, cooldownKey);
             persistent.putLong(cooldownKey, now);
         }
         @SubscribeEvent

@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.9.6  
+**Development snapshot:** 1.9.7  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -268,3 +268,13 @@ Validation boundary: source changes are prepared for CI compilation. Spawn distr
 - Added chase-only foliage breaking and limited natural-tree trunk damage for selected large-bodied species. Requires mobGriefing and does not load chunks.
 
 **Validation boundary:** CI verifies compilation and packaging. Spawn balance, model preview rendering, sound selection and tree interaction still require in-game testing with the full modpack.
+
+
+## 1.9.7 — Night hunting and dangerous river crossings
+
+- Repeated sprinting, mining, building and combat sounds at night now build up a per-player noise level. After the configured threshold, a cooldown-limited response roll can bring in a small local pack of biome-appropriate hunters.
+- The hunting response uses early-game small predators before day 5 and more dangerous species later, excludes aquatic and apex species, checks natural surfaces / light / clear space, stays inside already-loaded chunks, and is bounded by a nearby-predator cap.
+- Tracking skill now helps detect aquatic predators sooner while swimming. Existing configured crocodilians and large aquatic predators warn at range and can acquire a swimming player at close distance; they do not override existing targets.
+- New settings in the common config control night-hunt threshold, accumulation window, cooldown, chance, local cap and group size.
+
+**Validation boundary:** CI confirms source compilation and JAR packaging. Actual spawn balance, third-party mob AI, nighttime performance and river combat require in-game playtesting.

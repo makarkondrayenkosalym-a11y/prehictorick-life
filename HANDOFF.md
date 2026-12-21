@@ -747,3 +747,17 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 ## Verification boundary
 - GitHub Actions build checks compile and JAR packaging, not runtime behaviour.
 - In-game checks still needed: slime suppression in fresh chunks, actual water/shoreline placement, bestiary model rendering for several entity namespaces, sound volume and cadence, chase foliage/tree damage, FPS and multiplayer behaviour.
+
+
+# Prehistoric Survival 1.9.7 — night hunting and river danger
+
+## Changes
+- Added NightHuntManager: sprinting, mining, building and combat at night accumulate weighted noise events per player. At threshold, the configured chance may bring a two-creature hunting group.
+- Early world days select small predators; later days unlock larger pack hunters. Apex species and aquatic species are excluded from this system.
+- Hunt groups spawn only in already-loaded chunks on dark, clear natural surfaces, outside the player's forward view and beyond 20 blocks. A configurable per-player cooldown and maximum local predator count prevent endless mob floods.
+- Added RiverAmbushManager: when a player is swimming, existing crocodilians / aquatic predators within range create a warning; tracking levels expand warning range. Close aquatic threats can acquire the swimmer if they have no existing target.
+- Tracking skill description now explains its early aquatic-threat detection perk.
+- Common config options added for night-hunt enablement, noise threshold/window, cooldown, response chance, local cap and group size.
+
+## Verification boundary
+- CI compilation and JAR packaging are not proof of in-game balance. Verify in the full Forge 47.4.23 pack: noise accumulation / cooldown, day-based predator selection, no chunk loads, no spawning in view or water, river warning distances, third-party attack AI and multiplayer per-player caps.

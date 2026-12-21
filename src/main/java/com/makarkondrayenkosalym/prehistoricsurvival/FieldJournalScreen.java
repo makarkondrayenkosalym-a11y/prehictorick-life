@@ -358,7 +358,7 @@ public final class FieldJournalScreen extends Screen {
         drawSkill(graphics, left + 18, top + 103, "Исследователь", snapshot.researchLevel(),
                 snapshot.researchXpProgress(), "Замечает животных дальше: +1 блок за каждые 2 уровня.");
         drawSkill(graphics, left + 18, top + 133, "Следопыт", snapshot.trackingLevel(),
-                snapshot.trackingXpProgress(), "Может изучать следы с большего расстояния.");
+                snapshot.trackingXpProgress(), "Дальше видит следы и раньше замечает угрозу в воде.");
         drawSkill(graphics, left + 18, top + 163, "Охотник", snapshot.huntingLevel(),
                 snapshot.huntingXpProgress(), "Каждые 3 уровня дают +1 единицу добычи.");
         drawSkill(graphics, left + 18, top + 193, "Выживальщик", snapshot.survivalLevel(),

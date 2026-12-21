@@ -300,3 +300,12 @@ The addon's registry sweep operates only on live Mob-category entity types and i
 - [x] Expand distant ambient calls to optional prehistoric expansions using their own registered sounds where available.
 - [x] Add conservative chase foliage / megafauna tree interaction behind mobGriefing.
 - [ ] Verify all changes in the user's Forge 47.4.23 world and tune spawn weights / performance from the results.
+
+
+## 1.9.7 — Night hunting and river danger
+
+- [x] Add a configurable repeated-noise response at night that can spawn a small hunting party.
+- [x] Use biome-aware candidate pools and early / later world-day escalation without spawning apex predators.
+- [x] Enforce per-player cooldown, response chance, local predator cap, loaded-chunk checks, safe natural ground, dark spawn locations and out-of-view placement.
+- [x] Add tracking-skill-based warning distance and close-range aquatic predator ambushes during swimming.
+- [ ] Test night response frequency, spawn quality, aquatic targeting and server performance in the full modpack.
