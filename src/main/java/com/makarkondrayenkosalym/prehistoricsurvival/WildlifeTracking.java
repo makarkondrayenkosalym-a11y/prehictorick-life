@@ -575,7 +575,7 @@ public final class WildlifeTracking {
 
                 long age = now - track.createdAt;
                 double ageFade = age < FRESH_TRACK_TICKS ? 1.0D
-                        : age < RECENT_TRACK_TICKS ? 0.86D : 0.68D;
+                        : age < RECENT_TRACK_TICKS ? 0.92D : 0.78D;
                 var particle = track.blood ? TrackingParticleTypes.TRACK_BLOOD.get()
                         : isTrackedPredator(track.speciesId)
                         ? TrackingParticleTypes.TRACK_PREDATOR.get()
