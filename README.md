@@ -18,6 +18,8 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation
 - Adds path-based discovery and jungle habitat weighting for Titanoboa when a compatible creature mod is installed; Titanoboa remains a rare solitary apex encounter.
 - Optional crocodilian and Titanoboa natural placement is limited to exposed natural ground near water where appropriate. Vanilla mob caps and natural spawn attempts remain active.
 - Adds a prepared-camp rest loop: a roof, a lit campfire and a nearby bed / chest / barrel / Camp Cache make a comfortable camp. Resting there restores stamina faster and reduces hydration loss.
+- Integrates registry-path matched optional NED wildlife (including Dimetrodon, Irritator, Guanlong, Nigersaurus, Edmontonia, Ajnabia, Oviraptor, Tapejara, Protoceratops and Shunosaurus) without hard-coding the mod namespace. Journal roles, habitat weighting and safe placement are applied to the recognized species.
+- The camp cache stores an explicit 0.25 spoilage-rate marker, so both freshness calculations and item tooltips show the same slower ageing; removing food clears the marker and returns it to normal carried-food ageing.
 - Adds a shared expedition objective for 10 minutes of camp rest, with progress saved in Overworld SavedData and an experience reward for expedition participants.
 - Corrects Camp Cache freshness behavior to age stored meat at one-quarter speed (four times slower), matching the intended field-storage role.
 - Expands the in-game guide with hunting permits, clean harvesting, tracks, field water, camp setup and preservation instructions.
