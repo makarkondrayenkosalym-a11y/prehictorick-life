@@ -165,7 +165,12 @@ public final class PredatorHuntingAI {
 
         // A successful kill pauses the whole target selector, including native
         // source-mod goals, not only this add-on's extra prey-scanning goal.
-        if (hunter.getPersistentData().getLong(HUNT_REST_UNTIL) > hunter.level().getGameTime()) {
+        if (hunter.getPersistentData().getLong(HUNT_REST_UNTIL) > hunter.level().getGameTime()
+                && !(event.getNewTarget() instanceof Player)) {
+            // Rest suppresses proactive hunting of wildlife, but never suppresses
+            // self-defence against a player who has just attacked the sleeping predator.
+            // Clearing a player attacker here can leave Prehistoric Fauna's native
+            // HurtByTargetGoal with a null target during its start() method.
             event.setNewTarget(null);
             return;
         }
