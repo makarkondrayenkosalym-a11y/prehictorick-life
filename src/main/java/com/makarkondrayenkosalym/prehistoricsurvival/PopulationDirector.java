@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Adds dense, biome-aware natural populations without force-spawning entities.
@@ -55,7 +56,7 @@ public final class PopulationDirector {
             "hammerhead_shark", "frilled_shark", "orca", "cachalot_whale",
             "giant_squid", "blobfish", "seal", "mantis_shrimp", "catfish",
             "flying_fish", "mudskipper", "comb_jelly", "cosmic_cod",
-            "devils_hole_pupfish");
+            "devils_hole_pupfish", "caiman");
     private static final Set<String> RIVER_PREDATORS = Set.of(
             "prehistoricfauna:brachychampsa",
             "prehistoricfauna:calsoyasuchus",
@@ -89,6 +90,10 @@ public final class PopulationDirector {
 
     private static volatile List<net.minecraft.world.entity.EntityType<?>> optionalTypes;
     private static volatile Map<String, JournalData.Species> habitatSpeciesCache;
+    private static final Map<SpawnPoolKey, List<MobSpawnSettings.SpawnerData>> SPAWN_POOL_CACHE =
+            new ConcurrentHashMap<>();
+
+    private record SpawnPoolKey(ResourceLocation biomeId, MobCategory category, String densityProfile) {}
 
     private PopulationDirector() {}
 
@@ -137,10 +142,32 @@ public final class PopulationDirector {
     private static boolean isExcludedNaturalCreature(ResourceLocation id) {
         String namespace = id.getNamespace();
         String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
-        if (path.endsWith("_skeleton") || path.endsWith("_skull") || path.contains("sentinel")) return true;
+        if (path.endsWith("_skeleton") || path.endsWith("_skull") || path.contains("sentinel")
+                || path.contains("hippocampus")) return true;
         if (namespace.equals(ALEXSMOBS)) return ALEXSMOBS_HOSTILE_MONSTERS.contains(path);
         if (!namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)) return false;
         return path.contains("slime") || path.contains("sludge") || path.equals("encrusted");
+    }
+
+    /**
+     * Alex's Mobs passive land wildlife is left to its own biome tables. Expanding
+     * every registered passive animal at the same 18x dinosaur weight caused
+     * elephants, emus and insects to crowd the shared CREATURE cap.
+     * Keep selected aquatic wildlife and small arthropods in the add-on roster.
+     */
+    private static boolean shouldExpandAlexMobsPopulation(ResourceLocation id) {
+        if (!id.getNamespace().equals(ALEXSMOBS)) return true;
+        String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        return ALEXSMOBS_PROTECTED_AQUATIC.contains(path) || ALEXSMOBS_INSECTS.contains(path);
+    }
+
+    private static double speciesDensityMultiplier(ResourceLocation id, String path, double configured) {
+        if (!id.getNamespace().equals(ALEXSMOBS)) {
+            return isSmallInsectPath(path) ? 0.35D : configured;
+        }
+        if (ALEXSMOBS_INSECTS.contains(path)) return 0.35D;
+        if (ALEXSMOBS_PROTECTED_AQUATIC.contains(path)) return 1.25D;
+        return 1.0D;
     }
 
     private static boolean isAlexMobsNaturalMonster(ResourceLocation id, EntityType<?> type) {
@@ -324,6 +351,19 @@ public final class PopulationDirector {
     private static List<MobSpawnSettings.SpawnerData> additionalSpawnEntries(
             MobCategory category, Holder<Biome> biome, String biomePath,
             List<MobSpawnSettings.SpawnerData> original) {
+        ResourceLocation biomeId = biome.unwrapKey().map(key -> key.location()).orElse(null);
+        if (biomeId == null) {
+            return buildAdditionalSpawnEntries(category, biome, biomePath, original);
+        }
+        SpawnPoolKey key = new SpawnPoolKey(biomeId, category,
+                PrehistoricSurvival.getPopulationDensityProfile());
+        return SPAWN_POOL_CACHE.computeIfAbsent(key, ignored -> List.copyOf(
+                buildAdditionalSpawnEntries(category, biome, biomePath, original)));
+    }
+
+    private static List<MobSpawnSettings.SpawnerData> buildAdditionalSpawnEntries(
+            MobCategory category, Holder<Biome> biome, String biomePath,
+            List<MobSpawnSettings.SpawnerData> original) {
         List<MobSpawnSettings.SpawnerData> additions = new ArrayList<>();
         Set<String> present = new HashSet<>();
         double multiplier = densityMultiplier();
@@ -335,7 +375,8 @@ public final class PopulationDirector {
                     || isAlexMobsNaturalMonster(id, entry.type)) continue;
             present.add(id.toString());
 
-            if (!isSupportedPopulationNamespace(id) || multiplier <= 1.0D) continue;
+            if (!isSupportedPopulationNamespace(id) || multiplier <= 1.0D
+                    || !shouldExpandAlexMobsPopulation(id)) continue;
             String speciesPath = id.getPath().toLowerCase(java.util.Locale.ROOT);
             boolean tyrannosaurHabitat = (speciesPath.contains("tyrannosaurus")
                     || speciesPath.equals("rex"))
@@ -349,7 +390,7 @@ public final class PopulationDirector {
                     && !coldYutyrannus) continue;
             if (!habitatMatches(id, entry.type.getCategory(), biome, biomePath)) continue;
 
-            double speciesMultiplier = multiplier;
+            double speciesMultiplier = speciesDensityMultiplier(id, speciesPath, multiplier);
             // Source-mod spawn tables can contain huge herbivores at high weights.
             // Keep them present but rarer, while boosting pack and medium predators.
             if (isRareApex(id)) {
@@ -366,13 +407,14 @@ public final class PopulationDirector {
                 speciesMultiplier *= 1.25D;
             }
             if (river && isRiverPredator(id)) speciesMultiplier *= 1.75D;
-            int extraWeight = (int) Math.round(entry.getWeight().asInt() * (speciesMultiplier - 1.0D));
+            int entryWeight = entry.getWeight().asInt();
+            int extraWeight = (int) Math.round(entryWeight * Math.max(0.0D, speciesMultiplier - 1.0D));
             if (isForestBiome(biome, biomePath)) {
                 int preferredForestWeight = forestSpeciesWeight(speciesPath);
                 if (preferredForestWeight > 0) {
                     int targetWeight = Math.min(240, (int) Math.round(preferredForestWeight * multiplier));
                     extraWeight = Math.max(extraWeight,
-                            Math.max(0, targetWeight - entry.getWeight().asInt()));
+                            Math.max(0, targetWeight - entryWeight));
                 }
             }
             if (coldLand) {
@@ -381,15 +423,33 @@ public final class PopulationDirector {
                     int preferredTotalWeight = Math.min(240,
                             (int) Math.round(coldWeight * multiplier));
                     extraWeight = Math.max(extraWeight,
-                            Math.max(0, preferredTotalWeight - entry.getWeight().asInt()));
+                            Math.max(0, preferredTotalWeight - entryWeight));
                 }
             }
             if (isFlyingWildlifePath(speciesPath)) {
                 int preferredFlightWeight = Math.min(240,
                         (int) Math.round(flyingSpeciesWeight(speciesPath) * multiplier));
                 extraWeight = Math.max(extraWeight,
-                        Math.max(0, preferredFlightWeight - entry.getWeight().asInt()));
+                        Math.max(0, preferredFlightWeight - entryWeight));
             }
+            if (desert) {
+                int preferredAridWeight = aridSpeciesWeight(speciesPath);
+                if (preferredAridWeight > 0) {
+                    int targetWeight = Math.min(240,
+                            (int) Math.round(preferredAridWeight * multiplier));
+                    extraWeight = Math.max(extraWeight, Math.max(0, targetWeight - entryWeight));
+                }
+            }
+            if (savanna) {
+                int preferredSavannaWeight = savannaSpeciesWeight(speciesPath);
+                if (preferredSavannaWeight > 0) {
+                    int targetWeight = Math.min(240,
+                            (int) Math.round(preferredSavannaWeight * multiplier));
+                    extraWeight = Math.max(extraWeight, Math.max(0, targetWeight - entryWeight));
+                }
+            }
+            // Keep each species entry under the same 240 cap used by optional additions.
+            extraWeight = Math.min(extraWeight, Math.max(0, 240 - entryWeight));
             if (extraWeight > 0) {
                 int[] group = groupSize(id, entry.type.getCategory());
                 additions.add(new MobSpawnSettings.SpawnerData(
@@ -402,17 +462,54 @@ public final class PopulationDirector {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
             if (id == null || isFishOrSquid(id) || isExcludedNaturalCreature(id)
                     || isAlexMobsNaturalMonster(id, type)
+                    || !shouldExpandAlexMobsPopulation(id)
                     || present.contains(id.toString())
                     || !habitatMatches(id, type.getCategory(), biome, biomePath)) continue;
 
             int baseWeight = baseWeight(id, type.getCategory(), biomePath, biome);
-            double speciesMultiplier = multiplier;
+            String speciesPath = id.getPath().toLowerCase(java.util.Locale.ROOT);
+            double speciesMultiplier = speciesDensityMultiplier(id, speciesPath, multiplier);
             if (river && isRiverPredator(id)) speciesMultiplier *= 1.75D;
             int weight = Math.max(1, Math.min(240, (int) Math.round(baseWeight * speciesMultiplier)));
             int[] group = groupSize(id, type.getCategory());
             additions.add(new MobSpawnSettings.SpawnerData(type, weight, group[0], group[1]));
         }
         return additions;
+    }
+
+    private static boolean isAridBiome(Holder<Biome> biome, String path) {
+        return biome.is(BiomeTags.IS_BADLANDS) || path.contains("desert")
+                || path.contains("badlands") || path.contains("mesa")
+                || path.contains("wasteland") || path.contains("deadlands")
+                || path.contains("arid");
+    }
+
+    private static boolean isSavannaBiome(Holder<Biome> biome, String path) {
+        return biome.is(BiomeTags.IS_SAVANNA) || path.contains("savanna");
+    }
+
+    private static int aridSpeciesWeight(String name) {
+        if (name.contains("megalania")) return 24;
+        if (containsAnyPath(name, "protoceratops", "pinacosaurus", "udanoceratops",
+                "psittacosaurus")) return 24;
+        if (name.contains("carnotaurus")) return 20;
+        if (name.contains("spinosaurus")) return 14;
+        if (containsAnyPath(name, "velociraptor", "veloci", "utahraptor", "dakotaraptor")) return 16;
+        if (name.contains("serpopard")) return 12;
+        if (name.contains("phorusrhac")) return 8;
+        if (name.contains("triceratops")) return 12;
+        return 0;
+    }
+
+    private static int savannaSpeciesWeight(String name) {
+        if (name.contains("carnotaurus")) return 20;
+        if (name.contains("amargasaurus")) return 22;
+        if (name.contains("spinosaurus")) return 12;
+        if (containsAnyPath(name, "triceratops", "parasaurolophus", "edmontosaurus",
+                "camptosaurus", "gryposaurus", "lambeosaurus", "saurolophus")) return 22;
+        if (containsAnyPath(name, "ankylosaurus", "stegosaurus", "iguanodon")) return 18;
+        if (containsAnyPath(name, "velociraptor", "veloci", "utahraptor", "dakotaraptor")) return 16;
+        return 0;
     }
 
     private static boolean isConiferousBiome(String path, Holder<Biome> biome) {
@@ -453,7 +550,10 @@ public final class PopulationDirector {
 
     private static int forestSpeciesWeight(String name) {
         if (name.contains("tyrannosaurus") || name.equals("rex")) return 2;
-        if (name.contains("triceratops")) return 16;
+        if (name.contains("triceratops")) return 20;
+        if (containsAnyPath(name, "ankylosaurus", "stegosaurus", "iguanodon")) return 18;
+        if (containsAnyPath(name, "parasaurolophus", "edmontosaurus", "gryposaurus",
+                "lambeosaurus", "saurolophus")) return 22;
         if (name.contains("brachiosaurus")) return 10;
         if (containsAnyPath(name, "allosaurus", "ceratosaurus", "torvosaurus", "sinraptor",
                 "carnotaurus", "dilophosaurus")) return 11;
@@ -474,7 +574,10 @@ public final class PopulationDirector {
     }
 
     private static boolean isSmallInsectPath(String name) {
-        return containsAnyPath(name, "cockroach", "centipede", "leafcutter_ant", "tarantula_hawk");
+        return containsAnyPath(name, "cockroach", "centipede", "leafcutter_ant", "tarantula_hawk",
+                "fly", "flies", "mosquito", "mosquitoes", "beetle", "ant", "bee",
+                "wasp", "hornet", "grasshopper", "locust", "moth", "dragonfly",
+                "firefly", "mantis");
     }
 
     private static boolean isSmallWildlifePath(String name) {
@@ -527,7 +630,7 @@ public final class PopulationDirector {
             described = true;
             matches |= plains || savanna;
         }
-        if (containsAnyPath(habitat, "пустын", "каньон", "сух")) {
+        if (containsAnyPath(habitat, "пустын", "каньон", "сух", "засуш")) {
             described = true;
             matches |= desert || savanna || (mountain && path.contains("badlands"));
         }
@@ -559,14 +662,14 @@ public final class PopulationDirector {
         String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
         boolean swamp = path.contains("swamp") || path.contains("mangrove")
                 || path.contains("marsh") || path.contains("wetland") || path.contains("pebas");
-        boolean desert = path.contains("desert") || path.contains("badlands") || path.contains("mesa");
+        boolean desert = isAridBiome(biome, path);
         boolean coniferousForest = isConiferousBiome(path, biome);
         boolean cold = path.contains("snow") || path.contains("ice") || path.contains("frozen")
                 || path.contains("grove") || coniferousForest;
         boolean forest = biome.is(BiomeTags.IS_FOREST) || coniferousForest || path.contains("forest")
                 || path.contains("woodland") || path.contains("wooded") || path.contains("birch");
         boolean jungle = biome.is(BiomeTags.IS_JUNGLE) || path.contains("jungle");
-        boolean savanna = biome.is(BiomeTags.IS_SAVANNA) || path.contains("savanna");
+        boolean savanna = isSavannaBiome(biome, path);
         boolean beach = biome.is(BiomeTags.IS_BEACH) || path.contains("beach") || path.contains("shore");
         boolean river = biome.is(BiomeTags.IS_RIVER) || path.contains("river");
         boolean mountain = biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL)
@@ -612,7 +715,7 @@ public final class PopulationDirector {
                     || name.contains("shark") || name.contains("whale") || name.contains("orca")
                     || name.contains("cachalot") || name.contains("seal")
                     || name.contains("giant_squid") || name.contains("giant_octopus")) return ocean;
-            if (name.contains("spinosaurus")) return swamp;
+            if (name.contains("spinosaurus")) return swamp || river || desert;
             if (name.contains("dunk") || name.contains("dunkleosteus")) return coldOcean;
             if (name.contains("jaekelopterus")) return lukewarmOcean;
             if (name.contains("opabinia")) return ocean;
@@ -662,7 +765,7 @@ public final class PopulationDirector {
         if (name.contains("smilodon")) return cold || forest || plains;
         if (name.contains("purussaurus") || name.equals("alligator")
                 || name.contains("caiman")) return swamp || river;
-        if (name.contains("spinosaurus")) return swamp;
+        if (name.contains("spinosaurus")) return swamp || river || desert;
         if (name.contains("barinasuchus") || name.contains("kaprosuchus")
                 || name.contains("beelz") || name.contains("sludge")
                 || name.contains("calsoyasuchus") || name.contains("brachychampsa")
@@ -750,9 +853,16 @@ public final class PopulationDirector {
                                    String biomePath, Holder<Biome> biome) {
         String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
         boolean coniferous = isConiferousBiome(biomePath, biome);
-        boolean desert = biomePath.contains("desert") || biomePath.contains("badlands")
-                || biomePath.contains("mesa");
-        boolean savanna = biome.is(BiomeTags.IS_SAVANNA) || biomePath.contains("savanna");
+        boolean desert = isAridBiome(biome, biomePath);
+        boolean savanna = isSavannaBiome(biome, biomePath);
+        if (desert) {
+            int aridWeight = aridSpeciesWeight(name);
+            if (aridWeight > 0) return aridWeight;
+        }
+        if (savanna) {
+            int savannaWeight = savannaSpeciesWeight(name);
+            if (savannaWeight > 0) return savannaWeight;
+        }
         boolean cold = biomePath.contains("snow") || biomePath.contains("ice")
                 || biomePath.contains("frozen") || biomePath.contains("grove")
                 || biome.value().getBaseTemperature() <= 0.2F || coniferous;
@@ -787,7 +897,7 @@ public final class PopulationDirector {
             return isFreshwaterAquaticPath(name) ? 8 : 12;
         }
 
-        if (isSmallInsectPath(name)) return name.contains("cockroach") ? 18 : 12;
+        if (isSmallInsectPath(name)) return name.contains("cockroach") ? 3 : 2;
         if (isFlyingWildlifePath(name)) return flyingSpeciesWeight(name);
         if (isForestBiome(biome, biomePath)) {
             int forestWeight = forestSpeciesWeight(name);
@@ -888,13 +998,11 @@ public final class PopulationDirector {
         boolean disableBat = PrehistoricSurvival.isVanillaBatNaturalSpawnsDisabled()
                 && type == EntityType.BAT;
         String spawnPath = id == null ? "" : id.getPath().toLowerCase(java.util.Locale.ROOT);
+        boolean disableHippocampus = id != null && spawnPath.contains("hippocampus");
         boolean disableFishOrSquid = isFishOrSquid(id)
                 || type == EntityType.SQUID || type == EntityType.GLOW_SQUID;
         boolean rareApexRejected = id != null && isRareApex(id)
                 && event.getEntity().getRandom().nextFloat() >= 0.28F;
-        boolean largeHerbivoreRejected = id != null && isLargeHerbivorePath(spawnPath)
-                && !isPredatorPath(spawnPath)
-                && event.getEntity().getRandom().nextFloat() >= 0.85F;
         boolean reduceCreeper = PrehistoricSurvival.isVanillaCreeperNaturalSpawnsReduced()
                 && type == EntityType.CREEPER
                 && event.getEntity().getRandom().nextFloat() >= 0.20F;
@@ -911,7 +1019,7 @@ public final class PopulationDirector {
         }
 
         if (disableSlime || disableUndead || disableBat || disableAlexMobsMonster
-                || disableFishOrSquid || rareApexRejected || largeHerbivoreRejected
+                || disableFishOrSquid || disableHippocampus || rareApexRejected
                 || reduceCreeper || disableColdAquatic) {
             // Forge's FinalizeSpawn.setSpawnCancelled prevents the mob from
             // joining the world. Eggs, commands and spawners remain untouched.
