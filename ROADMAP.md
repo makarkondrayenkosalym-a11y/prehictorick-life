@@ -585,3 +585,16 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Verify actual flight AI, spawn rates and the new species rotation in every major Overworld biome with the complete creature-mod set.
 - [ ] Verify that Alex's Mobs passive wildlife does not crowd out prehistoric species; measure TPS and multiplayer behaviour in a fresh world.
 - [ ] Check that no new species appear in the wrong dimension or outside their source-mod natural spawn conditions.
+
+
+## 1.10.23 — Body-size food web and smarter prey selection
+
+- [x] Add one shared, bounded body-size profile derived from live entity width, height and maximum health; no per-mod hard-coded entity IDs are required.
+- [x] Use the same body-size tiers for field-harvest yield and carcass food-resource units.
+- [x] Make lone predators avoid prey above their physical size tier; nearby packs can challenge prey one size tier larger and apex predators retain a wider prey range.
+- [x] Improve target scoring to prefer manageable prey while retaining distance, threat, health and ambush-opportunity factors.
+- [x] Expand carcass scavenging eligibility to catalogue species labelled as dangerous as well as explicitly labelled predators.
+- [x] Preserve existing food-web persistence, carcass decay, loaded-chunk limits, hunting permits and vanilla/source-mod movement / attack goals.
+- [ ] Verify body tiers against tiny prey, common farm animals, medium dinosaurs, large herbivores and apex species in the complete modpack.
+- [ ] Observe lone and pack hunters over multiple in-game days; confirm that predators neither ignore all medium prey nor repeatedly target oversized herds.
+- [ ] Check carcass feeding, skill bonuses, knife harvesting, loot stacking and multiplayer performance.
