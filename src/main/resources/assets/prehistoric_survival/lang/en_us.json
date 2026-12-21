@@ -82,5 +82,6 @@
   "tooltip.prehistoric_survival.smoked": "Smoked: shelf life is greatly increased.",
   "tooltip.prehistoric_survival.raw": "Raw meat spoils faster. Smoking extends its shelf life.",
   "tooltip.prehistoric_survival.spoiled_warning": "Unsafe: may cause nausea and food poisoning.",
-  "tooltip.prehistoric_survival.bonus_effect": "Fresh prime cuts grant a brief speed and recovery boost."
+  "tooltip.prehistoric_survival.bonus_effect": "Fresh prime cuts grant a brief speed and recovery boost.",
+  "item.prehistoric_survival.herbal_medicine": "Herbal Medicine"
 }
