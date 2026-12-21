@@ -125,6 +125,7 @@ public final class PopulationDirector {
                     || isFishOrSquid(id)
                     || isExcludedNaturalCreature(id)
                     || isAlexMobsNaturalMonster(id, type)
+                    || !shouldExpandAlexMobsPopulation(id)
                     || EXCLUDED_OPTIONAL.contains(id.toString())) continue;
             if (isSupportedPopulationNamespace(id)) {
                 found.add(type);
@@ -368,6 +369,8 @@ public final class PopulationDirector {
         Set<String> present = new HashSet<>();
         double multiplier = densityMultiplier();
         boolean river = biome.is(BiomeTags.IS_RIVER) || biomePath.contains("river");
+        boolean desert = isAridBiome(biome, biomePath);
+        boolean savanna = isSavannaBiome(biome, biomePath);
 
         for (MobSpawnSettings.SpawnerData entry : original) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
@@ -381,9 +384,7 @@ public final class PopulationDirector {
             boolean tyrannosaurHabitat = (speciesPath.contains("tyrannosaurus")
                     || speciesPath.equals("rex"))
                     && habitatMatches(id, entry.type.getCategory(), biome, biomePath);
-            boolean desertAmmit = speciesPath.contains("ammit")
-                    && (biomePath.contains("desert") || biomePath.contains("badlands")
-                    || biomePath.contains("mesa"));
+            boolean desertAmmit = speciesPath.contains("ammit") && desert;
             boolean coldLand = isColdLandBiome(biome, biomePath);
             boolean coldYutyrannus = speciesPath.contains("yutyrannus") && coldLand;
             if (isRareApex(id) && !tyrannosaurHabitat && !desertAmmit
@@ -574,8 +575,14 @@ public final class PopulationDirector {
     }
 
     private static boolean isSmallInsectPath(String name) {
-        return containsAnyPath(name, "cockroach", "centipede", "leafcutter_ant", "tarantula_hawk",
-                "fly", "flies", "mosquito", "mosquitoes", "beetle", "ant", "bee",
+        boolean ant = name.equals("ant") || name.equals("ants") || name.startsWith("ant_")
+                || name.endsWith("_ant") || name.endsWith("_ants")
+                || name.contains("_ant_") || name.contains("_ants_");
+        boolean bee = name.equals("bee") || name.startsWith("bee_")
+                || name.endsWith("_bee") || name.contains("_bee_") || name.endsWith("bumblebee");
+        boolean fly = name.equals("fly") || name.contains("_fly") || name.endsWith("flies");
+        return ant || bee || fly || containsAnyPath(name, "cockroach", "centipede",
+                "leafcutter_ant", "tarantula_hawk", "mosquito", "beetle",
                 "wasp", "hornet", "grasshopper", "locust", "moth", "dragonfly",
                 "firefly", "mantis");
     }
