@@ -7,8 +7,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Gives prehistoric wildlife room to coexist without disabling Minecraft's
- * natural spawn caps. Hostile-monster capacity is deliberately unchanged.
+ * Raises natural population capacity for the high-density prehistoric ecosystem.
+ * The MONSTER limit also affects vanilla entities in that category; it does not
+ * bypass biome, light, placement, collision, player-distance or spawn-attempt checks.
  */
 @Mixin(MobCategory.class)
 public abstract class MobCategoryMixin {
@@ -18,17 +19,19 @@ public abstract class MobCategoryMixin {
         int original = cir.getReturnValue();
         int expanded = original;
 
-        if (category == MobCategory.CREATURE) {
-            expanded = Math.max(original, 40);
+        if (category == MobCategory.MONSTER) {
+            expanded = Math.max(original, 112);
+        } else if (category == MobCategory.CREATURE) {
+            expanded = Math.max(original, 64);
         } else if (category == MobCategory.AMBIENT) {
             expanded = Math.max(original, 48);
         } else if (category == MobCategory.WATER_CREATURE) {
-            expanded = Math.max(original, 24);
-        } else if (category == MobCategory.WATER_AMBIENT) {
             expanded = Math.max(original, 36);
+        } else if (category == MobCategory.WATER_AMBIENT) {
+            expanded = Math.max(original, 40);
         } else if (category == MobCategory.AXOLOTLS
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE) {
-            expanded = Math.max(original, 12);
+            expanded = Math.max(original, 16);
         }
 
         if (expanded != original) {

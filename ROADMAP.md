@@ -519,3 +519,11 @@ The following sequence is the product direction. A milestone is complete only af
 
 - [x] Disable natural spawning of Alex's Mobs MONSTER-category mobs and explicit hostile exceptions (including Farseer / Прозреватель).
 - [x] Preserve sharks and the selected aquatic wildlife registry IDs; leave existing mobs and manual spawning methods untouched.
+
+## 1.10.11 — High-diversity biome roster
+- [x] Raise Very Abundant spawn-selection weight to 10× and rebalance large mammoth herds.
+- [x] Expand MONSTER / CREATURE / aquatic natural population caps while retaining Minecraft's natural spawning checks.
+- [x] Broaden and specialise habitat rules for ShineaL's desert, jungle, forest and plains predators / wildlife.
+- [x] Add additional Prehistoric Fauna and optional expansion creatures to the biome spawn tables.
+- [x] Report registered species by mod namespace and MobCategory in `/prehistoric diagnose`.
+- [ ] Verify actual species rotation and population density in a fresh full-modpack world; measure server TPS under prolonged high density.

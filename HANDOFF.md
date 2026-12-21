@@ -1105,3 +1105,22 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Cancels natural / chunk-generation spawns of all Alex's Mobs `MobCategory.MONSTER` entities and explicit named hostile exceptions, with `alexsmobs:farseer` included even if its category changes.
 - A protected aquatic list keeps hammerhead / frilled sharks, orcas, cachalot whales, giant squid and named water wildlife eligible.
 - Does not remove already spawned Alex's Mobs monsters. Spawn eggs, commands and spawners remain available.
+
+# Prehistoric Survival 1.10.11 — High-diversity ecosystem pass
+
+- Branch: `feature/1.10.10-ecosystem-overhaul` (PR #9, still targets `feature/1.10.5-nests-and-young`; `main` untouched).
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
+
+## Changes
+- `abundant` spawn-weight multiplier: 4×; `very_abundant`: 10×. New optional-species weights can reach 240 instead of being capped at 90.
+- Natural category caps: MONSTER 112, CREATURE 64, AMBIENT 48, WATER_CREATURE 36, WATER_AMBIENT 40, AXOLOTLS / UNDERGROUND_WATER_CREATURE 16.
+- More explicit biome entries for Prehistoric Fauna and ShineaL / Unusual Prehistory across forests, jungle, plains, deserts, snowy regions, savanna, swamps and badlands.
+- Habitat corrections: Carnotaurus added to dry open habitats including deserts / badlands; desert Ammit chance increased while keeping it a rare solitary apex; Serpopard remains solitary and desert-only; Phorusrhacidae restricted to plains / savanna; Pteranodon / Therizinosaurus jungle; Anurognathus forest / jungle; Dodo juniper forest; Smilodon cold forest / plains.
+- Mammoth weight and group size reduced to improve cold-biome species rotation.
+- `/prehistoric diagnose` now reports registered type counts by namespace and category before showing the current biome pool.
+
+## Validation boundary
+- The tenfold value is a spawn-selection weight multiplier, not a promise of ten times more simultaneously loaded entities. Natural spawn attempts, biome matching, category caps, light, player-distance checks, placement and collisions still apply.
+- No force-spawn loop or chunk loading was introduced. High caps can increase server CPU load and need TPS observation in a fresh world.
+- The MONSTER cap is shared by all entities in that category, including remaining vanilla hostile mobs; it is not an exclusive dinosaur-only pool.
+- Build validation is pending for this commit until the GitHub Actions run completes; the full in-game distribution test remains necessary.

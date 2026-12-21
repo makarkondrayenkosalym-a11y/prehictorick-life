@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.10  
+**Development snapshot:** 1.10.11  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -458,3 +458,14 @@ No forced-spawn loops or mob-cap bypass were added. River / ocean encounters sti
 
 - Added `disableAlexsMobsHostileNaturalSpawns=true`: all Alex's Mobs entries in the MONSTER category are prevented from spawning naturally, plus named hostile exceptions including `alexsmobs:farseer` (Farseer / Прозреватель), Skreecher, Underminer, Murmur, Void Worm, Dropbear, Cosmaw, Warped Mosco, Froststalker, Spectre, Bone Serpent and others.
 - Explicit aquatic exceptions preserve hammerhead / frilled sharks, orcas, cachalot whales, giant squids and other listed water wildlife. Existing spawned mobs are not removed; spawn eggs, commands and spawners continue to work.
+
+## 1.10.11 — Tenfold spawn pressure and broader species rotation
+
+- Raised the `very_abundant` natural-spawn weight multiplier from 5× to 10× (`abundant` is now 4×); the spawn engine, habitat checks and collision / placement checks remain active.
+- Increased natural mob capacity for the MONSTER, CREATURE and aquatic wildlife categories so predator species are not crowded out by the previous lower wildlife caps. The MONSTER cap is now 112; the largest apex predators remain locally spaced and rare.
+- Corrected biome specialisation: Carnotaurus can now appear in dry forests, plains, savannas, deserts and badlands; Ammit and Serpopard have a visible but controlled desert chance; Phorusrhacidae stays in plains / savanna; Pteranodon and Therizinosaurus are jungle specialists; Anurognathus uses forest / jungle; Dodo is restricted to juniper forest biomes; Smilodon is available in cold forests / plains.
+- Added extra curated Prehistoric Fauna and ShineaL's / Unusual Prehistory species to the forest, jungle, plains, desert, snowy, savanna, swamp and badlands biome tables.
+- Reduced mammoth spawn weight and group size so cold regions rotate through mammoths, Smilodon and other fauna instead of being dominated by one herd species.
+- Added registered roster counts by mod namespace and mob category to `/prehistoric diagnose` to verify which creature mods and spawn categories are actually loaded.
+
+**Validation boundary:** GitHub Actions compilation / JAR packaging validates source compatibility and resources. A full in-game playtest with all four creature mods is still required; 10× spawn selection weight does not mean 10× simultaneous mobs because natural spawn attempts, category caps, chunk/player distance, light, biome, safe placement and server performance still constrain results. The new high-density cap profile may increase CPU load.
