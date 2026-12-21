@@ -125,6 +125,11 @@ public final class PredatorHuntingAI {
     }
 
     private static boolean isSuitablePrey(Mob hunter, Mob prey, boolean checkSight) {
+        int packCount = isPackHunter(hunter) ? nearbyPackCount(hunter) : 1;
+        return isSuitablePrey(hunter, prey, checkSight, packCount);
+    }
+
+    private static boolean isSuitablePrey(Mob hunter, Mob prey, boolean checkSight, int packCount) {
         if (prey == hunter || !prey.isAlive() || prey.isNoAi()
                 || prey.level() != hunter.level() || prey.isPassenger()
                 || prey.getType().getCategory() == MobCategory.MONSTER) return false;
@@ -146,8 +151,7 @@ public final class PredatorHuntingAI {
 
         double hunterThreat = hunterSpecies == null ? 3.0D : hunterSpecies.threat();
         double preyThreat = preySpecies == null ? 1.0D : preySpecies.threat();
-        int packSupport = isPackHunter(hunter) ? nearbyPackCount(hunter) : 0;
-        boolean supported = packSupport >= 2;
+        boolean supported = packCount >= 2;
 
         // A lone small hunter chooses manageable prey. A real pack can challenge
         // larger animals; apex species have a wider but still bounded prey range.
@@ -231,8 +235,9 @@ public final class PredatorHuntingAI {
             double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
             double range = Math.max(14.0D, Math.min(46.0D, followRange * 0.78D));
             AABB area = hunter.getBoundingBox().inflate(range, Math.min(14.0D, range * 0.45D), range);
+            int packCount = isPackHunter(hunter) ? nearbyPackCount(hunter) : 1;
             List<Mob> candidates = hunter.level().getEntitiesOfClass(Mob.class, area,
-                    candidate -> isSuitablePrey(hunter, candidate, true));
+                    candidate -> isSuitablePrey(hunter, candidate, true, packCount));
             return candidates.stream()
                     .min(Comparator.comparingDouble(candidate -> preyScore(hunter, candidate, range)))
                     .orElse(null);
