@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Server-persistent camp cache inventory that pauses food spoilage while stored. */
+/** Server-persistent camp cache inventory; stored food spoils at one-quarter speed. */
 public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity {
     private static final int SIZE = 27;
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
