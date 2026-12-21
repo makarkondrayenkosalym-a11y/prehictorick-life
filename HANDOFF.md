@@ -834,3 +834,23 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 ## Validation boundary
 - CI compilation / packaging certifies source compatibility and JAR creation, not the in-game visual quality or pacing.
 - Test grass / dirt, sand / gravel, snow, stone, rain, a small animal, a giant animal and a damaged animal. Check that blood fades after 30 seconds, rock has fewer readable marks and older 1.10.0 track saves load normally.
+
+
+# Prehistoric Survival 1.10.2 — Predator hunting AI
+
+## Changes
+- Added new server-side class PredatorHuntingAI. It installs a target goal on catalogued species whose Bestiary group marks them as predators.
+- Native creature attack / navigation goals are not replaced. The new goal only chooses a suitable target, leaving movement, attack timing, animation and damage to the source mob / mod.
+- Prey searches are local and loaded-only. Each predator scans at staggered intervals (35–59 ticks); the search is capped to 46 blocks and a limited vertical area.
+- Candidate filtering excludes predators, monsters, dangerous catalogue groups, oversized prey and unsuitable aquatic targets. Vanilla prey is a curated whitelist of common passive animals and fish.
+- Threat and entity width limit prey selection. Solitary hunters choose safer / smaller targets; nearby pack support expands the allowed threat / size envelope. Apex predators may select a wider prey range, but avoid the very largest / highest-threat candidates.
+- Score prefers nearer prey, weaker / wounded targets, juveniles and animals that have not noticed the hunter.
+- Pursuit memory is retained for up to 100 unseen ticks and a maximum range of 68 blocks; escaped targets are dropped.
+- Pack hunters can alert up to two nearby same-species members to the same prey. A recursion marker prevents chain-alert loops.
+- Existing player-targeting logic remains higher priority; marine hunters are restricted to aquatic prey and land predators do not acquire underwater prey.
+- Version bumped to 1.10.2. No new entities, attributes, structures or block placements were introduced.
+
+## Validation boundary
+- Both CI workflows must complete. CI only verifies compilation / packaging.
+- In-game testing is needed for each predator family, animals with non-standard target selectors, pathfinding through foliage / water, pack coordination, juvenile and wounded-prey priorities, and whether large herbivores remain appropriately dangerous.
+- Watch server TPS with dense fauna; the new goal uses staggered, local searches, but the live mob density and third-party pathfinding require playtesting.

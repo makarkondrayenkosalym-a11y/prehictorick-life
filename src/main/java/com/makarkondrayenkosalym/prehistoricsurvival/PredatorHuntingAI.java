@@ -1,0 +1,267 @@
+package com.makarkondrayenkosalym.prehistoricsurvival;
+
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/**
+ * Adds prey selection and limited pack coordination to catalogued predators.
+ * Native movement, attack goals, damage and animations remain owned by the
+ * creature mods. Searches are local, loaded-only and performed infrequently.
+ */
+@Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class PredatorHuntingAI {
+    private static final String SHARED_TARGET = "prehistoric_survival_shared_prey_target";
+    private static final Set<Mob> GOALS_INSTALLED =
+            Collections.newSetFromMap(new WeakHashMap<>());
+
+    private static final Set<String> VANILLA_PREY = Set.of(
+            "minecraft:cow", "minecraft:sheep", "minecraft:pig", "minecraft:chicken",
+            "minecraft:rabbit", "minecraft:horse", "minecraft:donkey", "minecraft:mule",
+            "minecraft:llama", "minecraft:goat", "minecraft:mooshroom", "minecraft:camel",
+            "minecraft:turtle", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish",
+            "minecraft:pufferfish", "minecraft:squid", "minecraft:glow_squid"
+    );
+
+    private static final Set<String> MARINE_HUNTERS = Set.of(
+            "unearthed_journey:megalodon", "unearthed_journey:livyatan",
+            "prehistoricfauna:dunkleosteus", "shineals_prehistoric_expansion:dunkleosteus",
+            "unusualprehistory:dunk", "unusualprehistory:hyneria",
+            "unusualprehistory:palaeophis", "unusualprehistory:ophiodon_ozymandias"
+    );
+
+    private PredatorHuntingAI() {
+    }
+
+    private static String registryId(Mob mob) {
+        var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
+        return key == null ? "" : key.toString();
+    }
+
+    private static JournalData.Species species(Mob mob) {
+        return JournalData.species(registryId(mob));
+    }
+
+    private static String group(JournalData.Species species) {
+        return species == null ? "" : species.group().toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean isPredator(Mob mob) {
+        JournalData.Species species = species(mob);
+        return species != null && group(species).contains("хищ");
+    }
+
+    private static boolean isPackHunter(Mob mob) {
+        JournalData.Species species = species(mob);
+        return species != null && group(species).contains("стай");
+    }
+
+    private static boolean isAquaticHunter(Mob mob) {
+        JournalData.Species species = species(mob);
+        String group = group(species);
+        return group.contains("водн") || group.contains("морск")
+                || group.contains("полувод") || group.contains("болот");
+    }
+
+    private static boolean isMarineHunter(Mob mob) {
+        return MARINE_HUNTERS.contains(registryId(mob));
+    }
+
+    @SubscribeEvent
+    public static void onMobJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)
+                || !mob.isAlive() || !isPredator(mob) || !GOALS_INSTALLED.add(mob)) return;
+
+        // Player-acquisition goals already have a higher priority in WildlifeTracking.
+        // This goal fills the missing prey-selection layer without replacing native AI.
+        mob.targetSelector.addGoal(4, new PreyTargetGoal(mob));
+    }
+
+    @SubscribeEvent
+    public static void onTargetChange(LivingChangeTargetEvent event) {
+        if (!(event.getEntity() instanceof Mob hunter) || hunter.level().isClientSide()
+                || !(event.getNewTarget() instanceof Mob prey)
+                || !isPredator(hunter) || !isPackHunter(hunter)) return;
+
+        if (hunter.getPersistentData().getBoolean(SHARED_TARGET)) {
+            hunter.getPersistentData().remove(SHARED_TARGET);
+            return;
+        }
+        if (!isSuitablePrey(hunter, prey, false)) return;
+
+        String hunterId = registryId(hunter);
+        AABB area = hunter.getBoundingBox().inflate(28.0D, 10.0D, 28.0D);
+        List<Mob> pack = hunter.level().getEntitiesOfClass(Mob.class, area,
+                member -> member != hunter && member.isAlive()
+                        && hunterId.equals(registryId(member))
+                        && (member.getTarget() == null || !member.getTarget().isAlive())
+                        && member.distanceToSqr(prey) <= 34.0D * 34.0D);
+        pack.sort(Comparator.comparingDouble(member -> member.distanceToSqr(prey)));
+
+        int alerted = 0;
+        for (Mob member : pack) {
+            if (alerted >= 2) break;
+            member.getPersistentData().putBoolean(SHARED_TARGET, true);
+            member.setTarget(prey);
+            alerted++;
+        }
+    }
+
+    private static boolean isSuitablePrey(Mob hunter, Mob prey, boolean checkSight) {
+        if (prey == hunter || !prey.isAlive() || prey.isNoAi()
+                || prey.level() != hunter.level() || prey.isPassenger()
+                || prey.getType().getCategory() == MobCategory.MONSTER) return false;
+
+        JournalData.Species hunterSpecies = species(hunter);
+        JournalData.Species preySpecies = species(prey);
+        String preyId = registryId(prey);
+
+        if (preySpecies == null && !VANILLA_PREY.contains(preyId)) return false;
+        if (preySpecies != null) {
+            String preyGroup = group(preySpecies);
+            if (preyGroup.contains("хищ") || preyGroup.contains("опасн")
+                    || preyGroup.contains("агрессив")) return false;
+        }
+
+        boolean aquaticHunter = isAquaticHunter(hunter);
+        if (isMarineHunter(hunter) && !isAquaticPrey(prey, preySpecies)) return false;
+        if (prey.isInWaterOrBubble() && !aquaticHunter) return false;
+
+        double hunterThreat = hunterSpecies == null ? 3.0D : hunterSpecies.threat();
+        double preyThreat = preySpecies == null ? 1.0D : preySpecies.threat();
+        int packSupport = isPackHunter(hunter) ? nearbyPackCount(hunter) : 0;
+        boolean supported = packSupport >= 2;
+
+        // A lone small hunter chooses manageable prey. A real pack can challenge
+        // larger animals; apex species have a wider but still bounded prey range.
+        double allowedThreat = Math.max(1.0D, hunterThreat - (supported ? 1.0D : 2.0D));
+        if (hunterThreat >= 9.0D) allowedThreat = Math.min(6.0D, hunterThreat - 2.0D);
+        if (preyThreat > allowedThreat) return false;
+
+        double sizeMultiplier = supported ? 2.45D : 1.9D;
+        if (hunterThreat >= 9.0D) sizeMultiplier += 0.65D;
+        double maxPreyWidth = Math.max(1.0D, hunter.getBbWidth() * sizeMultiplier + 0.45D);
+        if (prey.getBbWidth() > maxPreyWidth) return false;
+
+        double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
+        double detectionRange = Math.max(14.0D, Math.min(46.0D, followRange * 0.78D));
+        if (hunter.distanceToSqr(prey) > detectionRange * detectionRange) return false;
+        return !checkSight || hunter.hasLineOfSight(prey) || hunter.distanceToSqr(prey) <= 12.0D * 12.0D;
+    }
+
+    private static int nearbyPackCount(Mob hunter) {
+        if (!(hunter.level() instanceof net.minecraft.server.level.ServerLevel level)) return 1;
+        String id = registryId(hunter);
+        AABB area = hunter.getBoundingBox().inflate(22.0D, 8.0D, 22.0D);
+        return level.getEntitiesOfClass(Mob.class, area,
+                member -> member.isAlive() && id.equals(registryId(member))).size();
+    }
+
+    private static boolean isAquaticPrey(Mob prey, JournalData.Species species) {
+        if (prey.isInWaterOrBubble()) return true;
+        if (species == null) return false;
+        String group = group(species);
+        return group.contains("рыб") || group.contains("морск")
+                || group.contains("водн");
+    }
+
+    private static double preyScore(Mob hunter, Mob prey, double range) {
+        JournalData.Species preySpecies = species(prey);
+        double threat = preySpecies == null ? 1.0D : preySpecies.threat();
+        double distance = hunter.distanceToSqr(prey);
+        double score = distance / (range * range) * 100.0D + threat * 8.0D;
+        score += Math.max(0.0D, prey.getBbWidth() - hunter.getBbWidth()) * 5.0D;
+
+        float healthRatio = prey.getHealth() / Math.max(1.0F, prey.getMaxHealth());
+        if (healthRatio < 0.70F) score -= 14.0D;
+        if (healthRatio < 0.35F) score -= 8.0D;
+        if (prey instanceof AgeableMob ageable && ageable.isBaby()) score -= 5.0D;
+        // Prefer prey that has not noticed the hunter yet; this rewards an ambush
+        // opportunity without teleporting the predator or changing its native pathing.
+        if (!prey.hasLineOfSight(hunter)) score -= 4.0D;
+        return score;
+    }
+
+    private static final class PreyTargetGoal extends Goal {
+        private final Mob hunter;
+        private Mob selectedPrey;
+        private int nextScanTick;
+        private int unseenTicks;
+        private final double memoryRange;
+
+        private PreyTargetGoal(Mob hunter) {
+            this.hunter = hunter;
+            setFlags(EnumSet.of(Flag.TARGET));
+            double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
+            memoryRange = Math.min(68.0D, Math.max(26.0D, followRange * 1.15D));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!hunter.isAlive() || hunter.isNoAi()) return false;
+            Mob existing = hunter.getTarget() instanceof Mob current ? current : null;
+            if (hunter.getTarget() instanceof Player) return false;
+            if (existing != null && existing.isAlive()) return false;
+            if (existing != null) hunter.setTarget(null);
+            if (hunter.tickCount < nextScanTick) return false;
+
+            nextScanTick = hunter.tickCount + 35 + hunter.getRandom().nextInt(25);
+            selectedPrey = findPrey();
+            return selectedPrey != null;
+        }
+
+        private Mob findPrey() {
+            double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
+            double range = Math.max(14.0D, Math.min(46.0D, followRange * 0.78D));
+            AABB area = hunter.getBoundingBox().inflate(range, Math.min(14.0D, range * 0.45D), range);
+            List<Mob> candidates = hunter.level().getEntitiesOfClass(Mob.class, area,
+                    candidate -> isSuitablePrey(hunter, candidate, true));
+            return candidates.stream()
+                    .min(Comparator.comparingDouble(candidate -> preyScore(hunter, candidate, range)))
+                    .orElse(null);
+        }
+
+        @Override
+        public void start() {
+            unseenTicks = 0;
+            if (selectedPrey != null) hunter.setTarget(selectedPrey);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (selectedPrey == null || !selectedPrey.isAlive()
+                    || selectedPrey.level() != hunter.level()
+                    || hunter.getTarget() != selectedPrey
+                    || hunter.distanceToSqr(selectedPrey) > memoryRange * memoryRange) return false;
+
+            if (hunter.hasLineOfSight(selectedPrey)) unseenTicks = 0;
+            else unseenTicks++;
+            return unseenTicks <= 100;
+        }
+
+        @Override
+        public void stop() {
+            if (hunter.getTarget() == selectedPrey) hunter.setTarget(null);
+            selectedPrey = null;
+            unseenTicks = 0;
+            nextScanTick = hunter.tickCount + 20;
+        }
+    }
+}

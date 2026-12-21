@@ -329,3 +329,15 @@ The planned sequence runs from 1.9.9 through 2.0.0: Field Journal UI, deeper bes
 - The SavedData loader remains backward-compatible with 1.10.0 track records by assigning safe defaults to missing metadata.
 
 **Validation boundary:** CI verifies compilation and packaging. Track scaling, surface classification, rain fading, blood visibility and inspection output still require in-game playtesting.
+
+
+## 1.10.2 — Predator hunting AI
+
+- Added a server-side prey-selection target goal for species whose Bestiary group identifies them as predators. The goal searches only nearby loaded entities at staggered intervals and uses existing native attack / navigation goals.
+- Prey selection filters out predators, dangerous species, monsters and oversized targets. Threat and body width influence what a lone predator can safely choose; nearby pack support expands the prey-size / threat range.
+- Wounded and juvenile prey are more attractive; prey that has not noticed the hunter receives a small ambush-priority bonus.
+- Marine hunters are restricted to aquatic prey. Land predators do not acquire targets that are currently underwater.
+- A predator keeps a target briefly after losing line of sight, then drops it if the trail is lost.
+- Pack hunters can alert up to two nearby same-species members to a valid prey target. Player-targeting behaviour and third-party native attacks remain untouched.
+
+**Validation boundary:** CI verifies compilation and JAR packaging. Actual prey selection, navigation, target conflicts with third-party AI, marine targeting and pack performance require in-game playtesting.

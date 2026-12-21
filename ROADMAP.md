@@ -395,3 +395,15 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Add same-animal nearby trail count, footprint size, substrate, evidence quality and wound clues to Shift + right-click inspection.
 - [x] Keep saved track data compatible with older 1.10.0 worlds.
 - [ ] Playtest tracks on grass, sand, snow, stone and during rain; validate blood trail lifetime and multiplayer visibility.
+
+
+## 1.10.2 — Predator hunting AI
+
+- [x] Add server-side prey selection for catalogue species classified as predators.
+- [x] Keep native creature navigation / attack goals; add a bounded target-acquisition layer instead of replacing their AI.
+- [x] Filter prey by catalogue threat, body width, entity category, habitat and aquatic capability.
+- [x] Make lone hunters favour manageable prey; nearby pack support permits riskier / larger targets.
+- [x] Prefer injured and unaware prey when otherwise suitable.
+- [x] Keep a short pursuit memory after line of sight is broken; abandon targets that escape too far or remain unseen too long.
+- [x] Coordinate up to two nearby same-species pack members around an acquired prey target.
+- [ ] Playtest every predator family, target conflicts, pack size, aquatic hunts and third-party pathfinding in the full modpack.
