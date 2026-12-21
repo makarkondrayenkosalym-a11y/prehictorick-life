@@ -76,11 +76,11 @@ public final class TrackingParticle extends TextureSheetParticle {
         @SubscribeEvent
         public static void register(RegisterParticleProvidersEvent event) {
             event.registerSpriteSet(TrackingParticleTypes.TRACK_HOOF.get(),
-                    sprites -> new Provider(sprites, 0.96F, 0.88F, 0.72F));
+                    sprites -> new Provider(sprites, 0.74F, 0.58F, 0.38F));
             event.registerSpriteSet(TrackingParticleTypes.TRACK_PREDATOR.get(),
-                    sprites -> new Provider(sprites, 0.92F, 0.84F, 0.72F));
+                    sprites -> new Provider(sprites, 0.46F, 0.42F, 0.38F));
             event.registerSpriteSet(TrackingParticleTypes.TRACK_BLOOD.get(),
-                    sprites -> new Provider(sprites, 1.0F, 0.82F, 0.78F));
+                    sprites -> new Provider(sprites, 1.0F, 0.30F, 0.24F));
         }
     }
 
