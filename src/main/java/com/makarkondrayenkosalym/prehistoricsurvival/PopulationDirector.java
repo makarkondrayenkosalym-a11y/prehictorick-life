@@ -161,7 +161,8 @@ public final class PopulationDirector {
                 || name.contains("jaekelopterus") || name.contains("opabinia")
                 || name.contains("stethacanthus") || name.contains("tartuosteus")
                 || name.contains("hippocampus") || name.contains("jawless_fish")
-                || name.contains("panacanthocaris");
+                || name.contains("panacanthocaris") || name.contains("ammon")
+                || name.contains("scau") || name.contains("eryon");
     }
 
     private static boolean isFreshwaterAquaticPath(String name) {
@@ -198,7 +199,10 @@ public final class PopulationDirector {
             present.add(id.toString());
 
             if (!isSupportedPopulationNamespace(id) || multiplier <= 1.0D) continue;
-            if (isRareApex(id) && !isConiferousBiome(biomePath, biome)) continue;
+            String speciesPath = id.getPath().toLowerCase(java.util.Locale.ROOT);
+            boolean coniferousTyrannosaur = isConiferousBiome(biomePath, biome)
+                    && (speciesPath.contains("tyrannosaurus") || speciesPath.equals("rex"));
+            if (isRareApex(id) && !coniferousTyrannosaur) continue;
             if (!habitatMatches(id, entry.type.getCategory(), biome, biomePath)) continue;
 
             double speciesMultiplier = multiplier;
