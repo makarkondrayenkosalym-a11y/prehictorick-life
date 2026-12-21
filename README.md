@@ -300,3 +300,8 @@ Validation boundary: source changes are prepared for CI compilation. Spawn distr
 - Quest and skill progress bars now use the available journal width instead of fixed-size bars.
 
 **Validation boundary:** CI verifies compilation and packaging. Check the journal at different GUI scales and screen resolutions, keyboard focus / search interaction, and entity preview rendering in-game.
+
+
+## Roadmap — next ten milestones
+
+The planned sequence runs from 1.9.9 through 2.0.0: Field Journal UI, deeper bestiary records, track evidence, predator hunting AI, herbivore defence, food-web ecology, nests and young, hunting equipment / injuries, expeditions / fossil sites, then a unified 2.0.0 expedition ecosystem. See [ROADMAP.md](ROADMAP.md) for implementation gates and testing requirements.

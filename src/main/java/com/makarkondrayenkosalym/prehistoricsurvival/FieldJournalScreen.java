@@ -51,7 +51,11 @@ public final class FieldJournalScreen extends Screen {
         int top = (this.height - panelHeight) / 2;
         int tabY = top + 34;
 
-        String[] labels = {"Виды", "Задания", "Навыки", "Экспедиция", "Выживание", "Справка"};
+        String[] labels = panelWidth < 440
+                ? new String[]{"Виды", "Задачи", "Навыки", "Эксп.", "Нужды", "Инфо"}
+                : panelWidth < 540
+                ? new String[]{"Виды", "Задания", "Навыки", "Эксп.", "Нужды", "Справка"}
+                : new String[]{"Виды", "Задания", "Навыки", "Экспедиция", "Выживание", "Справка"};
         tabButtons = new Button[Tab.values().length];
         int tabGap = 5;
         int tabWidth = (panelWidth - 32 - tabGap * (tabButtons.length - 1)) / tabButtons.length;
@@ -143,7 +147,7 @@ public final class FieldJournalScreen extends Screen {
                     int column = i / 4;
                     int row = i % 4;
                     int x = left + 14 + column * (cardWidth + 10);
-                    int y = top + 108 + row * 39;
+                    int y = top + 112 + row * 39;
                     if (mouseX >= x && mouseX <= x + cardWidth
                             && mouseY >= y - 3 && mouseY <= y + 33) {
                         openSpecies(species);
@@ -239,9 +243,10 @@ public final class FieldJournalScreen extends Screen {
         graphics.fill(activeX, top + 33, activeX + tabWidth, top + 55, 0xFF52674B);
         graphics.fill(activeX, top + 53, activeX + tabWidth, top + 55, 0xFFD8B878);
 
-        graphics.drawString(font, "УРОВЕНЬ " + snapshot.level()
-                        + "    •    ОПЫТ " + snapshot.xpProgress() + "/100"
-                        + "    •    ОТКРЫТО " + snapshot.discoveries() + "/" + snapshot.totalSpecies(),
+        String playerSummary = "УРОВЕНЬ " + snapshot.level()
+                + "    •    ОПЫТ " + snapshot.xpProgress() + "/100"
+                + "    •    ОТКРЫТО " + snapshot.discoveries() + "/" + snapshot.totalSpecies();
+        graphics.drawString(font, trim(playerSummary, Math.max(28, (panelWidth - 38) / 6)),
                 left + 19, top + 60, 0xFF60452C, false);
         int xpX = left + 19;
         int xpY = top + 70;
@@ -294,7 +299,7 @@ public final class FieldJournalScreen extends Screen {
             int column = i / 4;
             int row = i % 4;
             int x = left + 14 + column * (cardWidth + 10);
-            int y = top + 108 + row * 39;
+            int y = top + 112 + row * 39;
             boolean hovered = mouseX >= x && mouseX <= x + cardWidth
                     && mouseY >= y - 3 && mouseY <= y + 33;
 
@@ -309,10 +314,11 @@ public final class FieldJournalScreen extends Screen {
             }
 
             if (discovered) {
-                graphics.drawString(font, trim(species.name(), Math.max(12, cardWidth / 6 - 13)),
+                boolean compactCard = cardWidth < 230;
+                graphics.drawString(font, trim(species.name(), Math.max(12, cardWidth / 6 - (compactCard ? 7 : 13))),
                         x + 8, y, 0xFF3C2C1D, false);
-                graphics.drawString(font, "УГРОЗА " + species.threat() + "/10",
-                        x + cardWidth - 68, y, accent, false);
+                graphics.drawString(font, (compactCard ? "У" : "УГРОЗА ") + species.threat() + "/10",
+                        x + cardWidth - (compactCard ? 43 : 68), y, accent, false);
                 graphics.drawString(font, trim(species.group() + "  •  " + species.habitat(),
                                 Math.max(20, cardWidth / 6 - 4)),
                         x + 8, y + 11, 0xFF68583F, false);
@@ -557,11 +563,12 @@ public final class FieldJournalScreen extends Screen {
     private void drawNeedBar(GuiGraphics graphics, int x, int y, String label, int value, int color) {
         graphics.drawString(font, label, x, y, 0xFF49321F, false);
         int barX = x + 118;
-        graphics.fill(barX - 1, y + 1, barX + 251, y + 12, 0xFF594A36);
-        graphics.fill(barX, y + 2, barX + 250, y + 11, 0xFF343C35);
-        int width = 250 * value / 100;
+        int barWidth = Math.max(100, panelWidth() - 250);
+        graphics.fill(barX - 1, y + 1, barX + barWidth + 1, y + 12, 0xFF594A36);
+        graphics.fill(barX, y + 2, barX + barWidth, y + 11, 0xFF343C35);
+        int width = barWidth * Math.max(0, Math.min(100, value)) / 100;
         if (width > 0) graphics.fill(barX, y + 2, barX + width, y + 11, color);
-        graphics.drawString(font, value + "%", barX + 260, y, 0xFF49321F, false);
+        graphics.drawString(font, value + "%", barX + barWidth + 10, y, 0xFF49321F, false);
     }
 
     private static String tempState(int value) {

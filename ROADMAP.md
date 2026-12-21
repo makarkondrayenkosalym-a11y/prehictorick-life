@@ -329,3 +329,46 @@ The addon's registry sweep operates only on live Mob-category entity types and i
 - [x] Keep bestiary pagination synchronized with search results and show an empty state.
 - [x] Make quest / skill progress bars use the available panel width.
 - [ ] Verify keyboard focus, GUI scales, small resolutions and entity model previews in-game.
+
+
+# Next ten milestones — from 1.9.9 to 2.0.0
+
+The following sequence is the product direction. A milestone is complete only after implementation, CI build and relevant in-game checks. New models are optional and will be requested only when a specific creature needs custom geometry or animation.
+
+## 1.9.9 — Field Journal interface overhaul
+- Larger adaptive journal, clearer tabs, XP summary, searchable bestiary, clearer threat cards and responsive progress bars.
+- In-game checks: GUI scale, keyboard focus, search, pagination and entity preview.
+
+## 1.10.0 — Bestiary 2.0
+- More useful species dossiers: known facts, research stage, diet group, habitat notes and threat explanation.
+- Distinguish confirmed species data from estimated hunting information.
+
+## 1.10.1 — Track evidence
+- Track age, direction, size class and evidence quality.
+- Differentiate single tracks, trails and signs of struggle without spawning fake animals.
+
+## 1.10.2 — Predator hunting AI
+- Prey selection, cautious approach, interrupted pursuit, pack pressure and retreat logic.
+- Preserve third-party AI when it is already competent; add only bounded compatibility goals.
+
+## 1.10.3 — Herbivore defence
+- Alarm propagation, juvenile protection, herd defence and species-specific flee / stand-ground reactions.
+
+## 1.10.4 — Food-web ecology
+- Feeding opportunities, scavenger visits and persistent but lightweight carcass remains.
+- Keep per-chunk work bounded and avoid global entity searches.
+
+## 1.10.5 — Nests and young
+- Nest sites, guarded clutches and juvenile routines for selected compatible species.
+- Custom models / textures / animations only where stock entities cannot express the behaviour.
+
+## 1.10.6 — Hunter equipment and injuries
+- Expanded treatment, equipment progression, field preparation and meaningful trade-offs between weapon / tool choices.
+
+## 1.10.7 — Expeditions and fossil sites
+- Discoverable dig sites, evidence collection, fossil finds and expedition objectives tied to exploration skills.
+
+## 2.0.0 — Expedition ecosystem release
+- Connect research, tracking, hunting, survival, camp utilities and co-op objectives into one readable progression.
+- Add a central expedition dashboard and curated difficulty / population settings.
+- Release only after fresh-world, multiplayer, performance and migration checks.

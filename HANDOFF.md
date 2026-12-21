@@ -792,3 +792,9 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 ## Verification boundary
 - CI compilation and JAR packaging do not verify GUI rendering, keyboard focus, resolution scaling, language layout or third-party entity previews.
 - Test the journal with default and changed GUI scales, short and wide resolutions, mouse / keyboard navigation, empty and multi-page searches, and a range of researched entity models.
+
+
+## 1.9.9 responsive interface follow-up
+- Shortened tab labels at narrow GUI widths, clipped the player summary to the actual panel width, compacted the threat badge on narrow bestiary cards and made survival bars use the remaining panel width.
+- Shifted bestiary cards down slightly to leave a clean gap after the search helper text.
+- The next ten milestone sequence is recorded in ROADMAP.md, ending with 2.0.0.
