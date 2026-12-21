@@ -31,6 +31,20 @@ public final class ClimateEcology {
         ClimateData data = data(level);
         long now = level.getGameTime();
 
+        int currentSeason = season(level);
+        if (data.lastSeason < 0) {
+            data.lastSeason = currentSeason;
+            data.setDirty();
+        } else if (data.lastSeason != currentSeason) {
+            data.lastSeason = currentSeason;
+            data.setDirty();
+            String seasonMessage = "Начался сезон: " + seasonName(currentSeason)
+                    + ". Животные постепенно меняют маршруты, а условия поиска корма изменились.";
+            for (ServerPlayer player : level.players()) {
+                player.displayClientMessage(Component.literal(seasonMessage), false);
+            }
+        }
+
         if (!PrehistoricSurvival.isDroughtEventsEnabled()) {
             if (data.stage != IDLE || data.dryDays != 0) {
                 notifyNearby(level, data, "Сухой период отменён настройками мира.");
@@ -185,6 +199,30 @@ public final class ClimateEcology {
         return (int) ((day / 24L) % 4L);
     }
 
+    public static String seasonName(int season) {
+        return switch (Math.floorMod(season, 4)) {
+            case 0 -> "весна";
+            case 1 -> "лето";
+            case 2 -> "осень";
+            default -> "зима";
+        };
+    }
+
+    /** Seasonal ambient temperature modifier in the same 0..100 scale as player body temperature. */
+    public static double seasonalTemperatureModifier(Level level, BlockPos pos) {
+        int current = season(level);
+        double modifier = switch (current) {
+            case 1 -> 3.5D;
+            case 2 -> -2.0D;
+            case 3 -> -7.0D;
+            default -> 0.0D;
+        };
+        float biomeTemperature = level.getBiome(pos).value().getBaseTemperature();
+        if (current == 3 && biomeTemperature < 0.15F) modifier -= 3.0D;
+        if (current == 1 && biomeTemperature > 1.0F) modifier += 2.0D;
+        return modifier;
+    }
+
     public static double thirstMultiplier(ServerPlayer player) {
         if (!isDroughtAt(player.level(), player.blockPosition())
                 || !player.level().canSeeSky(player.blockPosition()) || player.isInWater()) return 1.0D;
@@ -220,6 +258,7 @@ public final class ClimateEcology {
         private long endsAt;
         private long plannedDurationTicks;
         private long nextAllowedAt;
+        private int lastSeason = -1;
 
         private static ClimateData load(CompoundTag tag) {
             ClimateData data = new ClimateData();
@@ -234,6 +273,7 @@ public final class ClimateEcology {
             data.endsAt = tag.getLong("EndsAt");
             data.plannedDurationTicks = Math.max(0L, tag.getLong("PlannedDurationTicks"));
             data.nextAllowedAt = Math.max(0L, tag.getLong("NextAllowedAt"));
+            data.lastSeason = tag.contains("LastSeason") ? Math.floorMod(tag.getInt("LastSeason"), 4) : -1;
             return data;
         }
 
@@ -250,6 +290,7 @@ public final class ClimateEcology {
             tag.putLong("EndsAt", endsAt);
             tag.putLong("PlannedDurationTicks", plannedDurationTicks);
             tag.putLong("NextAllowedAt", nextAllowedAt);
+            tag.putInt("LastSeason", lastSeason);
             return tag;
         }
     }
