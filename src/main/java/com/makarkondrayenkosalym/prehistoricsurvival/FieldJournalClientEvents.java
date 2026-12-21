@@ -30,9 +30,11 @@ public final class FieldJournalClientEvents {
         }
         if (FieldJournalClient.TOGGLE_SURVIVAL_HUD.consumeClick()) {
             boolean visible = SurvivalHud.toggleVisibility();
-            Minecraft.getInstance().player.displayClientMessage(Component.translatable(
-                    visible ? "message.prehistoric_survival.hud.enabled"
-                            : "message.prehistoric_survival.hud.disabled"), true);
+            if (Minecraft.getInstance().player != null) {
+                Minecraft.getInstance().player.displayClientMessage(Component.translatable(
+                        visible ? "message.prehistoric_survival.hud.enabled"
+                                : "message.prehistoric_survival.hud.disabled"), true);
+            }
         }
     }
 }
