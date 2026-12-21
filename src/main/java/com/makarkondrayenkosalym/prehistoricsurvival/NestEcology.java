@@ -298,7 +298,8 @@ public final class NestEcology {
             if (nest == null || nest.eggs <= 0 || !level.hasChunkAt(nest.position)) return false;
             if (adult.distanceToSqr(nest.position.getX() + 0.5D,
                     nest.position.getY() + 0.5D, nest.position.getZ() + 0.5D) <= 64.0D) return false;
-            return adult.getNavigation().createPath(nest.position, 0) != null;
+            var path = adult.getNavigation().createPath(nest.position, 0);
+            return path != null && path.canReach();
         }
 
         @Override
@@ -439,13 +440,15 @@ public final class NestEcology {
                     changed = true;
                     continue;
                 }
-                if (localSpeciesPopulation(level, nest) >= MAX_LOCAL_SPECIES_POPULATION) {
+                int localPopulation = localSpeciesPopulation(level, nest);
+                if (localPopulation >= MAX_LOCAL_SPECIES_POPULATION) {
                     nest.hatchAt = now + 24_000L;
                     changed = true;
                     continue;
                 }
 
-                int hatched = hatchClutch(level, nest);
+                int availableSlots = MAX_LOCAL_SPECIES_POPULATION - localPopulation;
+                int hatched = hatchClutch(level, nest, Math.min(nest.eggs, availableSlots));
                 if (hatched <= 0) {
                     nest.hatchAt = now + 2_400L;
                     changed = true;
@@ -503,14 +506,15 @@ public final class NestEcology {
                             && registryId(candidate).equals(nest.speciesId)).size();
         }
 
-        private static int hatchClutch(ServerLevel level, Nest nest) {
+        private static int hatchClutch(ServerLevel level, Nest nest, int maximumHatchlings) {
             ResourceLocation id = ResourceLocation.tryParse(nest.speciesId);
             if (id == null) return 0;
             EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(id);
             if (type == null) return 0;
 
             int hatched = 0;
-            for (int egg = 0; egg < nest.eggs; egg++) {
+            int clutchLimit = Math.max(0, Math.min(nest.eggs, maximumHatchlings));
+            for (int egg = 0; egg < clutchLimit; egg++) {
                 Entity entity = type.create(level);
                 if (!(entity instanceof AgeableMob young)) {
                     if (entity != null) entity.discard();
