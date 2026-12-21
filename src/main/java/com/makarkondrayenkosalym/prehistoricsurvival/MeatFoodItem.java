@@ -76,8 +76,8 @@ public class MeatFoodItem extends Item {
         double factor = 0.20D + 0.80D * freshness / 100.0D;
         if (!player.getAbilities().instabuild) {
             int effectiveNutrition = nutritionAtFreshness(freshness);
-            float saturationPoints = effectiveNutrition * saturation * 2.0F;
-            player.getFoodData().eat(effectiveNutrition, saturationPoints);
+            // FoodData expects a saturation modifier (not pre-multiplied points).
+            player.getFoodData().eat(effectiveNutrition, (float) (saturation * factor));
             stack.shrink(1);
         }
 
