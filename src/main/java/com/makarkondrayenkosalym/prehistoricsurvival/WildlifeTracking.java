@@ -20,8 +20,10 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
@@ -53,6 +55,7 @@ public final class WildlifeTracking {
     private static final String LAST_Z = "prehistoric_survival_track_last_z";
     private static final String LAST_POS_SET = "prehistoric_survival_track_pos_set";
     private static final String LAST_TRACK_TICK = "prehistoric_survival_last_track_tick";
+    private static final String BLEEDING_UNTIL = "prehistoric_survival_bleeding_until";
     private static final String CURRENT_TERRITORY = "prehistoric_survival_current_territory";
     private static final String LAST_HUNT_ALERT = "prehistoric_survival_last_hunt_alert";
     private static final String PACK_TARGET_MARKER = "prehistoric_survival_pack_shared_target";
@@ -61,6 +64,8 @@ public final class WildlifeTracking {
     private static final long TRACK_LIFETIME_TICKS = 24_000L;
     private static final long FRESH_TRACK_TICKS = 1_200L;
     private static final long RECENT_TRACK_TICKS = 6_000L;
+    private static final long BLEEDING_TRACK_DURATION_TICKS = 600L;
+    private static final long TRAIL_LOOKBACK_TICKS = 6_000L;
     private static final double TRACK_STEP_DISTANCE_SQR = 2.25D;
     private static final int MAX_TRACKS_PER_DIMENSION = 512;
     private static final int MAX_TERRITORIES_PER_DIMENSION = 64;
@@ -260,6 +265,18 @@ public final class WildlifeTracking {
     }
 
     @SubscribeEvent
+    public static void onWildlifeHurt(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()
+                || !mob.isAlive() || event.getAmount() < 1.5F
+                || !(mob.level() instanceof ServerLevel level)
+                || !isTrackableWildlife(registryId(mob))) return;
+
+        if (event.getSource().getEntity() == null && event.getSource().getDirectEntity() == null) return;
+        mob.getPersistentData().putLong(BLEEDING_UNTIL,
+                level.getGameTime() + BLEEDING_TRACK_DURATION_TICKS);
+    }
+
+    @SubscribeEvent
     public static void onMobTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()
                 || mob.tickCount % 10 != 0 || !mob.isAlive()) return;
@@ -285,10 +302,22 @@ public final class WildlifeTracking {
 
         BlockPos feet = findGroundPosition(level, mob);
         if (feet != null) {
-            int direction = directionIndex(dx, dz);
-            if (data(level).addTrack(new AnimalTrack(
-                    mob.getUUID(), id, feet, now, direction))) {
-                persistent.putLong(LAST_TRACK_TICK, now);
+            BlockState ground = level.getBlockState(feet.below());
+            int surface = surfaceClass(ground);
+            float bodyWidth = (float) Math.max(0.35D, Math.min(3.2D, mob.getBbWidth()));
+            // Hard rock rarely preserves a visible footprint. Large animals leave
+            // occasional scuffs; small animals usually leave no readable mark.
+            boolean readableOnRock = surface != 2
+                    || (bodyWidth >= 1.6F
+                    ? level.random.nextInt(3) == 0
+                    : level.random.nextInt(5) == 0);
+            if (readableOnRock) {
+                int direction = directionIndex(dx, dz);
+                boolean blood = persistent.getLong(BLEEDING_UNTIL) > now;
+                if (data(level).addTrack(new AnimalTrack(
+                        mob.getUUID(), id, feet, now, direction, bodyWidth, surface, blood))) {
+                    persistent.putLong(LAST_TRACK_TICK, now);
+                }
             }
         }
 
@@ -309,6 +338,51 @@ public final class WildlifeTracking {
             }
         }
         return null;
+    }
+
+    private static int surfaceClass(BlockState state) {
+        if (state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK)) return 3;
+        if (state.is(Blocks.SAND) || state.is(Blocks.RED_SAND) || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT)
+                || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL)
+                || state.is(Blocks.MYCELIUM) || state.is(Blocks.MUD) || state.is(Blocks.CLAY)) {
+            return 0;
+        }
+        if (state.is(Blocks.STONE) || state.is(Blocks.GRANITE) || state.is(Blocks.DIORITE)
+                || state.is(Blocks.ANDESITE) || state.is(Blocks.DEEPSLATE)) return 2;
+        return 1;
+    }
+
+    private static String surfaceName(int surface) {
+        return switch (surface) {
+            case 0 -> "мягкая почва или песок";
+            case 2 -> "твёрдый камень";
+            case 3 -> "снег";
+            default -> "обычный грунт";
+        };
+    }
+
+    private static String surfaceQuality(int surface) {
+        return surface == 2 ? "слабый отпечаток или царапина"
+                : surface == 3 || surface == 0 ? "чёткий отпечаток" : "обычный отпечаток";
+    }
+
+    private static String sizeName(float width) {
+        if (width < 0.85F) return "маленький";
+        if (width < 1.65F) return "средний";
+        if (width < 2.5F) return "крупный";
+        return "очень крупный";
+    }
+
+    private static long trackLifetime(AnimalTrack track, ServerLevel level) {
+        long lifetime = switch (track.surface) {
+            case 2 -> 9_000L;
+            case 3 -> 16_000L;
+            case 0 -> 20_000L;
+            default -> TRACK_LIFETIME_TICKS;
+        };
+        if (track.surface != 2 && level.isRainingAt(track.position)) lifetime /= 2L;
+        return lifetime;
     }
 
     private static int directionIndex(double dx, double dz) {
@@ -429,7 +503,7 @@ public final class WildlifeTracking {
         int trackingLevel = event.getEntity() instanceof ServerPlayer serverPlayer
                 ? JournalData.skillLevel(serverPlayer, "TrackingExperience") : 1;
         double inspectionRadius = 2.5D + Math.min(3.0D, Math.max(0, trackingLevel - 1) * 0.25D);
-        AnimalTrack track = data.nearestTrack(event.getPos(), level.getGameTime(), inspectionRadius);
+        AnimalTrack track = data.nearestTrack(event.getPos(), level, level.getGameTime(), inspectionRadius);
         if (track == null) return;
         if (event.getEntity() instanceof ServerPlayer journalPlayer) {
             JournalData.registerTrackInspection(journalPlayer, track.speciesId);
@@ -446,6 +520,19 @@ public final class WildlifeTracking {
                 "Возраст: " + ageText + " (примерно " + minutesAgo + " мин. назад)."));
         event.getEntity().sendSystemMessage(Component.literal(
                 "Направление движения: " + DIRECTIONS[Math.floorMod(track.direction, 8)] + "."));
+        event.getEntity().sendSystemMessage(Component.literal(
+                "Размер отпечатка: " + sizeName(track.bodyWidth) + "."));
+        event.getEntity().sendSystemMessage(Component.literal(
+                "Поверхность: " + surfaceName(track.surface) + "; " + surfaceQuality(track.surface) + "."));
+        int trailCount = data.trailCount(track.ownerId, track.position, level.getGameTime(), 28.0D);
+        if (trailCount > 1) {
+            event.getEntity().sendSystemMessage(Component.literal(
+                    "Цепочка: рядом найдено " + trailCount + " связанных отпечатков."));
+        }
+        if (track.blood) {
+            event.getEntity().sendSystemMessage(Component.literal(
+                    "На следе заметна кровь. Животное недавно получило ранение."));
+        }
 
         Territory territory = data.territoryById(track.ownerId.toString());
         if (territory != null && territory.contains(event.getPos())) {
@@ -464,7 +551,7 @@ public final class WildlifeTracking {
         long now = level.getGameTime();
         TrackingData data = data(level);
 
-        if (now % 200L == 0L) data.prune(now);
+        if (now % 200L == 0L) data.prune(level, now);
         if (now % PARTICLE_REFRESH_TICKS == 0L) renderNearbyTracks(level, data, now);
     }
 
@@ -476,7 +563,7 @@ public final class WildlifeTracking {
             int shown = 0;
             for (int i = tracks.size() - 1; i >= 0 && shown < MAX_VISIBLE_TRACKS_PER_PLAYER; i--) {
                 AnimalTrack track = tracks.get(i);
-                if (now - track.createdAt >= TRACK_LIFETIME_TICKS) continue;
+                if (now - track.createdAt >= trackLifetime(track, level)) continue;
 
                 double x = track.position.getX() + 0.5D;
                 double y = track.position.getY() + 0.035D;
@@ -487,15 +574,31 @@ public final class WildlifeTracking {
                         || Math.abs(track.position.getY() - player.blockPosition().getY()) > 18) continue;
 
                 long age = now - track.createdAt;
-                DustParticleOptions dust = age < RECENT_TRACK_TICKS
-                        ? new DustParticleOptions(new Vector3f(0.78F, 0.65F, 0.42F), 0.96F)
-                        : new DustParticleOptions(new Vector3f(0.52F, 0.46F, 0.34F), 0.76F);
+                float particleSize = Math.max(0.62F, Math.min(1.42F, 0.58F + track.bodyWidth * 0.26F));
+                Vector3f color;
+                if (track.blood) {
+                    color = age < RECENT_TRACK_TICKS
+                            ? new Vector3f(0.62F, 0.16F, 0.13F)
+                            : new Vector3f(0.39F, 0.18F, 0.16F);
+                } else if (track.surface == 2) {
+                    color = new Vector3f(0.43F, 0.42F, 0.39F);
+                    particleSize *= 0.76F;
+                } else if (track.surface == 3) {
+                    color = new Vector3f(0.43F, 0.38F, 0.30F);
+                    particleSize *= 1.08F;
+                } else if (age < RECENT_TRACK_TICKS) {
+                    color = new Vector3f(0.78F, 0.65F, 0.42F);
+                } else {
+                    color = new Vector3f(0.52F, 0.46F, 0.34F);
+                }
+                DustParticleOptions dust = new DustParticleOptions(color, particleSize);
 
+                double footprintScale = Math.max(0.72D, Math.min(1.75D, track.bodyWidth));
                 double angle = track.direction * (Math.PI / 4.0D);
-                double sideX = Math.cos(angle) * 0.16D;
-                double sideZ = Math.sin(angle) * 0.16D;
-                double forwardX = Math.sin(angle) * 0.11D;
-                double forwardZ = -Math.cos(angle) * 0.11D;
+                double sideX = Math.cos(angle) * 0.16D * footprintScale;
+                double sideZ = Math.sin(angle) * 0.16D * footprintScale;
+                double forwardX = Math.sin(angle) * 0.11D * footprintScale;
+                double forwardZ = -Math.cos(angle) * 0.11D * footprintScale;
 
                 level.sendParticles(player, dust, false, x - sideX, y, z - sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 level.sendParticles(player, dust, false, x + sideX, y, z + sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
@@ -623,13 +726,20 @@ public final class WildlifeTracking {
         private final BlockPos position;
         private final long createdAt;
         private final int direction;
+        private final float bodyWidth;
+        private final int surface;
+        private final boolean blood;
 
-        private AnimalTrack(UUID ownerId, String speciesId, BlockPos position, long createdAt, int direction) {
+        private AnimalTrack(UUID ownerId, String speciesId, BlockPos position, long createdAt,
+                            int direction, float bodyWidth, int surface, boolean blood) {
             this.ownerId = ownerId;
             this.speciesId = speciesId;
             this.position = position.immutable();
             this.createdAt = createdAt;
-            this.direction = direction;
+            this.direction = Math.floorMod(direction, 8);
+            this.bodyWidth = Math.max(0.35F, Math.min(3.2F, bodyWidth));
+            this.surface = Math.max(0, Math.min(3, surface));
+            this.blood = blood;
         }
 
         private CompoundTag save() {
@@ -639,13 +749,19 @@ public final class WildlifeTracking {
             tag.putLong("Pos", position.asLong());
             tag.putLong("CreatedAt", createdAt);
             tag.putInt("Direction", direction);
+            tag.putFloat("BodyWidth", bodyWidth);
+            tag.putInt("Surface", surface);
+            tag.putBoolean("Blood", blood);
             return tag;
         }
 
         private static AnimalTrack load(CompoundTag tag) {
+            float width = tag.contains("BodyWidth", Tag.TAG_FLOAT) ? tag.getFloat("BodyWidth") : 1.0F;
+            int surface = tag.contains("Surface", Tag.TAG_INT) ? tag.getInt("Surface") : 1;
             return new AnimalTrack(tag.getUUID("Owner"), tag.getString("Species"),
                     BlockPos.of(tag.getLong("Pos")), tag.getLong("CreatedAt"),
-                    Math.floorMod(tag.getInt("Direction"), 8));
+                    Math.floorMod(tag.getInt("Direction"), 8), width, surface,
+                    tag.getBoolean("Blood"));
         }
     }
 
@@ -729,7 +845,14 @@ public final class WildlifeTracking {
                 AnimalTrack old = tracks.get(i);
                 if (old.ownerId.equals(track.ownerId)
                         && track.createdAt - old.createdAt < 100L
-                        && old.position.equals(track.position)) return false;
+                        && old.position.equals(track.position)) {
+                    if (track.blood && !old.blood) {
+                        tracks.set(i, track);
+                        setDirty();
+                        return true;
+                    }
+                    return false;
+                }
             }
             tracks.add(track);
             while (tracks.size() > MAX_TRACKS_PER_DIMENSION) tracks.remove(0);
@@ -737,12 +860,12 @@ public final class WildlifeTracking {
             return true;
         }
 
-        private AnimalTrack nearestTrack(BlockPos clicked, long now, double inspectionRadius) {
+        private AnimalTrack nearestTrack(BlockPos clicked, ServerLevel level, long now, double inspectionRadius) {
             AnimalTrack best = null;
             double bestDistance = inspectionRadius * inspectionRadius;
             for (int i = tracks.size() - 1; i >= 0; i--) {
                 AnimalTrack track = tracks.get(i);
-                if (now - track.createdAt >= TRACK_LIFETIME_TICKS
+                if (now - track.createdAt >= trackLifetime(track, level)
                         || Math.abs(track.position.getY() - clicked.getY()) > 2) continue;
                 double dx = track.position.getX() - clicked.getX();
                 double dz = track.position.getZ() - clicked.getZ();
@@ -753,6 +876,17 @@ public final class WildlifeTracking {
                 }
             }
             return best;
+        }
+
+        private int trailCount(UUID ownerId, BlockPos center, long now, double radius) {
+            double radiusSqr = radius * radius;
+            int count = 0;
+            for (int i = tracks.size() - 1; i >= 0; i--) {
+                AnimalTrack track = tracks.get(i);
+                if (!track.ownerId.equals(ownerId) || now - track.createdAt > TRAIL_LOOKBACK_TICKS) continue;
+                if (track.position.distSqr(center) <= radiusSqr) count++;
+            }
+            return count;
         }
 
         private Territory territoryById(String ownerId) {
@@ -783,8 +917,8 @@ public final class WildlifeTracking {
             if (territories.removeIf(territory -> territory.ownerId.equals(ownerId))) setDirty();
         }
 
-        private void prune(long now) {
-            boolean changed = tracks.removeIf(track -> now - track.createdAt >= TRACK_LIFETIME_TICKS);
+        private void prune(ServerLevel level, long now) {
+            boolean changed = tracks.removeIf(track -> now - track.createdAt >= trackLifetime(track, level));
             if (changed) setDirty();
         }
 

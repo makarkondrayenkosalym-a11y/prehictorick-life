@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.0  
+**Development snapshot:** 1.10.1  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -316,3 +316,16 @@ The planned sequence runs from 1.9.9 through 2.0.0: Field Journal UI, deeper bes
 - Territory entry no longer names the predator. Rare environmental text clues and positional footsteps / breathing / distant calls let players infer what is nearby.
 
 **Validation boundary:** CI verifies compilation and JAR packaging. Actual footprint visibility, Shift + right-click targeting, audio balance and dossier layout need in-game testing.
+
+
+## 1.10.1 — Advanced spoor evidence
+
+- Footprints now retain the animal's bounding width, surface class and recent-injury marker in world SavedData.
+- Track particles are scaled to the animal's actual width; large and small species leave noticeably different marks.
+- Soft ground / sand, ordinary ground, snow and rock render different spoor. Small animals rarely leave readable signs on bare rock; large animals occasionally leave scrape marks.
+- Surface and weather affect evidence lifetime: rain washes soft-ground spoor sooner, snow and rock have distinct persistence.
+- A recent combat wound can leave short-lived blood spoor. Inspection reports the clue without placing blocks or changing the animal's health.
+- Shift + right-click inspection reports footprint size, substrate, evidence quality, nearby same-animal trail count and blood when present.
+- The SavedData loader remains backward-compatible with 1.10.0 track records by assigning safe defaults to missing metadata.
+
+**Validation boundary:** CI verifies compilation and packaging. Track scaling, surface classification, rain fading, blood visibility and inspection output still require in-game playtesting.

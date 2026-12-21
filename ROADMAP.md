@@ -383,3 +383,15 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Add field dossier labels for diet, size class, hunting style, threat and research stage; avoid presenting missing catalogue facts as certainty.
 - [x] Remove direct predator-name warnings on territory entry; use rare environmental clues and rely on positional wildlife sounds.
 - [ ] Playtest spoor generation / visibility / inspection and sound mix in the user's full modpack.
+
+
+## 1.10.1 — Advanced spoor evidence
+
+- [x] Store animal body width, ground surface and recent-injury marker with each footprint.
+- [x] Render small / large tracks at different scales and with surface-specific colours.
+- [x] Make rock produce rare weak scuffs instead of full footprints; let snow, soft soil and ordinary ground preserve clearer marks.
+- [x] Shorten evidence lifetime on hard rock / snow and let rain wash soft-ground spoor sooner.
+- [x] Add short-lived blood spoor after meaningful combat damage to catalogued wildlife.
+- [x] Add same-animal nearby trail count, footprint size, substrate, evidence quality and wound clues to Shift + right-click inspection.
+- [x] Keep saved track data compatible with older 1.10.0 worlds.
+- [ ] Playtest tracks on grass, sand, snow, stone and during rain; validate blood trail lifetime and multiplayer visibility.

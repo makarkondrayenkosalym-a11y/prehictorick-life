@@ -817,3 +817,20 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - CI compilation / packaging does not certify third-party movement patterns or the audible / visual result.
 - Test ordinary herd animals and predators walking on grass, sand, dirt and forest floor; confirm particles appear within 52 blocks, Shift + right-click on the ground near a mark inspects it, unique species evidence persists after relog, and sound cues are directional but not excessively loud.
 - Check dossier layout at default and narrow GUI scales.
+
+
+# Prehistoric Survival 1.10.1 — Advanced spoor evidence
+
+## Changes
+- Track records now save entity bounding width, a four-way substrate classification and a blood marker.
+- Particle scale and footprint spacing are derived from the recorded body width (bounded to safe values); small and large animals no longer leave identical-looking marks.
+- Substrate classes: soft soil / sand / gravel / mud / clay; ordinary ground; hard stone; snow. Rock produces only occasional scuffs (less often for small animals). Different substrates use different dust colours and sizes.
+- Track lifetimes differ by substrate. Rain halves soft / ordinary ground spoor lifetime; stone marks are shorter-lived and not rain-washed.
+- Added a server-side LivingHurtEvent hook: catalogued wildlife damaged by an entity / projectile for at least 1.5 health leaves blood-marked tracks for 600 game ticks (30 seconds). Environmental damage without an attacker does not produce blood spoor.
+- Shift + right-click now displays approximate size class, substrate, evidence quality, nearby same-animal trail count (within 28 blocks / 5 minutes) and a blood clue if present.
+- Existing 1.10.0 SavedData entries load with defaults for missing BodyWidth, Surface and Blood tags.
+- Version bumped to 1.10.1. No entity models or block placements were introduced.
+
+## Validation boundary
+- CI compilation / packaging certifies source compatibility and JAR creation, not the in-game visual quality or pacing.
+- Test grass / dirt, sand / gravel, snow, stone, rain, a small animal, a giant animal and a damaged animal. Check that blood fades after 30 seconds, rock has fewer readable marks and older 1.10.0 track saves load normally.
