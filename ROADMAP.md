@@ -482,3 +482,17 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Extend `/prehistoric diagnose` to count unique eligible species in the current biome pool and report whether it reaches 15+.
 - [ ] Use `/prehistoric diagnose` in at least seven biome families and confirm 15+ eligible prehistoric species in the candidate pool where the installed roster supports it.
 - [ ] Verify fish never appear on dry land and check live density / TPS over multiple in-game days in a fresh world.
+
+
+## 1.10.8 — Dangerous freshwater and marine ecosystems; remove vanilla undead
+- [x] Raise river / wetland candidate weights for crocodilians and freshwater predators.
+- [x] Include Spinosaurus among the river / wetland danger species.
+- [x] Expand river fauna and warning recognition to Hyneria, Ophiodon, Palaeophis, Diplocaulus and configured river hunters.
+- [x] Make Megalodon, Livyatan and Dunkleosteus eligible throughout ocean biomes, not only deep / cold variants.
+- [x] Expand marine predator awareness for ocean crossings; warnings can occur near the bank, attacks still require swimming.
+- [x] Add default-on natural spawn suppression for vanilla zombies, skeletons and drowned (spawn eggs, commands and spawners stay functional).
+- [x] Report undead-spawn suppression in `/prehistoric diagnose`.
+- [ ] Build and inspect the JAR.
+- [ ] Test river and ocean species distribution with all four prehistoric creature mods installed.
+- [ ] Verify zombie / skeleton / drowned absence for natural and chunk-generation spawns; confirm spawners and spawn eggs still work.
+- [ ] Check server TPS and mob variety in long river / ocean tests.

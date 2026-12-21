@@ -86,6 +86,7 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 || path.contains("garfish") || path.contains("coelacanth")
                 || path.contains("hyneria") || path.contains("ophiodon")
                 || path.contains("palaeophis") || path.contains("dunk")
+                || path.contains("megalodon") || path.contains("livyatan")
                 || path.contains("leedsichthys") || path.contains("protosphyraena")
                 || path.contains("jaekelopterus") || path.contains("opabinia")
                 || path.contains("stethacanthus") || path.contains("tartuosteus")

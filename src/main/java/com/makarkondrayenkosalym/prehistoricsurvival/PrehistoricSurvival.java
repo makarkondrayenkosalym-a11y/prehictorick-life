@@ -174,6 +174,7 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.BooleanValue DINOSAUR_SPAWN_COMPATIBILITY_ENABLED;
     private static final ForgeConfigSpec.ConfigValue<String> POPULATION_DENSITY_PROFILE;
     private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_SLIME_NATURAL_SPAWNS;
+    private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_FOLLOW_RANGE;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_NIGHT_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_ATTACK_DAMAGE_MULTIPLIER;
@@ -425,6 +426,9 @@ public final class PrehistoricSurvival {
         DISABLE_VANILLA_SLIME_NATURAL_SPAWNS = CONFIG_BUILDER
                 .comment("Prevent vanilla Minecraft slimes from spawning naturally (including slime chunks and swamp spawns). Spawn eggs, commands and spawners still work.")
                 .define("disableVanillaSlimeNaturalSpawns", true);
+        DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS = CONFIG_BUILDER
+                .comment("Prevent vanilla zombies, skeletons and drowned from spawning naturally. Spawn eggs, commands and spawners still work.")
+                .define("disableVanillaUndeadNaturalSpawns", true);
         CONFIG_BUILDER.pop();
 
         CONFIG_BUILDER.push("allosaurus");
@@ -475,6 +479,7 @@ public final class PrehistoricSurvival {
     public static boolean isHerdFamiliesEnabled() { return HERD_FAMILIES_ENABLED.get(); }
     public static boolean isNestEcologyEnabled() { return NEST_ECOLOGY_ENABLED.get(); }
     public static boolean isVanillaSlimeNaturalSpawnsDisabled() { return DISABLE_VANILLA_SLIME_NATURAL_SPAWNS.get(); }
+    public static boolean isVanillaUndeadNaturalSpawnsDisabled() { return DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS.get(); }
     public static boolean isSeasonalHerdMigrationEnabled() { return SEASONAL_HERD_MIGRATION_ENABLED.get(); }
     public static int getHerdMigrationDistance() { return HERD_MIGRATION_DISTANCE.get(); }
     public static boolean isDroughtEventsEnabled() { return DROUGHT_EVENTS_ENABLED.get(); }

@@ -55,6 +55,8 @@ public final class PopulationDirector {
             "unusualprehistory:hyneria",
             "unusualprehistory:ophiodon_ozymandias",
             "unusualprehistory:palaeophis",
+            "shineals_prehistoric_expansion:spinosaurus",
+            "shineals_prehistoric_expansion:diplocaulus",
             "alexsmobs:caiman");
     private static final Set<String> EXCLUDED_OPTIONAL = Set.of(
             "unusualprehistory:iceberg_mammoth",
@@ -157,6 +159,7 @@ public final class PopulationDirector {
                 || name.contains("garfish") || name.contains("coelacanth")
                 || name.contains("hyneria") || name.contains("ophiodon")
                 || name.contains("palaeophis") || name.contains("dunk")
+                || name.contains("megalodon") || name.contains("livyatan")
                 || name.contains("leedsichthys") || name.contains("protosphyraena")
                 || name.contains("jaekelopterus") || name.contains("opabinia")
                 || name.contains("stethacanthus") || name.contains("tartuosteus")
@@ -169,7 +172,16 @@ public final class PopulationDirector {
         return name.contains("killifish") || name.contains("carp") || name.contains("minnow")
                 || name.contains("cyprin") || name.contains("piranha") || name.contains("garfish")
                 || name.contains("catfish") || name.contains("hyneria")
-                || name.contains("ophiodon") || name.contains("palaeophis");
+                || name.contains("ophiodon") || name.contains("palaeophis")
+                || name.contains("scau") || name.contains("eryon")
+                || name.contains("diplocaulus") || name.contains("jawless_fish")
+                || name.contains("panacanthocaris");
+    }
+
+    private static boolean isOceanApex(String name) {
+        return name.contains("megalodon") || name.contains("livyatan")
+                || name.contains("dunk") || name.contains("dunkleosteus")
+                || name.contains("protosphyraena") || name.contains("jaekelopterus");
     }
 
     private static boolean isRiverPredator(ResourceLocation id) {
@@ -256,8 +268,6 @@ public final class PopulationDirector {
                 || path.contains("peak") || path.contains("mountain") || path.contains("highland");
         boolean ocean = biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN)
                 || path.contains("ocean") || path.contains("deep_sea");
-        boolean deepOcean = biome.is(BiomeTags.IS_DEEP_OCEAN) || path.contains("deep_ocean")
-                || path.contains("deep_sea");
         boolean plains = path.contains("plain") || path.contains("meadow") || path.contains("prairie")
                 || path.contains("grassland") || path.contains("steppe") || path.contains("lowland");
         boolean landCommon = forest || jungle || savanna || plains || cold || desert || mountain || beach;
@@ -266,8 +276,8 @@ public final class PopulationDirector {
         // Never allow these species into ordinary land spawn tables.
         if (isAquaticPath(name)) {
             if (isFreshwaterAquaticPath(name)) return !ocean;
-            if (name.contains("megalodon") || name.contains("livyatan")) return ocean && deepOcean;
-            if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean && (cold || deepOcean);
+            if (name.contains("megalodon") || name.contains("livyatan")) return ocean;
+            if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean;
             if (name.contains("leedsichthys") || name.contains("protosphyraena")
                     || name.contains("jaekelopterus") || name.contains("opabinia")
                     || name.contains("stethacanthus") || name.contains("tartuosteus")
@@ -276,9 +286,9 @@ public final class PopulationDirector {
         }
 
         if (isAquaticCategory(category)) {
-            if (name.contains("megalodon") || name.contains("livyatan")) return ocean && deepOcean;
+            if (name.contains("megalodon") || name.contains("livyatan")) return ocean;
             if (name.contains("spinosaurus")) return swamp || river || ocean;
-            if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean && (cold || deepOcean);
+            if (name.contains("dunk") || name.contains("dunkleosteus")) return ocean;
             if (name.contains("hyneria") || name.contains("scau") || name.contains("eryon")
                     || name.contains("ophiodon")) return swamp || river;
             if (name.contains("leedsichthys") || name.contains("protosphyraena")
@@ -294,7 +304,6 @@ public final class PopulationDirector {
             return ocean || river || swamp;
         }
 
-        if (isRiverPredator(id)) return river || swamp;
         if (name.contains("ammit") || name.contains("serpopard")) return desert;
         if (name.contains("purussaurus") || name.equals("alligator")
                 || name.contains("caiman")) return swamp || river;
@@ -306,6 +315,7 @@ public final class PopulationDirector {
             return swamp || river || savanna;
         }
         if (name.contains("diplocaulus")) return swamp || river || beach;
+        if (isRiverPredator(id)) return river || swamp;
         if (name.contains("dunk") || name.contains("dunkleosteus")) return false;
         if (name.contains("mammoth") || name.contains("yutyrannus")
                 || name.contains("antarctopelta") || name.contains("smilodon")
@@ -365,9 +375,9 @@ public final class PopulationDirector {
         if (isRareApex(id)) {
             return coniferous && (name.contains("tyrannosaurus") || name.equals("rex")) ? 2 : 1;
         }
-        if (isRiverPredator(id)) return 16;
-        if (name.contains("spinosaurus") || name.contains("dunk")
-                || name.contains("megalodon") || name.contains("livyatan")) return 5;
+        if (name.contains("spinosaurus")) return 18;
+        if (isRiverPredator(id)) return 20;
+        if (isOceanApex(name)) return 14;
         if (isAquaticCategory(category) || isAquaticPath(name)) {
             return isFreshwaterAquaticPath(name) ? 18 : 14;
         }
@@ -393,6 +403,8 @@ public final class PopulationDirector {
                 || name.equals("rex") || name.contains("tyrannosaurus")
                 || name.contains("spinosaurus") || name.contains("dunkleosteus")
                 || name.contains("megalodon") || name.contains("livyatan")
+                || name.contains("dunk") || name.contains("protosphyraena")
+                || name.contains("jaekelopterus")
                 || name.contains("harpy") || name.contains("serpopard")) return new int[]{1, 1};
         if (isRiverPredator(id)) {
             JournalData.Species riverSpecies = JournalData.species(id.toString());
@@ -423,15 +435,20 @@ public final class PopulationDirector {
 
     @SubscribeEvent
     public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
-        if (!PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
-                || event.getEntity().getType() != EntityType.SLIME) return;
-
         MobSpawnType spawnType = event.getSpawnType();
-        if (spawnType == MobSpawnType.NATURAL
-                || spawnType == MobSpawnType.CHUNK_GENERATION) {
-            // FinalizeSpawn.setSpawnCancelled is the Forge-supported way to stop
-            // the entity from joining the world. Spawn eggs, commands and spawners
-            // intentionally remain available.
+        if (spawnType != MobSpawnType.NATURAL
+                && spawnType != MobSpawnType.CHUNK_GENERATION) return;
+
+        EntityType<?> type = event.getEntity().getType();
+        boolean disableSlime = PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
+                && type == EntityType.SLIME;
+        boolean disableUndead = PrehistoricSurvival.isVanillaUndeadNaturalSpawnsDisabled()
+                && (type == EntityType.ZOMBIE || type == EntityType.SKELETON
+                || type == EntityType.DROWNED);
+
+        if (disableSlime || disableUndead) {
+            // Forge's FinalizeSpawn.setSpawnCancelled prevents the mob from
+            // joining the world. Eggs, commands and spawners remain untouched.
             event.setSpawnCancelled(true);
         }
     }
@@ -504,6 +521,12 @@ public final class PopulationDirector {
                 + PrehistoricSurvival.getPopulationDensityProfile()), false);
         source.sendSuccess(() -> Component.literal("§7Ванильные слизни: "
                 + (PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
+                ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
+        source.sendSuccess(() -> Component.literal("§7Ванильные зомби / скелеты / утопленники: "
+                + (PrehistoricSurvival.isVanillaUndeadNaturalSpawnsDisabled()
+                ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
+        source.sendSuccess(() -> Component.literal("§7Ванильные зомби / скелеты / утопленники: "
+                + (PrehistoricSurvival.isVanillaUndeadNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
 
         final int predatorCountReport = predatorCount;
