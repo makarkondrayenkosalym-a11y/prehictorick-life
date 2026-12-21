@@ -323,7 +323,8 @@ public final class PopulationDirector {
         return containsAnyPath(name, "titanoboa", "baryonyx", "suchomimus", "irritator",
                 "guanlong", "monolophosaurus", "acrocanthosaurus", "concavenator",
                 "gorgosaurus", "tyrannotitan", "nigersaurus", "edmontonia",
-                "ajnabia", "dimetrodon", "oviraptor", "tapejara");
+                "ajnabia", "dimetrodon", "oviraptor", "tapejara", "protoceratops",
+                "shunosaurus", "spinosaurus");
     }
 
     private static boolean isMangroveBiome(String biomePath) {
