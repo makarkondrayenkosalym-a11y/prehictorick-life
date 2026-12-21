@@ -6,7 +6,8 @@
   "refmap": "prehistoric_survival.refmap.json",
   "mixins": [
     "SpawnPlacementsMixin",
-    "MobCategoryMixin"
+    "MobCategoryMixin",
+    "PrehistoricFaunaRetaliationGoalMixin"
   ],
   "injectors": {
     "defaultRequire": 1
