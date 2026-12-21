@@ -919,3 +919,23 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Full client runtime testing still needs a fresh world using the user's exact modpack (Forge 47.4.23), with attention to the first natural spawn cycle, biome spawn distribution and server tick stability.
 - Duplicate SpawnPlacements warnings and third-party resource-pack / recipe warnings are separate issues; they are not the cause of the supplied crash.
 - Next roadmap feature: 1.10.5 Nests and young — bounded nest sites, guarded clutches and juvenile routines, preserving native creature AI and loaded-chunk-only work.
+
+
+# Prehistoric Survival 1.10.5 — Nests and young (implementation snapshot)
+
+## Implemented
+- Added `WildNestBlock` with visible 0–3 egg blockstate variants, low collision shape and right-click inspection.
+- Added the common config option `nestEcologyEnabled` (default true).
+- Selected registry IDs from Prehistoric Fauna, ShineaL's expansion, Unusual Prehistory and Alex's Mobs are eligible only when their entity is an `AgeableMob`.
+- Adults can create a nest after a staggered initial delay on natural dirt / sand / gravel / mud / moss ground, if `mobGriefing` is enabled. Nest placement avoids water edges and nearby recorded nests.
+- Clutches contain 1–3 eggs and hatch after roughly 1–1.5 in-game days. The parent is recorded; adult same-species presence is required for hatching, and the parent receives a return-to-nest movement goal.
+- Hatching is delayed by nearby high-threat catalogue predators and by a local same-species population ceiling. Babies are created from the exact recorded entity type and set to baby age.
+- SavedData is dimension-local, capped at 48 nest records, only processes loaded nest chunks, and expires old unguarded clutches after six in-game days.
+- Added Russian / English names, inspection text, blockstate variants, block models and loot table.
+- Version set to 1.10.5 on branch `feature/1.10.5-nests-and-young`.
+
+## Important validation limits
+- Build / CI has not yet been confirmed for this feature branch.
+- Full in-game testing is still needed to verify that each selected optional-mod registry ID is actually an `AgeableMob`, that parent pathfinding behaves as intended, that nest models render correctly, and that clutch state survives restart.
+- Egg hatching has a per-species local population ceiling (16 entities in a 36-block radius) and uses non-persistent hatchlings to avoid permanently inflating mob caps.
+- The 1.10.4.1 crash hotfix is the branch base; the hotfix remains separately proposed in PR #2 targeting `feature/ecosystem-foundation`.
