@@ -8,7 +8,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -28,11 +27,13 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Repeated loud actions after dark can attract new, biome-appropriate hunters.
+ * One or two loud actions after dark can attract a hunting predator.
  *
- * The response is deliberately bounded: a per-player noise window and cooldown,
- * a configurable response roll, a local predator cap, natural loaded-ground-only
- * spawn positions, and no apex species. It never loads chunks or changes mob caps.
+ * Candidate species come from the live, registry-backed journal roster, so the
+ * system covers the installed prehistoric creature mods without hard-coded ID
+ * lists. Small hunters are common; apex predators remain possible but extremely
+ * unlikely. Spawns are bounded by a per-player cooldown, a local predator cap,
+ * and loaded, dark, collision-free ground positions. No chunks are force-loaded.
  */
 public final class NightHuntManager {
     private static final String WINDOW_START = "prehistoric_survival_hunt_noise_window";
@@ -69,30 +70,42 @@ public final class NightHuntManager {
             count = 0;
         }
 
-        int weight = cause.contains("combat") ? 2 : 1;
-        count += weight;
+        boolean loudAction = cause != null && (cause.contains("combat")
+                || cause.contains("mining_noise") || cause.contains("build_noise"));
+        count += loudAction ? 2 : 1;
         data.putLong(WINDOW_START, started);
         data.putInt(WINDOW_COUNT, count);
-        if (count < PrehistoricSurvival.getNightHuntNoiseThreshold()) return;
 
-        // One response roll per cooldown, even when the local area is already crowded.
+        // A single block break/place or combat event is loud enough. Older config
+        // files may still contain the former threshold of four, so cap the live
+        // threshold at two while still allowing players to lower it to one.
+        int requiredEvents = Math.min(2, Math.max(1,
+                PrehistoricSurvival.getNightHuntNoiseThreshold()));
+        if (count < requiredEvents) return;
+
         data.putInt(WINDOW_COUNT, 0);
         data.putLong(WINDOW_START, now);
-        data.putLong(NEXT_HUNT, now + PrehistoricSurvival.getNightHuntCooldownTicks());
+
+        // A failed roll does not consume the full cooldown: another noisy action
+        // can attract a hunter. The full cooldown starts only after a real spawn.
         if (level.random.nextInt(100) >= PrehistoricSurvival.getNightHuntSpawnChance()) return;
 
         int existing = countNearbyPredators(level, player);
         if (existing >= PrehistoricSurvival.getNightHuntMaxNearbyPredators()) return;
 
-        List<EntityType<?>> candidates = candidateTypes(level, player);
+        List<PredatorCandidate> candidates = candidateTypes();
         if (candidates.isEmpty()) return;
 
-        int groupSize = Math.min(PrehistoricSurvival.getNightHuntGroupSize(),
+        PredatorCandidate selected = chooseCandidate(level, candidates);
+        if (selected == null) return;
+
+        int requestedGroupSize = groupSizeForThreat(selected.threat());
+        int groupSize = Math.min(requestedGroupSize,
                 PrehistoricSurvival.getNightHuntMaxNearbyPredators() - existing);
-        EntityType<?> selected = candidates.get(level.random.nextInt(candidates.size()));
-        int spawned = spawnGroup(level, player, selected, groupSize);
+        int spawned = spawnGroup(level, player, selected.type(), groupSize);
 
         if (spawned > 0) {
+            data.putLong(NEXT_HUNT, now + PrehistoricSurvival.getNightHuntCooldownTicks());
             int tracking = JournalData.skillLevel(player, "TrackingExperience");
             if (tracking >= 4) {
                 player.displayClientMessage(
@@ -128,87 +141,69 @@ public final class NightHuntManager {
         return group.contains("хищ") && !group.contains("вод");
     }
 
-    private static List<EntityType<?>> candidateTypes(ServerLevel level, ServerPlayer player) {
-        long day = Math.max(0L, level.getDayTime() / 24000L);
-        // Keep the first days readable: small threat-2/3 hunters first,
-        // threat-4+ packs after day 5, and threat-5+ hunters after day 15.
-        int minimumThreat = day < 5L ? 2 : day < 15L ? 4 : 5;
-        int maximumThreat = 8;
-        String biomePath = level.getBiome(player.blockPosition()).unwrapKey()
-                .map(key -> key.location().getPath().toLowerCase(Locale.ROOT)).orElse("");
-        boolean forest = level.getBiome(player.blockPosition()).is(BiomeTags.IS_FOREST)
-                || biomePath.contains("forest") || biomePath.contains("woodland");
-        boolean savanna = level.getBiome(player.blockPosition()).is(BiomeTags.IS_SAVANNA)
-                || biomePath.contains("savanna");
-        boolean desert = biomePath.contains("desert") || biomePath.contains("badlands");
-        boolean cold = biomePath.contains("snow") || biomePath.contains("ice")
-                || biomePath.contains("frozen") || biomePath.contains("taiga");
+    private record PredatorCandidate(EntityType<?> type, int threat) {}
 
-        List<String> ids = new ArrayList<>();
-        if (day < 5L) {
-            ids.addAll(List.of(
-                    "prehistoricfauna:coelophysis",
-                    "prehistoricfauna:megapnosaurus",
-                    "prehistoricfauna:kayentavenator",
-                    "prehistoricfauna:dilophosaurus"));
-        } else if (forest) {
-            ids.addAll(List.of(
-                    "prehistoricfauna:allosaurus", "prehistoricfauna:ceratosaurus",
-                    "prehistoricfauna:sinraptor", "prehistoricfauna:dakotaraptor",
-                    "prehistoricfauna:velociraptor", "prehistoricfauna:coelophysis",
-                    "unusualprehistory:austroraptor", "unusualprehistory:majunga",
-                    "shineals_prehistoric_expansion:utahraptor"));
-        } else if (savanna) {
-            ids.addAll(List.of(
-                    "shineals_prehistoric_expansion:carnotaurus",
-                    "prehistoricfauna:allosaurus", "prehistoricfauna:dakotaraptor",
-                    "prehistoricfauna:torvosaurus", "prehistoricfauna:ceratosaurus",
-                    "shineals_prehistoric_expansion:utahraptor"));
-        } else if (desert) {
-            ids.addAll(List.of(
-                    "prehistoricfauna:megalania", "prehistoricfauna:dakotaraptor",
-                    "prehistoricfauna:ceratosaurus", "shineals_prehistoric_expansion:carnotaurus",
-                    "unusualprehistory:majunga"));
-        } else if (cold) {
-            ids.addAll(List.of(
-                    "unusualprehistory:smilodon", "prehistoricfauna:dakotaraptor",
-                    "prehistoricfauna:coelophysis", "prehistoricfauna:megapnosaurus"));
-        } else {
-            ids.addAll(List.of(
-                    "prehistoricfauna:dakotaraptor", "prehistoricfauna:velociraptor",
-                    "prehistoricfauna:coelophysis", "prehistoricfauna:allosaurus",
-                    "prehistoricfauna:torvosaurus", "shineals_prehistoric_expansion:utahraptor",
-                    "shineals_prehistoric_expansion:carnotaurus"));
-        }
-
-        if (day >= 15L) {
-            ids.addAll(List.of(
-                    "prehistoricfauna:allosaurus",
-                    "unusualprehistory:hwachavenator"));
-        }
-
+    private static List<PredatorCandidate> candidateTypes() {
         Set<String> unique = new HashSet<>();
-        List<EntityType<?>> available = new ArrayList<>();
-        for (String value : ids) {
-            if (!unique.add(value)) continue;
+        List<PredatorCandidate> available = new ArrayList<>();
+
+        // JournalData.species() includes the curated roster and dynamically
+        // discovered entities from the installed supported creature mods.
+        for (JournalData.Species species : JournalData.species()) {
+            String value = species.id();
+            if (!unique.add(value) || species.threat() < 2 || species.threat() > 10
+                    || !isLandPredatorSpecies(species)) {
+                continue;
+            }
+
             ResourceLocation id = ResourceLocation.tryParse(value);
-            if (id == null) continue;
+            if (id == null || isAquatic(id.getPath())) continue;
+
             EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(id);
             if (type == null || type.getCategory() == MobCategory.MISC
                     || type.getCategory() == MobCategory.WATER_CREATURE
                     || type.getCategory() == MobCategory.WATER_AMBIENT
                     || type.getCategory() == MobCategory.UNDERGROUND_WATER_CREATURE
-                    || type.getCategory() == MobCategory.AXOLOTLS
-                    || isApex(id.getPath()) || isAquatic(id.getPath())) {
+                    || type.getCategory() == MobCategory.AXOLOTLS) {
                 continue;
             }
-            JournalData.Species species = JournalData.species(value);
-            if (species == null || species.threat() < minimumThreat
-                    || species.threat() > maximumThreat
-                    || !isLandPredatorSpecies(species)) continue;
-            available.add(type);
+
+            available.add(new PredatorCandidate(type, species.threat()));
         }
         return available;
+    }
+
+    private static PredatorCandidate chooseCandidate(ServerLevel level,
+                                                       List<PredatorCandidate> candidates) {
+        int totalWeight = 0;
+        for (PredatorCandidate candidate : candidates) {
+            totalWeight += selectionWeight(candidate.threat());
+        }
+        if (totalWeight <= 0) return null;
+
+        int roll = level.random.nextInt(totalWeight);
+        for (PredatorCandidate candidate : candidates) {
+            roll -= selectionWeight(candidate.threat());
+            if (roll < 0) return candidate;
+        }
+        return candidates.get(candidates.size() - 1);
+    }
+
+    private static int selectionWeight(int threat) {
+        // The small hunters dominate random rolls; apex threats stay in the
+        // pool from day one but are weighted much less often.
+        if (threat <= 3) return 16;
+        if (threat <= 5) return 10;
+        if (threat <= 7) return 5;
+        if (threat <= 8) return 2;
+        return 1;
+    }
+
+    private static int groupSizeForThreat(int threat) {
+        int configured = Math.max(1, Math.min(4, PrehistoricSurvival.getNightHuntGroupSize()));
+        if (threat >= 8) return 1;
+        if (threat >= 6) return Math.min(2, configured);
+        return configured;
     }
 
     private static boolean isAquatic(String path) {
@@ -217,12 +212,6 @@ public final class NightHuntManager {
             if (normalized.contains(fragment)) return true;
         }
         return false;
-    }
-
-    private static boolean isApex(String path) {
-        String normalized = path.toLowerCase(Locale.ROOT);
-        return normalized.contains("tyrannosaurus") || normalized.equals("rex")
-                || normalized.contains("ammit") || normalized.contains("yutyrannus");
     }
 
     private static int spawnGroup(ServerLevel level, ServerPlayer player,
