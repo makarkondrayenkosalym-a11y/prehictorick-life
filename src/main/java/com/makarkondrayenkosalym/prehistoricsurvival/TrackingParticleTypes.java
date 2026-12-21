@@ -19,6 +19,20 @@ public final class TrackingParticleTypes {
     public static final RegistryObject<SimpleParticleType> TRACK_BLOOD =
             PARTICLES.register("track_blood", () -> new SimpleParticleType(false));
 
+    public static final RegistryObject<SimpleParticleType> TRACK_HERBIVORE_SMALL =
+            PARTICLES.register("track_herbivore_small", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> TRACK_HERBIVORE_MEDIUM =
+            PARTICLES.register("track_herbivore_medium", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> TRACK_HERBIVORE_LARGE =
+            PARTICLES.register("track_herbivore_large", () -> new SimpleParticleType(false));
+
+    public static final RegistryObject<SimpleParticleType> TRACK_PREDATOR_SMALL =
+            PARTICLES.register("track_predator_small", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> TRACK_PREDATOR_MEDIUM =
+            PARTICLES.register("track_predator_medium", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> TRACK_PREDATOR_LARGE =
+            PARTICLES.register("track_predator_large", () -> new SimpleParticleType(false));
+
     private TrackingParticleTypes() {}
 
     public static void register(IEventBus modBus) {

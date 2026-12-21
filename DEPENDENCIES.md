@@ -1,6 +1,8 @@
 # Selected modpack dependencies
 
-Target: **Minecraft 1.20.1 · Forge 47.2.0 · Java 17**.
+Target: **Minecraft 1.20.1 · Forge 47.4.23 · Java 17**.
+
+The versions below are the selected 1.20.1 modpack profile, not a claim that every optional mod is the newest release overall. Install the same gameplay-mod JARs on the server and every client.
 
 ## Core creatures and addon — server and every client
 
@@ -8,10 +10,10 @@ Target: **Minecraft 1.20.1 · Forge 47.2.0 · Java 17**.
 |---|---|---|
 | [Prehistoric Fauna](https://www.curseforge.com/minecraft/mc-mods/prehistoric-fauna) | 2.3.3 · Forge 1.20.1 | Main dinosaur roster |
 | [Unearthed Journey](https://www.curseforge.com/minecraft/mc-mods/unearthed-journey) | 2.2.3 · Forge 1.20.1 | Additional prehistoric creatures and Pebas wetland biome; project is marked discontinued, so keep a backup |
-| [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Required by Unearthed Journey |
+| [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | 4.8.6 · Forge 1.20.1 | Required library for Unearthed Journey 2.2.3 |
 | [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/files/5698791) | 1.22.9 · Forge 1.20.1 | Bison, crocodiles and a small set of modern wildlife |
 | [Citadel](https://www.curseforge.com/minecraft/mc-mods/citadel/files/7476570) | 2.6.3 · Forge 1.20.1 | Required library for Alex's Mobs |
-| Prehistoric Survival | 1.9.2 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
+| Prehistoric Survival | 1.10.32 development JAR from this repository | Prehistoric ecosystem, field journal, co-op expeditions, hydration, stamina, temperature and waterskin |
 
 
 ## Optional prehistoric expansions — server and every client
@@ -22,9 +24,9 @@ These two mods are optional at the code level, but install them on both the serv
 |---|---|---|
 | [ShineaL's Prehistoric Expansion](https://www.curseforge.com/minecraft/mc-mods/shineals-prehistoric-expansion) | 1.5.2 · Forge 1.20.1 | Spinosaurus in swamps / mangroves, Utahraptor packs, Carnotaurus, Ammit, mammoths, Therizinosaurus, marine and flying species |
 | [Unusual Prehistory](https://www.curseforge.com/minecraft/mc-mods/unusual-prehistory) | 1.5.0.3 · Forge 1.20.1 | Additional land, flying, wetland and aquatic prehistoric species |
-| [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) | Forge build for 1.20.1 | Animation library required by the creature expansions |
 
-Unusual Prehistory's own built-in natural_prehistoric_mob_spawns data pack is disabled by default. Keep it disabled initially: Prehistoric Survival 1.9.2 retains curated natural spawn entries for compatible U.P. creatures. Enabling both systems can add extra duplicates or species outside the addon's biome distribution.
+
+Unusual Prehistory's own built-in natural_prehistoric_mob_spawns data pack is disabled by default. Keep it disabled initially: Prehistoric Survival 1.10.32 retains curated natural spawn entries for compatible U.P. creatures. Enabling both systems can add extra duplicates or species outside the addon's biome distribution.
 
 ## World generation — server and every client
 
@@ -53,11 +55,11 @@ These three mods cover the systems selected in the survey. They are optional pac
 | [Cold Sweat](https://www.curseforge.com/minecraft/mc-mods/cold-sweat/files) | 2.4.5 · Forge 1.20.1 | Temperature, heat and cold exposure |
 | [Food Spoiling](https://www.curseforge.com/minecraft/mc-mods/food-spoiling/files/7344657) | `food_spoiling-1.0.3-forge-1.20.1.jar` | Optional alternative to the addon's carried-food spoilage; do not run both by default |
 
-Do not add another stamina/temperature/thirst overhaul on top without checking overlap. Prehistoric Survival's own fatigue, injuries and seasonal effects are planned as native systems; avoid stacking several mods that penalise the same action.
+Do not add another stamina/temperature/thirst overhaul on top without checking overlap. Prehistoric Survival's own thirst, stamina, temperature, injuries and seasonal effects are implemented as native systems; avoid stacking several mods that penalise the same action.
 
 ## Installation order
 
-1. Create Minecraft **1.20.1 Forge 47.2.0** and use Java 17.
+1. Create Minecraft **1.20.1 Forge 47.4.23** and use Java 17.
 2. Install Prehistoric Fauna, Unearthed Journey, GeckoLib, Alex's Mobs, Citadel and Prehistoric Survival.
 3. Add ShineaL's Prehistoric Expansion 1.5.2 and Unusual Prehistory 1.5.0.3 if you want their creature rosters; keep U.P.'s built-in natural-spawn pack disabled at first.
 4. Add Terralith, Tectonic and Swampier Swamps.
