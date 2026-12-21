@@ -40,6 +40,8 @@ public final class PrimitiveProgression {
                 || hasItem(player, PrimitiveForaging.STONE_TOOL_HEAD.get())
                 || hasItem(player, PrimitiveForaging.STONE_HATCHET.get())
                 || hasItem(player, PrimitiveForaging.STONE_PICKAXE.get())
+                || hasItem(player, Items.STONE_AXE)
+                || hasItem(player, Items.STONE_PICKAXE)
                 || hasItem(player, Items.STONE_SHOVEL)
                 || hasItem(player, Items.STONE_HOE);
     }
