@@ -33,16 +33,14 @@ public final class OptionalPrehistoricSpawnCompatibility {
     private OptionalPrehistoricSpawnCompatibility() {}
 
     private static boolean isFishOrSquidPath(String path) {
-        return path.contains("fish") || path.contains("shark") || path.contains("squid")
-                || path.contains("octopus") || path.contains("cod") || path.contains("salmon")
-                || path.contains("puffer") || path.contains("carp") || path.contains("killifish")
-                || path.contains("minnow") || path.contains("cyprin") || path.contains("piranha")
-                || path.contains("garfish") || path.contains("coelacanth") || path.contains("hyneria")
-                || path.contains("ophiodon") || path.contains("dunk") || path.contains("megalodon")
-                || path.contains("leedsichthys") || path.contains("protosphyraena")
-                || path.contains("stethacanthus") || path.contains("tartuosteus")
-                || path.contains("jawless_fish") || path.contains("pupfish")
-                || path.contains("mudskipper") || path.contains("herring")
+        // Keep ordinary small fish / cephalopods out, but allow sharks and
+        // prehistoric marine megafauna to receive their required water placement.
+        if (path.contains("giant_squid") || path.contains("giant_octopus")) return false;
+        return path.contains("fish") || path.contains("squid") || path.contains("octopus")
+                || path.contains("cod") || path.contains("salmon") || path.contains("puffer")
+                || path.contains("carp") || path.contains("killifish") || path.contains("minnow")
+                || path.contains("cyprin") || path.contains("piranha") || path.contains("garfish")
+                || path.contains("pupfish") || path.contains("mudskipper") || path.contains("herring")
                 || path.contains("trout") || path.contains("anchovy") || path.contains("bass");
     }
 
@@ -115,7 +113,10 @@ public final class OptionalPrehistoricSpawnCompatibility {
     }
 
     private static boolean isAquaticPath(String path) {
-        return path.contains("fish") || path.contains("carp") || path.contains("killifish")
+        return path.contains("fish") || path.contains("shark") || path.contains("whale")
+                || path.contains("orca") || path.contains("cachalot") || path.contains("seal")
+                || path.contains("squid") || path.contains("octopus")
+                || path.contains("carp") || path.contains("killifish")
                 || path.contains("minnow") || path.contains("cyprin") || path.contains("piranha")
                 || path.contains("garfish") || path.contains("coelacanth")
                 || path.contains("hyneria") || path.contains("ophiodon")

@@ -893,8 +893,8 @@ public final class PopulationDirector {
         source.sendSuccess(() -> Component.literal("§7Монстры Alex's Mobs (акулы и водная фауна сохранены): "
                 + (PrehistoricSurvival.isAlexMobsMonstersNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
-        source.sendSuccess(() -> Component.literal("§7Лимиты дикой природы: §fMONSTER 112 · CREATURE 64 · AMBIENT 40 · WATER_CREATURE 24 · WATER_AMBIENT 24 · AQUATIC 10"), false);
-        source.sendSuccess(() -> Component.literal("§7Водный баланс: §fвсе рыбы, акулы и кальмары отключены для естественного спавна · крупные водные хищники и морские млекопитающие сохранены · в холодных наземных биомах водная фауна запрещена"), false);
+        source.sendSuccess(() -> Component.literal("§7Лимиты дикой природы: §fMONSTER 128 · CREATURE 128 · AMBIENT 56 · WATER_CREATURE 40 · WATER_AMBIENT 18 · AQUATIC 12"), false);
+        source.sendSuccess(() -> Component.literal("§7Водный баланс: §fмелкая рыба и обычные кальмары ограничены · акулы, мегалодон, крупные морские виды и гигантский кальмар допускаются в океанах · в холодных наземных биомах водная фауна запрещена"), false);
 
         Map<String, Integer> rosterByMod = new TreeMap<>();
         Map<String, Integer> rosterByCategory = new TreeMap<>();
