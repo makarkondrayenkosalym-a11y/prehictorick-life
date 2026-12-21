@@ -214,6 +214,7 @@ public final class PrehistoricSurvival {
             () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
     public static final RegistryObject<Item> BANDAGE = ITEMS.register("bandage", () -> new TreatmentItem(false));
+    public static final RegistryObject<Item> HERBAL_MEDICINE = ITEMS.register("herbal_medicine", HerbalMedicineItem::new);
     public static final RegistryObject<Item> SPLINT = ITEMS.register("splint", () -> new TreatmentItem(true));
     public static final RegistryObject<Item> DRIED_MEAT = ITEMS.register("dried_meat", SmokedMeatItem::new);
     public static final RegistryObject<Item> SMALL_DRIED_MEAT = ITEMS.register("small_dried_meat",
@@ -543,6 +544,7 @@ public final class PrehistoricSurvival {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         CampCacheRegistry.register(modBus);
         MeatRegistry.register(modBus);
+        TrackingParticleTypes.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(this::addCreativeItems);
@@ -565,6 +567,7 @@ public final class PrehistoricSurvival {
             event.accept(WATER_FILTER);
             event.accept(BANDAGE);
             event.accept(SPLINT);
+            event.accept(HERBAL_MEDICINE);
             event.accept(HUNTING_SNARE);
             event.accept(WILD_NEST);
         }
