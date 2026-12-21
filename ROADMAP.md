@@ -614,3 +614,18 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Verify predator approach detection ranges and false-alarm rate around mixed herds in a complete modpack.
 - [ ] Test adult protection with babies, fleeing speed for low / high threat hunters, and regrouping after the predator leaves.
 - [ ] Measure scan frequency and server TPS with dense populations and multiple players in multiplayer.
+
+## 1.10.25 — Prey awareness and expanded meat ecology
+
+- [x] Integrate the unique-meat branch without losing the shared physical body-size profile or the 1.10.24 herd work.
+- [x] Add 17 species-specific raw meats and matching smoked cuts, plus insect, juvenile, rare-species and prime-delicacy meat.
+- [x] Add campfire and smoker recipes, 32×32 raw / smoked icons, and Russian / English item names.
+- [x] Preserve freshness, nutrition reduction, spoilage effects and camp-cache pause behaviour for the new items.
+- [x] Localise all dynamic meat tooltips and correct Russian species-name grammar.
+- [x] Let solitary non-herd prey notice nearby visible predators and flee before their first hit.
+- [x] Keep herd species on the existing coordinated alarm / family-defence system to avoid duplicate flee controllers.
+- [x] Use a strict per-dimension awareness scan budget and staggered per-mob cooldowns.
+- [x] Count only active adults as pack support, so juveniles and disabled mobs do not make a predator pack unrealistically stronger.
+- [ ] Playtest every species-specific meat drop, smoking recipe, freshness decay and cache save / reload in a full modpack.
+- [ ] Verify non-herd prey flee before contact, herds still alarm together, and no movement-goal conflicts occur.
+- [ ] Measure server TPS with dense populations and multiple players; tune awareness radius and scan budget from observed results.
