@@ -313,7 +313,7 @@ public final class HerdEcology {
         tag.putBoolean(DEFENSE_COUNTERATTACK, canCounterattack);
     }
 
-    private static void setPanic(Mob member, Entity attacker) {    private static void setPanic(Mob member, Entity attacker) {
+    private static void setPanic(Mob member, Entity attacker) {
         CompoundTag tag = member.getPersistentData();
         tag.putInt(PANIC_TICKS, Math.max(tag.getInt(PANIC_TICKS), ALARM_DURATION_TICKS));
         tag.putDouble(THREAT_X, attacker.getX());
