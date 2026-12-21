@@ -667,3 +667,15 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Verify large hunters remain rarer than medium / small predators and apex hunters remain rare and solitary.
 - [ ] Check that aquatic species remain in water-only habitats and no land roamers are added to oceans, caves, the Nether or the End.
 - [ ] Measure TPS and entity counts in a new world and in already-generated terrain; adjust secondary weights only from observed population results.
+
+## 1.10.30 — Crash compatibility hardening
+
+- [x] Re-check the supplied Prehistoric Fauna 2.3.3 Dilong crash: `DinosaurHurtByTargetGoal.start()` dereferenced inherited `targetMob.getUUID()` after the target could be rejected / cleared.
+- [x] Keep the targeted null guard immediately before the unsafe getUUID call; valid retaliation targets continue through the original Prehistoric Fauna logic.
+- [x] Make the optional mixin injection `require = 0`, so a future Prehistoric Fauna release that changes the exact bytecode callsite cannot crash mixin application solely because the guard target moved.
+- [x] Verify the mixin is listed in `prehistoric_survival.mixins.json` and the optional target uses `@Pseudo`.
+- [x] Re-check the older Forge potential-spawn crash: current `PopulationDirector.onPotentialSpawns` copies Forge's read-only spawn list into an `ArrayList` and does not call `removeIf` on the event list.
+- [x] Preserve the 1.10.29 ecosystem and six-tier spawn work; no broad AI disable or spawn-system rollback.
+- [ ] Runtime regression-test Prehistoric Fauna 2.3.3: provoke a Dilong retaliation where target policy rejects / clears the target; confirm the server continues ticking and valid retaliation still works.
+- [ ] Runtime-test the first natural spawn cycle with the full modpack to verify no immutable-list mutation / world-tick crash.
+- [ ] Review any new crash report separately; CI success is not a blanket guarantee against unrelated mod conflicts.
