@@ -60,8 +60,9 @@ public final class FoodWebEcology {
         String id = registryId(mob);
         if (OPPORTUNISTIC_SCAVENGERS.contains(id)) return true;
         JournalData.Species species = JournalData.species(id);
-        return species != null
-                && species.group().toLowerCase(java.util.Locale.ROOT).contains("хищ");
+        if (species == null) return false;
+        String group = species.group().toLowerCase(java.util.Locale.ROOT);
+        return group.contains("хищ") || group.contains("опасн");
     }
 
     private static CarcassData data(ServerLevel level) {
@@ -82,8 +83,7 @@ public final class FoodWebEcology {
         BlockPos position = mob.blockPosition().immutable();
         if (!level.hasChunkAt(position)) return;
 
-        int biomass = Math.max(1, Math.min(10,
-                (int) Math.ceil(mob.getBbWidth() * Math.max(4.0F, mob.getMaxHealth()) / 30.0D)));
+        int biomass = WildlifeBodyProfile.carcassUnits(mob);
         Carcass carcass = new Carcass(mob.getUUID(), species.id(), position,
                 level.getGameTime(), biomass, mob.isInWaterOrBubble());
         data(level).add(carcass);
