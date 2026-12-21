@@ -70,7 +70,7 @@ Do not add another stamina/temperature/thirst overhaul on top without checking o
 
 1. Create Minecraft **1.20.1 Forge 47.2.0** and use Java 17.
 2. Install Prehistoric Fauna, Unearthed Journey, GeckoLib, Alex's Mobs, Citadel and Prehistoric Survival.
-3. Add ShineaL's Prehistoric Expansion 1.5.2 and Unusual Prehistory 1.5.0.3 if you want their creature rosters; keep U.P.'s built-in natural-spawn pack disabled at first.
+3. Add ShineaL's Prehistoric Expansion 1.5.2 and Unusual Prehistory 1.5.0.3 if you want their creature rosters; optionally add ProjectGator or Not Enough Dinosaurs for crocodilians / Titanoboa. Keep U.P.'s built-in natural-spawn pack disabled at first.
 4. Add Terralith, Tectonic and Swampier Swamps.
 5. Add True Darkness and Wick to every client.
 6. External survival mods are alternatives: do not enable Thirst Was Taken 2 while native thirst is enabled, Cold Sweat while native body temperature is enabled, or Food Spoiling while native carried-food spoilage is enabled.
