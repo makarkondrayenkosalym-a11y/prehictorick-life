@@ -39,9 +39,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Low-cost, species-matched herd routines layered over native creature AI.
  *
- * The system adds cohesion, short alarm responses, occasional grazing/rest pauses
- * and infrequent safe-bank water seeking. Expensive spatial searches share a
- * per-dimension tick budget and never force-load chunks.
+ * The system adds proactive predator awareness, alarm propagation, adult
+ * protection of nearby juveniles, threat-scaled escape, cohesion, seasonal
+ * migration, grazing and safe-bank water seeking. Spatial searches are capped
+ * per dimension and never force-load chunks.
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HerdEcology {
