@@ -409,15 +409,13 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Playtest every predator family, target conflicts, pack size, aquatic hunts and third-party pathfinding in the full modpack.
 
 
-## 1.10.3 — Herbivore defence
+## 1.10.3 — Herbivore defence (partially reverted in 1.10.4 hotfix)
 
-- [x] Raise herd alarm when a catalogue predator selects a herd member as its target, before first damage.
-- [x] Add per-member alarm cooldown to prevent repeated area searches when predators switch targets.
-- [x] Preserve flight response for juveniles and non-defensive herd species.
-- [x] Move up to two adults to a threat-facing guard position when a juvenile is targeted / attacked.
-- [x] Allow selected robust herbivores and bison to counterattack: adults retaliate, while juvenile guardians first interpose and fight only when the predator closes in.
-- [x] Leave actual attack damage / animation to the native creature AI; do not inject extra damage.
-- [ ] Playtest every listed species, target-selector conflicts, family defence, and herd escape in the full modpack.
+- [ ] Early alarm on predator target selection; reverted pending diagnosis of the reported 1.10.3 runtime crash.
+- [ ] Adult counterattack layer; reverted pending diagnosis and native AI compatibility checks.
+- [x] Preserve baseline flight response for juveniles and non-defensive herd species.
+- [x] Preserve baseline parent interposition / juvenile-follow routines from 1.10.2.
+- [ ] Reintroduce early warning and species-specific defence only after the crash report and modpack runtime tests are reviewed.
 
 
 ## 1.10.4 — Food-web ecology
@@ -430,3 +428,9 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Allow feeding to consume biomass and restore a small amount of health with a long per-mob cooldown.
 - [x] Make existing herbivore grazing consume at most two natural short-grass / fern plants per session, obeying mobGriefing and avoiding crops / trees / player builds.
 - [ ] Playtest carnivore feeding, vulture / scavenger support, aquatic / land separation, corpse decay and grazing in a dense world.
+
+
+## 1.10.4 hotfix note
+- [x] Temporarily restore the 1.10.2 herd alarm / defence event implementation to isolate the 1.10.3 crash report.
+- [x] Keep the new 1.10.4 carcass ecology and safe grass / fern grazing.
+- [ ] Revisit the 1.10.3 event-driven counterattack only after the exact crash stack trace is available.

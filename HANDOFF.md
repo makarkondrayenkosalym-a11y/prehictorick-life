@@ -888,3 +888,11 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Both CI workflows must complete; this certifies compilation / packaging only.
 - In-game test: kill a large animal without collecting drops, verify a nearby predator / vulture navigates to the death location; allow time for remains to decay; test a carcass near water versus one on land; check that a predator on live hunt does not abandon prey to scavenge; observe that natural grass / fern disappears during grazing only with mobGriefing=true; verify crops / trees / player structures remain untouched.
 - The carcass is data-only at this stage: there is no visible corpse model/block. Feeding is signalled by animal behaviour and a small composter particle cue.
+
+
+# 1.10.4 hotfix — 1.10.3 runtime crash investigation
+
+- Replaced HerdEcology.java with the known 1.10.2 herd-event / parent-protection implementation, then reapplied only the 1.10.4 natural grass / fern grazing method. This removes the 1.10.3 additions that listened to LivingChangeTargetEvent, stored defender attacker UUIDs and issued close-range counterattack targets.
+- Retained baseline LivingHurtEvent herd alarm, herd panic, juvenile parent interposition / follow and wildfire escape.
+- FoodWebEcology and persistent carcass resources remain unchanged.
+- 1.10.4 is a conservative mitigation, not a confirmed root-cause fix: no user crash report or latest.log was attached to the conversation. The exact failure origin remains unverified until the failing crash report is supplied.

@@ -364,3 +364,8 @@ The planned sequence runs from 1.9.9 through 2.0.0: Field Journal UI, deeper bes
 **Visual scope:** carcasses are lightweight invisible food-web records, not rendered corpse models or blocks. Animals visibly travel to the recorded site and use a small feeding particle cue. Custom corpse models can be added later for species that need them.
 
 **Validation boundary:** CI verifies compilation and packaging. Predator / vulture navigation, grass consumption, carcass decay, aquatic filtering and server performance require in-game playtesting.
+
+
+### 1.10.4 hotfix note — temporary herd-AI rollback
+
+The unverified 1.10.3 target-change alarm / adult counterattack extension was rolled back to the 1.10.2 herd event logic while the reported 1.10.3 runtime crash is investigated. Existing alarm-on-damage, panic escape and juvenile parent-protection routines remain. Food-web and grazing work from 1.10.4 are retained. The exact cause still requires the affected instance's crash report / latest.log.
