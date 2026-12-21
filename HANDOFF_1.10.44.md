@@ -7,11 +7,12 @@
 - Forge: `47.2.0`
 - Java: `17`
 - Version: `1.10.44`
+- Commit: `149bdb51dcb0daa987e567b1ba39e89a41d6eb81`
 
 ## Changes
 
 ### Waterskin refill fix
-- Refill ray-traces source water in the player's look direction using the source-fluid clip mode.
+- Refill now ray-traces source water in the player's look direction using the source-fluid clip mode.
 - Added a small, chunk-safe fallback search around the clicked block for submerged ground clicks and modded fluid shapes.
 - The flask still requires crouch + right-click, has three portions, and retains swamp contamination plus the off-hand charcoal filter logic.
 
@@ -36,9 +37,11 @@
 - Added a handmade pixel-art icon for the tinder bundle.
 - Updated the field journal guide and RU/EN translations.
 
-## Validation status
-- GitHub Actions build and artifact checks are pending until this commit is pushed.
-- In-game testing is still needed for ray-traced flask fill in shallow/modded water, rack persistence and multi-slot drying, roof pause/resume, renderer visibility and multiplayer behavior.
-- Compile success alone is not in-game testing.
+## Validation
+- GitHub Actions Build run **50833237209** completed successfully.
+- Artifact **prehistoric-survival-1.10.44** was produced; JAR size: **676,410 bytes**.
+- Verified JAR contains the drying rack block entity, rack renderer, client registration, tinder item, model, recipe and updated textures.
+- RU/EN language files and recipes/models parsed as valid JSON; both 16×16 PNG textures have valid PNG structure.
+- In-game testing is still needed for ray-traced flask fill in shallow/modded water, rack save/load and timing, roof pause/resume, renderer visibility and multiplayer behavior. Compile success is not in-game testing.
 
-Main is not edited directly; the work is committed to the existing feature branch and PR #19 remains unmerged.
+Main is not edited directly; the work is committed to the existing feature branch and PR #19 remains open and unmerged.
