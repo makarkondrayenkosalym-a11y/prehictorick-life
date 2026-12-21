@@ -33,12 +33,12 @@
 - The final cache interval is applied before extraction. Unloaded cache time remains paused after a chunk is reloaded, matching the existing cache loading policy.
 
 ## Build and artifact verification
-- Push workflow run #50797505129: success.
-- Pull-request workflow run #50797515541: success.
-- Artifact ID: 17436545939 (`prehistoric-survival-1.10.36`).
+- Push workflow run #50797936237 (final documented source head): success.
+- Pull-request workflow run #50797946657 (final documented source head): success.
+- Artifact ID: 17435673441 (`prehistoric-survival-1.10.36`).
 - JAR size: 581,465 bytes.
-- JAR SHA-256: `5872ac52470727e24d7df4f1b7d0f818bb7c2896154721e5ef5325dd88c372ef`.
-- ZIP SHA-256: `ee82e913815d9f140c0dff30d82db47ccc9d4367517210481331f65c8e77f280`.
+- JAR SHA-256: `1ad0474b105357a0a0c9368c729fb4fee59cb88dcc3b2fc53fc13257e5e579d5`.
+- ZIP SHA-256: `610412f97201c9c54dfcf33641cd4c7a5116c1e6f46e16ab40e065d65610aecb`.
 - All 188 JSON resources inside the JAR parse successfully.
 - Verified `META-INF/mods.toml`: mod ID `prehistoric_survival`, version `1.10.36`, Minecraft range `[1.20.1,1.21)`, Forge range `[47,48)`.
 - Verified compiled classes for PopulationDirector, OptionalPrehistoricSpawnCompatibility, JournalData, ExpeditionData, SurvivalNeeds, FieldJournalScreen, JournalNetwork, FoodPreservation and CampCacheBlockEntity.
