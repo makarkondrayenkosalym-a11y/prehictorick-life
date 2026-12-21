@@ -1,7 +1,6 @@
 {
   "variants": {
-    "": {
-      "model": "prehistoric_survival:block/loose_stones"
-    }
+    "harvested=false": { "model": "prehistoric_survival:block/loose_stones" },
+    "harvested=true": { "model": "prehistoric_survival:block/forage_patch_depleted" }
   }
 }
