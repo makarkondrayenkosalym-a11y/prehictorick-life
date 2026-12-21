@@ -420,9 +420,9 @@ public final class PopulationDirector {
         boolean large = isLargeHerbivorePath(name) || isHadrosauridPath(name)
                 || isLargePredatorPath(name);
         if (predator) {
-            if (small) return 8;
-            if (large) return 5;
-            return 7;
+            if (small) return 10;
+            if (large) return 7;
+            return 9;
         }
         if (small) return 12;
         if (large) return 8;
