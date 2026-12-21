@@ -30,5 +30,10 @@
 5. Check track direction, age fade, blood marks and shift-right-click inspection.
 6. Test with multiple nearby animals to check particle count and frame rate.
 
-## Build
-GitHub Actions build for this exact commit is required before distributing the JAR. In-game verification is still required for visual scale and texture readability.
+## Build verification
+- GitHub Actions run `50775214148`, job `156687516452`: `BUILD SUCCESSFUL` (Minecraft 1.20.1 / Forge 47.2.0 / Java 17).
+- Artifact `17427006609`: `prehistoric-survival-1.10.30`.
+- Final JAR: `prehistoric_survival-1.10.30.jar` (581,284 bytes).
+- Verified in the JAR: all six 32×32 PNG textures, all six particle JSON definitions, `WildlifeTracking`, `TrackingParticleTypes` and the particle registration class.
+- JAR SHA-256: `d69132a6f62e91b263bd2388afdea5e9d84a6a91f340df50122884f2576a3f04`.
+- Build is not an in-game visual test. Test the six size classes, old-world spoor loading, track readability and particle performance before merging.
