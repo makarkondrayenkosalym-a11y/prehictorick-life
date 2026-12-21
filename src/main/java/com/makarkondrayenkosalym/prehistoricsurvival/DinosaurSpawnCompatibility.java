@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -119,7 +120,11 @@ public final class DinosaurSpawnCompatibility {
                 || support.is(Blocks.PACKED_MUD)
                 || support.is(Blocks.MUD)
                 || support.is(Blocks.SNOW_BLOCK);
-        if (!naturalSurface || level.getMaxLocalRawBrightness(pos) <= 8) return;
+        int light = level.getMaxLocalRawBrightness(pos);
+        boolean validLight = event.getEntityType().getCategory() == MobCategory.MONSTER
+                ? light <= 7
+                : light > 0;
+        if (!naturalSurface || !validLight) return;
 
         // Only the restrictive Prehistoric Fauna soil result is overridden.
         // Vanilla's later obstruction checks, spawn caps and mob rules remain active.

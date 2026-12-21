@@ -146,7 +146,11 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 || support.is(Blocks.CLAY)
                 || support.is(Blocks.SNOW_BLOCK)
                 || support.is(Blocks.MOSS_BLOCK);
-        return naturalSupport && level.getMaxLocalRawBrightness(pos) > 7;
+        int light = level.getMaxLocalRawBrightness(pos);
+        boolean validLight = type.getCategory() == MobCategory.MONSTER
+                ? light <= 7
+                : light > 0;
+        return naturalSupport && validLight;
     }
 
     private static boolean canSpawnInNaturalWater(EntityType<Entity> type,

@@ -297,10 +297,8 @@ public final class PopulationDirector {
             boolean desertAmmit = speciesPath.contains("ammit")
                     && (biomePath.contains("desert") || biomePath.contains("badlands")
                     || biomePath.contains("mesa"));
-            boolean coldYutyrannus = speciesPath.contains("yutyrannus")
-                    && (biomePath.contains("snow") || biomePath.contains("ice")
-                    || biomePath.contains("frozen") || biomePath.contains("grove")
-                    || biome.value().getBaseTemperature() <= 0.2F);
+            boolean coldLand = isColdLandBiome(biome, biomePath);
+            boolean coldYutyrannus = speciesPath.contains("yutyrannus") && coldLand;
             if (isRareApex(id) && !tyrannosaurHabitat && !desertAmmit
                     && !coldYutyrannus) continue;
             if (!habitatMatches(id, entry.type.getCategory(), biome, biomePath)) continue;
@@ -309,6 +307,15 @@ public final class PopulationDirector {
                     ? 1.0D + (multiplier - 1.0D) * 0.20D : multiplier;
             if (river && isRiverPredator(id)) speciesMultiplier *= 1.75D;
             int extraWeight = (int) Math.round(entry.getWeight().asInt() * (speciesMultiplier - 1.0D));
+            if (coldLand) {
+                int coldWeight = coldForestSpeciesWeight(speciesPath);
+                if (coldWeight > 0) {
+                    int preferredTotalWeight = Math.min(240,
+                            (int) Math.round(coldWeight * multiplier));
+                    extraWeight = Math.max(extraWeight,
+                            Math.max(0, preferredTotalWeight - entry.getWeight().asInt()));
+                }
+            }
             if (extraWeight > 0) {
                 int[] group = groupSize(id, entry.type.getCategory());
                 additions.add(new MobSpawnSettings.SpawnerData(
@@ -339,6 +346,37 @@ public final class PopulationDirector {
                 || path.contains("conifer") || path.contains("spruce") || path.contains("pine");
     }
 
+    /**
+     * Cold terrestrial biomes are deliberately treated as a land ecosystem,
+     * not as a generic freshwater fish habitat. This includes snowy forests,
+     * taiga, grove and frozen land biomes, but never ocean biomes.
+     */
+    private static boolean isColdLandBiome(Holder<Biome> biome, String path) {
+        boolean ocean = biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN)
+                || path.contains("ocean") || path.contains("deep_sea");
+        boolean cold = path.contains("snow") || path.contains("frozen")
+                || path.contains("ice") || path.contains("grove")
+                || isConiferousBiome(path, biome)
+                || biome.value().getBaseTemperature() <= 0.2F;
+        return cold && !ocean;
+    }
+
+    /**
+     * Registry-path weights for the cold-forest roster supplied by the user.
+     * They are deliberately much stronger than the old low source weights.
+     */
+    private static int coldForestSpeciesWeight(String name) {
+        if (name.contains("yutyrannus")) return 24;
+        if (name.contains("mammoth")) return 23;
+        if (name.contains("antarctopelta")) return 21;
+        if (name.contains("hwachavenator")) return 15;
+        if (containsAnyPath(name, "beipiaosaurus", "changyuraptor", "dilong",
+                "dongbeititan", "liaoningosaurus", "psittacosaurus",
+                "zhenyuanlong", "repenomamus", "sinosauropteryx")) return 21;
+        if (name.contains("smilodon")) return 18;
+        return 0;
+    }
+
     private static boolean habitatMatches(ResourceLocation id, MobCategory category,
                                           Holder<Biome> biome, String path) {
         String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
@@ -365,9 +403,13 @@ public final class PopulationDirector {
                 || path.contains("ice") || biome.value().getBaseTemperature() <= 0.2F);
         boolean lukewarmOcean = ocean && !coldOcean;
 
+        boolean coldLand = isColdLandBiome(biome, path);
+
         // Fish / marine life can be registered as CREATURE by the source mod.
-        // Never allow these species into ordinary land spawn tables.
+        // They are not candidates in snowy forests, taiga, frozen rivers or
+        // other cold land biomes; retain their normal ocean / warm-water habitats.
         if (isAquaticPath(name)) {
+            if (coldLand) return false;
             if (name.contains("purussaurus") || name.equals("alligator")
                     || name.contains("caiman")) return river || swamp;
             if (name.contains("megalodon") || name.contains("livyatan")) return ocean;
@@ -383,6 +425,7 @@ public final class PopulationDirector {
         }
 
         if (isAquaticCategory(category)) {
+            if (coldLand) return false;
             if (name.contains("purussaurus") || name.equals("alligator")
                     || name.contains("caiman")) return swamp || river;
             if (name.contains("megalodon") || name.contains("livyatan")) return ocean;
@@ -518,14 +561,18 @@ public final class PopulationDirector {
                 || biomePath.contains("frozen") || biomePath.contains("grove")
                 || biome.value().getBaseTemperature() <= 0.2F || coniferous;
 
-        if (name.contains("yutyrannus")) return cold ? 8 : 1;
+        if (cold) {
+            int coldRosterWeight = coldForestSpeciesWeight(name);
+            if (coldRosterWeight > 0) return coldRosterWeight;
+        }
+        if (name.contains("yutyrannus")) return cold ? 24 : 1;
         if (name.contains("ammit") && desert) return 2;
         if (name.contains("serpopard")) return 4;
         if (name.contains("tyrannosaurus") || name.equals("rex")) return 6;
         if (isRareApex(id)) return 1;
 
         if (cold && containsAnyPath(name, "changyuraptor", "dilong", "sinosauropteryx",
-                "zhenyuanlong", "repenomamus")) return 10;
+                "zhenyuanlong", "repenomamus")) return 20;
         if (name.contains("spinosaurus")) return 20;
         if (isRiverPredator(id)) return 26;
         if (isOceanApex(name)) {
@@ -629,9 +676,21 @@ public final class PopulationDirector {
         String spawnPath = id == null ? "" : id.getPath().toLowerCase(java.util.Locale.ROOT);
         boolean reduceSmallFishPressure = id != null && isSmallAquaticPath(spawnPath)
                 && event.getEntity().getRandom().nextFloat() < 0.85F;
+        boolean disableColdAquatic = false;
+        if (event.getEntity().level() instanceof ServerLevel spawnLevel) {
+            Holder<Biome> spawnBiome = spawnLevel.getBiome(event.getEntity().blockPosition());
+            ResourceLocation spawnBiomeId = spawnBiome.unwrapKey()
+                    .map(key -> key.location()).orElse(null);
+            String spawnBiomePath = spawnBiomeId == null ? ""
+                    : spawnBiomeId.getPath().toLowerCase(java.util.Locale.ROOT);
+            boolean aquaticEntity = isAquaticCategory(type.getCategory())
+                    || (id != null && isAquaticPath(spawnPath));
+            disableColdAquatic = aquaticEntity && isColdLandBiome(spawnBiome, spawnBiomePath);
+        }
 
         if (disableSlime || disableUndead || disableBat || disableAlexMobsMonster
-                || disableGlowSquid || reduceSquidPressure || reduceSmallFishPressure) {
+                || disableGlowSquid || reduceSquidPressure || reduceSmallFishPressure
+                || disableColdAquatic) {
             // Forge's FinalizeSpawn.setSpawnCancelled prevents the mob from
             // joining the world. Eggs, commands and spawners remain untouched.
             event.setSpawnCancelled(true);
@@ -718,6 +777,10 @@ public final class PopulationDirector {
         source.sendSuccess(() -> Component.literal("§6[Prehistoric Survival] Диагностика экосистемы"), false);
         source.sendSuccess(() -> Component.literal("§7Биом: §f"
                 + (biomeId == null ? "unknown" : biomeId.toString())), false);
+        final boolean coldLandReport = isColdLandBiome(biome, biomePath);
+        source.sendSuccess(() -> Component.literal("§7Холодный наземный профиль: "
+                + (coldLandReport ? "§aактивен: динозавры/мамонты усилены, рыбы отключены"
+                : "§7не активен")), false);
         source.sendSuccess(() -> Component.literal("§7Профиль плотности: §f"
                 + PrehistoricSurvival.getPopulationDensityProfile()), false);
         source.sendSuccess(() -> Component.literal("§7Ванильные слизни: "
@@ -733,7 +796,7 @@ public final class PopulationDirector {
                 + (PrehistoricSurvival.isAlexMobsMonstersNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
         source.sendSuccess(() -> Component.literal("§7Лимиты дикой природы: §fMONSTER 112 · CREATURE 64 · AMBIENT 40 · WATER_CREATURE 24 · WATER_AMBIENT 24 · AQUATIC 10"), false);
-        source.sendSuccess(() -> Component.literal("§7Водный баланс: §fсветящиеся спруты запрещены · обычные спруты −90% · мелкая рыба −85% · морские гиганты — только глубокая вода"), false);
+        source.sendSuccess(() -> Component.literal("§7Водный баланс: §fсветящиеся спруты запрещены · обычные спруты −90% · мелкая рыба −85% · холодные леса/тайга: водная фауна запрещена"), false);
 
         Map<String, Integer> rosterByMod = new TreeMap<>();
         Map<String, Integer> rosterByCategory = new TreeMap<>();
