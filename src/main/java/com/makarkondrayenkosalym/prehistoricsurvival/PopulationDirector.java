@@ -178,7 +178,9 @@ public final class PopulationDirector {
             // Optional crocodilian packs contain many similar species. Keep the
             // full roster available without letting eleven crocodile variants
             // consume the entire CREATURE cap in every wetland.
-            if (isCrocodilianPath(path)) return configured * 0.55D;
+            if (isCrocodilianPath(path)) {
+                return configured * (path.contains("albino") ? 0.10D : 0.25D);
+            }
             if (isOceanApex(path)) return configured * 0.95D;
             if (isAquaticPath(path)) return configured * 0.90D;
             return configured;
@@ -324,6 +326,7 @@ public final class PopulationDirector {
     private static int[] spawnGroup(ResourceLocation id, MobCategory category, String biomePath) {
         String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
         if (isMangroveBiome(biomePath) && name.contains("caiman")) return new int[]{3, 5};
+        if (name.contains("albino")) return new int[]{1, 1};
         if (isCrocodilianPath(name)) return new int[]{2, 3};
         return groupSize(id, category);
     }
@@ -1273,8 +1276,9 @@ public final class PopulationDirector {
         boolean disableHippocampus = id != null && spawnPath.contains("hippocampus");
         boolean disableFishOrSquid = isFishOrSquid(id)
                 || type == EntityType.SQUID || type == EntityType.GLOW_SQUID;
+        float rareApexSpawnChance = spawnPath.contains("titanoboa") ? 0.40F : 0.28F;
         boolean rareApexRejected = id != null && isRareApex(id)
-                && event.getEntity().getRandom().nextFloat() >= 0.28F;
+                && event.getEntity().getRandom().nextFloat() >= rareApexSpawnChance;
         boolean reduceCreeper = PrehistoricSurvival.isVanillaCreeperNaturalSpawnsReduced()
                 && type == EntityType.CREEPER
                 && event.getEntity().getRandom().nextFloat() >= 0.20F;
