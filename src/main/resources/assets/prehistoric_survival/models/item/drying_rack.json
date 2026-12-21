@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "prehistoric_survival:item/drying_rack"
-  }
+  "parent": "prehistoric_survival:block/drying_rack"
 }

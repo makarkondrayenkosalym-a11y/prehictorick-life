@@ -3,23 +3,28 @@
 Minecraft 1.20.1 · Forge 47.2.0 · Java 17
 
 ## Camp equipment fixes
-- The sawhorse is now a physical station: load one log, mount a hand saw, then right-click with an empty hand to cut four planks.
-- The loaded log and mounted saw are visible on the sawhorse and persist through world saves.
-- Shift + empty-hand right-click retrieves the mounted saw first, then the log. Breaking the sawhorse drops stored contents.
-- Plank output resolves matching `*_planks` items in the log's namespace before vanilla fallback, so compatible modded wood types work too.
+- The sawhorse is a physical station: right-click with a log to load it, right-click with a hand saw to mount it, then empty-hand right-click to cut four planks.
+- The loaded log and mounted saw render on the station, persist through world saves, sync to clients and drop when the sawhorse is broken.
+- Shift + empty-hand right-click retrieves the mounted saw first, then the log.
+- Plank output resolves matching `*_planks` items in the log's namespace before vanilla fallback, so compatible modded wood families work too.
+- The saw remains available in the dedicated Prehistoric Survival Creative tab and retains its crafting recipe.
+- The item models for the drying rack, sawhorse, rain collector and scarecrow now use their block models; no missing inventory textures.
 
-## Texture and model repairs
+## Model and texture repairs
 - Added missing bedroll canvas, pillow and leather textures referenced by the two-block bedroll models.
 - Added the missing bedroll inventory icon.
-- Switched drying rack, sawhorse, rain collector and scarecrow models from vanilla placeholder textures to custom 32×32 pixel-art textures.
+- Restored the drying-rack custom texture instead of vanilla placeholder wood.
+- Replaced sawhorse, rain collector and scarecrow model texture references with the mod's own crisp 32×32 pixel-art textures.
 - Added rain collector water-level block states and three water models so accumulated rain is visible.
+- Verified custom model texture references; the remaining absent custom item icons belong to older pre-existing content and are outside this camp-equipment fix.
 
 ## Existing mechanics retained
-- Bedroll remains a two-block bed for night/thunderstorm sleeping and does not set spawn.
-- Drying rack retains six slots, roof-dependent drying, 2-minute clothing drying and 10-minute food drying.
-- Rain collector retains one flask charge every two minutes of exposed rain and a capacity of three charges.
+- Bedroll sleeps at night or during thunderstorms and does not set spawn.
+- Drying rack retains six slots and roof-dependent drying; clothes take 2 minutes and food takes 10 minutes.
+- Rain collector retains its 3-charge capacity and fills at one charge per two minutes of exposed rain.
 - Campfire base ignition remains unchanged.
 
-## Verification notes
-- GitHub Actions build for this revision is the source of the downloadable JAR.
-- In-game testing is still needed for render positioning, multiplayer synchronization and the sleep/wake cycle.
+## Build and verification
+- GitHub Actions run 50854957945 completed successfully for the initial 1.10.48 commit; a follow-up item-model correction is being rebuilt under the same release version.
+- Build output was inspected: version metadata, sawmill classes, added bedroll / rack / rain / scarecrow textures and all 301 JSON resources were present/valid in the first packaged artifact.
+- In-game testing remains necessary for visual positioning, multiplayer synchronization and the sleep/wake cycle.
