@@ -45,7 +45,10 @@ public final class OptionalPrehistoricSpawnCompatibility {
             if (!prehistoric) continue;
 
             String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
-            if (path.contains("slime") || path.contains("sludge") || path.equals("encrusted")) continue;
+            if (path.endsWith("_skeleton") || path.endsWith("_skull")
+                    || path.contains("sentinel")
+                    || path.contains("slime") || path.contains("sludge")
+                    || path.equals("encrusted")) continue;
             if (id.toString().equals("unusualprehistory:iceberg_mammoth")
                     || id.toString().equals("unusualprehistory:iceberg_smilodon")) continue;
 

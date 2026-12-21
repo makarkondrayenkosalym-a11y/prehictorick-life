@@ -761,7 +761,7 @@ public final class PopulationDirector {
             source.sendSuccess(() -> Component.literal(
                     "§cНовых подходящих записей нет. Проверьте установленные моды и категорию биома."), false);
         } else {
-            source.sendSuccess(() -> Component.literal("§7Самые весомые добавления (первые 8):"), false);
+            source.sendSuccess(() -> Component.literal("§7Самые весомые добавления (первые 16):"), false);
             for (MobSpawnSettings.SpawnerData entry : populationDirectorEntries.stream().limit(16).toList()) {
                 ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
                 if (id == null) continue;
