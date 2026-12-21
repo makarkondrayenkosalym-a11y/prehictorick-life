@@ -127,8 +127,12 @@ public final class MeatRegistry {
         String path = speciesId.toLowerCase(Locale.ROOT);
         int separator = path.indexOf(':');
         if (separator >= 0) path = path.substring(separator + 1);
+        if (path.equals("bee") || path.endsWith("_bee") || path.startsWith("bee_")
+                || path.equals("jaekelopterus")) return true;
         return containsAny(path, "insect", "beetle", "ant", "grub", "larva", "locust",
-                "mantis", "mosquito", "moth", "cricket", "grasshopper", "spider", "scorpion");
+                "mantis", "mosquito", "moth", "cricket", "grasshopper", "spider", "scorpion",
+                "cockroach", "centipede", "caterpillar", "termite", "wasp", "hornet",
+                "dragonfly", "firefly", "leech", "worm", "tarantula");
     }
 
     public static Item smokedFor(Item rawMeat) {
