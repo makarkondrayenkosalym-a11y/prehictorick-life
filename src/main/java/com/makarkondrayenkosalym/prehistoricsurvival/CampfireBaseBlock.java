@@ -82,7 +82,8 @@ public final class CampfireBaseBlock extends Block {
         ItemStack flint = player.getItemInHand(hand);
         boolean isFlint = flint.is(PrimitiveForaging.FLINT_SHARD.get()) || flint.is(Items.FLINT);
         if (!isFlint) {
-            if (flint.isEmpty()) {
+            // Let Minecraft try the offhand before showing the empty-hand hint.
+            if (flint.isEmpty() && player.getOffhandItem().isEmpty()) {
                 if (!level.isClientSide) {
                     player.displayClientMessage(Component.translatable(
                             "message.prehistoric_survival.campfire.use_flint"), true);
