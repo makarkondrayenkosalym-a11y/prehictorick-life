@@ -39,17 +39,12 @@ import java.util.List;
 /** Primitive timber drying frame for food, armour and wet clothes. */
 public final class DryingRackBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(2, 0, 2, 4, 12, 4),
-            Block.box(12, 0, 2, 14, 12, 4),
-            Block.box(2, 0, 12, 4, 12, 14),
-            Block.box(12, 0, 12, 14, 12, 14),
-            Block.box(4, 12, 2, 12, 14, 4),
-            Block.box(4, 12, 12, 12, 14, 14),
-            Block.box(2, 12, 4, 4, 14, 12),
-            Block.box(12, 12, 4, 14, 14, 12),
-            Block.box(4, 7, 4, 6, 8, 12),
-            Block.box(7, 7, 4, 9, 8, 12),
-            Block.box(10, 7, 4, 12, 8, 12)
+            Block.box(2, 0, 2, 4, 15, 4),
+            Block.box(12, 0, 2, 14, 15, 4),
+            Block.box(2, 0, 12, 4, 15, 14),
+            Block.box(12, 0, 12, 14, 15, 14),
+            Block.box(1, 13, 1, 15, 15, 15),
+            Block.box(1, 8, 1, 15, 10, 15)
     );
 
     public DryingRackBlock() {

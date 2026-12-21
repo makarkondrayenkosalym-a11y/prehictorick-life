@@ -1,6 +1,5 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,34 +36,57 @@ public final class SawhorseBlock extends Block {
     );
 
     public SawhorseBlock() {
-        super(BlockBehaviour.Properties.copy(net.minecraft.world.level.block.Blocks.OAK_PLANKS)
+        super(BlockBehaviour.Properties.copy(Blocks.SPRUCE_PLANKS)
                 .strength(1.7F).sound(SoundType.WOOD).noOcclusion());
     }
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        ItemStack held = player.getItemInHand(hand);
-        InteractionHand otherHand = hand == InteractionHand.MAIN_HAND
-                ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-        ItemStack other = player.getItemInHand(otherHand);
+        // The saw and log can be anywhere in the player's inventory. Holding either
+        // item is optional; this makes the station usable without awkward offhand juggling.
+        int sawSlot = -1;
+        int logSlot = -1;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (sawSlot < 0 && stack.getItem() instanceof HandSawItem) sawSlot = slot;
+            else if (logSlot < 0 && isSupportedLog(stack)) logSlot = slot;
+            if (sawSlot >= 0 && logSlot >= 0) break;
+        }
 
-        ItemStack saw = held.getItem() instanceof HandSawItem ? held
-                : other.getItem() instanceof HandSawItem ? other : ItemStack.EMPTY;
-        ItemStack log = saw == held ? other : held;
-        if (saw.isEmpty() || !isSupportedLog(log)) return InteractionResult.PASS;
+        if (sawSlot < 0) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.sawhorse.need_saw"), true);
+            return InteractionResult.CONSUME;
+        }
+        if (logSlot < 0) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.sawhorse.need_log"), true);
+            return InteractionResult.CONSUME;
+        }
 
+        ItemStack saw = player.getInventory().getItem(sawSlot);
+        ItemStack log = player.getInventory().getItem(logSlot);
         Item planks = planksFor(log);
-        if (planks == Items.AIR) return InteractionResult.PASS;
+        if (planks == Items.AIR) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.sawhorse.unsupported_wood"), true);
+            return InteractionResult.CONSUME;
+        }
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         boolean creative = player.getAbilities().instabuild;
-        if (!creative) log.shrink(1);
-        if (!creative && player instanceof ServerPlayer serverPlayer) {
-            InteractionHand sawHand = saw == held ? hand : otherHand;
-            saw.hurtAndBreak(1, serverPlayer,
-                    user -> user.broadcastBreakEvent(sawHand));
+        if (!creative) {
+            log.shrink(1);
+            EquipmentSlot breakSlot = saw == player.getOffhandItem()
+                    ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
+            saw.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(breakSlot));
+            player.getInventory().setChanged();
         }
+
         ItemStack output = new ItemStack(planks, 4);
         if (!player.getInventory().add(output)) player.drop(output, false);
         player.displayClientMessage(Component.translatable(
@@ -75,10 +97,12 @@ public final class SawhorseBlock extends Block {
 
     private static boolean isSupportedLog(ItemStack stack) {
         if (stack.isEmpty()) return false;
-        return stack.is(ItemTags.LOGS) || stack.is(Items.BAMBOO_BLOCK)
-                || stack.is(Items.STRIPPED_BAMBOO_BLOCK)
-                || stack.is(Items.CRIMSON_HYPHAE) || stack.is(Items.STRIPPED_CRIMSON_HYPHAE)
-                || stack.is(Items.WARPED_HYPHAE) || stack.is(Items.STRIPPED_WARPED_HYPHAE);
+        if (stack.is(ItemTags.LOGS)) return true;
+        var key = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (key == null) return false;
+        String path = key.getPath().replaceFirst("^stripped_", "");
+        return path.endsWith("_log") || path.endsWith("_wood") || path.endsWith("_stem")
+                || path.endsWith("_hyphae") || path.equals("bamboo_block");
     }
 
     private static Item planksFor(ItemStack stack) {

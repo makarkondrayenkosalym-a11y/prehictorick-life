@@ -153,27 +153,39 @@ public final class PrimitiveForaging {
     public static final RegistryObject<Block> DRYING_RACK = BLOCKS.register(
             "drying_rack", DryingRackBlock::new);
     public static final RegistryObject<Item> DRYING_RACK_ITEM = ITEMS.register(
-            "drying_rack", () -> new BlockItem(DRYING_RACK.get(), new Item.Properties()));
+            "drying_rack", () -> new CampEquipmentBlockItem(DRYING_RACK.get(),
+                    "tooltip.prehistoric_survival.block.drying_rack"));
     public static final RegistryObject<BlockEntityType<DryingRackBlockEntity>> DRYING_RACK_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("drying_rack", () ->
                     BlockEntityType.Builder.of(DryingRackBlockEntity::new, DRYING_RACK.get()).build(null));
 
     public static final RegistryObject<Block> BEDROLL = BLOCKS.register("bedroll", BedrollBlock::new);
     public static final RegistryObject<Item> BEDROLL_ITEM = ITEMS.register("bedroll",
-            () -> new BlockItem(BEDROLL.get(), new Item.Properties()));
+            () -> new CampEquipmentBlockItem(BEDROLL.get(),
+                    "tooltip.prehistoric_survival.block.bedroll"));
 
     public static final RegistryObject<Block> SAWHORSE = BLOCKS.register("sawhorse", SawhorseBlock::new);
     public static final RegistryObject<Item> SAWHORSE_ITEM = ITEMS.register("sawhorse",
-            () -> new BlockItem(SAWHORSE.get(), new Item.Properties()));
+            () -> new CampEquipmentBlockItem(SAWHORSE.get(),
+                    "tooltip.prehistoric_survival.block.sawhorse"));
     public static final RegistryObject<Item> HAND_SAW = ITEMS.register("hand_saw", HandSawItem::new);
 
     public static final RegistryObject<Block> RAIN_COLLECTOR = BLOCKS.register(
             "rain_collector", RainCollectorBlock::new);
     public static final RegistryObject<Item> RAIN_COLLECTOR_ITEM = ITEMS.register("rain_collector",
-            () -> new BlockItem(RAIN_COLLECTOR.get(), new Item.Properties()));
+            () -> new CampEquipmentBlockItem(RAIN_COLLECTOR.get(),
+                    "tooltip.prehistoric_survival.block.rain_collector"));
     public static final RegistryObject<BlockEntityType<RainCollectorBlockEntity>> RAIN_COLLECTOR_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("rain_collector", () ->
                     BlockEntityType.Builder.of(RainCollectorBlockEntity::new, RAIN_COLLECTOR.get()).build(null));
+
+    public static final RegistryObject<Block> SCARECROW = BLOCKS.register("scarecrow", ScarecrowBlock::new);
+    public static final RegistryObject<Item> SCARECROW_ITEM = ITEMS.register("scarecrow",
+            () -> new CampEquipmentBlockItem(SCARECROW.get(),
+                    "tooltip.prehistoric_survival.block.scarecrow"));
+    public static final RegistryObject<BlockEntityType<ScarecrowBlockEntity>> SCARECROW_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("scarecrow", () ->
+                    BlockEntityType.Builder.of(ScarecrowBlockEntity::new, SCARECROW.get()).build(null));
 
     private PrimitiveForaging() {}
 
@@ -189,7 +201,8 @@ public final class PrimitiveForaging {
                 TREE_BARK, BARK_CORD, ROUGH_STONE, STONE_AXE_HEAD, STONE_PICKAXE_HEAD,
                 STONE_TOOL_HEAD, STONE_HATCHET, STONE_PICKAXE, STONEWORKING_MANUAL,
                 COAL_FRAGMENT, FLINT_SPARK, TINDER_BUNDLE, HAND_SAW,
-                CAMPFIRE_BASE_ITEM, DRYING_RACK_ITEM, BEDROLL_ITEM, SAWHORSE_ITEM, RAIN_COLLECTOR_ITEM
+                CAMPFIRE_BASE_ITEM, DRYING_RACK_ITEM, BEDROLL_ITEM, SAWHORSE_ITEM,
+                RAIN_COLLECTOR_ITEM, SCARECROW_ITEM
         );
     }
 
