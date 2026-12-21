@@ -14,10 +14,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Server-persistent camp cache inventory with reduced spoilage while stored. */
+/** Server-persistent camp cache inventory that pauses food spoilage while stored. */
 public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity {
     private static final int SIZE = 27;
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+    private boolean pauseAfterLoad;
 
     public CampCacheBlockEntity(BlockPos pos, BlockState state) {
         super(CampCacheRegistry.CAMP_CACHE_BLOCK_ENTITY.get(), pos, state);
@@ -46,6 +47,16 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
     }
 
     private void advanceStoredFood(long now) {
+        if (pauseAfterLoad) {
+            for (ItemStack stack : items) {
+                if (FoodPreservation.isPerishable(stack)) {
+                    FoodPreservation.refreshTimestamp(stack, now);
+                }
+            }
+            pauseAfterLoad = false;
+            setChanged();
+            return;
+        }
         boolean changed = false;
         for (int slot = 0; slot < items.size(); slot++) {
             ItemStack stack = items.get(slot);
@@ -66,7 +77,7 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (this.level != null && !this.level.isClientSide) {
-            FoodPreservation.stampIfMissing(stack, currentWorldTime());
+            FoodPreservation.refreshTimestamp(stack, currentWorldTime());
         }
         super.setItem(slot, stack);
     }
@@ -102,6 +113,7 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
         super.load(tag);
         this.items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, this.items);
+        this.pauseAfterLoad = true;
     }
 
     @Override

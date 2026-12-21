@@ -1,50 +1,59 @@
-# Unique Meat Texture Pack — handoff for main development
+# Meat, freshness and preservation — implementation handoff
 
 **Target:** Prehistoric Survival 1.10.21 · Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
 **Branch:** `feature/unique-meat-textures`  
-**Scope:** resource assets only. No Java files, item registrations, loot tables, recipes, food values, harvesting rules or mob behavior are changed.
+**PR:** #12 — resource assets and meat gameplay implementation.
 
-## Included assets
+## Meat sources and harvesting
 
-- 24 original raw-meat item sprites: six general categories and 18 species-specific cuts.
-- Six matching smoked-food sprites.
-- Matching generated-item model JSONs.
-- Russian and English item names for every supplied texture ID.
-- Existing models for `small_game_meat`, `raw_game_meat`, `large_game_meat`, `small_dried_meat`, `dried_meat` and `large_dried_meat` now point to the custom artwork instead of vanilla placeholder icons.
+- Catalogue-aware harvesting still requires the player to be responsible for the kill and respects hunting permits for high-threat species.
+- Body tier controls the amount of meat, hide and bones. Juveniles produce smaller portions and fewer secondary materials.
+- Small insects/arthropods produce insect meat; small, medium and large animals produce their matching general cut.
+- 17 notable prehistoric species have their own meat items. Other dangerous unclassified species can drop a generic rare-species cut.
+- A prime delicacy is a rare bonus drop from especially dangerous species, with a higher chance when using the field knife.
+- Fish harvesting retains its fish-drop path.
 
-Every PNG is a transparent 32×32 RGBA sprite in an original, vanilla-inspired pixel-art style. The artwork is original generated work; no Minecraft or mod texture has been copied.
+## Smoking
 
-## General categories
+- Every new meat type has a matching smoked item, with a darker/browner icon.
+- Campfire cooking and smoker recipes are supplied for insect, juvenile, prime, fallback and species-specific meat.
+- The existing small/medium/large meat also keeps its campfire and smoker recipes and maps to the existing smoked items.
+- Smoked food restores slightly more hunger/saturation and has a much longer shelf life than the raw cut.
 
-| Item ID | Intended use |
-|---|---|
-| `insect_meat` | Small bugs, beetles, grubs and other edible arthropods |
-| `small_game_meat` | Tiny and small wildlife |
-| `medium_game_meat` | Medium animals. Existing `raw_game_meat` model uses this image |
-| `large_game_meat` | Large animals and large dinosaur portions |
-| `juvenile_game_meat` | Smaller portions from juvenile animals |
-| `prime_delicacy` | Rare high-quality cut from selected exceptional species |
+## Freshness and food effects
 
-## Species-specific raw meat
+- Each meat stack tracks its own spoilage age in NBT.
+- The item tooltip shows freshness from 100% to 0%; lower freshness reduces hunger and saturation restored.
+- At low freshness the meal can cause nausea; very stale meat also has a chance to cause poison.
+- High-value rare cuts give a brief speed bonus; the rarest fresh cuts can also give a very short regeneration bonus.
+- Expired meat remains identifiable as that meat at 0% freshness rather than silently turning into rotten flesh.
 
-`tyrannosaurus_meat`, `carnotaurus_meat`, `allosaurus_meat`, `velociraptor_meat`, `dilophosaurus_meat`, `coelophysis_meat`, `megalodon_meat`, `spinosaurus_meat`, `caiman_meat`, `utahraptor_meat`, `pteranodon_meat`, `pachycephalosaurus_meat`, `stegosaurus_meat`, `ankylosaurus_meat`, `triceratops_meat`, `parasaurolophus_meat`, `baryonyx_meat`, `other_species_meat`.
+## Storage
 
-## Smoked variants
+- Meat placed inside the Camp Cache keeps its current freshness; spoilage pauses completely while stored.
+- On loading an unloaded cache, stored food timestamps are refreshed before normal ageing resumes, so time spent with the chunk unloaded does not spoil it.
+- Taking meat back out resumes spoilage from the stored freshness.
 
-`smoked_insect_meat`, `smoked_small_game_meat`, `smoked_medium_game_meat`, `smoked_large_game_meat`, `smoked_juvenile_game_meat`, `smoked_prime_delicacy`.
+## Texture resources
 
-Existing `small_dried_meat`, `dried_meat` and `large_dried_meat` models now point to the small, medium and large smoked sprites respectively.
+There are 24 raw meat sprites and 24 matching smoked sprites, 32×32 RGBA, original vanilla-inspired pixel art. Each species-specific raw icon has a darker smoked counterpart. Item models and RU/EN localizations are included.
 
-## Main-chat integration checklist
+## Important test checklist
 
-1. Cherry-pick or merge this resource-only branch into the current ecosystem branch. It is based on the 1.10.21 development head.
-2. Register only the new IDs the gameplay design will actually use. The existing `small_game_meat`, `raw_game_meat`, `large_game_meat` and three dried-meat IDs already exist.
-3. Add harvesting/drop logic by body tier and species. Suggested mapping: insects → `insect_meat`; small wildlife → `small_game_meat`; medium animals → `raw_game_meat`; large bodies → `large_game_meat`; juveniles → `juvenile_game_meat`. Reserve species-specific drops and `prime_delicacy` for selected exceptional species instead of dropping a unique cut on every kill.
-4. Add recipes and balanced food values for newly registered IDs. These have intentionally not been guessed in this asset branch.
-5. Test inventory icons at GUI scale 2–4 and in JEI/creative inventory after registration.
+1. Kill small, medium and large catalogue species; check drop type and quantity.
+2. Kill a juvenile AgeableMob; confirm reduced juvenile meat and secondary drops.
+3. Test field-knife bonus, rare delicacy drop and hunting permit restrictions.
+4. Smoke every category and species cut using both a campfire and a smoker.
+5. Check freshness over time and the hunger reduction at low freshness.
+6. Eat very stale meat; verify nausea and probabilistic poisoning.
+7. Test a fresh prime cut for its short buff.
+8. Put partly aged meat in Camp Cache, wait, unload/reload the chunk, then remove it; freshness should have paused while stored.
+9. Verify all icons and names in creative inventory and JEI.
 
-## Paths
+## Main paths
 
+Java: `src/main/java/com/makarkondrayenkosalym/prehistoricsurvival/`  
 Textures: `src/main/resources/assets/prehistoric_survival/textures/item/`  
 Models: `src/main/resources/assets/prehistoric_survival/models/item/`  
+Recipes: `src/main/resources/data/prehistoric_survival/recipes/`  
 Translations: `src/main/resources/assets/prehistoric_survival/lang/`

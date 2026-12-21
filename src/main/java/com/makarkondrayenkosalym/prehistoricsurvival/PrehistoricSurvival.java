@@ -372,7 +372,7 @@ public final class PrehistoricSurvival {
         TEMPERATURE_CHANGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("temperatureChangeMultiplier", 1.0D, 0.25D, 4.0D);
         INJURIES_ENABLED = CONFIG_BUILDER.comment("Enable bleeding and sprain injuries after dangerous damage.")
                 .define("injuriesEnabled", true);
-        FOOD_SPOILAGE_ENABLED = CONFIG_BUILDER.comment("Enable spoilage for raw and cooked meat carried in player inventories.")
+        FOOD_SPOILAGE_ENABLED = CONFIG_BUILDER.comment("Enable freshness loss for raw and smoked meat carried in player inventories; the camp cache preserves stored meat.")
                 .define("foodSpoilageEnabled", true);
         FOOD_SPOILAGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("foodSpoilageMultiplier", 1.0D, 0.25D, 4.0D);
         HUNTING_PROGRESSION_ENABLED = CONFIG_BUILDER.comment("Require research, previous hunts and suitable weapons before hunting dangerous catalogued species.")
@@ -542,6 +542,7 @@ public final class PrehistoricSurvival {
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         CampCacheRegistry.register(modBus);
+        MeatRegistry.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(this::addCreativeItems);

@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -17,19 +18,17 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Adds catalogue-aware harvest materials to eligible player kills.
- * All drop decisions are made on the logical server.
+ * Meat type follows the animal's life stage, body size and species.
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class FieldHarvesting {
-    private FieldHarvesting() {
-    }
+    private FieldHarvesting() {}
 
     @SubscribeEvent
     public static void onAnimalDrops(LivingDropsEvent event) {
         if (event.getEntity().level().isClientSide()
-                || !(event.getEntity() instanceof Mob mob)) {
-            return;
-        }
+                || !(event.getEntity() instanceof Mob mob)) return;
+
         ServerPlayer hunter = HuntingProgression.responsiblePlayer(event.getSource());
         if (hunter == null || hunter.isCreative() || hunter.isSpectator()) return;
 
@@ -41,6 +40,7 @@ public final class FieldHarvesting {
         RandomSource random = mob.getRandom();
         int bodyTier = Math.max(1, Math.min(5, (species.threat() + 1) / 2));
         String group = species.group().toLowerCase(java.util.Locale.ROOT);
+        boolean juvenile = mob instanceof AgeableMob ageable && ageable.isBaby();
 
         if (group.contains("мелкий")
                 || species.id().equals("prehistoricfauna:dryosaurus")
@@ -56,19 +56,32 @@ public final class FieldHarvesting {
         int huntingLevel = JournalData.skillLevel(hunter, "HuntingExperience");
         int skillYieldBonus = Math.min(3, Math.max(0, (huntingLevel - 1) / 3));
         boolean cleanHarvest = hunter.getMainHandItem().is(PrehistoricSurvival.FIELD_KNIFE.get());
+
         if (group.contains("рыба")) {
             int fishCount = 1 + random.nextInt(2) + skillYieldBonus + (cleanHarvest ? 1 : 0);
             addDrop(event, mob, new ItemStack(Items.COD, fishCount));
-            if (cleanHarvest) {
-                hunter.getMainHandItem().hurtAndBreak(1, hunter,
-                        player -> player.broadcastBreakEvent(InteractionHand.MAIN_HAND));
-            }
+            damageKnifeIfUsed(hunter, cleanHarvest);
             hunter.displayClientMessage(Component.literal(
                     "Улов: " + fishCount + " рыбы. Навык охотника " + huntingLevel + ".")
                     .withStyle(ChatFormatting.AQUA), true);
             return;
         }
-        int meatCount = bodyTier + random.nextInt(2) + skillYieldBonus;
+
+        boolean insect = group.contains("насеком") || MeatRegistry.isInsectSpecies(species.id());
+        if (insect) {
+            int insectCount = 1 + random.nextInt(2) + Math.min(1, skillYieldBonus)
+                    + (cleanHarvest ? 1 : 0);
+            addDrop(event, mob, new ItemStack(MeatRegistry.INSECT_MEAT.get(), insectCount));
+            damageKnifeIfUsed(hunter, cleanHarvest);
+            hunter.displayClientMessage(Component.literal(
+                    "Добыча: " + insectCount + " порц. мяса насекомых.")
+                    .withStyle(ChatFormatting.GREEN), true);
+            return;
+        }
+
+        int meatCount = juvenile
+                ? Math.max(1, (bodyTier + random.nextInt(2)) / 2)
+                : bodyTier + random.nextInt(2) + skillYieldBonus;
         int hideCount = bodyTier >= 3
                 ? 1 + (bodyTier - 2) / 2 + random.nextInt(2)
                 : random.nextInt(100) < 40 ? 1 : 0;
@@ -76,18 +89,31 @@ public final class FieldHarvesting {
                 ? 1 + (bodyTier - 2) / 2 + random.nextInt(2)
                 : random.nextInt(100) < 25 ? 1 : 0;
 
+        if (juvenile) {
+            hideCount = Math.max(0, hideCount - 1);
+            boneCount = Math.max(0, boneCount - 1);
+        }
         if (cleanHarvest) {
             meatCount += 1;
             if (bodyTier >= 2) hideCount += 1;
         }
 
-        addDrop(event, mob, RawGameMeatItem.create(meatCount, cleanHarvest, bodyTier));
+        addDrop(event, mob, RawGameMeatItem.create(meatCount, cleanHarvest, bodyTier,
+                species.id(), juvenile, species.threat()));
+
+        // Prime cuts are rare bonus loot from the most dangerous and difficult species.
+        if (!juvenile && species.threat() >= 8) {
+            int delicacyChance = cleanHarvest ? 11 : 5;
+            if (random.nextInt(100) < delicacyChance) {
+                addDrop(event, mob, new ItemStack(MeatRegistry.PRIME_DELICACY.get(), 1));
+            }
+        }
+
         if (hideCount > 0) addDrop(event, mob, new ItemStack(Items.LEATHER, hideCount));
         if (boneCount > 0) addDrop(event, mob, new ItemStack(Items.BONE, boneCount));
 
         if (cleanHarvest) {
-            hunter.getMainHandItem().hurtAndBreak(1, hunter,
-                    player -> player.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            damageKnifeIfUsed(hunter, true);
             hunter.displayClientMessage(Component.literal(
                     "Аккуратная разделка: добычи больше благодаря охотничьему ножу.")
                     .withStyle(ChatFormatting.GREEN), true);
@@ -98,8 +124,16 @@ public final class FieldHarvesting {
         }
     }
 
+    private static void damageKnifeIfUsed(ServerPlayer hunter, boolean cleanHarvest) {
+        if (cleanHarvest) {
+            hunter.getMainHandItem().hurtAndBreak(1, hunter,
+                    player -> player.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+        }
+    }
+
     private static void addDrop(LivingDropsEvent event, Mob mob, ItemStack stack) {
         if (stack.isEmpty()) return;
+        FoodPreservation.stampIfMissing(stack, mob.level().getGameTime());
         ItemEntity item = new ItemEntity(mob.level(), mob.getX(), mob.getY() + 0.25D, mob.getZ(), stack);
         item.setDefaultPickUpDelay();
         event.getDrops().add(item);
