@@ -40,7 +40,7 @@
     },
     {
       "type": "prehistoricfauna:brachiosaurus",
-      "weight": 2,
+      "weight": 12,
       "minCount": 1,
       "maxCount": 2
     },
@@ -67,6 +67,48 @@
       "weight": 2,
       "minCount": 1,
       "maxCount": 1
+    },
+    {
+      "type": "shineals_prehistoric_expansion:amargasaurus",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "shineals_prehistoric_expansion:phorusrhacidae",
+      "weight": 7,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "shineals_prehistoric_expansion:carnotaurus",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "shineals_prehistoric_expansion:utahraptor",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "unusualprehistory:megalania",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:ceratosaurus",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:sinraptor",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 2
     }
   ]
 }

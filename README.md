@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.9  
+**Development snapshot:** 1.10.32  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -442,3 +442,44 @@ No forced-spawn loops or mob-cap bypass were added. River / ocean encounters sti
 - These large marine predators remain water-only: the spawn placement predicate still requires real water at the spawn position and below. They cannot naturally appear on dry land.
 - The river pool now combines freshwater crocodilians / fish hunters with occasional marine apex encounters; narrow channels may reject large entities through their normal collision / placement checks.
 - No forced spawning or mob-cap bypass was added.
+
+
+## 1.10.10 — High-density ecosystem and predator pacing
+
+- Raised the natural population caps for wildlife categories only: CREATURE 40, AMBIENT 48, WATER_CREATURE 24, WATER_AMBIENT 36, AXOLOTLS / UNDERGROUND_WATER_CREATURE 12. Hostile MONSTER capacity is unchanged; vanilla natural spawning checks still apply.
+- Unified safe natural-ground placement for the land rosters of Prehistoric Fauna, Unearthed Journey, Unusual Prehistory and ShineaL's Prehistoric Expansion. Aquatic species retain water-only placement.
+- Expanded hadrosaurid habitat matching to terrestrial Overworld biomes and improved weights for medium / small catalogued predators.
+- Reduced selection weight of tiny carp / killifish-like species so they do not crowd out larger river and lake wildlife.
+- Reduced Alex's Mobs bison weight and group size so bison no longer dominate plains / meadows.
+- Predators now reject other catalogued predators as prey, and successful hunters rest for a threat-scaled period before choosing another target.
+- Expanded natural-spawn suppression to vanilla bats and a broader undead roster (husk, zombie villager, zombified piglin, stray, wither skeleton and phantom in addition to zombie / skeleton / drowned).
+
+**Validation boundary:** GitHub Actions compilation / packaging verifies the build. New-world full-modpack testing is still needed to measure actual density, species diversity, water encounters, predator behaviour and server TPS. The category caps are raised, not bypassed; natural light, biome, placement, collision and spawn-attempt checks still apply.
+
+- Added `disableAlexsMobsHostileNaturalSpawns=true`: all Alex's Mobs entries in the MONSTER category are prevented from spawning naturally, plus named hostile exceptions including `alexsmobs:farseer` (Farseer / Прозреватель), Skreecher, Underminer, Murmur, Void Worm, Dropbear, Cosmaw, Warped Mosco, Froststalker, Spectre, Bone Serpent and others.
+- Explicit aquatic exceptions preserve hammerhead / frilled sharks, orcas, cachalot whales, giant squids and other listed water wildlife. Existing spawned mobs are not removed; spawn eggs, commands and spawners continue to work.
+
+## 1.10.11 — Tenfold spawn pressure and broader species rotation
+
+- Raised the `very_abundant` natural-spawn weight multiplier from 5× to 10× (`abundant` is now 4×); the spawn engine, habitat checks and collision / placement checks remain active.
+- Increased natural mob capacity for the MONSTER, CREATURE and aquatic wildlife categories so predator species are not crowded out by the previous lower wildlife caps. The MONSTER cap is now 112; the largest apex predators remain locally spaced and rare.
+- Corrected biome specialisation: Carnotaurus can now appear in dry forests, plains, savannas, deserts and badlands; Ammit and Serpopard have a visible but controlled desert chance; Phorusrhacidae stays in plains / savanna; Pteranodon and Therizinosaurus are jungle specialists; Anurognathus uses forest / jungle; Dodo is restricted to juniper forest biomes; Smilodon is available in cold forests / plains.
+- Added extra curated Prehistoric Fauna and ShineaL's / Unusual Prehistory species to the forest, jungle, plains, desert, snowy, savanna, swamp and badlands biome tables.
+- Reduced mammoth spawn weight and group size so cold regions rotate through mammoths, Smilodon and other fauna instead of being dominated by one herd species.
+- Added registered roster counts by mod namespace and mob category to `/prehistoric diagnose` to verify which creature mods and spawn categories are actually loaded.
+
+**Validation boundary:** GitHub Actions compilation / JAR packaging validates source compatibility and resources. A full in-game playtest with all four creature mods is still required; 10× spawn selection weight does not mean 10× simultaneous mobs because natural spawn attempts, category caps, chunk/player distance, light, biome, safe placement and server performance still constrain results. The new high-density cap profile may increase CPU load.
+
+## 1.10.12 — Snow, river and deep-ocean spawn corrections
+
+- Raised Yutyrannus to a meaningful cold-biome selection weight (7, matching its source mod's snowy-forest table) and added its cold-formation hunting companions to the snow-biome predator pool.
+- Fixed snow-layer ground validation: a thin natural snow cover is now accepted only when the block beneath it is sturdy natural terrain. Snow no longer accidentally blocks most land-dinosaur spawn positions.
+- Classified Unearthed Journey Purussaurus / Alligator and Alex's Caiman as water-placed freshwater predators. Their candidate habitats are restricted to rivers, swamps and wetlands.
+- Removed Megalodon, Livyatan and Dunkleosteus from the freshwater river-predator set. Megalodon / Livyatan are ocean-only and require a six-block water column; Dunkleosteus is restricted to cold oceans. Jaekelopterus is biased to non-cold oceans and Opabinia remains oceanic.
+- Increased optional marine-apex and river-predator weights; the largest water predators remain solitary and subject to normal placement, collision and population rules.
+- Reduced water category caps to 24 for WATER_CREATURE and WATER_AMBIENT. Natural squid / glow-squid spawn completion is thinned by 75%, and the small carp / killifish / minnow group by 65%; spawn eggs, commands and spawners are unaffected.
+- Separated large-predator territories into land, river / wetland and ocean domains so a predator in one habitat cannot block an unrelated apex species in another.
+- Excluded decorative `_skeleton` / `_skull` entity types and custom-dimension sentinel entities from the Overworld wildlife sweep and field journal.
+- Expanded `/prehistoric diagnose` to show the top 16 eligible candidates and the new aquatic-balance settings.
+
+**Validation boundary:** GitHub Actions build / resource packaging is required. The exact full-modpack spawn test, encounter frequency and server TPS still need in-game verification. No forced-spawn loop or mob-cap bypass was added.

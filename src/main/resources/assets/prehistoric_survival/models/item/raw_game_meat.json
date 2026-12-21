@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "minecraft:item/beef"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"prehistoric_survival:item/medium_game_meat"}}

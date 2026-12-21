@@ -35,7 +35,7 @@ public final class MegafaunaTrampling {
                 || !mob.isAlive() || mob.isNoAi() || mob.isPassenger()
                 || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                 || target.distanceToSqr(mob) > 30.0D * 30.0D
-                || mob.tickCount % 4 != Math.floorMod(mob.getId(), 4)) return;
+                || mob.tickCount % 2 != Math.floorMod(mob.getId(), 2)) return;
 
         Vec3 motion = mob.getDeltaMovement();
         if (motion.horizontalDistanceSqr() < 0.006D) return;
@@ -58,7 +58,7 @@ public final class MegafaunaTrampling {
 
             if (isNaturalFoliage(state)) {
                 level.destroyBlock(check, true);
-                mob.getPersistentData().putLong(NEXT_BREAK_TICK, now + 9L);
+                mob.getPersistentData().putLong(NEXT_BREAK_TICK, now + 2L);
                 return;
             }
 

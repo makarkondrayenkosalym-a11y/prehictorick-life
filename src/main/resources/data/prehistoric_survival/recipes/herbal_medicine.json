@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:sweet_berries" },
+    { "item": "minecraft:dandelion" },
+    { "item": "minecraft:brown_mushroom" }
+  ],
+  "result": {
+    "item": "prehistoric_survival:herbal_medicine",
+    "count": 1
+  }
+}

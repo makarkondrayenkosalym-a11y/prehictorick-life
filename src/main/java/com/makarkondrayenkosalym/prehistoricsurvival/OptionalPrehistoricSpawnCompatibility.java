@@ -32,6 +32,18 @@ public final class OptionalPrehistoricSpawnCompatibility {
 
     private OptionalPrehistoricSpawnCompatibility() {}
 
+    private static boolean isFishOrSquidPath(String path) {
+        // Keep ordinary small fish / cephalopods out, but allow sharks and
+        // prehistoric marine megafauna to receive their required water placement.
+        if (path.contains("giant_squid") || path.contains("giant_octopus")) return false;
+        return path.contains("fish") || path.contains("squid") || path.contains("octopus")
+                || path.contains("cod") || path.contains("salmon") || path.contains("puffer")
+                || path.contains("carp") || path.contains("killifish") || path.contains("minnow")
+                || path.contains("cyprin") || path.contains("piranha") || path.contains("garfish")
+                || path.contains("pupfish") || path.contains("mudskipper") || path.contains("herring")
+                || path.contains("trout") || path.contains("anchovy") || path.contains("bass");
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerOptionalPlacements(SpawnPlacementRegisterEvent event) {
         for (EntityType<?> rawType : ForgeRegistries.ENTITY_TYPES.getValues()) {
@@ -45,34 +57,39 @@ public final class OptionalPrehistoricSpawnCompatibility {
             if (!prehistoric) continue;
 
             String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
-            if (path.contains("slime") || path.contains("sludge") || path.equals("encrusted")) continue;
+            if (isFishOrSquidPath(path)) continue;
+            if (path.endsWith("_skeleton") || path.endsWith("_skull")
+                    || path.contains("sentinel")
+                    || path.contains("slime") || path.contains("sludge")
+                    || path.equals("encrusted")) continue;
             if (id.toString().equals("unusualprehistory:iceberg_mammoth")
                     || id.toString().equals("unusualprehistory:iceberg_smilodon")) continue;
 
             @SuppressWarnings("unchecked")
             EntityType<Entity> entityType = (EntityType<Entity>) rawType;
             MobCategory category = rawType.getCategory();
-            boolean aquatic = category == MobCategory.WATER_CREATURE
-                    || category == MobCategory.WATER_AMBIENT
-                    || category == MobCategory.UNDERGROUND_WATER_CREATURE
-                    || category == MobCategory.AXOLOTLS
-                    || isAquaticPath(path);
+            boolean waterCategory = isAquaticCategory(category);
+            boolean shorelineLandPredator = !waterCategory && isShorelineAmbusherPath(path);
+            boolean aquatic = waterCategory || (isAquaticPath(path) && !shorelineLandPredator);
 
             // Fish-like species registered as CREATURE (e.g. killifish) must
             // use water placement too. Do this for every prehistoric namespace,
             // not only the two optional expansion mods.
             if (aquatic) {
+                SpawnPlacements.SpawnPredicate<Entity> predicate = isDeepWaterPath(path)
+                        ? OptionalPrehistoricSpawnCompatibility::canSpawnInDeepNaturalWater
+                        : OptionalPrehistoricSpawnCompatibility::canSpawnInNaturalWater;
                 event.register(entityType, SpawnPlacements.Type.IN_WATER,
                         Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                        OptionalPrehistoricSpawnCompatibility::canSpawnInNaturalWater,
+                        predicate,
                         SpawnPlacementRegisterEvent.Operation.REPLACE);
                 continue;
             }
 
-            // Preserve the existing safe-ground compatibility bridge for the
-            // two expansion mods. Core Prehistoric Fauna / Unearthed retain
-            // their native land placement rules.
-            if (!namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)) continue;
+            // Use one safe natural-ground rule for every supported prehistoric
+            // land roster. Several source mods reject ordinary stone / gravel
+            // terrain even when the entity is otherwise spawnable, shrinking
+            // the effective biome pool to a handful of surfaces.
             event.register(entityType, SpawnPlacements.Type.ON_GROUND,
                     Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     OptionalPrehistoricSpawnCompatibility::canSpawnOnNaturalGround,
@@ -80,8 +97,26 @@ public final class OptionalPrehistoricSpawnCompatibility {
         }
     }
 
+    private static boolean isAquaticCategory(MobCategory category) {
+        return category == MobCategory.WATER_CREATURE
+                || category == MobCategory.WATER_AMBIENT
+                || category == MobCategory.UNDERGROUND_WATER_CREATURE
+                || category == MobCategory.AXOLOTLS;
+    }
+
+    private static boolean isShorelineAmbusherPath(String path) {
+        return path.contains("purussaurus") || path.equals("alligator")
+                || path.contains("caiman") || path.contains("brachychampsa")
+                || path.contains("calsoyasuchus") || path.contains("barinasuchus")
+                || path.contains("kaprosuchus") || path.contains("beelz")
+                || path.contains("spinosaurus") || path.contains("diplocaulus");
+    }
+
     private static boolean isAquaticPath(String path) {
-        return path.contains("fish") || path.contains("carp") || path.contains("killifish")
+        return path.contains("fish") || path.contains("shark") || path.contains("whale")
+                || path.contains("orca") || path.contains("cachalot") || path.contains("seal")
+                || path.contains("squid") || path.contains("octopus")
+                || path.contains("carp") || path.contains("killifish")
                 || path.contains("minnow") || path.contains("cyprin") || path.contains("piranha")
                 || path.contains("garfish") || path.contains("coelacanth")
                 || path.contains("hyneria") || path.contains("ophiodon")
@@ -92,7 +127,14 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 || path.contains("stethacanthus") || path.contains("tartuosteus")
                 || path.contains("hippocampus") || path.contains("jawless_fish")
                 || path.contains("panacanthocaris") || path.contains("ammon")
-                || path.contains("scau") || path.contains("eryon");
+                || path.contains("anomalocaris") || path.contains("scau") || path.contains("eryon")
+                || path.contains("purussaurus") || path.equals("alligator")
+                || path.contains("caiman");
+    }
+
+    private static boolean isDeepWaterPath(String path) {
+        return path.contains("megalodon") || path.contains("livyatan")
+                || path.contains("dunkleosteus") || path.equals("dunk");
     }
 
     private static boolean naturalReason(MobSpawnType reason) {
@@ -115,19 +157,46 @@ public final class OptionalPrehistoricSpawnCompatibility {
         if (!level.getFluidState(pos).isEmpty()
                 || !level.getFluidState(headPos).isEmpty()
                 || !feet.getCollisionShape(level, pos).isEmpty()
-                || !head.getCollisionShape(level, headPos).isEmpty()
-                || !ground.isFaceSturdy(level, groundPos, Direction.UP)) return false;
+                || !head.getCollisionShape(level, headPos).isEmpty()) return false;
 
-        boolean naturalSurface = ground.is(BlockTags.DIRT)
-                || ground.is(BlockTags.BASE_STONE_OVERWORLD)
-                || ground.is(BlockTags.SAND)
-                || ground.is(Blocks.GRAVEL)
-                || ground.is(Blocks.MUD)
-                || ground.is(Blocks.PACKED_MUD)
-                || ground.is(Blocks.CLAY)
-                || ground.is(Blocks.SNOW_BLOCK)
-                || ground.is(Blocks.MOSS_BLOCK);
-        return naturalSurface && level.getMaxLocalRawBrightness(pos) > 7;
+        // A thin snow layer is common in snowy biomes but is not a sturdy
+        // support block. Validate the natural terrain directly beneath it.
+        BlockPos supportPos = ground.is(Blocks.SNOW) ? groundPos.below() : groundPos;
+        if (!level.hasChunkAt(supportPos)) return false;
+        BlockState support = level.getBlockState(supportPos);
+        if (!support.isFaceSturdy(level, supportPos, Direction.UP)) return false;
+
+        boolean naturalSupport = support.is(BlockTags.DIRT)
+                || support.is(BlockTags.BASE_STONE_OVERWORLD)
+                || support.is(BlockTags.SAND)
+                || support.is(Blocks.GRAVEL)
+                || support.is(Blocks.MUD)
+                || support.is(Blocks.PACKED_MUD)
+                || support.is(Blocks.CLAY)
+                || support.is(Blocks.SNOW_BLOCK)
+                || support.is(Blocks.MOSS_BLOCK);
+        int light = level.getMaxLocalRawBrightness(pos);
+        boolean validLight = type.getCategory() == MobCategory.MONSTER
+                ? light <= 7
+                : light > 0;
+        var id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+        boolean shorelineSuitable = id == null
+                || !isShorelineAmbusherPath(id.getPath())
+                || hasNearbyWater(level, pos, 4);
+        return naturalSupport && validLight && shorelineSuitable;
+    }
+
+    private static boolean hasNearbyWater(ServerLevelAccessor level, BlockPos center, int radius) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos sample = center.offset(dx, dy, dz);
+                    if (level.hasChunkAt(sample)
+                            && level.getFluidState(sample).is(FluidTags.WATER)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean canSpawnInNaturalWater(EntityType<Entity> type,
@@ -140,5 +209,21 @@ public final class OptionalPrehistoricSpawnCompatibility {
         return level.getFluidState(pos).is(FluidTags.WATER)
                 && level.getFluidState(pos.below()).is(FluidTags.WATER)
                 && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
+    private static boolean canSpawnInDeepNaturalWater(EntityType<Entity> type,
+                                                      ServerLevelAccessor level,
+                                                      MobSpawnType reason,
+                                                      BlockPos pos,
+                                                      RandomSource random) {
+        if (!canSpawnInNaturalWater(type, level, reason, pos, random)) return false;
+        // Marine megafauna need an actual water column, not a shallow pond,
+        // flooded cave or narrow river edge.
+        for (int depth = 2; depth < 6; depth++) {
+            BlockPos waterPos = pos.below(depth);
+            if (!level.hasChunkAt(waterPos)
+                    || !level.getFluidState(waterPos).is(FluidTags.WATER)) return false;
+        }
+        return true;
     }
 }

@@ -175,6 +175,9 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.ConfigValue<String> POPULATION_DENSITY_PROFILE;
     private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_SLIME_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS;
+    private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_BAT_NATURAL_SPAWNS;
+    private static final ForgeConfigSpec.BooleanValue REDUCE_VANILLA_CREEPER_NATURAL_SPAWNS;
+    private static final ForgeConfigSpec.BooleanValue DISABLE_ALEXSMOBS_MONSTERS_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_FOLLOW_RANGE;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_NIGHT_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_ATTACK_DAMAGE_MULTIPLIER;
@@ -203,12 +206,21 @@ public final class PrehistoricSurvival {
             () -> new SwordItem(Tiers.STONE, 0, -2.6F, new Item.Properties().durability(180)));
     public static final RegistryObject<Item> WATER_FILTER = ITEMS.register("water_filter", WaterFilterItem::new);
     public static final RegistryObject<Item> RAW_GAME_MEAT = ITEMS.register("raw_game_meat", RawGameMeatItem::new);
+    public static final RegistryObject<Item> SMALL_GAME_MEAT = ITEMS.register("small_game_meat",
+            () -> new RawGameMeatItem(2, 0.12F));
+    public static final RegistryObject<Item> LARGE_GAME_MEAT = ITEMS.register("large_game_meat",
+            () -> new RawGameMeatItem(8, 0.78F));
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
             () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
     public static final RegistryObject<Item> BANDAGE = ITEMS.register("bandage", () -> new TreatmentItem(false));
+    public static final RegistryObject<Item> HERBAL_MEDICINE = ITEMS.register("herbal_medicine", HerbalMedicineItem::new);
     public static final RegistryObject<Item> SPLINT = ITEMS.register("splint", () -> new TreatmentItem(true));
     public static final RegistryObject<Item> DRIED_MEAT = ITEMS.register("dried_meat", SmokedMeatItem::new);
+    public static final RegistryObject<Item> SMALL_DRIED_MEAT = ITEMS.register("small_dried_meat",
+            () -> new SmokedMeatItem(3, 0.22F));
+    public static final RegistryObject<Item> LARGE_DRIED_MEAT = ITEMS.register("large_dried_meat",
+            () -> new SmokedMeatItem(9, 0.92F));
     public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
             () -> new SwordItem(Tiers.IRON, 3, -2.7F, new Item.Properties()));
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
@@ -249,10 +261,10 @@ public final class PrehistoricSurvival {
 
         CONFIG_BUILDER.push("night_hunting");
         NIGHT_HUNT_RESPONSES_ENABLED = CONFIG_BUILDER.comment(
-                "Repeated loud actions at night can attract a small biome-appropriate hunting group. This is bounded by cooldown and a local predator cap.")
+                "One or two noisy actions after dark can attract a predator from the installed journal roster. Small hunters are common; apex threats remain rare. Cooldown and a local predator cap keep the response bounded.")
                 .define("nightHuntResponsesEnabled", true);
         NIGHT_HUNT_NOISE_THRESHOLD = CONFIG_BUILDER.defineInRange(
-                "nightHuntNoiseEventsToAttractPredators", 4, 2, 12);
+                "nightHuntNoiseEventsToAttractPredators", 2, 1, 12);
         NIGHT_HUNT_NOISE_WINDOW_TICKS = CONFIG_BUILDER.defineInRange(
                 "nightHuntNoiseAccumulationWindowTicks", 2400, 400, 12000);
         NIGHT_HUNT_COOLDOWN_TICKS = CONFIG_BUILDER.defineInRange(
@@ -361,7 +373,7 @@ public final class PrehistoricSurvival {
         TEMPERATURE_CHANGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("temperatureChangeMultiplier", 1.0D, 0.25D, 4.0D);
         INJURIES_ENABLED = CONFIG_BUILDER.comment("Enable bleeding and sprain injuries after dangerous damage.")
                 .define("injuriesEnabled", true);
-        FOOD_SPOILAGE_ENABLED = CONFIG_BUILDER.comment("Enable spoilage for raw and cooked meat carried in player inventories.")
+        FOOD_SPOILAGE_ENABLED = CONFIG_BUILDER.comment("Enable freshness loss for raw and smoked meat carried in player inventories; the camp cache preserves stored meat.")
                 .define("foodSpoilageEnabled", true);
         FOOD_SPOILAGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("foodSpoilageMultiplier", 1.0D, 0.25D, 4.0D);
         HUNTING_PROGRESSION_ENABLED = CONFIG_BUILDER.comment("Require research, previous hunts and suitable weapons before hunting dangerous catalogued species.")
@@ -417,7 +429,7 @@ public final class PrehistoricSurvival {
 
         CONFIG_BUILDER.push("population_director");
         POPULATION_DENSITY_PROFILE = CONFIG_BUILDER
-                .comment("Natural population profile for Prehistoric Fauna, Unearthed Journey, Unusual Prehistory and ShineaL's Prehistoric Expansion. Very Abundant uses a 5x weight multiplier and larger herds / packs; natural spawn caps still apply.")
+                .comment("Natural population profile for Prehistoric Fauna, Unearthed Journey, Unusual Prehistory, ShineaL's Prehistoric Expansion and safe registered Alex's Mobs wildlife. Balanced uses 4x, Abundant uses 8x and Very Abundant uses 18x natural spawn weight. Off-habitat land roamers receive a lower secondary weight so small, medium and large herbivores / predators can appear across the Overworld without replacing their preferred habitats. Small dinosaurs and flying species use expanded Overworld land habitats; hostile mobs and ordinary small fish remain filtered. Natural spawn checks, placement rules and category caps still apply.")
                 .define("populationDensityProfile", "very_abundant",
                         value -> value instanceof String text
                                 && (text.equalsIgnoreCase("balanced")
@@ -427,8 +439,17 @@ public final class PrehistoricSurvival {
                 .comment("Prevent vanilla Minecraft slimes from spawning naturally (including slime chunks and swamp spawns). Spawn eggs, commands and spawners still work.")
                 .define("disableVanillaSlimeNaturalSpawns", true);
         DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS = CONFIG_BUILDER
-                .comment("Prevent vanilla zombies, skeletons and drowned from spawning naturally. Spawn eggs, commands and spawners still work.")
+                .comment("Prevent vanilla undead (zombies, husks, zombie villagers, zombified piglins, skeletons, strays, wither skeletons, drowned and phantoms) from spawning naturally. Spawn eggs, commands and spawners still work.")
                 .define("disableVanillaUndeadNaturalSpawns", true);
+        DISABLE_VANILLA_BAT_NATURAL_SPAWNS = CONFIG_BUILDER
+                .comment("Prevent vanilla bats from spawning naturally. Spawn eggs, commands and spawners still work.")
+                .define("disableVanillaBatNaturalSpawns", true);
+        REDUCE_VANILLA_CREEPER_NATURAL_SPAWNS = CONFIG_BUILDER
+                .comment("Reduce vanilla creeper natural and chunk-generation spawns by 80%. Spawn eggs, commands and spawners remain unaffected.")
+                .define("reduceVanillaCreeperNaturalSpawns", true);
+        DISABLE_ALEXSMOBS_MONSTERS_NATURAL_SPAWNS = CONFIG_BUILDER
+                .comment("Prevent Alex's Mobs MONSTER-category mobs and named hostile monsters such as Farseer from spawning naturally. Sharks and aquatic wildlife are preserved. Spawn eggs, commands and spawners still work.")
+                .define("disableAlexsMobsHostileNaturalSpawns", true);
         CONFIG_BUILDER.pop();
 
         CONFIG_BUILDER.push("allosaurus");
@@ -480,6 +501,9 @@ public final class PrehistoricSurvival {
     public static boolean isNestEcologyEnabled() { return NEST_ECOLOGY_ENABLED.get(); }
     public static boolean isVanillaSlimeNaturalSpawnsDisabled() { return DISABLE_VANILLA_SLIME_NATURAL_SPAWNS.get(); }
     public static boolean isVanillaUndeadNaturalSpawnsDisabled() { return DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS.get(); }
+    public static boolean isVanillaBatNaturalSpawnsDisabled() { return DISABLE_VANILLA_BAT_NATURAL_SPAWNS.get(); }
+    public static boolean isVanillaCreeperNaturalSpawnsReduced() { return REDUCE_VANILLA_CREEPER_NATURAL_SPAWNS.get(); }
+    public static boolean isAlexMobsMonstersNaturalSpawnsDisabled() { return DISABLE_ALEXSMOBS_MONSTERS_NATURAL_SPAWNS.get(); }
     public static boolean isSeasonalHerdMigrationEnabled() { return SEASONAL_HERD_MIGRATION_ENABLED.get(); }
     public static int getHerdMigrationDistance() { return HERD_MIGRATION_DISTANCE.get(); }
     public static boolean isDroughtEventsEnabled() { return DROUGHT_EVENTS_ENABLED.get(); }
@@ -519,6 +543,8 @@ public final class PrehistoricSurvival {
     public PrehistoricSurvival() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         CampCacheRegistry.register(modBus);
+        MeatRegistry.register(modBus);
+        TrackingParticleTypes.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(this::addCreativeItems);
@@ -541,6 +567,7 @@ public final class PrehistoricSurvival {
             event.accept(WATER_FILTER);
             event.accept(BANDAGE);
             event.accept(SPLINT);
+            event.accept(HERBAL_MEDICINE);
             event.accept(HUNTING_SNARE);
             event.accept(WILD_NEST);
         }

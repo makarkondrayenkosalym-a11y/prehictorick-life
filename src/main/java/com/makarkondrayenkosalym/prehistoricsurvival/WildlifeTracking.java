@@ -574,36 +574,17 @@ public final class WildlifeTracking {
                         || Math.abs(track.position.getY() - player.blockPosition().getY()) > 18) continue;
 
                 long age = now - track.createdAt;
-                float particleSize = Math.max(0.62F, Math.min(1.42F, 0.58F + track.bodyWidth * 0.26F));
-                Vector3f color;
-                if (track.blood) {
-                    color = age < RECENT_TRACK_TICKS
-                            ? new Vector3f(0.62F, 0.16F, 0.13F)
-                            : new Vector3f(0.39F, 0.18F, 0.16F);
-                } else if (track.surface == 2) {
-                    color = new Vector3f(0.43F, 0.42F, 0.39F);
-                    particleSize *= 0.76F;
-                } else if (track.surface == 3) {
-                    color = new Vector3f(0.43F, 0.38F, 0.30F);
-                    particleSize *= 1.08F;
-                } else if (age < RECENT_TRACK_TICKS) {
-                    color = new Vector3f(0.78F, 0.65F, 0.42F);
-                } else {
-                    color = new Vector3f(0.52F, 0.46F, 0.34F);
-                }
-                DustParticleOptions dust = new DustParticleOptions(color, particleSize);
-
+                double ageFade = age < FRESH_TRACK_TICKS ? 1.0D
+                        : age < RECENT_TRACK_TICKS ? 0.92D : 0.78D;
+                var particle = track.blood ? TrackingParticleTypes.TRACK_BLOOD.get()
+                        : isTrackedPredator(track.speciesId)
+                        ? TrackingParticleTypes.TRACK_PREDATOR.get()
+                        : TrackingParticleTypes.TRACK_HOOF.get();
                 double footprintScale = Math.max(0.72D, Math.min(1.75D, track.bodyWidth));
                 double angle = track.direction * (Math.PI / 4.0D);
-                double sideX = Math.cos(angle) * 0.16D * footprintScale;
-                double sideZ = Math.sin(angle) * 0.16D * footprintScale;
-                double forwardX = Math.sin(angle) * 0.11D * footprintScale;
-                double forwardZ = -Math.cos(angle) * 0.11D * footprintScale;
-
-                level.sendParticles(player, dust, false, x - sideX, y, z - sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-                level.sendParticles(player, dust, false, x + sideX, y, z + sideZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-                level.sendParticles(player, dust, false, x - sideX + forwardX, y, z - sideZ + forwardZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-                level.sendParticles(player, dust, false, x + sideX + forwardX, y, z + sideZ + forwardZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                double textureScale = Math.max(0.70D, Math.min(1.65D, 0.78D * footprintScale));
+                level.sendParticles(player, particle, false, x, y, z, 0,
+                        angle, textureScale, ageFade, 0.0D);
                 shown++;
             }
         }

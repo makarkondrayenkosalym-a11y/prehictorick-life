@@ -1072,3 +1072,77 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 ## Validation boundary
 - CI build / artifact package and JAR metadata inspection required before distribution.
 - Runtime verification remains needed in wide rivers and multiple ocean biomes with the full mod set.
+
+
+---
+
+# Prehistoric Survival 1.10.10 — High-density ecosystem overhaul
+
+- Branch: `feature/1.10.10-ecosystem-overhaul`
+- Base: `feature/1.10.5-nests-and-young` at 1.10.9.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.10
+- `main` remains unchanged.
+
+## Changes
+- Added `MobCategoryMixin` to increase natural population capacity for wildlife categories: CREATURE 40, AMBIENT 48, WATER_CREATURE 24, WATER_AMBIENT 36, AXOLOTLS 12, UNDERGROUND_WATER_CREATURE 12. MONSTER remains unchanged.
+- Applied the existing safe natural-surface placement rule across all supported prehistoric land namespaces (Prehistoric Fauna, Unearthed Journey, Unusual Prehistory, ShineaL's Prehistoric Expansion); aquatic species keep IN_WATER checks.
+- Added broad terrestrial habitat matching for hadrosaurid paths and increased weights for mid / small catalogued predators.
+- Lowered carp / killifish / minnow-like aquatic weights.
+- Reduced Alex's Mobs bison weight and group sizes in plains and meadows.
+- Prevented catalogued predators from acquiring other catalogued predators as prey, including native AI target changes. A successful kill adds a 600–1600 tick rest depending on threat.
+- Expanded default-on natural spawn suppression to vanilla bats and additional undead: husk, zombie villager, zombified piglin, stray, wither skeleton and phantom alongside zombie, skeleton and drowned.
+
+## Validation boundary
+- CI compilation and JAR packaging are required before delivery; inspect the artifact metadata and mixin classes.
+- Runtime verification remains required in a fresh world with the complete modpack. Check each biome family, dense but varied land herds, small fauna, river predators, water-only placement, predator target choices, and server TPS over multiple in-game days.
+- Raising natural category caps increases available population capacity but does not bypass the natural spawn engine, biome pools, spawn attempts, light, collision, placement or player-distance rules.
+- Existing vanilla bats / undead already in the world are not removed; only new natural / chunk-generation spawns are cancelled. Spawn eggs, commands and spawners remain available.
+
+
+## Alex's Mobs hostile-spawn filter (added during 1.10.10)
+- Added common config toggle `disableAlexsMobsHostileNaturalSpawns=true`.
+- Cancels natural / chunk-generation spawns of all Alex's Mobs `MobCategory.MONSTER` entities and explicit named hostile exceptions, with `alexsmobs:farseer` included even if its category changes.
+- A protected aquatic list keeps hammerhead / frilled sharks, orcas, cachalot whales, giant squid and named water wildlife eligible.
+- Does not remove already spawned Alex's Mobs monsters. Spawn eggs, commands and spawners remain available.
+
+# Prehistoric Survival 1.10.11 — High-diversity ecosystem pass
+
+- Branch: `feature/1.10.10-ecosystem-overhaul` (PR #9, still targets `feature/1.10.5-nests-and-young`; `main` untouched).
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
+
+## Changes
+- `abundant` spawn-weight multiplier: 4×; `very_abundant`: 10×. New optional-species weights can reach 240 instead of being capped at 90.
+- Natural category caps: MONSTER 112, CREATURE 64, AMBIENT 48, WATER_CREATURE 36, WATER_AMBIENT 40, AXOLOTLS / UNDERGROUND_WATER_CREATURE 16.
+- More explicit biome entries for Prehistoric Fauna and ShineaL / Unusual Prehistory across forests, jungle, plains, deserts, snowy regions, savanna, swamps and badlands.
+- Habitat corrections: Carnotaurus added to dry open habitats including deserts / badlands; desert Ammit chance increased while keeping it a rare solitary apex; Serpopard remains solitary and desert-only; Phorusrhacidae restricted to plains / savanna; Pteranodon / Therizinosaurus jungle; Anurognathus forest / jungle; Dodo juniper forest; Smilodon cold forest / plains.
+- Mammoth weight and group size reduced to improve cold-biome species rotation.
+- `/prehistoric diagnose` now reports registered type counts by namespace and category before showing the current biome pool.
+
+## Validation boundary
+- The tenfold value is a spawn-selection weight multiplier, not a promise of ten times more simultaneously loaded entities. Natural spawn attempts, biome matching, category caps, light, player-distance checks, placement and collisions still apply.
+- No force-spawn loop or chunk loading was introduced. High caps can increase server CPU load and need TPS observation in a fresh world.
+- The MONSTER cap is shared by all entities in that category, including remaining vanilla hostile mobs; it is not an exclusive dinosaur-only pool.
+- Build validation is pending for this commit until the GitHub Actions run completes; the full in-game distribution test remains necessary.
+
+# Prehistoric Survival 1.10.12 — Snow / river / ocean ecology correction
+
+- Branch: `feature/1.10.10-ecosystem-overhaul`; PR #9 remains open and targets `feature/1.10.5-nests-and-young`. `main` untouched.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
+
+## Changes
+- Yutyrannus gets cold-biome weight 7 and appears as a solitary / pair hunter; its source-native snowy Yixian companions are given stronger weights in cold biomes.
+- Thin snow layer over natural sturdy terrain no longer blocks land dinosaur spawn checks. The underlying terrain still has to be natural and sturdy; player-built pads are not accepted.
+- Unearthed Journey Purussaurus / Alligator and Alex Caiman are aquatic freshwater predators and use IN_WATER placement, restricted to rivers / swamps.
+- Megalodon / Livyatan are removed from the river-predator set, restricted to ocean biomes and require six consecutive water blocks. Dunk / Dunkleosteus are cold-ocean hunters; Jaekelopterus is limited to non-cold ocean; Opabinia stays oceanic.
+- River-predator base weight raised to 24; Megalodon / Livyatan weight 24; cold-ocean Dunk weight 18. Apex group size remains solitary except Yutyrannus 1–2.
+- WATER_CREATURE / WATER_AMBIENT caps reduced to 24; squid / glow squid natural spawn completion reduced by 75%; carp / killifish / minnow-type fish by 65%, with their native table multiplier reduced to 20% of the general boost.
+- Apex territory separation now compares the same habitat domain only: land, rivers / wetlands, or ocean.
+- `_skeleton`, `_skull` and `sentinel` entities are excluded from the natural wildlife sweep / catalogue.
+- `/prehistoric diagnose` now lists 16 top candidates and displays the aquatic pressure settings.
+
+## Validation boundary
+- CI must verify compilation / packaging; it does not simulate the full modpack's natural spawner. No in-game density, exact encounter probability or TPS result is claimed yet.
+- Deep-ocean spawn requires six consecutive water blocks at the chosen spawn position. Narrow channels and shallow waters should reject Megalodon / Livyatan.
+- Squid / small-fish reduction only affects NATURAL / CHUNK_GENERATION finalization; eggs, commands and spawners continue to work.
+- No force-spawn or chunk-loading loop was introduced.

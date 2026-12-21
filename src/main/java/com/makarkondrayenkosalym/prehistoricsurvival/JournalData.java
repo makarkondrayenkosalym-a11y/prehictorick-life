@@ -58,14 +58,14 @@ public final class JournalData {
             new Species("prehistoricfauna:placerias", "Плацериас", "Травоядное стадо", "Болотистые долины и лесные низины", "Крупное стадное животное.", 2),
             new Species("prehistoricfauna:plesiohadros", "Плезиогадрос", "Травоядное стадо", "Открытые сухие равнины", "Пасётся небольшими стадами.", 1),
             new Species("prehistoricfauna:ischigualastia", "Ишигуаластия", "Крупное травоядное", "Тёплые леса и открытые низины", "Массивное животное, способное дать отпор.", 3),
-            new Species("prehistoricfauna:brachychampsa", "Брахихампса", "Водный хищник", "Реки, болота и берега", "Засадный хищник у воды.", 5),
-            new Species("prehistoricfauna:calsoyasuchus", "Калсоязух", "Водный хищник", "Реки, заболоченные берега", "Охотится возле воды и укрытий.", 4),
+            new Species("prehistoricfauna:brachychampsa", "Брахихампса", "Водный хищник", "Реки, болота и берега", "Засадный хищник у воды; атакует у кромки берега.", 6),
+            new Species("prehistoricfauna:calsoyasuchus", "Калсоязух", "Водный хищник", "Реки, заболоченные берега", "Полуводный хищник, скрывается среди мелководья и зарослей.", 6),
             new Species("unearthed_journey:purussaurus", "Пурусзавр", "Водный хищник", "Тёплые реки, болота и лагуны", "Гигантский крокодиловый хищник; не подходи к берегу без осторожности.", 9),
-            new Species("unearthed_journey:alligator", "Аллигатор", "Водный хищник", "Болота и тихие водоёмы", "Скрывается у воды и атакует внезапно.", 4),
+            new Species("unearthed_journey:alligator", "Аллигатор", "Водный хищник", "Болота и тихие водоёмы", "Скрывается у воды и атакует внезапно.", 6),
             new Species("unearthed_journey:megalodon", "Мегалодон", "Морской хищник", "Глубокие океаны", "Морской хищник, опасен в открытой воде.", 10),
             new Species("unearthed_journey:livyatan", "Ливьятан", "Морской хищник", "Открытые океаны", "Крупный морской хищник.", 9),
             new Species("alexsmobs:bison", "Бизон", "Крупное современное травоядное", "Луга, равнины и снежные равнины", "Крупное животное. Может атаковать, если подойти слишком близко.", 2),
-            new Species("alexsmobs:caiman", "Кайман", "Болотный хищник", "Мангровые болота, тёплые реки и мелководье", "Небольшой бронированный крокодил. Не путай спокойствие с безопасностью.", 3),
+            new Species("alexsmobs:caiman", "Кайман", "Болотный хищник", "Мангровые болота, тёплые реки и мелководье", "Засадный крокодиловый хищник. Может резко атаковать у кромки воды; держись подальше от берега.", 6),
             new Species("alexsmobs:catfish", "Сом", "Водная рыба", "Реки, болота и мангровые заросли", "Донная рыба. В болотах встречаются особенно крупные особи.", 1)
     );
 
@@ -149,7 +149,7 @@ public final class JournalData {
             Map.entry("unusualprehistory:trike",
                     new Species("unusualprehistory:trike", "Трицератопс", "Крупное травоядное", "Равнины и саванны", "Может дать отпор хищнику.", 4)),
             Map.entry("unusualprehistory:beelz",
-                    new Species("unusualprehistory:beelz", "Бельзебуфо", "Болотный хищник", "Болота и мангровые заросли", "Гигантская древняя лягушка.", 5)),
+                    new Species("unusualprehistory:beelz", "Бельзебуфо", "Болотный хищник", "Болота и мангровые заросли", "Крупная засадная амфибия; опасна на короткой дистанции.", 6)),
             Map.entry("unusualprehistory:sludge",
                     new Species("unusualprehistory:sludge", "Болотная слизь", "Болотный монстр", "Топи и заболоченные пещеры", "Редкая опасная аномалия.", 7)),
             Map.entry("unusualprehistory:encrusted",
@@ -195,6 +195,8 @@ public final class JournalData {
             String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
             if (key.equals("unusualprehistory:iceberg_mammoth")
                     || key.equals("unusualprehistory:iceberg_smilodon")
+                    || path.endsWith("_skeleton") || path.endsWith("_skull")
+                    || path.contains("sentinel")
                     || path.contains("slime") || path.contains("sludge")
                     || path.equals("encrusted")
                     || (namespace.equals("minecraft") && type.getCategory() == MobCategory.MONSTER)
@@ -206,6 +208,14 @@ public final class JournalData {
 
         extendedSpeciesCache = List.copyOf(all);
         return extendedSpeciesCache;
+    }
+
+    private static boolean isFlyingSpeciesPath(String path) {
+        return containsAny(path, "anuro", "dimorphodon", "pteranodon", "harpy",
+                "pterodaustro", "pterosaur", "pterodactyl", "quetzalcoatlus",
+                "rhamphorhynch", "tapejara", "ornithocheir", "anhanguera",
+                "azhdarch", "nyctosaurus", "eudimorphodon", "dsungaripterus",
+                "germanodactylus");
     }
 
     private static Species dynamicSpecies(ResourceLocation id, MobCategory category) {
@@ -220,16 +230,22 @@ public final class JournalData {
                 || path.contains("opabinia") || path.contains("scau") || path.contains("stethacanthus")
                 || path.contains("tartuosteus") || path.contains("hippocampus");
         boolean aquatic = fish || category == MobCategory.WATER_CREATURE
-                || category == MobCategory.UNDERGROUND_WATER_CREATURE;
+                || category == MobCategory.UNDERGROUND_WATER_CREATURE
+                || path.contains("purussaurus") || path.equals("alligator")
+                || path.contains("caiman");
+        boolean flying = isFlyingSpeciesPath(path);
         boolean hostile = category == MobCategory.MONSTER;
         int threat = threatFor(path, category);
         boolean dangerous = threat >= 5;
         String group = fish ? (dangerous ? "Доисторическая хищная рыба" : "Доисторическая рыба")
                 : aquatic ? (dangerous ? "Водный хищник" : "Водное животное")
+                : flying ? (dangerous ? "Летающий хищник" : "Летающее животное")
                 : dangerous || hostile ? "Опасный хищник" : "Доисторическое животное";
         String habitat = aquatic ? "Океаны, реки и водоёмы — зависит от вида"
+                : flying ? "Леса, равнины, горы, влажные низины и побережья"
                 : "Подходящие леса, равнины и открытые биомы";
         String behaviour = aquatic ? "Изучай с берега или на безопасной глубине."
+                : flying ? "Летающий вид. Наблюдай за ним на открытом участке и не подходи слишком близко."
                 : dangerous ? "Опасный вид. Не приближайся без подготовки; сначала изучи поведение."
                 : "Новый обитатель экосистемы. Сначала изучи его поведение.";
         return new Species(id.toString(), name, group, habitat, behaviour, threat);

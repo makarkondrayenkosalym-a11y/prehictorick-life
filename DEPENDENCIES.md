@@ -109,3 +109,11 @@ The current dependency set already contains Alex's Mobs 1.22.9, which supplies t
 - Aim at an undiscovered animal for about three seconds to study it. The on-screen research meter resets when aim, line of sight or range is lost.
 - Megalodon / Livyatan are biased toward deep oceans; U.J. Purussaurus / Alligator are biased toward rivers and wetlands. The addon does not force marine megafauna into narrow freshwater rivers.
 - The same expansion versions must be present on server and clients. The addon itself remains loadable without either optional mod.
+
+## 1.10.12 Overworld habitat correction
+
+- Prehistoric Survival now sweeps registered living types from Prehistoric Fauna, Unearthed Journey, Unusual Prehistory and ShineaL's expansion into curated Overworld biome pools, while excluding decorative skeleton / skull entities, custom-dimension sentinel entities and explicitly excluded anomalies.
+- Yutyrannus and the Yixian cold-formation fauna are prioritised in snow / cold biomes. A thin natural snow layer over sturdy natural terrain is accepted by the land placement bridge.
+- Unearthed Journey's Purussaurus / Alligator and Alex's Caiman use natural water placement in river / wetland biomes. Megalodon / Livyatan are ocean-only deep-water species rather than freshwater river entries.
+- ShineaL's official habitat descriptions are used for named specialists: Ammit / Serpopard in deserts, Amargasaurus in savanna, Anurognathus in forest / Juniper forest, Dunkleosteus in cold oceans, Jaekelopterus in non-cold oceans, Opabinia in cold / lukewarm oceans, Phorusrhacidae in plains / savanna, Pteranodon / Therizinosaurus in jungle, Spinosaurus in swamp / mangrove, and Utahraptor in open plains.
+- The Overworld distribution is an intentional addon integration. Unearthed Journey's own creatures are also tied to its separate Cenozoic formation dimensions; this addon adds compatible Overworld candidates rather than requiring travel to those dimensions.

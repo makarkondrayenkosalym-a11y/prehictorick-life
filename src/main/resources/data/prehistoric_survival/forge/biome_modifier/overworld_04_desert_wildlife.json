@@ -43,6 +43,54 @@
       "weight": 3,
       "minCount": 1,
       "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:coelophysis",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:megapnosaurus",
+      "weight": 7,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:kayentavenator",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "prehistoricfauna:ornithomimus",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "prehistoricfauna:anzu",
+      "weight": 6,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "shineals_prehistoric_expansion:carnotaurus",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "shineals_prehistoric_expansion:serpopard",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "shineals_prehistoric_expansion:ammit",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
     }
   ]
 }

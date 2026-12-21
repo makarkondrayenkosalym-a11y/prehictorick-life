@@ -4,9 +4,9 @@
   "spawners": [
     {
       "type": "alexsmobs:bison",
-      "weight": 8,
-      "minCount": 3,
-      "maxCount": 6
+      "weight": 3,
+      "minCount": 2,
+      "maxCount": 3
     }
   ]
 }

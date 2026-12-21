@@ -504,3 +504,197 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Keep large entities subject to ordinary spawn placement, collision and natural mob-cap checks.
 - [ ] Build and inspect the JAR.
 - [ ] Test wide rivers and ocean biomes with the full modpack; confirm water-only placement and actual encounter rate.
+
+
+## 1.10.10 — High-density ecosystem overhaul
+- [x] Raise natural caps for wildlife categories while leaving hostile MONSTER cap unchanged.
+- [x] Apply safe natural-ground placement compatibility across all four prehistoric creature namespaces.
+- [x] Make hadrosaurids eligible across terrestrial Overworld biome families.
+- [x] Reduce tiny carp / killifish-like weights and nerf bison spawn pressure.
+- [x] Prevent catalogued predators from targeting one another.
+- [x] Add threat-scaled rest after successful kills so predators do not chain-hunt without pause.
+- [x] Suppress natural vanilla bat and expanded undead spawning by default.
+- [ ] Verify dense land and aquatic populations in a fresh world with every creature mod installed.
+- [ ] Confirm large predators remain visible but locally spaced, and measure TPS over extended play.
+
+- [x] Disable natural spawning of Alex's Mobs MONSTER-category mobs and explicit hostile exceptions (including Farseer / Прозреватель).
+- [x] Preserve sharks and the selected aquatic wildlife registry IDs; leave existing mobs and manual spawning methods untouched.
+
+## 1.10.11 — High-diversity biome roster
+- [x] Raise Very Abundant spawn-selection weight to 10× and rebalance large mammoth herds.
+- [x] Expand MONSTER / CREATURE / aquatic natural population caps while retaining Minecraft's natural spawning checks.
+- [x] Broaden and specialise habitat rules for ShineaL's desert, jungle, forest and plains predators / wildlife.
+- [x] Add additional Prehistoric Fauna and optional expansion creatures to the biome spawn tables.
+- [x] Report registered species by mod namespace and MobCategory in `/prehistoric diagnose`.
+- [ ] Verify actual species rotation and population density in a fresh full-modpack world; measure server TPS under prolonged high density.
+
+## 1.10.12 — Biome and aquatic spawn corrections
+- [x] Raise Yutyrannus and its cold-formation companion species in snowy biomes.
+- [x] Permit natural land spawns through a thin natural snow layer when supported by natural sturdy ground.
+- [x] Place Purussaurus / Alligator / Caiman in actual water in rivers and wetlands.
+- [x] Keep Megalodon / Livyatan ocean-only with deep-water placement; restrict Dunkleosteus to cold ocean and Jaekelopterus to non-cold ocean.
+- [x] Reduce squid / small-fish pressure and lower shared aquatic mob-category caps.
+- [x] Separate land, freshwater and ocean apex territories.
+- [x] Exclude decorative skeleton / skull and sentinel entities from wildlife spawn selection.
+- [ ] Verify encounters in a fresh world and check TPS with every selected creature mod installed.
+
+
+## 1.10.19 — Night-hunt integration hardening
+
+- [x] Integrate the separate night-hunter branch into the ecosystem development branch; keep the default `main` branch untouched.
+- [x] Trigger the hunting response after one strong noise event or a short build-up of ordinary movement noise.
+- [x] Select hunters from the live Field Journal roster, with small predators weighted heavily and apex predators kept extremely rare and solitary.
+- [x] Let registered land predators clear only natural leaf blocks directly in front of them during a player pursuit; respect `mobGriefing` and loaded-chunk boundaries.
+- [x] Cache journal-based land-predator classification and the candidate pool to reduce repeated work in dense chases.
+- [x] Extend `/prehistoric diagnose` with active night-hunt settings, nearby hunter count and candidate counts by threat tier.
+- [ ] Verify trigger cadence, foliage clearance and apex rarity in a fresh multiplayer world; measure server performance under high wildlife density.
+
+
+## 1.10.20 — Night-hunt noise threshold tuning
+
+- [x] Set the fresh-install noise threshold to two points, so one block break / placement / combat event can trigger a hunting response.
+- [x] Allow the config threshold to be lowered to one point for a more dangerous survival profile; ordinary movement noise can then trigger a response by itself.
+- [x] Keep older config files compatible: a previous value of four remains accepted, while runtime logic safely caps the effective threshold at two.
+- [x] Keep combat noise, block changes and sprint noise connected to the same server-side hunting response.
+- [ ] Compare real night-hunt cadence at threshold 1 and 2 in a multiplayer world; tune response chance and cooldown from observed results.
+
+
+## 1.10.21 — Habitat-aware wildlife diversity
+
+- [x] Use curated Field Journal habitat notes as a final compatibility filter for species without a more specific biome rule.
+- [x] Cache the journal species map used by biome habitat checks so dense spawn events do not rebuild or repeatedly scan the roster.
+- [x] Expand small-bodied wildlife weights for Coelophysis, Megapnosaurus, Kayentavenator, Tanycolagreus, Ornithomimus, Dryosaurus, Psittacosaurus, Incisivosaurus, Beipiaosaurus, Sinosauropteryx and Dodo where those entities are registered.
+- [x] Give small flying species and larger flyers their own weights and group sizes (Anurognathus / Anuro, Dimorphodon, Pteranodon and Harpy).
+- [x] Keep small insects on their dedicated population path and expose small-fauna / flying / insect roster counts in `/prehistoric diagnose`.
+- [x] Tighten several species-specific ranges: Dodo follows coniferous forest habitat, Pteranodon is jungle-weighted, Utahraptor uses open forest as well as plains, and Gigantopithecus stays in forest / jungle.
+- [ ] Verify actual species presence in birch forest, dark forest, taiga, jungle, desert, savanna and wetlands; ensure flying mobs use safe source-mod spawn placement.
+- [ ] Compare spawn variety and TPS in a fresh multiplayer world with the complete creature-mod set.
+
+
+## 1.10.22 — Widespread flyers and a richer wildlife roster
+
+- [x] Expand flying-species recognition across registered pterosaur families (Anuro, Dimorphodon, Pteranodon, Pterodaustro, Harpy and matching expansion species discovered by registry path).
+- [x] Allow confirmed flyers across the major Overworld land habitat families: forests, jungles, plains, savannas, deserts, mountains, cold land, wetlands, river valleys and coasts; keep them out of open-ocean spawn pools.
+- [x] Apply a minimum per-species flyer weight target to both original source-mod spawn entries and additional registered species, respecting the existing 240 per-entry ceiling and normal mob caps.
+- [x] Increase flyer group sizes where appropriate while keeping apex / large specialist flyers in small groups.
+- [x] Keep flightless Phorusrhacidae / terror birds classified as ground hunters rather than aerial wildlife.
+- [x] Broaden small terrestrial dinosaur habitats so compact species rotate through more than forest edges without changing Dodo's conifer-forest preference.
+- [x] Include registered safe Alex's Mobs wildlife in the population director; continue excluding MONSTER-category / known hostile entities, MISC entities and ordinary small fish.
+- [x] Label newly discovered pterosaur-like entities as flying wildlife in the Field Journal and report the safe Alex's Mobs roster count in `/prehistoric diagnose`.
+- [x] Preserve dynamic registry discovery, loaded-biome checks, natural mob caps and the existing safe ground / water spawn placement rules.
+- [ ] Verify actual flight AI, spawn rates and the new species rotation in every major Overworld biome with the complete creature-mod set.
+- [ ] Verify that Alex's Mobs passive wildlife does not crowd out prehistoric species; measure TPS and multiplayer behaviour in a fresh world.
+- [ ] Check that no new species appear in the wrong dimension or outside their source-mod natural spawn conditions.
+
+
+## 1.10.23 — Body-size food web and smarter prey selection
+
+- [x] Add one shared, bounded body-size profile derived from live entity width, height and maximum health; no per-mod hard-coded entity IDs are required.
+- [x] Use the same body-size tiers for field-harvest yield and carcass food-resource units.
+- [x] Make lone predators avoid prey above their physical size tier; nearby packs can challenge prey one size tier larger and apex predators retain a wider prey range.
+- [x] Improve target scoring to prefer manageable prey while retaining distance, threat, health and ambush-opportunity factors.
+- [x] Expand carcass scavenging eligibility to catalogue species labelled as dangerous as well as explicitly labelled predators.
+- [x] Preserve existing food-web persistence, carcass decay, loaded-chunk limits, hunting permits and vanilla/source-mod movement / attack goals.
+- [ ] Verify body tiers against tiny prey, common farm animals, medium dinosaurs, large herbivores and apex species in the complete modpack.
+- [ ] Observe lone and pack hunters over multiple in-game days; confirm that predators neither ignore all medium prey nor repeatedly target oversized herds.
+- [ ] Check carcass feeding, skill bonuses, knife harvesting, loot stacking and multiplayer performance.
+
+
+## 1.10.24 — Proactive herd awareness and family defence
+
+- [x] Add low-frequency line-of-sight predator awareness so eligible herds can react before the first animal is bitten.
+- [x] Propagate one alarm through a nearby same-species group; staggered scans and per-entity cooldowns prevent repeated alarm spam.
+- [x] Let up to two adults move to the threat-facing side of the nearest juvenile when a predator is detected near the group.
+- [x] Keep other herd members fleeing, then allow the existing cohesion goal to pull the group back together after the danger passes.
+- [x] Scale escape duration and movement speed, plus adult defence duration, with the detected predator's journal threat tier.
+- [x] Extend herd recognition to additional low-threat herbivore / herd / animal entries discovered in the Field Journal for the four supported prehistoric namespaces.
+- [x] Extend predator recognition to journal-labelled dangerous / aggressive species, while retaining the curated registry roster.
+- [x] Give threat awareness a separate strict per-dimension scan budget so it cannot starve the existing water, grazing and seasonal migration searches.
+- [x] Cache dynamic herd / predator classification by registry ID; retain loaded-chunk and line-of-sight checks.
+- [ ] Verify predator approach detection ranges and false-alarm rate around mixed herds in a complete modpack.
+- [ ] Test adult protection with babies, fleeing speed for low / high threat hunters, and regrouping after the predator leaves.
+- [ ] Measure scan frequency and server TPS with dense populations and multiple players in multiplayer.
+
+## 1.10.25 — Prey awareness and expanded meat ecology
+
+- [x] Integrate the unique-meat branch without losing the shared physical body-size profile or the 1.10.24 herd work.
+- [x] Add 17 species-specific raw meats and matching smoked cuts, plus insect, juvenile, rare-species and prime-delicacy meat.
+- [x] Add campfire and smoker recipes, 32×32 raw / smoked icons, and Russian / English item names.
+- [x] Preserve freshness, nutrition reduction, spoilage effects and camp-cache pause behaviour for the new items.
+- [x] Localise all dynamic meat tooltips and correct Russian species-name grammar.
+- [x] Let solitary non-herd prey notice nearby visible predators and flee before their first hit.
+- [x] Keep herd species on the existing coordinated alarm / family-defence system to avoid duplicate flee controllers.
+- [x] Use a strict per-dimension awareness scan budget and staggered per-mob cooldowns.
+- [x] Count only active adults as pack support, so juveniles and disabled mobs do not make a predator pack unrealistically stronger.
+- [ ] Playtest every species-specific meat drop, smoking recipe, freshness decay and cache save / reload in a full modpack.
+- [ ] Verify non-herd prey flee before contact, herds still alarm together, and no movement-goal conflicts occur.
+- [ ] Measure server TPS with dense populations and multiple players; tune awareness radius and scan budget from observed results.
+
+## 1.10.27 — Biome spawn restoration and visible tracking
+
+- [x] Diagnose the severe population imbalance: 85% of large-herbivore natural spawn attempts were being cancelled after selection.
+- [x] Remove the arbitrary large-herbivore cancellation; retain natural mob caps, habitat rules and spawn-placement checks.
+- [x] Stop multiplying all passive Alex's Mobs land entries by the prehistoric 18x profile; preserve their own native biome tables.
+- [x] Keep selected aquatic Alex's Mobs species in the expansion pool, including Caiman, while excluding hostile monsters.
+- [x] Lower small insect / fly spawn weights so they do not crowd out large prehistoric wildlife.
+- [x] Add tag-aware Badlands / mesa / arid biome recognition, including modded biomes that do not use vanilla biome path names.
+- [x] Add weighted arid habitat targets for Megalania, Carnotaurus, Velociraptor, Protoceratops, Pinacosaurus, Udanoceratops and Spinosaurus.
+- [x] Allow Spinosaurus in rivers / arid regions in addition to swamp habitat.
+- [x] Increase forest and savanna targets for Triceratops, Ankylosaurus, Stegosaurus, hadrosaurs and other large herbivores.
+- [x] Raise the legacy Balanced density multiplier from 1x to 4x (Abundant 8x; Very Abundant remains 18x).
+- [x] Cap boosted source-mod species weights at 240, matching dynamically added species and preventing a single entry from dominating the spawn pool.
+- [x] Cache computed biome/category spawn pools to reduce repeated roster scans during natural spawn attempts.
+- [x] Disable natural Hippocampus spawns without affecting spawn eggs / commands.
+- [x] Import the 1.10.26 tracking decals and increase contrast / age persistence for hoof, predator and blood spoor.
+- [x] Expand `/prehistoric diagnose` with biome profile and current habitat-boost summary.
+- [ ] Verify dense land populations in desert, Badlands, savanna and forest after natural mob-cap turnover.
+- [ ] Verify Caiman / alligator / Brachychampsa / Calsoyasuchus in rivers and confirm no Hippocampus natural spawns.
+- [ ] Measure server TPS with the new cached spawn pools and dense populations; check that Alex's Mobs passive land wildlife no longer crowds out prehistoric species.
+- [ ] Confirm track visibility under low / fancy particle settings and in multiplayer.
+
+## 1.10.29 — Six-tier wildlife distribution across the Overworld
+
+- [x] Add a secondary low-weight roaming pool for land species outside their primary biome, so a biome is not left without an entire wildlife size / guild tier when source-mod spawn tables are narrow.
+- [x] Provide separate small / medium / large herbivore and small / medium / large predator weights.
+- [x] Keep primary habitat weights stronger than secondary roaming weights; preserve desert, savanna, forest, cold, specialist and river preferences.
+- [x] Keep aquatic / marine species, flyers, insects, apex specialists and true habitat specialists out of the land-roamer pool.
+- [x] Expand compact wildlife and small-predator registry-path recognition for optional prehistoric creature mods.
+- [x] Increase regular pack / medium-predator augmentation and remove the remaining 15% large-herbivore weight penalty.
+- [x] Restrict Population Director additions to the Overworld; retain source-mod spawn placement checks and natural mob caps.
+- [x] Add six-tier counts to `/prehistoric diagnose` so biome candidate variety can be measured instead of guessed.
+- [x] Integrate the Prehistoric Fauna retaliation null-target guard from the 1.10.28 side branch.
+- [ ] Verify all six land tiers appear in forest, plains, savanna, desert / Badlands, taiga / snowy land and suitable mountain biomes.
+- [ ] Verify large hunters remain rarer than medium / small predators and apex hunters remain rare and solitary.
+- [ ] Check that aquatic species remain in water-only habitats and no land roamers are added to oceans, caves, the Nether or the End.
+- [ ] Measure TPS and entity counts in a new world and in already-generated terrain; adjust secondary weights only from observed population results.
+
+## 1.10.30 — Crash compatibility hardening
+
+- [x] Re-check the supplied Prehistoric Fauna 2.3.3 Dilong crash: `DinosaurHurtByTargetGoal.start()` dereferenced inherited `targetMob.getUUID()` after the target could be rejected / cleared.
+- [x] Keep the targeted null guard immediately before the unsafe getUUID call; valid retaliation targets continue through the original Prehistoric Fauna logic.
+- [x] Make the optional mixin injection `require = 0`, so a future Prehistoric Fauna release that changes the exact bytecode callsite cannot crash mixin application solely because the guard target moved.
+- [x] Verify the mixin is listed in `prehistoric_survival.mixins.json` and the optional target uses `@Pseudo`.
+- [x] Re-check the older Forge potential-spawn crash: current `PopulationDirector.onPotentialSpawns` copies Forge's read-only spawn list into an `ArrayList` and does not call `removeIf` on the event list.
+- [x] Preserve the 1.10.29 ecosystem and six-tier spawn work; no broad AI disable or spawn-system rollback.
+- [ ] Runtime regression-test Prehistoric Fauna 2.3.3: provoke a Dilong retaliation where target policy rejects / clears the target; confirm the server continues ticking and valid retaliation still works.
+- [ ] Runtime-test the first natural spawn cycle with the full modpack to verify no immutable-list mutation / world-tick crash.
+- [ ] Review any new crash report separately; CI success is not a blanket guarantee against unrelated mod conflicts.
+
+## 1.10.31 — TargetGoal accessor startup hotfix
+
+- [x] Diagnose the 1.10.30 startup crash: `@Shadow targetMob` was aimed at Prehistoric Fauna's subclass while the field is declared in Minecraft's `TargetGoal` superclass.
+- [x] Replace inherited-field shadowing with a dedicated `TargetGoalAccessor` mixin targeting the declaring class.
+- [x] Register the accessor and keep the null-retaliation guard narrowly scoped to Prehistoric Fauna's goal.
+- [x] Preserve the Forge potential-spawn defensive-copy fix and the current six-tier ecology.
+- [x] GitHub Actions push and PR builds passed; packaged JAR contains both mixins and the config entries parse correctly.
+- [ ] Launch the complete Forge 47.4.23 + Prehistoric Fauna 2.3.3 modpack and confirm startup reaches the title screen.
+- [ ] Reproduce the original Dilong retaliation null-target edge case in-game.
+
+## 1.10.32 — Sleeping predator retaliation crash fix
+
+- [x] Diagnose the second Dilong crash: 1.10.31 mixin was present but its @Pseudo injection could silently miss the deobfuscated start/getUUID callsite.
+- [x] Target the exact runtime SRG names recorded in the user's Forge log and require one injection match.
+- [x] Keep TargetGoalAccessor for inherited targetMob access.
+- [x] Allow attacked resting predators to retaliate against players while retaining the rest restriction against proactive wildlife hunting.
+- [ ] Verify push/PR builds and inspect the final JAR metadata.
+- [ ] Runtime-test hit/wake/retaliation of a resting Dilong in Forge 47.4.23 + Prehistoric Fauna 2.3.3.
