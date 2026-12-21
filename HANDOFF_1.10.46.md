@@ -31,5 +31,5 @@
 
 ## Validation
 - The 1.10.45 code passed GitHub Actions packaging but was not yet safe to launch with the runtime item-registration bug recorded above.
-- 1.10.46 removes the bad item-property combination. Its GitHub Actions build is pending (run ID `50840947412`); do not distribute a JAR until that run succeeds.
-- A clean client launch with the user's full modpack and in-game tests are still required. Test clothing storage/collection, bedroll sleeping, normal-bed environmental restrictions, rain collection, saw output/wear, produce freshness, rack persistence and Henos natural spawning.
+- 1.10.46 removes the bad item-property combination. GitHub Actions completed successfully: run `50841065381` (success), artifact `prehistoric-survival-1.10.46`, artifact ID `17453009768`.
+- The packaged JAR was inspected: version `1.10.46` is present in `mods.toml`; 292 JSON resources parse; all eight new PNG assets have valid 16×16 PNG headers; new block/item classes are present; `HandSawItem` bytecode contains durability 180 and no `stacksTo()` call. A clean client launch with the user's full modpack and in-game tests are still required. Test clothing storage/collection, bedroll sleeping, normal-bed environmental restrictions, rain collection, saw output/wear, produce freshness, rack persistence and Henos natural spawning.
