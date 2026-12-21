@@ -108,6 +108,12 @@ public final class FieldHarvesting {
                 ? 1 + (bodyTier - 2) / 2 + random.nextInt(2)
                 : random.nextInt(100) < 25 ? 1 : 0;
 
+        // Juveniles yield smaller cuts and fewer secondary materials.
+        if (juvenile) {
+            hideCount = Math.max(0, hideCount - 1);
+            boneCount = Math.max(0, boneCount - 1);
+        }
+        // A field knife improves the yield once, before the drops are created.
         if (cleanHarvest) {
             meatCount += 1;
             if (bodyTier >= 2) hideCount += 1;
@@ -125,15 +131,6 @@ public final class FieldHarvesting {
         }
         if (hideCount > 0) addDrop(event, mob, new ItemStack(Items.LEATHER, hideCount));
         if (boneCount > 0) addDrop(event, mob, new ItemStack(Items.BONE, boneCount));
-
-        if (juvenile) {
-            hideCount = Math.max(0, hideCount - 1);
-            boneCount = Math.max(0, boneCount - 1);
-        }
-        if (cleanHarvest) {
-            meatCount += 1;
-            if (bodyTier >= 2) hideCount += 1;
-        }
 
         if (cleanHarvest) {
             damageKnifeIfUsed(hunter, true);
