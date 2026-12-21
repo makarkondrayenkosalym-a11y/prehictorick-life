@@ -1038,7 +1038,7 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 
 ## Changes
 - Increased river / wetland predator weights: river crocodilians, Purussaurus, Alligator, Caiman, Barinasuchus, Kaprosuchus, Beelzebufo, Spinosaurus and several freshwater hunters are strongly favoured.
-- Added more IDs to river ambush / warning recognition, including Hyneria, Ophiоdon, Palaeophis, Diplocaulus and more species already included by the four-namespace population sweep.
+- Added more IDs to river ambush / warning recognition, including Hyneria, Ophiodon, Palaeophis, Diplocaulus and more species already included by the four-namespace population sweep.
 - Broadened Megalodon / Livyatan / Dunkleosteus habitat from deep or cold/deep oceans to ocean biomes generally. Freshwater river species remain separated by registry-path habitat rules; marine apex animals are not force-added to rivers.
 - Increased river ambush warning radius; alerts can occur as the player approaches the water. Target acquisition remains conservative: it requires the player to swim, the hunter to be in water, and distance within 12.5 blocks. Existing mob targets are not overwritten.
 - Added `disableVanillaUndeadNaturalSpawns=true` to `population_director`. It cancels vanilla ZOMBIE, SKELETON and DROWNED at Forge FinalizeSpawn only for NATURAL and CHUNK_GENERATION. Spawn eggs, commands and spawners remain available.
