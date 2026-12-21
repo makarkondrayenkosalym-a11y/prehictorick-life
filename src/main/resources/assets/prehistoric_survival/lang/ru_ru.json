@@ -106,5 +106,22 @@
   "message.prehistoric_survival.stone_age.progress_hunt": "Первая охота: %s",
   "message.prehistoric_survival.stone_age.progress_done": "выполнено",
   "message.prehistoric_survival.stone_age.progress_needed": "не выполнено",
-  "message.prehistoric_survival.stone_age.progress_manual": "Пособие по каменной обработке позволяет создавать каменные инструменты."
+  "message.prehistoric_survival.stone_age.progress_manual": "Старая памятка по каменной обработке больше не используется.",
+  "item.prehistoric_survival.flint_pickaxe": "Кремнёвая кирка",
+  "item.prehistoric_survival.tree_bark": "Кора дерева",
+  "item.prehistoric_survival.bark_cord": "Верёвка из коры",
+  "item.prehistoric_survival.rough_stone": "Каменный скол",
+  "item.prehistoric_survival.stone_tool_head": "Оббитая каменная заготовка",
+  "item.prehistoric_survival.stone_pickaxe": "Каменная кирка",
+  "message.prehistoric_survival.stone_age.need_materials": "Сначала изготовь каменную заготовку из каменных сколов. Одного обычного булыжника недостаточно.",
+  "message.prehistoric_survival.primitive.wood_tools_disabled": "Деревянные инструменты слишком хрупкие для такой работы. Используй примитивные орудия.",
+  "message.prehistoric_survival.progress.title": "=== Развитие примитивных орудий ===",
+  "message.prehistoric_survival.progress.done": "готово",
+  "message.prehistoric_survival.progress.need": "нужно сделать",
+  "message.prehistoric_survival.progress.flint_hatchet": "1. Кремнёвый топор: %s",
+  "message.prehistoric_survival.progress.tree_bark": "2. Добудь кору с дерева и сделай верёвку: %s",
+  "message.prehistoric_survival.progress.flint_pickaxe": "3. Изготовь кремнёвую кирку: %s",
+  "message.prehistoric_survival.progress.rough_stone": "4. Добывай каменные сколы киркой и оббей заготовку: %s",
+  "message.prehistoric_survival.progress.stone_tools": "5. Создай улучшенные каменные инструменты: %s",
+  "message.prehistoric_survival.progress.stone_unlocked": "Каменный этап освоен: теперь доступны улучшенные инструменты."
 }
