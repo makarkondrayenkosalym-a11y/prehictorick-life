@@ -69,10 +69,10 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 continue;
             }
 
-            // Preserve the existing safe-ground compatibility bridge for the
-            // two expansion mods. Core Prehistoric Fauna / Unearthed retain
-            // their native land placement rules.
-            if (!namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)) continue;
+            // Use one safe natural-ground rule for every supported prehistoric
+            // land roster. Several source mods reject ordinary stone / gravel
+            // terrain even when the entity is otherwise spawnable, shrinking
+            // the effective biome pool to a handful of surfaces.
             event.register(entityType, SpawnPlacements.Type.ON_GROUND,
                     Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     OptionalPrehistoricSpawnCompatibility::canSpawnOnNaturalGround,

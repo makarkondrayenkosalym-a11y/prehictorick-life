@@ -504,3 +504,15 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Keep large entities subject to ordinary spawn placement, collision and natural mob-cap checks.
 - [ ] Build and inspect the JAR.
 - [ ] Test wide rivers and ocean biomes with the full modpack; confirm water-only placement and actual encounter rate.
+
+
+## 1.10.10 — High-density ecosystem overhaul
+- [x] Raise natural caps for wildlife categories while leaving hostile MONSTER cap unchanged.
+- [x] Apply safe natural-ground placement compatibility across all four prehistoric creature namespaces.
+- [x] Make hadrosaurids eligible across terrestrial Overworld biome families.
+- [x] Reduce tiny carp / killifish-like weights and nerf bison spawn pressure.
+- [x] Prevent catalogued predators from targeting one another.
+- [x] Add threat-scaled rest after successful kills so predators do not chain-hunt without pause.
+- [x] Suppress natural vanilla bat and expanded undead spawning by default.
+- [ ] Verify dense land and aquatic populations in a fresh world with every creature mod installed.
+- [ ] Confirm large predators remain visible but locally spaced, and measure TPS over extended play.

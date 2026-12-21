@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.9  
+**Development snapshot:** 1.10.10  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -442,3 +442,16 @@ No forced-spawn loops or mob-cap bypass were added. River / ocean encounters sti
 - These large marine predators remain water-only: the spawn placement predicate still requires real water at the spawn position and below. They cannot naturally appear on dry land.
 - The river pool now combines freshwater crocodilians / fish hunters with occasional marine apex encounters; narrow channels may reject large entities through their normal collision / placement checks.
 - No forced spawning or mob-cap bypass was added.
+
+
+## 1.10.10 — High-density ecosystem and predator pacing
+
+- Raised the natural population caps for wildlife categories only: CREATURE 40, AMBIENT 48, WATER_CREATURE 24, WATER_AMBIENT 36, AXOLOTLS / UNDERGROUND_WATER_CREATURE 12. Hostile MONSTER capacity is unchanged; vanilla natural spawning checks still apply.
+- Unified safe natural-ground placement for the land rosters of Prehistoric Fauna, Unearthed Journey, Unusual Prehistory and ShineaL's Prehistoric Expansion. Aquatic species retain water-only placement.
+- Expanded hadrosaurid habitat matching to terrestrial Overworld biomes and improved weights for medium / small catalogued predators.
+- Reduced selection weight of tiny carp / killifish-like species so they do not crowd out larger river and lake wildlife.
+- Reduced Alex's Mobs bison weight and group size so bison no longer dominate plains / meadows.
+- Predators now reject other catalogued predators as prey, and successful hunters rest for a threat-scaled period before choosing another target.
+- Expanded natural-spawn suppression to vanilla bats and a broader undead roster (husk, zombie villager, zombified piglin, stray, wither skeleton and phantom in addition to zombie / skeleton / drowned).
+
+**Validation boundary:** GitHub Actions compilation / packaging verifies the build. New-world full-modpack testing is still needed to measure actual density, species diversity, water encounters, predator behaviour and server TPS. The category caps are raised, not bypassed; natural light, biome, placement, collision and spawn-attempt checks still apply.

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -29,6 +30,7 @@ import java.util.WeakHashMap;
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class PredatorHuntingAI {
     private static final String SHARED_TARGET = "prehistoric_survival_shared_prey_target";
+    private static final String HUNT_REST_UNTIL = "prehistoric_survival_hunt_rest_until";
     private static final Set<Mob> GOALS_INSTALLED =
             Collections.newSetFromMap(new WeakHashMap<>());
 
@@ -95,10 +97,30 @@ public final class PredatorHuntingAI {
     }
 
     @SubscribeEvent
+    public static void onPredatorKill(LivingDeathEvent event) {
+        if (!(event.getSource().getEntity() instanceof Mob hunter)
+                || hunter.level().isClientSide() || !isPredator(hunter)) return;
+
+        JournalData.Species record = species(hunter);
+        int threat = record == null ? 3 : record.threat();
+        long restTicks = isMarineHunter(hunter) || threat >= 9 ? 1600L
+                : threat >= 7 ? 1000L : 600L;
+        hunter.getPersistentData().putLong(HUNT_REST_UNTIL,
+                hunter.level().getGameTime() + restTicks);
+    }
+
+    @SubscribeEvent
     public static void onTargetChange(LivingChangeTargetEvent event) {
         if (!(event.getEntity() instanceof Mob hunter) || hunter.level().isClientSide()
-                || !(event.getNewTarget() instanceof Mob prey)
-                || !isPredator(hunter) || !isPackHunter(hunter)) return;
+                || !isPredator(hunter)) return;
+
+        // Predators must not hunt other catalogued predators, including through
+        // the creature mods' native target goals.
+        if (event.getNewTarget() instanceof Mob prey && isPredator(prey)) {
+            event.setNewTarget(null);
+            return;
+        }
+        if (!(event.getNewTarget() instanceof Mob prey) || !isPackHunter(hunter)) return;
 
         if (hunter.getPersistentData().getBoolean(SHARED_TARGET)) {
             hunter.getPersistentData().remove(SHARED_TARGET);
@@ -132,7 +154,8 @@ public final class PredatorHuntingAI {
     private static boolean isSuitablePrey(Mob hunter, Mob prey, boolean checkSight, int packCount) {
         if (prey == hunter || !prey.isAlive() || prey.isNoAi()
                 || prey.level() != hunter.level() || prey.isPassenger()
-                || prey.getType().getCategory() == MobCategory.MONSTER) return false;
+                || prey.getType().getCategory() == MobCategory.MONSTER
+                || isPredator(prey)) return false;
 
         JournalData.Species hunterSpecies = species(hunter);
         JournalData.Species preySpecies = species(prey);
@@ -220,6 +243,9 @@ public final class PredatorHuntingAI {
         @Override
         public boolean canUse() {
             if (!hunter.isAlive() || hunter.isNoAi()) return false;
+            if (hunter.getPersistentData().getLong(HUNT_REST_UNTIL) > hunter.level().getGameTime()) {
+                return false;
+            }
             Mob existing = hunter.getTarget() instanceof Mob current ? current : null;
             if (hunter.getTarget() instanceof Player) return false;
             if (existing != null && existing.isAlive()) return false;

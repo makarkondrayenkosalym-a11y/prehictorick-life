@@ -1072,3 +1072,29 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 ## Validation boundary
 - CI build / artifact package and JAR metadata inspection required before distribution.
 - Runtime verification remains needed in wide rivers and multiple ocean biomes with the full mod set.
+
+
+---
+
+# Prehistoric Survival 1.10.10 — High-density ecosystem overhaul
+
+- Branch: `feature/1.10.10-ecosystem-overhaul`
+- Base: `feature/1.10.5-nests-and-young` at 1.10.9.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.10
+- `main` remains unchanged.
+
+## Changes
+- Added `MobCategoryMixin` to increase natural population capacity for wildlife categories: CREATURE 40, AMBIENT 48, WATER_CREATURE 24, WATER_AMBIENT 36, AXOLOTLS 12, UNDERGROUND_WATER_CREATURE 12. MONSTER remains unchanged.
+- Applied the existing safe natural-surface placement rule across all supported prehistoric land namespaces (Prehistoric Fauna, Unearthed Journey, Unusual Prehistory, ShineaL's Prehistoric Expansion); aquatic species keep IN_WATER checks.
+- Added broad terrestrial habitat matching for hadrosaurid paths and increased weights for mid / small catalogued predators.
+- Lowered carp / killifish / minnow-like aquatic weights.
+- Reduced Alex's Mobs bison weight and group sizes in plains and meadows.
+- Prevented catalogued predators from acquiring other catalogued predators as prey, including native AI target changes. A successful kill adds a 600–1600 tick rest depending on threat.
+- Expanded default-on natural spawn suppression to vanilla bats and additional undead: husk, zombie villager, zombified piglin, stray, wither skeleton and phantom alongside zombie, skeleton and drowned.
+
+## Validation boundary
+- CI compilation and JAR packaging are required before delivery; inspect the artifact metadata and mixin classes.
+- Runtime verification remains required in a fresh world with the complete modpack. Check each biome family, dense but varied land herds, small fauna, river predators, water-only placement, predator target choices, and server TPS over multiple in-game days.
+- Raising natural category caps increases available population capacity but does not bypass the natural spawn engine, biome pools, spawn attempts, light, collision, placement or player-distance rules.
+- Existing vanilla bats / undead already in the world are not removed; only new natural / chunk-generation spawns are cancelled. Spawn eggs, commands and spawners remain available.

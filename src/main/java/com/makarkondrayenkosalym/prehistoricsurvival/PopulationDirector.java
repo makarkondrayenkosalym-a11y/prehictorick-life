@@ -182,6 +182,19 @@ public final class PopulationDirector {
                 || name.contains("panacanthocaris");
     }
 
+    private static boolean isSmallAquaticPath(String name) {
+        return name.contains("killifish") || name.contains("carp") || name.contains("minnow")
+                || name.contains("cyprin") || name.contains("piranha");
+    }
+
+    private static boolean isHadrosauridPath(String name) {
+        return name.contains("edmontosaurus") || name.contains("camptosaurus")
+                || name.contains("plesiohadros") || name.contains("telmasaurus")
+                || name.contains("hadrosaur") || name.contains("maiasaura")
+                || name.contains("parasaurolophus") || name.contains("lambeosaurus")
+                || name.contains("gryposaurus") || name.contains("saurolophus");
+    }
+
     private static boolean isOceanApex(String name) {
         return name.contains("megalodon") || name.contains("livyatan")
                 || name.contains("dunk") || name.contains("dunkleosteus")
@@ -308,6 +321,11 @@ public final class PopulationDirector {
             return ocean || river || swamp;
         }
 
+        // Hadrosaurids are adaptable large herbivores: allow them throughout
+        // terrestrial Overworld habitats instead of limiting them to plains /
+        // savanna / forest. Aquatic species have already been filtered above.
+        if (isHadrosauridPath(name)) return !ocean;
+
         if (name.contains("ammit") || name.contains("serpopard")) return desert;
         if (name.contains("purussaurus") || name.equals("alligator")
                 || name.contains("caiman")) return swamp || river;
@@ -382,8 +400,12 @@ public final class PopulationDirector {
         if (name.contains("spinosaurus")) return 18;
         if (isRiverPredator(id)) return 20;
         if (isOceanApex(name)) return 14;
+        // Tiny freshwater fish were taking most of the available aquatic
+        // selection weight. Keep them present, but let large fish / predators
+        // compete for river and lake spawn attempts.
+        if (isSmallAquaticPath(name)) return 5;
         if (isAquaticCategory(category) || isAquaticPath(name)) {
-            return isFreshwaterAquaticPath(name) ? 18 : 14;
+            return isFreshwaterAquaticPath(name) ? 8 : 10;
         }
 
         JournalData.Species species = JournalData.species(id.toString());
@@ -392,9 +414,9 @@ public final class PopulationDirector {
             int threat = species.threat();
             boolean predator = group.contains("хищ") || group.contains("опасн");
             boolean herdAnimal = group.contains("стад") || group.contains("травояд");
-            if (predator) return threat >= 9 ? 4 : threat >= 7 ? 8 : threat >= 5 ? 12 : 15;
-            if (threat >= 7) return 10;
-            if (herdAnimal) return 22;
+            if (predator) return threat >= 9 ? 6 : threat >= 7 ? 12 : threat >= 5 ? 17 : 18;
+            if (threat >= 7) return 12;
+            if (herdAnimal) return 24;
             return threat >= 4 ? 16 : 22;
         }
         if (category == MobCategory.MONSTER) return 9;
@@ -422,6 +444,7 @@ public final class PopulationDirector {
                 || name.contains("megalania") || name.contains("allosaurus")
                 || name.contains("ceratosaurus") || name.contains("sinraptor")
                 || name.contains("dilophosaurus")) return new int[]{2, 4};
+        if (isSmallAquaticPath(name)) return new int[]{2, 4};
         if (isAquaticCategory(category) || isAquaticPath(name)) return new int[]{2, 4};
 
         JournalData.Species species = JournalData.species(id.toString());
@@ -447,10 +470,15 @@ public final class PopulationDirector {
         boolean disableSlime = PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
                 && type == EntityType.SLIME;
         boolean disableUndead = PrehistoricSurvival.isVanillaUndeadNaturalSpawnsDisabled()
-                && (type == EntityType.ZOMBIE || type == EntityType.SKELETON
-                || type == EntityType.DROWNED);
+                && (type == EntityType.ZOMBIE || type == EntityType.HUSK
+                || type == EntityType.ZOMBIE_VILLAGER || type == EntityType.ZOMBIFIED_PIGLIN
+                || type == EntityType.SKELETON || type == EntityType.STRAY
+                || type == EntityType.WITHER_SKELETON || type == EntityType.DROWNED
+                || type == EntityType.PHANTOM);
+        boolean disableBat = PrehistoricSurvival.isVanillaBatNaturalSpawnsDisabled()
+                && type == EntityType.BAT;
 
-        if (disableSlime || disableUndead) {
+        if (disableSlime || disableUndead || disableBat) {
             // Forge's FinalizeSpawn.setSpawnCancelled prevents the mob from
             // joining the world. Eggs, commands and spawners remain untouched.
             event.setSpawnCancelled(true);
@@ -526,12 +554,13 @@ public final class PopulationDirector {
         source.sendSuccess(() -> Component.literal("§7Ванильные слизни: "
                 + (PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
-        source.sendSuccess(() -> Component.literal("§7Ванильные зомби / скелеты / утопленники: "
+        source.sendSuccess(() -> Component.literal("§7Ванильная нежить (зомби, скелеты, утопленники): "
                 + (PrehistoricSurvival.isVanillaUndeadNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
-        source.sendSuccess(() -> Component.literal("§7Ванильные зомби / скелеты / утопленники: "
-                + (PrehistoricSurvival.isVanillaUndeadNaturalSpawnsDisabled()
+        source.sendSuccess(() -> Component.literal("§7Ванильные летучие мыши: "
+                + (PrehistoricSurvival.isVanillaBatNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
+        source.sendSuccess(() -> Component.literal("§7Лимиты дикой природы: §fCREATURE 40 · AMBIENT 48 · WATER_CREATURE 24 · WATER_AMBIENT 36"), false);
 
         final int predatorCountReport = predatorCount;
         source.sendSuccess(() -> Component.literal("§7Существа в радиусе 64 блоков: §f"
