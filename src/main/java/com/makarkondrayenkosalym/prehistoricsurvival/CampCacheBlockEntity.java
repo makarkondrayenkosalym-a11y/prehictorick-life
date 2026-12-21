@@ -75,6 +75,20 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
     }
 
     @Override
+    public ItemStack removeItem(int slot, int amount) {
+        // Account for the final quarter-speed interval before a provision leaves
+        // camp storage; it must not be charged at full inventory spoilage speed.
+        ageStoredFoodNow();
+        return super.removeItem(slot, amount);
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+        ageStoredFoodNow();
+        return super.removeItemNoUpdate(slot);
+    }
+
+    @Override
     public void setItem(int slot, ItemStack stack) {
         if (this.level != null && !this.level.isClientSide) {
             FoodPreservation.refreshTimestamp(stack, currentWorldTime());
