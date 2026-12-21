@@ -1024,3 +1024,29 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Confirm that the killifish / fish-like species only appear in actual water, that river ambush species can appear near freshwater, and that each biome has 15+ eligible prehistoric species where the installed roster allows it.
 - Higher spawn weights do not bypass the natural mob cap, light, spawn placement, collision, biome attempts or local player distance. A 15+ species pool is not a promise of 15 simultaneously loaded mobs in every biome.
 - Watch server TPS over multiple in-game days; the 5× profile can make the natural pool much more aggressive.
+
+
+---
+
+# Prehistoric Survival 1.10.8 — Dangerous rivers / oceans and vanilla undead suppression
+
+- Branch: `feature/1.10.8-aquatic-danger-no-undead`
+- Base: `feature/1.10.5-nests-and-young` at merged 1.10.7.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.8
+- `main` remains unchanged.
+
+## Changes
+- Increased river / wetland predator weights: river crocodilians, Purussaurus, Alligator, Caiman, Barinasuchus, Kaprosuchus, Beelzebufo, Spinosaurus and several freshwater hunters are strongly favoured.
+- Added more IDs to river ambush / warning recognition, including Hyneria, Ophiоdon, Palaeophis, Diplocaulus and more species already included by the four-namespace population sweep.
+- Broadened Megalodon / Livyatan / Dunkleosteus habitat from deep or cold/deep oceans to ocean biomes generally. Freshwater river species remain separated by registry-path habitat rules; marine apex animals are not force-added to rivers.
+- Increased river ambush warning radius; alerts can occur as the player approaches the water. Target acquisition remains conservative: it requires the player to swim, the hunter to be in water, and distance within 12.5 blocks. Existing mob targets are not overwritten.
+- Added `disableVanillaUndeadNaturalSpawns=true` to `population_director`. It cancels vanilla ZOMBIE, SKELETON and DROWNED at Forge FinalizeSpawn only for NATURAL and CHUNK_GENERATION. Spawn eggs, commands and spawners remain available.
+- Added the undead state to `/prehistoric diagnose`.
+
+## Validation boundary
+- CI build / artifact upload and JAR metadata inspection required before distribution.
+- Runtime verification remains required with the complete modpack: test a number of rivers, wetlands, coastal oceans and deep oceans; confirm different river hunters, sea megafauna and more frequent crocodilian encounters.
+- Verify natural zombie / skeleton / drowned suppression and verify spawn eggs, commands and spawners still work.
+- No forced spawning or mob-cap bypass was added. Higher natural weights do not guarantee simultaneous mob counts; mob caps, spawn attempts, water placement and available habitat still apply.
+- Check server TPS over multiple in-game days; this is intentionally a dangerous aquatic profile.
