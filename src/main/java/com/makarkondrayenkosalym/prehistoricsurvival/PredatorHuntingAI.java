@@ -95,7 +95,7 @@ public final class PredatorHuntingAI {
         return species == null ? "" : species.group().toLowerCase(Locale.ROOT);
     }
 
-    private static boolean isPredator(Mob mob) {
+    static boolean isPredator(Mob mob) {
         JournalData.Species entry = species(mob);
         if (entry != null) {
             String group = group(entry);
@@ -187,7 +187,8 @@ public final class PredatorHuntingAI {
         String hunterId = registryId(hunter);
         AABB area = hunter.getBoundingBox().inflate(28.0D, 10.0D, 28.0D);
         List<Mob> pack = hunter.level().getEntitiesOfClass(Mob.class, area,
-                member -> member != hunter && member.isAlive()
+                member -> member != hunter && member.isAlive() && !member.isNoAi() && !member.isPassenger()
+                        && (!(member instanceof AgeableMob ageable) || !ageable.isBaby())
                         && hunterId.equals(registryId(member))
                         && (member.getTarget() == null || !member.getTarget().isAlive())
                         && member.distanceToSqr(prey) <= 34.0D * 34.0D);
@@ -263,7 +264,9 @@ public final class PredatorHuntingAI {
         String id = registryId(hunter);
         AABB area = hunter.getBoundingBox().inflate(22.0D, 8.0D, 22.0D);
         return level.getEntitiesOfClass(Mob.class, area,
-                member -> member.isAlive() && id.equals(registryId(member))).size();
+                member -> member.isAlive() && !member.isNoAi() && !member.isPassenger()
+                        && (!(member instanceof AgeableMob ageable) || !ageable.isBaby())
+                        && id.equals(registryId(member))).size();
     }
 
     private static boolean isAquaticPrey(Mob prey, JournalData.Species species) {
