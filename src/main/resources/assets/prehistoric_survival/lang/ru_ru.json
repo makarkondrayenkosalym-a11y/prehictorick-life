@@ -83,5 +83,13 @@
   "tooltip.prehistoric_survival.raw": "Сырое мясо портится быстрее. Копчение продлевает хранение.",
   "tooltip.prehistoric_survival.spoiled_warning": "Опасно: возможны тошнота и пищевое отравление.",
   "tooltip.prehistoric_survival.bonus_effect": "Свежий деликатес даёт краткий бонус скорости и восстановления.",
-  "item.prehistoric_survival.herbal_medicine": "Лекарство из трав"
+  "item.prehistoric_survival.herbal_medicine": "Лекарство из трав",
+  "item.prehistoric_survival.flint_pebble": "Кремнёвый камешек",
+  "item.prehistoric_survival.dry_branch": "Сухая веточка",
+  "item.prehistoric_survival.flint_shard": "Осколок кремня",
+  "item.prehistoric_survival.flint_hatchet": "Кремнёвый топор",
+  "item.prehistoric_survival.stone_hatchet": "Каменный топор",
+  "block.prehistoric_survival.loose_stones": "Камешки",
+  "block.prehistoric_survival.fallen_branches": "Упавшие веточки",
+  "message.prehistoric_survival.woodcutting.need_hatchet": "Ствол голыми руками не срубить. Найди камешки и веточки и сделай кремнёвый топор."
 }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:simple_state",
+      "state": {
+        "Name": "prehistoric_survival:loose_stones"
+      }
+    }
+  }
+}

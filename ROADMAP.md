@@ -748,3 +748,16 @@ The following sequence is the product direction. A milestone is complete only af
 - Optional creature mods remain optional; integrations are resolved from registered entity IDs at runtime.
 - main remains untouched. This milestone is a proposal for the active feature line until its build and playtest are reviewed.
 
+
+## 1.10.37 — Primitive foraging and tool-gated woodcutting
+
+- [x] Add lightweight pebble and fallen-branch patches that can be gathered directly from the ground.
+- [x] Add flint pebbles, dry branches and knapped flint as the first resource chain.
+- [x] Add a flint hatchet and a sturdier stone hatchet with vanilla-like axe behavior.
+- [x] Block survival-mode log breaking unless the player holds the dedicated flint or stone hatchet; leave creative / spectator modes unchanged.
+- [x] Add static, non-colliding, no-block-entity forage patches with natural-ground support checks.
+- [x] Add new-chunk Overworld placement through bounded placed features and a Forge biome modifier.
+- [x] Preserve the latest ecosystem and size-aware animal spoor from the active development line.
+- [ ] Verify gathering, recipes, durability and log-breaking with empty hand, vanilla axe, sword, flint hatchet and stone hatchet.
+- [ ] Verify patch density in forests, plains, taiga, savanna, jungle and wetland biomes; measure TPS in multiplayer.
+- [ ] Confirm existing chunks are unchanged and newly generated chunks receive the resource patches.

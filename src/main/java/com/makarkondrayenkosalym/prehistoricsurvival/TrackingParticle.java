@@ -81,6 +81,20 @@ public final class TrackingParticle extends TextureSheetParticle {
                     sprites -> new Provider(sprites, 0.46F, 0.42F, 0.38F));
             event.registerSpriteSet(TrackingParticleTypes.TRACK_BLOOD.get(),
                     sprites -> new Provider(sprites, 1.0F, 0.30F, 0.24F));
+
+            // Keep the authored six-texture palette intact; legacy particles retain their tint.
+            event.registerSpriteSet(TrackingParticleTypes.TRACK_HERBIVORE_SMALL.get(),
+                    sprites -> new Provider(sprites, 1.0F, 1.0F, 1.0F));
+            event.registerSpriteSet(TrackingParticleTypes.TRACK_HERBIVORE_MEDIUM.get(),
+                    sprites -> new Provider(sprites, 1.0F, 1.0F, 1.0F));
+            event.registerSpriteSet(TrackingParticleTypes.TRACK_HERBIVORE_LARGE.get(),
+                    sprites -> new Provider(sprites, 1.0F, 1.0F, 1.0F));
+            event.registerSpriteSet(TrackingParticleTypes.TRACK_PREDATOR_SMALL.get(),
+                    sprites -> new Provider(sprites, 1.0F, 1.0F, 1.0F));
+            event.registerSpriteSet(TrackingParticleTypes.TRACK_PREDATOR_MEDIUM.get(),
+                    sprites -> new Provider(sprites, 1.0F, 1.0F, 1.0F));
+            event.registerSpriteSet(TrackingParticleTypes.TRACK_PREDATOR_LARGE.get(),
+                    sprites -> new Provider(sprites, 1.0F, 1.0F, 1.0F));
         }
     }
 

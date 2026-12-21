@@ -3,12 +3,23 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.36  
+**Development snapshot:** 1.10.37  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.10.37 — Primitive foraging and tool-gated woodcutting
+
+- Adds small, static pebble patches and fallen branches to newly generated Overworld chunks. They are lightweight blocks, not ticking entities or block entities.
+- Players pick flint pebbles and dry branches directly from the ground; two pebbles can be knapped into a flint shard.
+- The first flint hatchet is crafted from a shard and branches; a stone hatchet is the sturdier upgrade.
+- Survival players cannot fell logs with bare hands, vanilla axes or unrelated tools. Only the new flint and stone hatchets can chop trees. Creative and spectator behavior is unchanged.
+- Patches generate during vegetation decoration with bounded per-chunk counts and natural-ground support checks.
+- Preserves the jungle / crocodilian / expedition-camp systems and six-size animal spoor.
+
+**Validation boundary:** CI build and archive checks pass; patch distribution, gathering and woodcutting still need an in-game test in newly generated chunks.
 
 ## 1.10.36 — Jungle predators, crocodilian wetlands and expedition camps
 
