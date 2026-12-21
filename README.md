@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.7  
+**Development snapshot:** 1.10.8  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -422,3 +422,15 @@ The unverified 1.10.3 target-change alarm / adult counterattack extension was ro
 - No forced spawning or mob-cap bypass was added. Spawn density still depends on available natural mob cap, suitable spawn surfaces, light, placement checks and nearby players.
 
 **Validation boundary:** CI verifies compilation and JAR packaging. A new full-modpack world still needs checks in coniferous forest, ordinary forest, jungle, plains, desert, swamp, river and ocean. `/prehistoric diagnose` reports the number of unique eligible species in the current biome pool and whether it meets 15+. This is a candidate-pool target, not 15 guaranteed living mobs at once.
+
+
+## 1.10.8 — Dangerous rivers and seas; remove vanilla undead spawns
+
+- Raised river / wetland predator weights: giant crocodilians, alligators, caimans, Barinasuchus, Kaprosuchus, Spinosaurus and other river hunters are strongly favoured in freshwater habitats.
+- Added further freshwater danger and water-warning coverage for Hyneria, Ophiоdon, Palaeophis, Diplocaulus and related aquatic hunters.
+- Expanded ocean distribution: Megalodon, Livyatan and Dunkleosteus are eligible throughout ocean biomes rather than being restricted to deep / cold ocean variants. Other marine predators and large aquatic species keep their ocean habitat filters.
+- Expanded River Ambush warnings to trigger as the player approaches nearby water; actual attacks still require the player and hunter to be swimming. Detection range is longer and includes more freshwater / marine predator IDs.
+- Added `disableVanillaUndeadNaturalSpawns=true`: vanilla zombies, skeletons and drowned are cancelled only for natural / chunk-generation spawns. Spawn eggs, commands and spawners remain available.
+- `/prehistoric diagnose` reports whether vanilla undead natural spawning is disabled.
+
+No forced-spawn loops or mob-cap bypass were added. River / ocean encounters still depend on natural caps, category attempts, water placement and available habitat. Runtime density / TPS testing in the complete modpack remains required.
