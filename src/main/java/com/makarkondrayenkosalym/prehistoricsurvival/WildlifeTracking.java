@@ -327,6 +327,7 @@ public final class WildlifeTracking {
             BlockState ground = level.getBlockState(feet.below());
             int surface = surfaceClass(ground);
             float bodyWidth = (float) Math.max(0.35D, Math.min(3.2D, mob.getBbWidth()));
+            int sizeTier = WildlifeBodyProfile.sizeTier(mob);
             // Hard rock rarely preserves a visible footprint. Large animals leave
             // occasional scuffs; small animals usually leave no readable mark.
             boolean readableOnRock = surface != 2
@@ -337,7 +338,7 @@ public final class WildlifeTracking {
                 int direction = directionIndex(dx, dz);
                 boolean blood = persistent.getLong(BLEEDING_UNTIL) > now;
                 if (data(level).addTrack(new AnimalTrack(
-                        mob.getUUID(), id, feet, now, direction, bodyWidth, surface, blood))) {
+                        mob.getUUID(), id, feet, now, direction, bodyWidth, sizeTier, surface, blood))) {
                     persistent.putLong(LAST_TRACK_TICK, now);
                 }
             }
@@ -597,6 +598,9 @@ public final class WildlifeTracking {
         event.getEntity().sendSystemMessage(Component.literal(
                 "Возраст: " + ageText + " (примерно " + minutesAgo + " мин. назад)."));
         event.getEntity().sendSystemMessage(Component.literal(
+                "Класс размера: " + (track.sizeTier <= 2 ? "маленький"
+                        : track.sizeTier == 3 ? "средний" : "крупный") + "."));
+        event.getEntity().sendSystemMessage(Component.literal(
                 "Направление движения: " + DIRECTIONS[Math.floorMod(track.direction, 8)] + "."));
         event.getEntity().sendSystemMessage(Component.literal(
                 "Размер отпечатка: " + sizeName(track.bodyWidth) + "."));
@@ -654,13 +658,26 @@ public final class WildlifeTracking {
                 long age = now - track.createdAt;
                 double ageFade = age < FRESH_TRACK_TICKS ? 1.0D
                         : age < RECENT_TRACK_TICKS ? 0.92D : 0.78D;
+                boolean predator = isTrackedPredator(track.speciesId);
+                int sizeBand = track.sizeTier <= 2 ? 0 : track.sizeTier == 3 ? 1 : 2;
                 var particle = track.blood ? TrackingParticleTypes.TRACK_BLOOD.get()
-                        : isTrackedPredator(track.speciesId)
-                        ? TrackingParticleTypes.TRACK_PREDATOR.get()
-                        : TrackingParticleTypes.TRACK_HOOF.get();
-                double footprintScale = Math.max(0.72D, Math.min(1.75D, track.bodyWidth));
+                        : predator
+                        ? switch (sizeBand) {
+                            case 0 -> TrackingParticleTypes.TRACK_PREDATOR_SMALL.get();
+                            case 1 -> TrackingParticleTypes.TRACK_PREDATOR_MEDIUM.get();
+                            default -> TrackingParticleTypes.TRACK_PREDATOR_LARGE.get();
+                        }
+                        : switch (sizeBand) {
+                            case 0 -> TrackingParticleTypes.TRACK_HERBIVORE_SMALL.get();
+                            case 1 -> TrackingParticleTypes.TRACK_HERBIVORE_MEDIUM.get();
+                            default -> TrackingParticleTypes.TRACK_HERBIVORE_LARGE.get();
+                        };
                 double angle = track.direction * (Math.PI / 4.0D);
-                double textureScale = Math.max(0.70D, Math.min(1.65D, 0.78D * footprintScale));
+                double textureScale = switch (sizeBand) {
+                    case 0 -> 0.88D;
+                    case 1 -> 1.08D;
+                    default -> 1.34D;
+                };
                 level.sendParticles(player, particle, false, x, y, z, 0,
                         angle, textureScale, ageFade, 0.0D);
                 shown++;
@@ -786,17 +803,19 @@ public final class WildlifeTracking {
         private final long createdAt;
         private final int direction;
         private final float bodyWidth;
+        private final int sizeTier;
         private final int surface;
         private final boolean blood;
 
         private AnimalTrack(UUID ownerId, String speciesId, BlockPos position, long createdAt,
-                            int direction, float bodyWidth, int surface, boolean blood) {
+                            int direction, float bodyWidth, int sizeTier, int surface, boolean blood) {
             this.ownerId = ownerId;
             this.speciesId = speciesId;
             this.position = position.immutable();
             this.createdAt = createdAt;
             this.direction = Math.floorMod(direction, 8);
             this.bodyWidth = Math.max(0.35F, Math.min(3.2F, bodyWidth));
+            this.sizeTier = Math.max(1, Math.min(5, sizeTier));
             this.surface = Math.max(0, Math.min(3, surface));
             this.blood = blood;
         }
@@ -809,17 +828,29 @@ public final class WildlifeTracking {
             tag.putLong("CreatedAt", createdAt);
             tag.putInt("Direction", direction);
             tag.putFloat("BodyWidth", bodyWidth);
+            tag.putInt("SizeTier", sizeTier);
             tag.putInt("Surface", surface);
             tag.putBoolean("Blood", blood);
             return tag;
         }
 
+        private static int estimateLegacySizeTier(float width) {
+            if (width < 0.72F) return 1;
+            if (width < 1.0F) return 2;
+            if (width < 1.55F) return 3;
+            if (width < 2.15F) return 4;
+            return 5;
+        }
+
         private static AnimalTrack load(CompoundTag tag) {
             float width = tag.contains("BodyWidth", Tag.TAG_FLOAT) ? tag.getFloat("BodyWidth") : 1.0F;
+            int sizeTier = tag.contains("SizeTier", Tag.TAG_INT)
+                    ? Math.max(1, Math.min(5, tag.getInt("SizeTier")))
+                    : estimateLegacySizeTier(width);
             int surface = tag.contains("Surface", Tag.TAG_INT) ? tag.getInt("Surface") : 1;
             return new AnimalTrack(tag.getUUID("Owner"), tag.getString("Species"),
                     BlockPos.of(tag.getLong("Pos")), tag.getLong("CreatedAt"),
-                    Math.floorMod(tag.getInt("Direction"), 8), width, surface,
+                    Math.floorMod(tag.getInt("Direction"), 8), width, sizeTier, surface,
                     tag.getBoolean("Blood"));
         }
     }

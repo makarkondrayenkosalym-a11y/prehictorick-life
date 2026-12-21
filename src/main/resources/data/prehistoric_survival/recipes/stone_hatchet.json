@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CC ",
+    "CA ",
+    " B "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:cobblestone"
+    },
+    "A": {
+      "item": "prehistoric_survival:flint_hatchet"
+    },
+    "B": {
+      "item": "prehistoric_survival:dry_branch"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:stone_hatchet",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FB",
+    " B"
+  ],
+  "key": {
+    "F": {
+      "item": "prehistoric_survival:flint_shard"
+    },
+    "B": {
+      "item": "prehistoric_survival:dry_branch"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:flint_hatchet",
+    "count": 1
+  }
+}

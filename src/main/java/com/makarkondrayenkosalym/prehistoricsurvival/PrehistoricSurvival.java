@@ -545,6 +545,7 @@ public final class PrehistoricSurvival {
         CampCacheRegistry.register(modBus);
         MeatRegistry.register(modBus);
         TrackingParticleTypes.register(modBus);
+        PrimitiveForaging.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(this::addCreativeItems);

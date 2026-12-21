@@ -83,5 +83,13 @@
   "tooltip.prehistoric_survival.raw": "Raw meat spoils faster. Smoking extends its shelf life.",
   "tooltip.prehistoric_survival.spoiled_warning": "Unsafe: may cause nausea and food poisoning.",
   "tooltip.prehistoric_survival.bonus_effect": "Fresh prime cuts grant a brief speed and recovery boost.",
-  "item.prehistoric_survival.herbal_medicine": "Herbal Medicine"
+  "item.prehistoric_survival.herbal_medicine": "Herbal Medicine",
+  "item.prehistoric_survival.flint_pebble": "Flint Pebble",
+  "item.prehistoric_survival.dry_branch": "Dry Branch",
+  "item.prehistoric_survival.flint_shard": "Knapped Flint",
+  "item.prehistoric_survival.flint_hatchet": "Flint Hatchet",
+  "item.prehistoric_survival.stone_hatchet": "Stone Hatchet",
+  "block.prehistoric_survival.loose_stones": "Loose Stones",
+  "block.prehistoric_survival.fallen_branches": "Fallen Branches",
+  "message.prehistoric_survival.woodcutting.need_hatchet": "You cannot fell a tree by hand. Gather pebbles and branches to craft a flint hatchet."
 }
