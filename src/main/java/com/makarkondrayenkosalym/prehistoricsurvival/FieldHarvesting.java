@@ -53,6 +53,10 @@ public final class FieldHarvesting {
             bodyTier = Math.min(5, bodyTier + 1);
         }
 
+        // Threat and journal labels give the ecological baseline; actual model
+        // dimensions make a physically large animal yield a suitably large haul.
+        bodyTier = Math.max(bodyTier, WildlifeBodyProfile.sizeTier(mob));
+
         int huntingLevel = JournalData.skillLevel(hunter, "HuntingExperience");
         int skillYieldBonus = Math.min(3, Math.max(0, (huntingLevel - 1) / 3));
         boolean cleanHarvest = hunter.getMainHandItem().is(PrehistoricSurvival.FIELD_KNIFE.get());
@@ -89,7 +93,8 @@ public final class FieldHarvesting {
             hunter.getMainHandItem().hurtAndBreak(1, hunter,
                     player -> player.broadcastBreakEvent(InteractionHand.MAIN_HAND));
             hunter.displayClientMessage(Component.literal(
-                    "Аккуратная разделка: добычи больше благодаря охотничьему ножу.")
+                    "Аккуратная разделка: добычи больше благодаря охотничьему ножу. Размер туши: "
+                            + bodyTier + "/5.")
                     .withStyle(ChatFormatting.GREEN), true);
             if (mob.level() instanceof net.minecraft.server.level.ServerLevel level) {
                 level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.5D, mob.getZ(),
