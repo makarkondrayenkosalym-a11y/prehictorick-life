@@ -1336,7 +1336,7 @@ public final class PopulationDirector {
             disableColdAquatic = aquaticEntity && isColdLandBiome(spawnBiome, spawnBiomePath);
             disableColdMowzieNaga = id != null && id.getNamespace().equals("mowziesmobs")
                     && spawnPath.equals("naga") && isColdLandBiome(spawnBiome, spawnBiomePath);
-            if (aquaticEntity) {
+            if (aquaticEntity && !isOceanApex(spawnPath)) {
                 AABB localWaterArea = event.getEntity().getBoundingBox().inflate(32.0D, 16.0D, 32.0D);
                 aquaticCrowded = spawnLevel.getEntitiesOfClass(Mob.class, localWaterArea, mob -> {
                     ResourceLocation nearbyId = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
