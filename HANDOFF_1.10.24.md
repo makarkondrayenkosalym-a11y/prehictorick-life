@@ -39,7 +39,7 @@
 ## Validation
 - Static source checks and GitHub Actions compile/package are pending for this head.
 - In-game testing is still needed for detection ranges, false alarms, guardian positioning, regrouping, dense-herd TPS and multiplayer.
-- No changes were made to spawn caps, item drops or persistent entity data formats.
+- No changes were made to spawn caps or item drops. Existing entity NBT fields remain compatible; only additive panic-strength and next-scan cooldown keys are stored.
 
 ## Next planned work
 1. Test the new alarm and regrouping logic in a full world.
