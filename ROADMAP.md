@@ -440,8 +440,12 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Preserve configured natural-spawn expansion, biome filters and vanilla mob caps.
 - [ ] Verify first-world-tick stability and natural spawning in the full Forge 47.4.23 modpack.
 
-## Next planned feature: 1.10.5 — Nests and young
-- [ ] Add bounded nest-site ecology for selected compatible species.
-- [ ] Add guarded clutch / juvenile routines that layer over native creature AI.
-- [ ] Keep saved state dimension-local and avoid chunk forcing or global entity scans.
-- [ ] Validate with a new world and multiplayer before marking the milestone complete.
+## 1.10.5 — Nests and young (implementation; playtesting pending)
+- [x] Add a visible wild-nest block with 0–3 egg variants and right-click clutch inspection.
+- [x] Allow selected ageable prehistoric species to attempt nest building on natural dirt, sand, gravel, mud or moss ground.
+- [x] Store species, parent UUID, clutch size, hatch deadline and expiry in dimension-local SavedData.
+- [x] Add parent return-to-nest movement and pause hatching near high-threat catalogue predators.
+- [x] Hatch babies of the recorded species; cap local species population and total saved nests.
+- [x] Keep all nest searches local / loaded-only and respect mobGriefing; no chunk forcing or world-wide entity scans.
+- [ ] Verify actual AgeableMob support for each selected optional-mod species.
+- [ ] Playtest nest placement, guard pathing, predator interruption, hatching, save/reload and multiplayer before marking the milestone complete.
