@@ -13,10 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Six independently timed food slots. Drying pauses while the rack is exposed to the sky. */
+/** Six independently timed slots for food and clothing. Progress pauses without a roof. */
 public final class DryingRackBlockEntity extends BlockEntity {
     public static final int SLOT_COUNT = 6;
-    public static final int DRYING_TICKS = 12_000; // ten in-game minutes
+    public static final int FOOD_DRYING_TICKS = 12_000;
+    public static final int CLOTHING_DRYING_TICKS = 2_400;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private final int[] progress = new int[SLOT_COUNT];
@@ -31,21 +32,22 @@ public final class DryingRackBlockEntity extends BlockEntity {
         boolean visualChanged = false;
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
             ItemStack raw = rack.items.get(slot);
-            if (raw.isEmpty() || rack.progress[slot] >= DRYING_TICKS) continue;
-            rack.progress[slot] = Math.min(DRYING_TICKS, rack.progress[slot] + 20);
-            if (rack.progress[slot] >= DRYING_TICKS) {
+            if (raw.isEmpty()) continue;
+            int required = DryingRackBlock.isClothing(raw)
+                    ? CLOTHING_DRYING_TICKS : FOOD_DRYING_TICKS;
+            if (rack.progress[slot] >= required) continue;
+
+            rack.progress[slot] = Math.min(required, rack.progress[slot] + 20);
+            if (rack.progress[slot] >= required && !DryingRackBlock.isClothing(raw)) {
                 ItemStack preserved = MeatRegistry.driedVariant(raw);
-                if (preserved.isEmpty()) {
-                    rack.items.set(slot, ItemStack.EMPTY);
-                    rack.progress[slot] = 0;
-                } else {
+                if (!preserved.isEmpty()) {
                     if (raw.hasTag() && raw.getTag().getBoolean(MeatFoodItem.CLEAN_HARVEST_TAG)) {
                         preserved.getOrCreateTag().putBoolean(MeatFoodItem.CLEAN_HARVEST_TAG, true);
                     }
                     FoodPreservation.stampIfMissing(preserved, level.getGameTime());
                     rack.items.set(slot, preserved);
+                    visualChanged = true;
                 }
-                visualChanged = true;
             }
             changed = true;
         }
@@ -55,6 +57,25 @@ public final class DryingRackBlockEntity extends BlockEntity {
 
     public int addFood(ItemStack input, int maximum, boolean creative) {
         if (input.isEmpty() || maximum <= 0 || MeatRegistry.driedVariant(input).isEmpty()) return 0;
+        int inserted = addStackToFreeSlots(input, maximum);
+        if (inserted > 0) {
+            if (!creative) input.shrink(inserted);
+            notifyUpdate();
+        }
+        return inserted;
+    }
+
+    public int addClothing(ItemStack input, boolean creative) {
+        if (!DryingRackBlock.isClothing(input)) return 0;
+        int inserted = addStackToFreeSlots(input, 1);
+        if (inserted > 0) {
+            if (!creative) input.shrink(1);
+            notifyUpdate();
+        }
+        return inserted;
+    }
+
+    private int addStackToFreeSlots(ItemStack input, int maximum) {
         int inserted = 0;
         for (int slot = 0; slot < SLOT_COUNT && inserted < maximum; slot++) {
             if (!items.get(slot).isEmpty()) continue;
@@ -64,10 +85,6 @@ public final class DryingRackBlockEntity extends BlockEntity {
             progress[slot] = 0;
             inserted++;
         }
-        if (inserted > 0) {
-            if (!creative) input.shrink(inserted);
-            notifyUpdate();
-        }
         return inserted;
     }
 
@@ -75,8 +92,23 @@ public final class DryingRackBlockEntity extends BlockEntity {
         List<ItemStack> result = new ArrayList<>();
         if (maximum <= 0) return result;
         for (int slot = 0; slot < SLOT_COUNT && result.size() < maximum; slot++) {
-            if (items.get(slot).isEmpty() || progress[slot] < DRYING_TICKS) continue;
-            result.add(items.get(slot).copy());
+            ItemStack stored = items.get(slot);
+            if (stored.isEmpty()) continue;
+            int required = DryingRackBlock.isClothing(stored)
+                    ? CLOTHING_DRYING_TICKS : FOOD_DRYING_TICKS;
+            if (progress[slot] < required) continue;
+            result.add(stored.copy());
+            items.set(slot, ItemStack.EMPTY);
+            progress[slot] = 0;
+        }
+        if (!result.isEmpty()) notifyUpdate();
+        return result;
+    }
+
+    public List<ItemStack> removeAll() {
+        List<ItemStack> result = new ArrayList<>();
+        for (int slot = 0; slot < SLOT_COUNT; slot++) {
+            if (!items.get(slot).isEmpty()) result.add(items.get(slot).copy());
             items.set(slot, ItemStack.EMPTY);
             progress[slot] = 0;
         }
@@ -101,7 +133,11 @@ public final class DryingRackBlockEntity extends BlockEntity {
     public int readyCount() {
         int count = 0;
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
-            if (!items.get(slot).isEmpty() && progress[slot] >= DRYING_TICKS) count++;
+            ItemStack stored = items.get(slot);
+            if (stored.isEmpty()) continue;
+            int required = DryingRackBlock.isClothing(stored)
+                    ? CLOTHING_DRYING_TICKS : FOOD_DRYING_TICKS;
+            if (progress[slot] >= required) count++;
         }
         return count;
     }
@@ -138,7 +174,7 @@ public final class DryingRackBlockEntity extends BlockEntity {
         int[] saved = tag.getIntArray("DryingProgress");
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
             progress[slot] = slot < saved.length
-                    ? Math.max(0, Math.min(DRYING_TICKS, saved[slot])) : 0;
+                    ? Math.max(0, Math.min(FOOD_DRYING_TICKS, saved[slot])) : 0;
             if (items.get(slot).isEmpty()) progress[slot] = 0;
         }
     }

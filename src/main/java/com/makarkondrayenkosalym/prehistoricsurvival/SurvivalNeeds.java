@@ -69,6 +69,27 @@ public final class SurvivalNeeds {
                 rounded(values.getDouble(STAMINA)), rounded(values.getDouble(TEMPERATURE)));
     }
 
+    public static int wetnessPercent(ServerPlayer player) {
+        return rounded(data(player).getDouble(WETNESS));
+    }
+
+    public static int bodyTemperature(ServerPlayer player) {
+        return rounded(data(player).getDouble(TEMPERATURE));
+    }
+
+    /** Drying stored garments removes some of the player's accumulated wetness. */
+    public static void dryPlayer(ServerPlayer player, double amount) {
+        CompoundTag values = data(player);
+        double before = values.getDouble(WETNESS);
+        double after = clamp(before - Math.max(0.0D, amount), 0.0D, 100.0D);
+        values.putDouble(WETNESS, after);
+        if (before > 0.0D && after < before) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.prehistoric_survival.drying_rack.clothes_dried",
+                    rounded(after)).withStyle(ChatFormatting.AQUA), true);
+        }
+    }
+
     private static int rounded(double value) {
         return (int) Math.round(clamp(value, 0.0D, 100.0D));
     }

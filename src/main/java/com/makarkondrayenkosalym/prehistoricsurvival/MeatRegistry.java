@@ -101,6 +101,9 @@ public final class MeatRegistry {
         if (raw instanceof MeatFoodItem meat && !meat.isSmoked()) {
             return new ItemStack(smokedFor(raw));
         }
+        if (rawStack.is(Items.APPLE)) return new ItemStack(PrehistoricSurvival.DRIED_APPLE.get());
+        if (rawStack.is(Items.CARROT)) return new ItemStack(PrehistoricSurvival.DRIED_CARROT.get());
+        if (rawStack.is(Items.POTATO)) return new ItemStack(PrehistoricSurvival.DRIED_POTATO.get());
         if (rawStack.is(Items.BEEF)) return new ItemStack(Items.COOKED_BEEF);
         if (rawStack.is(Items.PORKCHOP)) return new ItemStack(Items.COOKED_PORKCHOP);
         if (rawStack.is(Items.CHICKEN)) return new ItemStack(Items.COOKED_CHICKEN);

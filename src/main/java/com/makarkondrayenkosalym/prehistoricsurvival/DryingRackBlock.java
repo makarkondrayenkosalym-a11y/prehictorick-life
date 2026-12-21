@@ -4,11 +4,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -28,18 +33,23 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** Primitive wooden frame: dries wet clothes nearby and preserves up to six pieces of meat. */
+/** Primitive timber drying frame for food, armour and wet clothes. */
 public final class DryingRackBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(2, 0, 2, 4, 15, 4),
-            Block.box(12, 0, 2, 14, 15, 4),
-            Block.box(2, 0, 12, 4, 15, 14),
-            Block.box(12, 0, 12, 14, 15, 14),
-            Block.box(1, 13, 1, 15, 15, 15),
-            Block.box(1, 8, 1, 15, 10, 15),
-            Block.box(3, 10, 3, 13, 11, 13)
+            Block.box(2, 0, 2, 4, 12, 4),
+            Block.box(12, 0, 2, 14, 12, 4),
+            Block.box(2, 0, 12, 4, 12, 14),
+            Block.box(12, 0, 12, 14, 12, 14),
+            Block.box(4, 12, 2, 12, 14, 4),
+            Block.box(4, 12, 12, 12, 14, 14),
+            Block.box(2, 12, 4, 4, 14, 12),
+            Block.box(12, 12, 4, 14, 14, 12),
+            Block.box(4, 7, 4, 6, 8, 12),
+            Block.box(7, 7, 4, 9, 8, 12),
+            Block.box(10, 7, 4, 12, 8, 12)
     );
 
     public DryingRackBlock() {
@@ -67,6 +77,28 @@ public final class DryingRackBlock extends BaseEntityBlock {
 
         if (held.isEmpty()) {
             if (level.isClientSide) return InteractionResult.SUCCESS;
+
+            // Shift + empty hand takes one equipped garment off and hangs it on the rack.
+            if (player.isCrouching() && player instanceof ServerPlayer serverPlayer) {
+                EquipmentSlot wornSlot = firstWornGarment(serverPlayer);
+                if (wornSlot != null) {
+                    ItemStack worn = serverPlayer.getItemBySlot(wornSlot);
+                    if (rack.addClothing(worn, false) > 0) {
+                        serverPlayer.setItemSlot(wornSlot, ItemStack.EMPTY);
+                        serverPlayer.displayClientMessage(Component.translatable(
+                                "message.prehistoric_survival.drying_rack.clothes_hung")
+                                .withStyle(ChatFormatting.AQUA), true);
+                        level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER,
+                                SoundSource.BLOCKS, 0.65F, 1.05F);
+                        return InteractionResult.CONSUME;
+                    }
+                    serverPlayer.displayClientMessage(Component.translatable(
+                            "message.prehistoric_survival.drying_rack.full")
+                            .withStyle(ChatFormatting.RED), true);
+                    return InteractionResult.CONSUME;
+                }
+            }
+
             List<ItemStack> collected = rack.takeReady(player.isCrouching()
                     ? DryingRackBlockEntity.SLOT_COUNT : 1);
             if (collected.isEmpty()) {
@@ -80,13 +112,40 @@ public final class DryingRackBlock extends BaseEntityBlock {
                 }
                 return InteractionResult.CONSUME;
             }
+
+            int garments = 0;
             for (ItemStack item : collected) {
+                if (isClothing(item)) garments++;
                 if (!player.getInventory().add(item)) player.drop(item, false);
+            }
+            if (garments > 0 && player instanceof ServerPlayer serverPlayer) {
+                SurvivalNeeds.dryPlayer(serverPlayer, garments * 25.0D);
             }
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.drying_rack.collected", collected.size())
                     .withStyle(ChatFormatting.GREEN), true);
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.55F, 0.85F);
+            return InteractionResult.CONSUME;
+        }
+
+        // Armour is deliberately handled here: returning CONSUME prevents the vanilla
+        // Item.useOn/auto-equip path from putting the garment straight back on the player.
+        if (isClothing(held)) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+            if (level.canSeeSky(pos.above())) {
+                player.displayClientMessage(Component.translatable(
+                        "message.prehistoric_survival.drying_rack.cover_required").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.CONSUME;
+            }
+            if (rack.addClothing(held, player.getAbilities().instabuild) <= 0) {
+                player.displayClientMessage(Component.translatable(
+                        "message.prehistoric_survival.drying_rack.full").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.CONSUME;
+            }
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.drying_rack.clothes_hung").withStyle(ChatFormatting.AQUA), true);
+            level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER,
+                    SoundSource.BLOCKS, 0.65F, 1.05F);
             return InteractionResult.CONSUME;
         }
 
@@ -111,6 +170,30 @@ public final class DryingRackBlock extends BaseEntityBlock {
                 .withStyle(ChatFormatting.AQUA), true);
         level.playSound(null, pos, SoundType.WOOD.getPlaceSound(), SoundSource.BLOCKS, 0.65F, 0.95F);
         return InteractionResult.CONSUME;
+    }
+
+    private static EquipmentSlot firstWornGarment(ServerPlayer player) {
+        EquipmentSlot[] order = {EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+                EquipmentSlot.HEAD, EquipmentSlot.FEET};
+        for (EquipmentSlot slot : order) {
+            if (isClothing(player.getItemBySlot(slot))) return slot;
+        }
+        return null;
+    }
+
+    public static boolean isClothing(ItemStack stack) {
+        return !stack.isEmpty() && (stack.getItem() instanceof ArmorItem
+                || stack.getItem() instanceof ElytraItem);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DryingRackBlockEntity rack) {
+            for (ItemStack stack : rack.removeAll()) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+            }
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override

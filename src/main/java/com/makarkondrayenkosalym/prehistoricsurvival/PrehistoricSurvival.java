@@ -235,6 +235,12 @@ public final class PrehistoricSurvival {
             () -> new SwordItem(Tiers.STONE, 3, -1.90F, new Item.Properties().durability(500)));
     public static final RegistryObject<Item> FIELD_SPEAR = ITEMS.register("field_spear",
             () -> new SwordItem(Tiers.IRON, 3, -3.10F, new Item.Properties().durability(650)));
+    public static final RegistryObject<Item> DRIED_APPLE = ITEMS.register("dried_apple",
+            () -> new PlantFoodItem(5, 0.45F, 360_000L));
+    public static final RegistryObject<Item> DRIED_CARROT = ITEMS.register("dried_carrot",
+            () -> new PlantFoodItem(4, 0.40F, 360_000L));
+    public static final RegistryObject<Item> DRIED_POTATO = ITEMS.register("dried_potato",
+            () -> new PlantFoodItem(3, 0.30F, 360_000L));
 
     public static final RegistryObject<CreativeModeTab> SURVIVAL_ITEMS_TAB =
             CREATIVE_TABS.register("survival_items", () -> CreativeModeTab.builder()
@@ -262,6 +268,9 @@ public final class PrehistoricSurvival {
                         output.accept(DRIED_MEAT.get());
                         output.accept(SMALL_DRIED_MEAT.get());
                         output.accept(LARGE_DRIED_MEAT.get());
+                        output.accept(DRIED_APPLE.get());
+                        output.accept(DRIED_CARROT.get());
+                        output.accept(DRIED_POTATO.get());
                         for (RegistryObject<Item> item : PrimitiveForaging.itemsForCreativeTab()) {
                             output.accept(item.get());
                         }
