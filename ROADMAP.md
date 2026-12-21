@@ -629,3 +629,25 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Playtest every species-specific meat drop, smoking recipe, freshness decay and cache save / reload in a full modpack.
 - [ ] Verify non-herd prey flee before contact, herds still alarm together, and no movement-goal conflicts occur.
 - [ ] Measure server TPS with dense populations and multiple players; tune awareness radius and scan budget from observed results.
+
+## 1.10.27 — Biome spawn restoration and visible tracking
+
+- [x] Diagnose the severe population imbalance: 85% of large-herbivore natural spawn attempts were being cancelled after selection.
+- [x] Remove the arbitrary large-herbivore cancellation; retain natural mob caps, habitat rules and spawn-placement checks.
+- [x] Stop multiplying all passive Alex's Mobs land entries by the prehistoric 18x profile; preserve their own native biome tables.
+- [x] Keep selected aquatic Alex's Mobs species in the expansion pool, including Caiman, while excluding hostile monsters.
+- [x] Lower small insect / fly spawn weights so they do not crowd out large prehistoric wildlife.
+- [x] Add tag-aware Badlands / mesa / arid biome recognition, including modded biomes that do not use vanilla biome path names.
+- [x] Add weighted arid habitat targets for Megalania, Carnotaurus, Velociraptor, Protoceratops, Pinacosaurus, Udanoceratops and Spinosaurus.
+- [x] Allow Spinosaurus in rivers / arid regions in addition to swamp habitat.
+- [x] Increase forest and savanna targets for Triceratops, Ankylosaurus, Stegosaurus, hadrosaurs and other large herbivores.
+- [x] Raise the legacy Balanced density multiplier from 1x to 4x (Abundant 8x; Very Abundant remains 18x).
+- [x] Cap boosted source-mod species weights at 240, matching dynamically added species and preventing a single entry from dominating the spawn pool.
+- [x] Cache computed biome/category spawn pools to reduce repeated roster scans during natural spawn attempts.
+- [x] Disable natural Hippocampus spawns without affecting spawn eggs / commands.
+- [x] Import the 1.10.26 tracking decals and increase contrast / age persistence for hoof, predator and blood spoor.
+- [x] Expand `/prehistoric diagnose` with biome profile and current habitat-boost summary.
+- [ ] Verify dense land populations in desert, Badlands, savanna and forest after natural mob-cap turnover.
+- [ ] Verify Caiman / alligator / Brachychampsa / Calsoyasuchus in rivers and confirm no Hippocampus natural spawns.
+- [ ] Measure server TPS with the new cached spawn pools and dense populations; check that Alex's Mobs passive land wildlife no longer crowds out prehistoric species.
+- [ ] Confirm track visibility under low / fancy particle settings and in multiplayer.
