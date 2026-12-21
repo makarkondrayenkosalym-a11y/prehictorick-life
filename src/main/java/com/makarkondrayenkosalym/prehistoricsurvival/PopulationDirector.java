@@ -381,7 +381,7 @@ public final class PopulationDirector {
             if (name.contains("purussaurus") || name.equals("alligator")
                     || name.contains("caiman")) return swamp || river;
             if (name.contains("megalodon") || name.contains("livyatan")) return ocean;
-            if (name.contains("spinosaurus")) return swamp || river;
+            if (name.contains("spinosaurus")) return swamp;
             if (name.contains("dunk") || name.contains("dunkleosteus")) return coldOcean;
             if (name.contains("jaekelopterus")) return lukewarmOcean;
             if (name.contains("opabinia")) return ocean;
@@ -409,7 +409,7 @@ public final class PopulationDirector {
         if (name.contains("anurognathus")) return forest || jungle;
         if (name.contains("pteranodon") || name.contains("therizino")) return jungle;
         if (name.contains("phorusrhacidae")) return plains || savanna;
-        if (name.contains("utahraptor")) return plains || savanna || forest || desert;
+        if (name.contains("utahraptor")) return plains;
         if (name.contains("velociraptor") || name.contains("dakotaraptor")) {
             return plains || savanna || forest || jungle || desert;
         }
@@ -418,7 +418,7 @@ public final class PopulationDirector {
         if (name.contains("smilodon")) return cold || forest || plains;
         if (name.contains("purussaurus") || name.equals("alligator")
                 || name.contains("caiman")) return swamp || river;
-        if (name.contains("spinosaurus")) return swamp || river;
+        if (name.contains("spinosaurus")) return swamp;
         if (name.contains("barinasuchus") || name.contains("kaprosuchus")
                 || name.contains("beelz") || name.contains("sludge")
                 || name.contains("calsoyasuchus") || name.contains("brachychampsa")
