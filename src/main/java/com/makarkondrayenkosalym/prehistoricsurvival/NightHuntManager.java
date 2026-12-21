@@ -113,7 +113,7 @@ public final class NightHuntManager {
                         if (!level.hasChunkAt(cursor)) continue;
 
                         BlockState state = level.getBlockState(cursor);
-                        if (!state.is(BlockTags.LEAVES) && !state.is(Blocks.VINE)) continue;
+                        if (!state.is(BlockTags.LEAVES)) continue;
 
                         // Persistent leaves are usually player-placed decoration.
                         // Leave them intact; natural leaves are swept away instantly.
