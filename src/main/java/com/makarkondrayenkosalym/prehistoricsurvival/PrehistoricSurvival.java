@@ -176,6 +176,7 @@ public final class PrehistoricSurvival {
     private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_SLIME_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.BooleanValue DISABLE_VANILLA_BAT_NATURAL_SPAWNS;
+    private static final ForgeConfigSpec.BooleanValue DISABLE_ALEXSMOBS_MONSTERS_NATURAL_SPAWNS;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_FOLLOW_RANGE;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_NIGHT_MULTIPLIER;
     private static final ForgeConfigSpec.DoubleValue ALLOSAURUS_ATTACK_DAMAGE_MULTIPLIER;
@@ -433,6 +434,9 @@ public final class PrehistoricSurvival {
         DISABLE_VANILLA_BAT_NATURAL_SPAWNS = CONFIG_BUILDER
                 .comment("Prevent vanilla bats from spawning naturally. Spawn eggs, commands and spawners still work.")
                 .define("disableVanillaBatNaturalSpawns", true);
+        DISABLE_ALEXSMOBS_MONSTERS_NATURAL_SPAWNS = CONFIG_BUILDER
+                .comment("Prevent Alex's Mobs MONSTER-category mobs and named hostile monsters such as Farseer from spawning naturally. Sharks and aquatic wildlife are preserved. Spawn eggs, commands and spawners still work.")
+                .define("disableAlexsMobsHostileNaturalSpawns", true);
         CONFIG_BUILDER.pop();
 
         CONFIG_BUILDER.push("allosaurus");
@@ -485,6 +489,7 @@ public final class PrehistoricSurvival {
     public static boolean isVanillaSlimeNaturalSpawnsDisabled() { return DISABLE_VANILLA_SLIME_NATURAL_SPAWNS.get(); }
     public static boolean isVanillaUndeadNaturalSpawnsDisabled() { return DISABLE_VANILLA_UNDEAD_NATURAL_SPAWNS.get(); }
     public static boolean isVanillaBatNaturalSpawnsDisabled() { return DISABLE_VANILLA_BAT_NATURAL_SPAWNS.get(); }
+    public static boolean isAlexMobsMonstersNaturalSpawnsDisabled() { return DISABLE_ALEXSMOBS_MONSTERS_NATURAL_SPAWNS.get(); }
     public static boolean isSeasonalHerdMigrationEnabled() { return SEASONAL_HERD_MIGRATION_ENABLED.get(); }
     public static int getHerdMigrationDistance() { return HERD_MIGRATION_DISTANCE.get(); }
     public static boolean isDroughtEventsEnabled() { return DROUGHT_EVENTS_ENABLED.get(); }

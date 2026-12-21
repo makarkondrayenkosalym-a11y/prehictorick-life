@@ -1098,3 +1098,10 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Runtime verification remains required in a fresh world with the complete modpack. Check each biome family, dense but varied land herds, small fauna, river predators, water-only placement, predator target choices, and server TPS over multiple in-game days.
 - Raising natural category caps increases available population capacity but does not bypass the natural spawn engine, biome pools, spawn attempts, light, collision, placement or player-distance rules.
 - Existing vanilla bats / undead already in the world are not removed; only new natural / chunk-generation spawns are cancelled. Spawn eggs, commands and spawners remain available.
+
+
+## Alex's Mobs hostile-spawn filter (added during 1.10.10)
+- Added common config toggle `disableAlexsMobsHostileNaturalSpawns=true`.
+- Cancels natural / chunk-generation spawns of all Alex's Mobs `MobCategory.MONSTER` entities and explicit named hostile exceptions, with `alexsmobs:farseer` included even if its category changes.
+- A protected aquatic list keeps hammerhead / frilled sharks, orcas, cachalot whales, giant squid and named water wildlife eligible.
+- Does not remove already spawned Alex's Mobs monsters. Spawn eggs, commands and spawners remain available.

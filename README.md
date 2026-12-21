@@ -455,3 +455,6 @@ No forced-spawn loops or mob-cap bypass were added. River / ocean encounters sti
 - Expanded natural-spawn suppression to vanilla bats and a broader undead roster (husk, zombie villager, zombified piglin, stray, wither skeleton and phantom in addition to zombie / skeleton / drowned).
 
 **Validation boundary:** GitHub Actions compilation / packaging verifies the build. New-world full-modpack testing is still needed to measure actual density, species diversity, water encounters, predator behaviour and server TPS. The category caps are raised, not bypassed; natural light, biome, placement, collision and spawn-attempt checks still apply.
+
+- Added `disableAlexsMobsHostileNaturalSpawns=true`: all Alex's Mobs entries in the MONSTER category are prevented from spawning naturally, plus named hostile exceptions including `alexsmobs:farseer` (Farseer / Прозреватель), Skreecher, Underminer, Murmur, Void Worm, Dropbear, Cosmaw, Warped Mosco, Froststalker, Spectre, Bone Serpent and others.
+- Explicit aquatic exceptions preserve hammerhead / frilled sharks, orcas, cachalot whales, giant squids and other listed water wildlife. Existing spawned mobs are not removed; spawn eggs, commands and spawners continue to work.

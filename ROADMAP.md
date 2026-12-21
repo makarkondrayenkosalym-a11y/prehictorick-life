@@ -516,3 +516,6 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Suppress natural vanilla bat and expanded undead spawning by default.
 - [ ] Verify dense land and aquatic populations in a fresh world with every creature mod installed.
 - [ ] Confirm large predators remain visible but locally spaced, and measure TPS over extended play.
+
+- [x] Disable natural spawning of Alex's Mobs MONSTER-category mobs and explicit hostile exceptions (including Farseer / Прозреватель).
+- [x] Preserve sharks and the selected aquatic wildlife registry IDs; leave existing mobs and manual spawning methods untouched.

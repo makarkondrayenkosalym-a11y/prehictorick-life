@@ -45,6 +45,15 @@ public final class PopulationDirector {
     private static final String FAUNA = "prehistoricfauna";
     private static final String UNEARTHED = "unearthed_journey";
     private static final String ALEXSMOBS = "alexsmobs";
+    private static final Set<String> ALEXSMOBS_HOSTILE_MONSTERS = Set.of(
+            "farseer", "skreecher", "underminer", "murmur", "murmur_head",
+            "void_worm", "dropbear", "cosmaw", "warped_mosco", "froststalker",
+            "spectre", "bone_serpent", "mungus", "soul_vulture", "skelewag");
+    private static final Set<String> ALEXSMOBS_PROTECTED_AQUATIC = Set.of(
+            "hammerhead_shark", "frilled_shark", "orca", "cachalot_whale",
+            "giant_squid", "blobfish", "seal", "mantis_shrimp", "catfish",
+            "flying_fish", "mudskipper", "comb_jelly", "cosmic_cod",
+            "devils_hole_pupfish");
     private static final Set<String> RIVER_PREDATORS = Set.of(
             "prehistoricfauna:brachychampsa",
             "prehistoricfauna:calsoyasuchus",
@@ -92,6 +101,7 @@ public final class PopulationDirector {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
             if (id == null || type.getCategory() == MobCategory.MISC
                     || isExcludedNaturalCreature(id)
+                    || isAlexMobsNaturalMonster(id, type)
                     || EXCLUDED_OPTIONAL.contains(id.toString())) continue;
             if (isSupportedPopulationNamespace(id)) {
                 found.add(type);
@@ -108,9 +118,17 @@ public final class PopulationDirector {
      */
     private static boolean isExcludedNaturalCreature(ResourceLocation id) {
         String namespace = id.getNamespace();
-        if (!namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)) return false;
         String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        if (namespace.equals(ALEXSMOBS)) return ALEXSMOBS_HOSTILE_MONSTERS.contains(path);
+        if (!namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)) return false;
         return path.contains("slime") || path.contains("sludge") || path.equals("encrusted");
+    }
+
+    private static boolean isAlexMobsNaturalMonster(ResourceLocation id, EntityType<?> type) {
+        if (!id.getNamespace().equals(ALEXSMOBS)) return false;
+        String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        if (ALEXSMOBS_PROTECTED_AQUATIC.contains(path)) return false;
+        return type.getCategory() == MobCategory.MONSTER || ALEXSMOBS_HOSTILE_MONSTERS.contains(path);
     }
 
     private static double densityMultiplier() {
@@ -225,7 +243,8 @@ public final class PopulationDirector {
 
         for (MobSpawnSettings.SpawnerData entry : original) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
-            if (id == null || isExcludedNaturalCreature(id)) continue;
+            if (id == null || isExcludedNaturalCreature(id)
+                    || isAlexMobsNaturalMonster(id, entry.type)) continue;
             present.add(id.toString());
 
             if (!isSupportedPopulationNamespace(id) || multiplier <= 1.0D) continue;
@@ -249,6 +268,7 @@ public final class PopulationDirector {
             if (type.getCategory() != category) continue;
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
             if (id == null || isExcludedNaturalCreature(id)
+                    || isAlexMobsNaturalMonster(id, type)
                     || present.contains(id.toString())
                     || !habitatMatches(id, type.getCategory(), biome, biomePath)) continue;
 
@@ -479,6 +499,9 @@ public final class PopulationDirector {
                 && spawnType != MobSpawnType.CHUNK_GENERATION) return;
 
         EntityType<?> type = event.getEntity().getType();
+        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+        boolean disableAlexMobsMonster = PrehistoricSurvival.isAlexMobsMonstersNaturalSpawnsDisabled()
+                && id != null && isAlexMobsNaturalMonster(id, type);
         boolean disableSlime = PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
                 && type == EntityType.SLIME;
         boolean disableUndead = PrehistoricSurvival.isVanillaUndeadNaturalSpawnsDisabled()
@@ -490,7 +513,7 @@ public final class PopulationDirector {
         boolean disableBat = PrehistoricSurvival.isVanillaBatNaturalSpawnsDisabled()
                 && type == EntityType.BAT;
 
-        if (disableSlime || disableUndead || disableBat) {
+        if (disableSlime || disableUndead || disableBat || disableAlexMobsMonster) {
             // Forge's FinalizeSpawn.setSpawnCancelled prevents the mob from
             // joining the world. Eggs, commands and spawners remain untouched.
             event.setSpawnCancelled(true);
@@ -500,7 +523,6 @@ public final class PopulationDirector {
         // Keep only the largest apex predators territorially separated. Mid-
         // sized and small hunters remain common; this prevents giant threats
         // from stacking together around the same river bend or clearing.
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
         if (id != null && isLargeTerritorialPredator(id)
                 && event.getEntity().level() instanceof ServerLevel level) {
             AABB territory = event.getEntity().getBoundingBox().inflate(96.0D, 32.0D, 96.0D);
@@ -588,6 +610,9 @@ public final class PopulationDirector {
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
         source.sendSuccess(() -> Component.literal("§7Ванильные летучие мыши: "
                 + (PrehistoricSurvival.isVanillaBatNaturalSpawnsDisabled()
+                ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
+        source.sendSuccess(() -> Component.literal("§7Монстры Alex's Mobs (акулы и водная фауна сохранены): "
+                + (PrehistoricSurvival.isAlexMobsMonstersNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
         source.sendSuccess(() -> Component.literal("§7Лимиты дикой природы: §fCREATURE 40 · AMBIENT 48 · WATER_CREATURE 24 · WATER_AMBIENT 36"), false);
 
