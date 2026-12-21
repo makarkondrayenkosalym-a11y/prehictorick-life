@@ -854,3 +854,19 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Both CI workflows must complete. CI only verifies compilation / packaging.
 - In-game testing is needed for each predator family, animals with non-standard target selectors, pathfinding through foliage / water, pack coordination, juvenile and wounded-prey priorities, and whether large herbivores remain appropriately dangerous.
 - Watch server TPS with dense fauna; the new goal uses staggered, local searches, but the live mob density and third-party pathfinding require playtesting.
+
+
+# Prehistoric Survival 1.10.3 — Herbivore defence
+
+## Changes
+- Herd alarm now starts on LivingChangeTargetEvent when a catalogued predator selects a HERD_SPECIES mob. Existing LivingHurtEvent remains as a fallback for direct attacks. A per-victim 80-tick cooldown limits repeated local scans.
+- Alarm scans same-species members in the existing 26-block local radius (plus 8 blocks vertical), with the existing cap of 10 alerted members.
+- When a juvenile is threatened and family behaviour is enabled, up to two adults move to a position between the predator and the young animal. Robust adults store the predator UUID and can counterattack only when it closes to about 5.5 blocks; they first attempt to interpose.
+- Defensive species whitelist: Triceratops, Ankylosaurus, Stegosaurus, Pachycephalosaurus, Pinacosaurus, Udanoceratops, Gargoyleosaurus, Scelidosaurus, Scutellosaurus and Alex's Mobs bison.
+- When an adult defensive herbivore is targeted / hurt, up to two nearby adults with no current target retaliate. Remaining members and non-defensive species use the existing panic movement. Juveniles continue to flee.
+- The system only assigns targets and guard movement. Native creature attack goals own strike timing, animation and damage; no extra scripted damage is added.
+- Version bumped to 1.10.3.
+
+## Validation boundary
+- CI compilation / packaging certifies source compatibility and JAR creation, not the native defensive attack behaviour of every modded species.
+- Test predator target acquisition before damage, calf attack / guardian interposition, adult Triceratops / Ankylosaurus / bison retaliation, small-herbivore flight, and target-selector conflicts. Check for cases where a defensive adult receives a target but its source mob has no native attack goal.

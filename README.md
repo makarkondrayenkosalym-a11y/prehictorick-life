@@ -341,3 +341,13 @@ The planned sequence runs from 1.9.9 through 2.0.0: Field Journal UI, deeper bes
 - Pack hunters can alert up to two nearby same-species members to a valid prey target. Player-targeting behaviour and third-party native attacks remain untouched.
 
 **Validation boundary:** CI verifies compilation and JAR packaging. Actual prey selection, navigation, target conflicts with third-party AI, marine targeting and pack performance require in-game playtesting.
+
+
+## 1.10.3 — Herbivore defence
+
+- Herd alarm now begins when a catalogue predator actually selects a herd animal as its target, not only after the first damaging hit. A per-animal cooldown prevents repeated target changes from triggering repeated full herd scans.
+- Juveniles and non-defensive herd species keep the flight response. Up to two adult herd members move to the threat-facing side of an attacked juvenile.
+- Selected defensive species (Triceratops, Ankylosaurus, Stegosaurus, Pachycephalosaurus, Pinacosaurus, Udanoceratops, Gargoyleosaurus, Scelidosaurus, Scutellosaurus and Alex's Mobs bison) can stand their ground: adults retaliate when attacked, while guardians first move between a threatened juvenile and the predator and counterattack only when the predator closes in.
+- Existing native attack goals still perform the actual strike; no generic damage injection or forced movement is used.
+
+**Validation boundary:** CI verifies compilation and JAR packaging. Actual parent response, native defensive attack behaviours, predator target conflicts and herd movement need in-game playtesting.

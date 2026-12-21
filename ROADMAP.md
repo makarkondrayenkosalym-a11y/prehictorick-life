@@ -407,3 +407,14 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Keep a short pursuit memory after line of sight is broken; abandon targets that escape too far or remain unseen too long.
 - [x] Coordinate up to two nearby same-species pack members around an acquired prey target.
 - [ ] Playtest every predator family, target conflicts, pack size, aquatic hunts and third-party pathfinding in the full modpack.
+
+
+## 1.10.3 — Herbivore defence
+
+- [x] Raise herd alarm when a catalogue predator selects a herd member as its target, before first damage.
+- [x] Add per-member alarm cooldown to prevent repeated area searches when predators switch targets.
+- [x] Preserve flight response for juveniles and non-defensive herd species.
+- [x] Move up to two adults to a threat-facing guard position when a juvenile is targeted / attacked.
+- [x] Allow selected robust herbivores and bison to counterattack: adults retaliate, while juvenile guardians first interpose and fight only when the predator closes in.
+- [x] Leave actual attack damage / animation to the native creature AI; do not inject extra damage.
+- [ ] Playtest every listed species, target-selector conflicts, family defence, and herd escape in the full modpack.
