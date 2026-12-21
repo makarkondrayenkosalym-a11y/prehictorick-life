@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.1  
+**Development snapshot:** 1.10.4.1  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -368,4 +368,12 @@ The planned sequence runs from 1.9.9 through 2.0.0: Field Journal UI, deeper bes
 
 ### 1.10.4 hotfix note — temporary herd-AI rollback
 
-The unverified 1.10.3 target-change alarm / adult counterattack extension was rolled back to the 1.10.2 herd event logic while the reported 1.10.3 runtime crash is investigated. Existing alarm-on-damage, panic escape and juvenile parent-protection routines remain. Food-web and grazing work from 1.10.4 are retained. The exact cause still requires the affected instance's crash report / latest.log.
+The unverified 1.10.3 target-change alarm / adult counterattack extension was rolled back to the 1.10.2 herd event logic while the runtime issue was being isolated. Existing alarm-on-damage, panic escape and juvenile parent-protection routines remain. Food-web and grazing work from 1.10.4 are retained.
+
+## 1.10.4.1 — Natural spawn crash hotfix
+
+- Fixed the world-tick crash in `PopulationDirector.onPotentialSpawns`: Forge exposes the potential-spawn entries as an unmodifiable list, so the mod now creates a defensive copy instead of calling `removeIf` on the event collection.
+- Kept the optional-anomaly exclusions in this add-on's density multiplier and additional-species expansion. Existing biome spawn tables are not mutated.
+- Did not disable natural mob caps, habitat filters, or the configured population profiles.
+
+**Validation boundary:** GitHub Actions compilation and JAR packaging verify source compatibility. A fresh-world test with the full modpack is still required to confirm natural spawning and stability during the first world ticks.
