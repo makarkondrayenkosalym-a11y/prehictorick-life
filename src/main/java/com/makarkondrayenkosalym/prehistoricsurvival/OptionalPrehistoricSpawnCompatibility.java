@@ -32,6 +32,20 @@ public final class OptionalPrehistoricSpawnCompatibility {
 
     private OptionalPrehistoricSpawnCompatibility() {}
 
+    private static boolean isFishOrSquidPath(String path) {
+        return path.contains("fish") || path.contains("shark") || path.contains("squid")
+                || path.contains("octopus") || path.contains("cod") || path.contains("salmon")
+                || path.contains("puffer") || path.contains("carp") || path.contains("killifish")
+                || path.contains("minnow") || path.contains("cyprin") || path.contains("piranha")
+                || path.contains("garfish") || path.contains("coelacanth") || path.contains("hyneria")
+                || path.contains("ophiodon") || path.contains("dunk") || path.contains("megalodon")
+                || path.contains("leedsichthys") || path.contains("protosphyraena")
+                || path.contains("stethacanthus") || path.contains("tartuosteus")
+                || path.contains("jawless_fish") || path.contains("pupfish")
+                || path.contains("mudskipper") || path.contains("herring")
+                || path.contains("trout") || path.contains("anchovy") || path.contains("bass");
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerOptionalPlacements(SpawnPlacementRegisterEvent event) {
         for (EntityType<?> rawType : ForgeRegistries.ENTITY_TYPES.getValues()) {
@@ -45,6 +59,7 @@ public final class OptionalPrehistoricSpawnCompatibility {
             if (!prehistoric) continue;
 
             String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+            if (isFishOrSquidPath(path)) continue;
             if (path.endsWith("_skeleton") || path.endsWith("_skull")
                     || path.contains("sentinel")
                     || path.contains("slime") || path.contains("sludge")
