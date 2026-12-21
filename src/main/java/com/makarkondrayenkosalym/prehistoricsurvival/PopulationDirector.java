@@ -526,6 +526,9 @@ public final class PopulationDirector {
         source.sendSuccess(() -> Component.literal("§7Ванильные зомби / скелеты / утопленники: "
                 + (PrehistoricSurvival.isVanillaUndeadNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
+        source.sendSuccess(() -> Component.literal("§7Ванильные зомби / скелеты / утопленники: "
+                + (PrehistoricSurvival.isVanillaUndeadNaturalSpawnsDisabled()
+                ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
 
         final int predatorCountReport = predatorCount;
         source.sendSuccess(() -> Component.literal("§7Существа в радиусе 64 блоков: §f"
