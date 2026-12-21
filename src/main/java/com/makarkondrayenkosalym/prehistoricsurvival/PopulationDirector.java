@@ -83,9 +83,9 @@ public final class PopulationDirector {
     }
 
     /**
-     * Optional swamp slime anomalies were accidentally included in the global
-     * creature sweep and consumed natural MONSTER spawn slots. Keep registry
-     * entries intact, but exclude these anomalies from natural spawn pools.
+     * Optional swamp slime anomalies were accidentally included in this add-on's
+     * global creature sweep. Keep their registry entries intact and skip them
+     * when applying extra natural-spawn weights or optional-species additions.
      */
     private static boolean isExcludedNaturalCreature(ResourceLocation id) {
         String namespace = id.getNamespace();
@@ -110,11 +110,12 @@ public final class PopulationDirector {
         String biomePath = biomeId == null ? "" : biomeId.getPath().toLowerCase(java.util.Locale.ROOT);
         double multiplier = densityMultiplier();
 
-        event.getSpawnerDataList().removeIf(entry -> {
-            ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
-            return id != null && isExcludedNaturalCreature(id);
-        });
-        List<MobSpawnSettings.SpawnerData> original = new ArrayList<>(event.getSpawnerDataList());
+        // Forge exposes the biome spawn entries as an unmodifiable view here.
+        // Work from a defensive snapshot; never mutate the event's collection.
+        // Excluded optional anomalies are skipped below when applying this add-on's
+        // density multiplier and additional-species expansion.
+        List<MobSpawnSettings.SpawnerData> original =
+                new ArrayList<>(event.getSpawnerDataList());
         Set<String> present = new HashSet<>();
         for (MobSpawnSettings.SpawnerData entry : original) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
