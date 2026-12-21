@@ -449,3 +449,12 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Keep all nest searches local / loaded-only and respect mobGriefing; no chunk forcing or world-wide entity scans.
 - [ ] Verify actual AgeableMob support for each selected optional-mod species.
 - [ ] Playtest nest placement, guard pathing, predator interruption, hatching, save/reload and multiplayer before marking the milestone complete.
+
+
+## 1.10.5.1 — No-slimes / dense dinosaur spawn hotfix
+- [x] Add registered Prehistoric Fauna entity types to the additional natural-spawn expansion.
+- [x] Use species threat classification to weight herbivore herds more strongly than dangerous predators; keep apex species rare.
+- [x] Apply group sizes by species risk: larger herbivore herds, smaller predator packs and solitary apex animals.
+- [x] Disable natural vanilla slime spawns (slime chunks and swamp rules) while preserving spawn eggs, commands and spawners.
+- [x] Add a config toggle: `disableVanillaSlimeNaturalSpawns` (default true).
+- [ ] Verify first-world-tick stability, dinosaur variety / density, and slime suppression in a fresh full-modpack world.

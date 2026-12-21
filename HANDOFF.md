@@ -939,3 +939,25 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Full in-game testing is still needed to verify that each selected optional-mod registry ID is actually an `AgeableMob`, that parent pathfinding behaves as intended, that nest models render correctly, and that clutch state survives restart.
 - Egg hatching has a per-species local population ceiling (16 entities in a 36-block radius) and uses non-persistent hatchlings to avoid permanently inflating mob caps.
 - The 1.10.4.1 crash hotfix is the branch base; the hotfix remains separately proposed in PR #2 targeting `feature/ecosystem-foundation`.
+
+
+# Prehistoric Survival 1.10.5.1 — Vanilla slime suppression and dense dinosaur spawns
+
+## Diagnosis
+- `PopulationDirector.optionalTypes()` only collected Unusual Prehistory, ShineaL's expansion and a short Unearthed Journey whitelist. It omitted the entire `prehistoricfauna` namespace, so core Prehistoric Fauna species absent from a biome's original table were never added by the extra-species pass.
+- The previous excluded-creature matcher did not block vanilla `minecraft:slime`. Vanilla slimes have their own natural rules in slime chunks and swamp biomes, in addition to the normal monster spawn path.
+
+## Changes
+- Added `prehistoricfauna` registered entity types to the PopulationDirector's optional candidate list; existing per-category checks and biome habitat filter still apply.
+- Added species-aware spawn weights using JournalData threat classification: common herbivores 14–18 before the profile multiplier, dangerous species 5–9, rare apex species remain weight 1.
+- Added species-aware group sizing: common herbivores 3–6, mid/high-threat predators 2–4 (existing pack whitelist can reach 3–5), top threats 1–2 and apex / selected aquatic apex 1.
+- Kept `populationDensityProfile=very_abundant` as the existing default, so the added common dinosaur weights are multiplied by 3.0. Natural mob caps are unchanged.
+- Added `disableVanillaSlimeNaturalSpawns=true` to the common population_director config group.
+- Subscribed to Forge `MobSpawnEvent.FinalizeSpawn` and call `setSpawnCancelled(true)` only for vanilla `EntityType.SLIME` spawned by `NATURAL` or `CHUNK_GENERATION`. Spawn eggs, commands and spawners are not blocked.
+- Version bumped to 1.10.5.1.
+
+## Validation
+- New PR build and JAR packaging are required for this branch.
+- Full in-game validation remains necessary for species distribution / population pressure, slime-chunk suppression and swamp suppression under the complete Forge 47.4.23 modpack.
+- Use `/prehistoric diagnose` in representative biomes to inspect loaded prehistoric species and the biome's base Prehistoric Fauna spawn entries. The command's base-table count does not include event-added candidates.
+- Branch: `fix/1.10.5-no-slimes-more-dinos`. Base branch: `feature/1.10.5-nests-and-young`. `main` was not changed.

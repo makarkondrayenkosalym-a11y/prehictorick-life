@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.5  
+**Development snapshot:** 1.10.5.1  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -388,3 +388,14 @@ The unverified 1.10.3 target-change alarm / adult counterattack extension was ro
 - Parents receive a bounded return-to-nest goal. The system uses only local entity queries, caps records at 48 per dimension, and skips nest positions in unloaded chunks; it does not force chunk loads or scan the whole world.
 
 **Validation boundary:** CI compilation / packaging does not confirm that every optional creature mod exposes the selected species as an `AgeableMob`. Test nest construction, parent return behaviour, egg rendering, predator delay, hatchling spawn and save/reload in a fresh world with each optional mod combination before treating 1.10.5 as fully verified.
+
+
+## 1.10.5.1 — No-slimes / dense dinosaur spawn hotfix
+
+- Fixed the PopulationDirector omission that kept registered `prehistoricfauna` entity types out of the additional natural-spawn expansion. Core Prehistoric Fauna species now enter matching biome categories even when they were absent from the biome's original spawn pool.
+- The already-configured `very_abundant` default profile now gives common Prehistoric Fauna herbivores strong additional spawn weights (14–18 before the profile multiplier) and smaller but meaningful weights to dangerous predators (5–9); rare apex species remain rare. Packs and herds use species-aware group sizes.
+- Added a default-on `disableVanillaSlimeNaturalSpawns` option. It cancels only natural / chunk-generation spawns of vanilla `minecraft:slime`, including slime-chunk and swamp spawns. Spawn eggs, commands and spawners continue to work.
+- The slime rule uses Forge's `MobSpawnEvent.FinalizeSpawn.setSpawnCancelled(true)` path; the immutable potential-spawn list is never modified.
+- Existing biome habitat filters and vanilla mob caps are preserved.
+
+**Validation boundary:** CI compilation / JAR packaging verifies source compatibility. A new-world test with the full creature modpack is required to confirm actual spawn density, species distribution and slime suppression in overworld caves, slime chunks and swamps.

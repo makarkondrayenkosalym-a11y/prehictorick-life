@@ -10,11 +10,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -72,7 +75,8 @@ public final class PopulationDirector {
             if (id == null || type.getCategory() == MobCategory.MISC
                     || isExcludedNaturalCreature(id)
                     || EXCLUDED_OPTIONAL.contains(id.toString())) continue;
-            if (id.getNamespace().equals(UNUSUAL) || id.getNamespace().equals(SHINEAL)
+            if (id.getNamespace().equals(FAUNA) || id.getNamespace().equals(UNUSUAL)
+                    || id.getNamespace().equals(SHINEAL)
                     || (id.getNamespace().equals(UNEARTHED)
                     && UNEARTHED_NATURAL_SPECIES.contains(id.getPath()))) {
                 found.add(type);
@@ -244,6 +248,10 @@ public final class PopulationDirector {
                 || name.contains("majunga") || name.contains("hwachavenator")) {
             return forest || jungle || plains || savanna || desert;
         }
+        // Prehistoric Fauna's core roster is intentionally common across suitable
+        // terrestrial habitats; species-specific rules above still narrow special cases.
+        if (FAUNA.equals(id.getNamespace())) return landCommon || swamp;
+
         // Unknown optional land mobs stay on land; never treat rivers or oceans as generic terrain.
         return landCommon || biome.is(BiomeTags.IS_BADLANDS)
                 || biome.is(BiomeTags.IS_TAIGA) || (!ocean && !swamp && !river);
@@ -268,6 +276,16 @@ public final class PopulationDirector {
                 || name.contains("palaeophis")) return 6;
         if (category == MobCategory.WATER_CREATURE || category == MobCategory.WATER_AMBIENT
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE || category == MobCategory.AXOLOTLS) return 12;
+        if (FAUNA.equals(id.getNamespace())) {
+            JournalData.Species species = JournalData.species(id.toString());
+            int threat = species == null ? 2 : species.threat();
+            boolean predator = species != null
+                    && species.group().toLowerCase(java.util.Locale.ROOT).contains("хищ");
+            if (predator || threat >= 5) {
+                return threat >= 8 ? 5 : threat >= 6 ? 7 : 9;
+            }
+            return threat >= 3 ? 14 : 18;
+        }
         if (category == MobCategory.MONSTER) return 3;
         if (name.contains("ammon") || name.contains("opabinia") || name.contains("jawless")
                 || name.contains("anuro") || name.contains("kimmeridge") || name.contains("dodo")) return 12;
@@ -296,10 +314,32 @@ public final class PopulationDirector {
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE || category == MobCategory.AXOLOTLS) {
             return new int[]{2, 4};
         }
+        if (FAUNA.equals(id.getNamespace())) {
+            JournalData.Species species = JournalData.species(id.toString());
+            int threat = species == null ? 2 : species.threat();
+            if (threat >= 8) return new int[]{1, 2};
+            if (threat >= 5) return new int[]{2, 4};
+            return new int[]{3, 6};
+        }
         if (name.contains("mammoth") || name.contains("edmontosaurus")
                 || name.contains("amargasaurus") || name.contains("triceratops")
                 || name.contains("brachiosaurus")) return new int[]{2, 4};
         return new int[]{3, 6};
+    }
+
+    @SubscribeEvent
+    public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
+        if (!PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
+                || event.getEntity().getType() != EntityType.SLIME) return;
+
+        MobSpawnType spawnType = event.getSpawnType();
+        if (spawnType == MobSpawnType.NATURAL
+                || spawnType == MobSpawnType.CHUNK_GENERATION) {
+            // FinalizeSpawn.setSpawnCancelled is the Forge-supported way to stop
+            // the entity from joining the world. Spawn eggs, commands and spawners
+            // intentionally remain available.
+            event.setSpawnCancelled(true);
+        }
     }
 
     @SubscribeEvent
