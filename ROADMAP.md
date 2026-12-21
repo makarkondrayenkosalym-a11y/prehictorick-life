@@ -548,3 +548,12 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Cache journal-based land-predator classification and the candidate pool to reduce repeated work in dense chases.
 - [x] Extend `/prehistoric diagnose` with active night-hunt settings, nearby hunter count and candidate counts by threat tier.
 - [ ] Verify trigger cadence, foliage clearance and apex rarity in a fresh multiplayer world; measure server performance under high wildlife density.
+
+
+## 1.10.20 — Night-hunt noise threshold tuning
+
+- [x] Set the fresh-install noise threshold to two points, so one block break / placement / combat event can trigger a hunting response.
+- [x] Allow the config threshold to be lowered to one point for a more dangerous survival profile; ordinary movement noise can then trigger a response by itself.
+- [x] Keep older config files compatible: a previous value of four remains accepted, while runtime logic safely caps the effective threshold at two.
+- [x] Keep combat noise, block changes and sprint noise connected to the same server-side hunting response.
+- [ ] Compare real night-hunt cadence at threshold 1 and 2 in a multiplayer world; tune response chance and cooldown from observed results.
