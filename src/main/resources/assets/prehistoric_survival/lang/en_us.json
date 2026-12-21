@@ -106,5 +106,22 @@
   "message.prehistoric_survival.stone_age.progress_hunt": "First hunt: %s",
   "message.prehistoric_survival.stone_age.progress_done": "complete",
   "message.prehistoric_survival.stone_age.progress_needed": "not complete",
-  "message.prehistoric_survival.stone_age.progress_manual": "The stoneworking manual lets you craft stone tools."
+  "message.prehistoric_survival.stone_age.progress_manual": "The old stoneworking manual is no longer used.",
+  "item.prehistoric_survival.flint_pickaxe": "Flint Pickaxe",
+  "item.prehistoric_survival.tree_bark": "Tree Bark",
+  "item.prehistoric_survival.bark_cord": "Bark Cord",
+  "item.prehistoric_survival.rough_stone": "Rough Stone Flake",
+  "item.prehistoric_survival.stone_tool_head": "Knapped Stone Tool Head",
+  "item.prehistoric_survival.stone_pickaxe": "Stone Pickaxe",
+  "message.prehistoric_survival.stone_age.need_materials": "First make a knapped stone tool head from stone flakes. Ordinary cobblestone is not enough.",
+  "message.prehistoric_survival.primitive.wood_tools_disabled": "Wooden tools are too fragile for this work. Use primitive tools instead.",
+  "message.prehistoric_survival.progress.title": "=== Primitive Tool Progression ===",
+  "message.prehistoric_survival.progress.done": "complete",
+  "message.prehistoric_survival.progress.need": "not done",
+  "message.prehistoric_survival.progress.flint_hatchet": "1. Flint hatchet: %s",
+  "message.prehistoric_survival.progress.tree_bark": "2. Gather tree bark and make cord: %s",
+  "message.prehistoric_survival.progress.flint_pickaxe": "3. Craft a flint pickaxe: %s",
+  "message.prehistoric_survival.progress.rough_stone": "4. Mine stone flakes and knap a tool head: %s",
+  "message.prehistoric_survival.progress.stone_tools": "5. Craft improved stone tools: %s",
+  "message.prehistoric_survival.progress.stone_unlocked": "Stoneworking mastered: improved tools are now available."
 }
