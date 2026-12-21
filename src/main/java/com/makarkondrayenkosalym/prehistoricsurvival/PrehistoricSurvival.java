@@ -263,7 +263,7 @@ public final class PrehistoricSurvival {
                 "One or two noisy actions after dark can attract a predator from the installed journal roster. Small hunters are common; apex threats remain rare. Cooldown and a local predator cap keep the response bounded.")
                 .define("nightHuntResponsesEnabled", true);
         NIGHT_HUNT_NOISE_THRESHOLD = CONFIG_BUILDER.defineInRange(
-                "nightHuntNoiseEventsToAttractPredators", 4, 2, 12);
+                "nightHuntNoiseEventsToAttractPredators", 2, 1, 12);
         NIGHT_HUNT_NOISE_WINDOW_TICKS = CONFIG_BUILDER.defineInRange(
                 "nightHuntNoiseAccumulationWindowTicks", 2400, 400, 12000);
         NIGHT_HUNT_COOLDOWN_TICKS = CONFIG_BUILDER.defineInRange(
