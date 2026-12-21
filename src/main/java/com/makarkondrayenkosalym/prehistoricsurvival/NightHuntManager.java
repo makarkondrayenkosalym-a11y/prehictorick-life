@@ -28,7 +28,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * One or two loud actions after dark can attract a hunting predator.
@@ -48,7 +50,23 @@ public final class NightHuntManager {
             "megalodon", "livyatan", "dunkleosteus", "spinosaurus", "palaeophis",
             "hyneria", "ophiodon", "stethacanthus", "leedsichthys", "jaekelopterus");
 
+    private static volatile List<PredatorCandidate> candidateCache;
+    private static final Map<String, Boolean> LAND_PREDATOR_CACHE = new ConcurrentHashMap<>();
+
     private NightHuntManager() {}
+
+    /**
+     * Journal species metadata is immutable after registries are loaded. Cache
+     * the classification so a dense chase does not scan the full field journal
+     * for every predator every other tick.
+     */
+    private static boolean isCachedLandPredator(String registryId) {
+        return LAND_PREDATOR_CACHE.computeIfAbsent(registryId, key -> {
+            JournalData.Species species = JournalData.species(key);
+            return species != null && species.threat() >= 2
+                    && isLandPredatorSpecies(species);
+        });
+    }
 
     /**
      * All registered land predators can tear through natural foliage while
@@ -75,8 +93,7 @@ public final class NightHuntManager {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
             if (id == null || isAquatic(id.getPath())) return;
 
-            JournalData.Species species = JournalData.species(id.toString());
-            if (species == null || species.threat() < 2 || !isLandPredatorSpecies(species)) return;
+            if (!isCachedLandPredator(id.toString())) return;
 
             clearFoliageInFront(level, mob, target);
         }
@@ -221,10 +238,7 @@ public final class NightHuntManager {
         if (!mob.isAlive()) return false;
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         if (id == null) return false;
-        JournalData.Species species = JournalData.species(id.toString());
-        return species != null && species.threat() >= 2
-                && isLandPredatorSpecies(species)
-                && !isAquatic(id.getPath());
+        return !isAquatic(id.getPath()) && isCachedLandPredator(id.toString());
     }
 
     private static boolean isLandPredatorSpecies(JournalData.Species species) {
@@ -235,6 +249,9 @@ public final class NightHuntManager {
     private record PredatorCandidate(EntityType<?> type, int threat) {}
 
     private static List<PredatorCandidate> candidateTypes() {
+        List<PredatorCandidate> cached = candidateCache;
+        if (cached != null) return cached;
+
         Set<String> unique = new HashSet<>();
         List<PredatorCandidate> available = new ArrayList<>();
 
@@ -261,7 +278,9 @@ public final class NightHuntManager {
 
             available.add(new PredatorCandidate(type, species.threat()));
         }
-        return available;
+        List<PredatorCandidate> result = List.copyOf(available);
+        candidateCache = result;
+        return result;
     }
 
     private static PredatorCandidate chooseCandidate(ServerLevel level,
@@ -295,6 +314,51 @@ public final class NightHuntManager {
         if (threat >= 8) return 1;
         if (threat >= 6) return Math.min(2, configured);
         return configured;
+    }
+
+    /**
+     * Compact server-side diagnostics used by /prehistoric diagnose.
+     * Counts use the exact same candidate builder as live night-hunt events.
+     */
+    public static List<String> diagnosticSummary(ServerPlayer player) {
+        List<PredatorCandidate> candidates = candidateTypes();
+        int threat23 = 0;
+        int threat45 = 0;
+        int threat67 = 0;
+        int threat810 = 0;
+        for (PredatorCandidate candidate : candidates) {
+            int threat = candidate.threat();
+            if (threat <= 3) threat23++;
+            else if (threat <= 5) threat45++;
+            else if (threat <= 7) threat67++;
+            else threat810++;
+        }
+
+        int configuredThreshold = PrehistoricSurvival.getNightHuntNoiseThreshold();
+        int effectiveThreshold = Math.min(2, Math.max(1, configuredThreshold));
+        int nearby = countNearbyPredators(player.serverLevel(), player);
+        String sample = candidates.stream().limit(8)
+                .map(candidate -> candidate.type().toString() + " (T" + candidate.threat() + ")")
+                .reduce((first, second) -> first + ", " + second).orElse("нет");
+
+        return List.of(
+                "Ночные охотники: " + (PrehistoricSurvival.areNightHuntResponsesEnabled()
+                        ? "включены" : "выключены"),
+                "Шум: блок/стройка/бой = 2 очка, движение = 1; порог "
+                        + effectiveThreshold + " (в конфиге " + configuredThreshold + ")",
+                "Вероятность реакции: " + PrehistoricSurvival.getNightHuntSpawnChance()
+                        + "% · окно: " + (PrehistoricSurvival.getNightHuntNoiseWindowTicks() / 20) + " сек"
+                        + " · пауза после появления: "
+                        + (PrehistoricSurvival.getNightHuntCooldownTicks() / 20) + " сек",
+                "Охотников рядом: " + nearby + " / "
+                        + PrehistoricSurvival.getNightHuntMaxNearbyPredators()
+                        + " · базовый размер группы: " + PrehistoricSurvival.getNightHuntGroupSize()
+                        + " (крупные угрозы появляются меньшими группами)",
+                "Доступно хищников: " + candidates.size()
+                        + " · T2–3: " + threat23 + " · T4–5: " + threat45
+                        + " · T6–7: " + threat67 + " · T8–10: " + threat810,
+                "Примеры видов в пуле охотников: " + sample
+        );
     }
 
     private static boolean isAquatic(String path) {
