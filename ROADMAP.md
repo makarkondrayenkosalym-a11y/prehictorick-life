@@ -598,3 +598,19 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Verify body tiers against tiny prey, common farm animals, medium dinosaurs, large herbivores and apex species in the complete modpack.
 - [ ] Observe lone and pack hunters over multiple in-game days; confirm that predators neither ignore all medium prey nor repeatedly target oversized herds.
 - [ ] Check carcass feeding, skill bonuses, knife harvesting, loot stacking and multiplayer performance.
+
+
+## 1.10.24 — Proactive herd awareness and family defence
+
+- [x] Add low-frequency line-of-sight predator awareness so eligible herds can react before the first animal is bitten.
+- [x] Propagate one alarm through a nearby same-species group; staggered scans and per-entity cooldowns prevent repeated alarm spam.
+- [x] Let up to two adults move to the threat-facing side of the nearest juvenile when a predator is detected near the group.
+- [x] Keep other herd members fleeing, then allow the existing cohesion goal to pull the group back together after the danger passes.
+- [x] Scale escape duration and movement speed, plus adult defence duration, with the detected predator's journal threat tier.
+- [x] Extend herd recognition to additional low-threat herbivore / herd / animal entries discovered in the Field Journal for the four supported prehistoric namespaces.
+- [x] Extend predator recognition to journal-labelled dangerous / aggressive species, while retaining the curated registry roster.
+- [x] Give threat awareness a separate strict per-dimension scan budget so it cannot starve the existing water, grazing and seasonal migration searches.
+- [x] Cache dynamic herd / predator classification by registry ID; retain loaded-chunk and line-of-sight checks.
+- [ ] Verify predator approach detection ranges and false-alarm rate around mixed herds in a complete modpack.
+- [ ] Test adult protection with babies, fleeing speed for low / high threat hunters, and regrouping after the predator leaves.
+- [ ] Measure scan frequency and server TPS with dense populations and multiple players in multiplayer.
