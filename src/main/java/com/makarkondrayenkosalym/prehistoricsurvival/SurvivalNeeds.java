@@ -39,6 +39,14 @@ public final class SurvivalNeeds {
 
     private SurvivalNeeds() {}
 
+    /** A camp counts as a rest point only while the survivor is genuinely stationary. */
+    private static boolean isRestingAtCamp(ServerPlayer player, CompoundTag values) {
+        if (!values.getBoolean(CAMP_COMFORT) || !player.onGround()
+                || player.isSprinting() || player.isSwimming() || player.isPassenger()) return false;
+        var movement = player.getDeltaMovement();
+        return movement.x * movement.x + movement.z * movement.z < 0.0025D;
+    }
+
     private static CompoundTag data(ServerPlayer player) {
         CompoundTag persistent = player.getPersistentData();
         if (!persistent.contains(ROOT, Tag.TAG_COMPOUND)) {
@@ -100,7 +108,7 @@ public final class SurvivalNeeds {
         updateTemperature(player, values);
 
         if (player.tickCount % 20 == 0) {
-            if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
+            if (isRestingAtCamp(player, values)) {
                 ExpeditionData.recordCampRest(player, 20L);
             }
             applyConsequences(player, values);
@@ -125,7 +133,7 @@ public final class SurvivalNeeds {
                 Math.max(0, JournalData.skillLevel(player, "SurvivalExperience") - 1) * 0.02D);
         loss *= 1.0D - survivalEfficiency;
         // A prepared camp is a real recovery point, not just a temperature marker.
-        if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
+        if (isRestingAtCamp(player, values)) {
             loss *= 0.82D;
         }
         double next = clamp(values.getDouble(HYDRATION) - loss, 0.0D, 100.0D);
@@ -153,7 +161,7 @@ public final class SurvivalNeeds {
         } else {
             stamina += 0.20D;
         }
-        if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
+        if (isRestingAtCamp(player, values)) {
             stamina += 0.42D;
         }
         stamina = clamp(stamina, 0.0D, 100.0D);
