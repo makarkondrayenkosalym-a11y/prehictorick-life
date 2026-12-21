@@ -195,6 +195,8 @@ public final class JournalData {
             String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
             if (key.equals("unusualprehistory:iceberg_mammoth")
                     || key.equals("unusualprehistory:iceberg_smilodon")
+                    || path.endsWith("_skeleton") || path.endsWith("_skull")
+                    || path.contains("sentinel")
                     || path.contains("slime") || path.contains("sludge")
                     || path.equals("encrusted")
                     || (namespace.equals("minecraft") && type.getCategory() == MobCategory.MONSTER)
@@ -220,7 +222,9 @@ public final class JournalData {
                 || path.contains("opabinia") || path.contains("scau") || path.contains("stethacanthus")
                 || path.contains("tartuosteus") || path.contains("hippocampus");
         boolean aquatic = fish || category == MobCategory.WATER_CREATURE
-                || category == MobCategory.UNDERGROUND_WATER_CREATURE;
+                || category == MobCategory.UNDERGROUND_WATER_CREATURE
+                || path.contains("purussaurus") || path.equals("alligator")
+                || path.contains("caiman");
         boolean hostile = category == MobCategory.MONSTER;
         int threat = threatFor(path, category);
         boolean dangerous = threat >= 5;

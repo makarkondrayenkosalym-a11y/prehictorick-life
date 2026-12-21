@@ -62,9 +62,12 @@ public final class OptionalPrehistoricSpawnCompatibility {
             // use water placement too. Do this for every prehistoric namespace,
             // not only the two optional expansion mods.
             if (aquatic) {
+                SpawnPlacements.SpawnPredicate<Entity> predicate = isDeepWaterPath(path)
+                        ? OptionalPrehistoricSpawnCompatibility::canSpawnInDeepNaturalWater
+                        : OptionalPrehistoricSpawnCompatibility::canSpawnInNaturalWater;
                 event.register(entityType, SpawnPlacements.Type.IN_WATER,
                         Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                        OptionalPrehistoricSpawnCompatibility::canSpawnInNaturalWater,
+                        predicate,
                         SpawnPlacementRegisterEvent.Operation.REPLACE);
                 continue;
             }
@@ -92,7 +95,14 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 || path.contains("stethacanthus") || path.contains("tartuosteus")
                 || path.contains("hippocampus") || path.contains("jawless_fish")
                 || path.contains("panacanthocaris") || path.contains("ammon")
-                || path.contains("scau") || path.contains("eryon");
+                || path.contains("scau") || path.contains("eryon")
+                || path.contains("purussaurus") || path.equals("alligator")
+                || path.contains("caiman");
+    }
+
+    private static boolean isDeepWaterPath(String path) {
+        return path.contains("megalodon") || path.contains("livyatan")
+                || path.contains("dunkleosteus") || path.equals("dunk");
     }
 
     private static boolean naturalReason(MobSpawnType reason) {
@@ -115,19 +125,25 @@ public final class OptionalPrehistoricSpawnCompatibility {
         if (!level.getFluidState(pos).isEmpty()
                 || !level.getFluidState(headPos).isEmpty()
                 || !feet.getCollisionShape(level, pos).isEmpty()
-                || !head.getCollisionShape(level, headPos).isEmpty()
-                || !ground.isFaceSturdy(level, groundPos, Direction.UP)) return false;
+                || !head.getCollisionShape(level, headPos).isEmpty()) return false;
 
-        boolean naturalSurface = ground.is(BlockTags.DIRT)
-                || ground.is(BlockTags.BASE_STONE_OVERWORLD)
-                || ground.is(BlockTags.SAND)
-                || ground.is(Blocks.GRAVEL)
-                || ground.is(Blocks.MUD)
-                || ground.is(Blocks.PACKED_MUD)
-                || ground.is(Blocks.CLAY)
-                || ground.is(Blocks.SNOW_BLOCK)
-                || ground.is(Blocks.MOSS_BLOCK);
-        return naturalSurface && level.getMaxLocalRawBrightness(pos) > 7;
+        // A thin snow layer is common in snowy biomes but is not a sturdy
+        // support block. Validate the natural terrain directly beneath it.
+        BlockPos supportPos = ground.is(Blocks.SNOW) ? groundPos.below() : groundPos;
+        if (!level.hasChunkAt(supportPos)) return false;
+        BlockState support = level.getBlockState(supportPos);
+        if (!support.isFaceSturdy(level, supportPos, Direction.UP)) return false;
+
+        boolean naturalSupport = support.is(BlockTags.DIRT)
+                || support.is(BlockTags.BASE_STONE_OVERWORLD)
+                || support.is(BlockTags.SAND)
+                || support.is(Blocks.GRAVEL)
+                || support.is(Blocks.MUD)
+                || support.is(Blocks.PACKED_MUD)
+                || support.is(Blocks.CLAY)
+                || support.is(Blocks.SNOW_BLOCK)
+                || support.is(Blocks.MOSS_BLOCK);
+        return naturalSupport && level.getMaxLocalRawBrightness(pos) > 7;
     }
 
     private static boolean canSpawnInNaturalWater(EntityType<Entity> type,
@@ -140,5 +156,21 @@ public final class OptionalPrehistoricSpawnCompatibility {
         return level.getFluidState(pos).is(FluidTags.WATER)
                 && level.getFluidState(pos.below()).is(FluidTags.WATER)
                 && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
+    private static boolean canSpawnInDeepNaturalWater(EntityType<Entity> type,
+                                                      ServerLevelAccessor level,
+                                                      MobSpawnType reason,
+                                                      BlockPos pos,
+                                                      RandomSource random) {
+        if (!canSpawnInNaturalWater(type, level, reason, pos, random)) return false;
+        // Marine megafauna need an actual water column, not a shallow pond,
+        // flooded cave or narrow river edge.
+        for (int depth = 2; depth < 6; depth++) {
+            BlockPos waterPos = pos.below(depth);
+            if (!level.hasChunkAt(waterPos)
+                    || !level.getFluidState(waterPos).is(FluidTags.WATER)) return false;
+        }
+        return true;
     }
 }

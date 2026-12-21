@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.11  
+**Development snapshot:** 1.10.12  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -469,3 +469,17 @@ No forced-spawn loops or mob-cap bypass were added. River / ocean encounters sti
 - Added registered roster counts by mod namespace and mob category to `/prehistoric diagnose` to verify which creature mods and spawn categories are actually loaded.
 
 **Validation boundary:** GitHub Actions compilation / JAR packaging validates source compatibility and resources. A full in-game playtest with all four creature mods is still required; 10× spawn selection weight does not mean 10× simultaneous mobs because natural spawn attempts, category caps, chunk/player distance, light, biome, safe placement and server performance still constrain results. The new high-density cap profile may increase CPU load.
+
+## 1.10.12 — Snow, river and deep-ocean spawn corrections
+
+- Raised Yutyrannus to a meaningful cold-biome selection weight (7, matching its source mod's snowy-forest table) and added its cold-formation hunting companions to the snow-biome predator pool.
+- Fixed snow-layer ground validation: a thin natural snow cover is now accepted only when the block beneath it is sturdy natural terrain. Snow no longer accidentally blocks most land-dinosaur spawn positions.
+- Classified Unearthed Journey Purussaurus / Alligator and Alex's Caiman as water-placed freshwater predators. Their candidate habitats are restricted to rivers, swamps and wetlands.
+- Removed Megalodon, Livyatan and Dunkleosteus from the freshwater river-predator set. Megalodon / Livyatan are ocean-only and require a six-block water column; Dunkleosteus is restricted to cold oceans. Jaekelopterus is biased to non-cold oceans and Opabinia remains oceanic.
+- Increased optional marine-apex and river-predator weights; the largest water predators remain solitary and subject to normal placement, collision and population rules.
+- Reduced water category caps to 24 for WATER_CREATURE and WATER_AMBIENT. Natural squid / glow-squid spawn completion is thinned by 75%, and the small carp / killifish / minnow group by 65%; spawn eggs, commands and spawners are unaffected.
+- Separated large-predator territories into land, river / wetland and ocean domains so a predator in one habitat cannot block an unrelated apex species in another.
+- Excluded decorative `_skeleton` / `_skull` entity types and custom-dimension sentinel entities from the Overworld wildlife sweep and field journal.
+- Expanded `/prehistoric diagnose` to show the top 16 eligible candidates and the new aquatic-balance settings.
+
+**Validation boundary:** GitHub Actions build / resource packaging is required. The exact full-modpack spawn test, encounter frequency and server TPS still need in-game verification. No forced-spawn loop or mob-cap bypass was added.

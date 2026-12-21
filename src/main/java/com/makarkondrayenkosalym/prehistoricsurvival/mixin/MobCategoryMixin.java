@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Raises natural population capacity for the high-density prehistoric ecosystem.
- * The MONSTER limit also affects vanilla entities in that category; it does not
- * bypass biome, light, placement, collision, player-distance or spawn-attempt checks.
+ * Aquatic caps are deliberately conservative so squid / small fish do not crowd
+ * out large prehistoric water species. All vanilla spawn checks still apply.
  */
 @Mixin(MobCategory.class)
 public abstract class MobCategoryMixin {
@@ -24,14 +24,14 @@ public abstract class MobCategoryMixin {
         } else if (category == MobCategory.CREATURE) {
             expanded = Math.max(original, 64);
         } else if (category == MobCategory.AMBIENT) {
-            expanded = Math.max(original, 48);
-        } else if (category == MobCategory.WATER_CREATURE) {
-            expanded = Math.max(original, 36);
-        } else if (category == MobCategory.WATER_AMBIENT) {
             expanded = Math.max(original, 40);
+        } else if (category == MobCategory.WATER_CREATURE) {
+            expanded = Math.max(original, 24);
+        } else if (category == MobCategory.WATER_AMBIENT) {
+            expanded = Math.max(original, 24);
         } else if (category == MobCategory.AXOLOTLS
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE) {
-            expanded = Math.max(original, 16);
+            expanded = Math.max(original, 10);
         }
 
         if (expanded != original) {

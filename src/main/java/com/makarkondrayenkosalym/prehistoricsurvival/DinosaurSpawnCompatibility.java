@@ -101,18 +101,24 @@ public final class DinosaurSpawnCompatibility {
         if (!level.getFluidState(pos).isEmpty()
                 || !level.getFluidState(pos.above()).isEmpty()
                 || !feet.getCollisionShape(level, pos).isEmpty()
-                || !head.getCollisionShape(level, pos.above()).isEmpty()
-                || !ground.isFaceSturdy(level, groundPos, Direction.UP)) {
+                || !head.getCollisionShape(level, pos.above()).isEmpty()) {
             return;
         }
 
-        boolean naturalSurface = ground.is(BlockTags.DIRT)
-                || ground.is(BlockTags.BASE_STONE_OVERWORLD)
-                || ground.is(BlockTags.SAND)
-                || ground.is(Blocks.GRAVEL)
-                || ground.is(Blocks.PACKED_MUD)
-                || ground.is(Blocks.MUD)
-                || ground.is(Blocks.SNOW_BLOCK);
+        // Accept a thin snow cover only when the underlying block is natural,
+        // sturdy Overworld terrain; never turn player-made surfaces into spawn pads.
+        BlockPos supportPos = ground.is(Blocks.SNOW) ? groundPos.below() : groundPos;
+        if (!level.hasChunkAt(supportPos)) return;
+        BlockState support = level.getBlockState(supportPos);
+        if (!support.isFaceSturdy(level, supportPos, Direction.UP)) return;
+
+        boolean naturalSurface = support.is(BlockTags.DIRT)
+                || support.is(BlockTags.BASE_STONE_OVERWORLD)
+                || support.is(BlockTags.SAND)
+                || support.is(Blocks.GRAVEL)
+                || support.is(Blocks.PACKED_MUD)
+                || support.is(Blocks.MUD)
+                || support.is(Blocks.SNOW_BLOCK);
         if (!naturalSurface || level.getMaxLocalRawBrightness(pos) <= 8) return;
 
         // Only the restrictive Prehistoric Fauna soil result is overridden.

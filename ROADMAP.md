@@ -527,3 +527,13 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Add additional Prehistoric Fauna and optional expansion creatures to the biome spawn tables.
 - [x] Report registered species by mod namespace and MobCategory in `/prehistoric diagnose`.
 - [ ] Verify actual species rotation and population density in a fresh full-modpack world; measure server TPS under prolonged high density.
+
+## 1.10.12 — Biome and aquatic spawn corrections
+- [x] Raise Yutyrannus and its cold-formation companion species in snowy biomes.
+- [x] Permit natural land spawns through a thin natural snow layer when supported by natural sturdy ground.
+- [x] Place Purussaurus / Alligator / Caiman in actual water in rivers and wetlands.
+- [x] Keep Megalodon / Livyatan ocean-only with deep-water placement; restrict Dunkleosteus to cold ocean and Jaekelopterus to non-cold ocean.
+- [x] Reduce squid / small-fish pressure and lower shared aquatic mob-category caps.
+- [x] Separate land, freshwater and ocean apex territories.
+- [x] Exclude decorative skeleton / skull and sentinel entities from wildlife spawn selection.
+- [ ] Verify encounters in a fresh world and check TPS with every selected creature mod installed.

@@ -1124,3 +1124,25 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - No force-spawn loop or chunk loading was introduced. High caps can increase server CPU load and need TPS observation in a fresh world.
 - The MONSTER cap is shared by all entities in that category, including remaining vanilla hostile mobs; it is not an exclusive dinosaur-only pool.
 - Build validation is pending for this commit until the GitHub Actions run completes; the full in-game distribution test remains necessary.
+
+# Prehistoric Survival 1.10.12 — Snow / river / ocean ecology correction
+
+- Branch: `feature/1.10.10-ecosystem-overhaul`; PR #9 remains open and targets `feature/1.10.5-nests-and-young`. `main` untouched.
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
+
+## Changes
+- Yutyrannus gets cold-biome weight 7 and appears as a solitary / pair hunter; its source-native snowy Yixian companions are given stronger weights in cold biomes.
+- Thin snow layer over natural sturdy terrain no longer blocks land dinosaur spawn checks. The underlying terrain still has to be natural and sturdy; player-built pads are not accepted.
+- Unearthed Journey Purussaurus / Alligator and Alex Caiman are aquatic freshwater predators and use IN_WATER placement, restricted to rivers / swamps.
+- Megalodon / Livyatan are removed from the river-predator set, restricted to ocean biomes and require six consecutive water blocks. Dunk / Dunkleosteus are cold-ocean hunters; Jaekelopterus is limited to non-cold ocean; Opabinia stays oceanic.
+- River-predator base weight raised to 24; Megalodon / Livyatan weight 24; cold-ocean Dunk weight 18. Apex group size remains solitary except Yutyrannus 1–2.
+- WATER_CREATURE / WATER_AMBIENT caps reduced to 24; squid / glow squid natural spawn completion reduced by 75%; carp / killifish / minnow-type fish by 65%, with their native table multiplier reduced to 20% of the general boost.
+- Apex territory separation now compares the same habitat domain only: land, rivers / wetlands, or ocean.
+- `_skeleton`, `_skull` and `sentinel` entities are excluded from the natural wildlife sweep / catalogue.
+- `/prehistoric diagnose` now lists 16 top candidates and displays the aquatic pressure settings.
+
+## Validation boundary
+- CI must verify compilation / packaging; it does not simulate the full modpack's natural spawner. No in-game density, exact encounter probability or TPS result is claimed yet.
+- Deep-ocean spawn requires six consecutive water blocks at the chosen spawn position. Narrow channels and shallow waters should reject Megalodon / Livyatan.
+- Squid / small-fish reduction only affects NATURAL / CHUNK_GENERATION finalization; eggs, commands and spawners continue to work.
+- No force-spawn or chunk-loading loop was introduced.
