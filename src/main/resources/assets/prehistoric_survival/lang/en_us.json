@@ -123,5 +123,7 @@
   "message.prehistoric_survival.progress.flint_pickaxe": "3. Craft a flint pickaxe: %s",
   "message.prehistoric_survival.progress.rough_stone": "4. Mine stone flakes and knap a tool head: %s",
   "message.prehistoric_survival.progress.stone_tools": "5. Craft improved stone tools: %s",
-  "message.prehistoric_survival.progress.stone_unlocked": "Stoneworking mastered: improved tools are now available."
+  "message.prehistoric_survival.progress.stone_unlocked": "Stoneworking mastered: improved tools are now available.",
+  "message.prehistoric_survival.woodcutting.tree_felled": "Tree felled: %s logs gathered.",
+  "message.prehistoric_survival.foraging.gather_by_hand": "Gather this resource with right-click. It will regrow after a few minutes."
 }
