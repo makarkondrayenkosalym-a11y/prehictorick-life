@@ -291,11 +291,28 @@ public final class PredatorHuntingAI {
         float healthRatio = prey.getHealth() / Math.max(1.0F, prey.getMaxHealth());
         if (healthRatio < 0.70F) score -= 14.0D;
         if (healthRatio < 0.35F) score -= 8.0D;
-        if (prey instanceof AgeableMob ageable && ageable.isBaby()) score -= 5.0D;
+        if (prey instanceof AgeableMob ageable && ageable.isBaby()) score -= 7.0D;
+
+        // A lone hunter avoids a dense defensive herd; a coordinated pack is
+        // more willing to challenge a guarded target. No prey is spawned or moved.
+        if (HerdEcology.isHerdSpecies(prey)) {
+            int companions = nearbySameSpecies(prey);
+            double groupPenalty = isPackHunter(hunter) ? 4.5D : 9.0D;
+            score += Math.min(5, companions) * groupPenalty;
+            if (companions >= 4 && predatorThreat(hunter) < 8) score += 10.0D;
+        }
+
         // Prefer prey that has not noticed the hunter yet; this rewards an ambush
         // opportunity without teleporting the predator or changing its native pathing.
         if (!prey.hasLineOfSight(hunter)) score -= 4.0D;
         return score;
+    }
+
+    private static int nearbySameSpecies(Mob prey) {
+        AABB area = prey.getBoundingBox().inflate(10.0D, 5.0D, 10.0D);
+        return prey.level().getEntitiesOfClass(Mob.class, area,
+                candidate -> candidate != prey && candidate.isAlive() && !candidate.isNoAi()
+                        && candidate.getType() == prey.getType()).size();
     }
 
     private static final class PreyTargetGoal extends Goal {
