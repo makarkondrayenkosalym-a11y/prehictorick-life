@@ -82,5 +82,6 @@
   "tooltip.prehistoric_survival.smoked": "Копчёное: срок хранения значительно увеличен.",
   "tooltip.prehistoric_survival.raw": "Сырое мясо портится быстрее. Копчение продлевает хранение.",
   "tooltip.prehistoric_survival.spoiled_warning": "Опасно: возможны тошнота и пищевое отравление.",
-  "tooltip.prehistoric_survival.bonus_effect": "Свежий деликатес даёт краткий бонус скорости и восстановления."
+  "tooltip.prehistoric_survival.bonus_effect": "Свежий деликатес даёт краткий бонус скорости и восстановления.",
+  "item.prehistoric_survival.herbal_medicine": "Лекарство из трав"
 }
