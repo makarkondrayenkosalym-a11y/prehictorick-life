@@ -29,8 +29,8 @@ public abstract class PrehistoricFaunaRetaliationGoalMixin {
                     remap = false
             ),
             cancellable = true,
-            // Optional compatibility guard: if a future Prehistoric Fauna release
-            // changes this exact call site, do not crash mixin application itself.
+            // Fail fast if the known Prehistoric Fauna 2.3.3 callsite changes;
+            // never silently ship a guard that did not actually get injected.
             require = 1,
             remap = false
     )
