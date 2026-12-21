@@ -70,11 +70,9 @@ public final class OptionalPrehistoricSpawnCompatibility {
             @SuppressWarnings("unchecked")
             EntityType<Entity> entityType = (EntityType<Entity>) rawType;
             MobCategory category = rawType.getCategory();
-            boolean aquatic = category == MobCategory.WATER_CREATURE
-                    || category == MobCategory.WATER_AMBIENT
-                    || category == MobCategory.UNDERGROUND_WATER_CREATURE
-                    || category == MobCategory.AXOLOTLS
-                    || isAquaticPath(path);
+            boolean waterCategory = isAquaticCategory(category);
+            boolean shorelineLandPredator = !waterCategory && isShorelineAmbusherPath(path);
+            boolean aquatic = waterCategory || (isAquaticPath(path) && !shorelineLandPredator);
 
             // Fish-like species registered as CREATURE (e.g. killifish) must
             // use water placement too. Do this for every prehistoric namespace,
@@ -99,6 +97,21 @@ public final class OptionalPrehistoricSpawnCompatibility {
                     OptionalPrehistoricSpawnCompatibility::canSpawnOnNaturalGround,
                     SpawnPlacementRegisterEvent.Operation.REPLACE);
         }
+    }
+
+    private static boolean isAquaticCategory(MobCategory category) {
+        return category == MobCategory.WATER_CREATURE
+                || category == MobCategory.WATER_AMBIENT
+                || category == MobCategory.UNDERGROUND_WATER_CREATURE
+                || category == MobCategory.AXOLOTLS;
+    }
+
+    private static boolean isShorelineAmbusherPath(String path) {
+        return path.contains("purussaurus") || path.equals("alligator")
+                || path.contains("caiman") || path.contains("brachychampsa")
+                || path.contains("calsoyasuchus") || path.contains("barinasuchus")
+                || path.contains("kaprosuchus") || path.contains("beelz")
+                || path.contains("spinosaurus") || path.contains("diplocaulus");
     }
 
     private static boolean isAquaticPath(String path) {
@@ -165,7 +178,24 @@ public final class OptionalPrehistoricSpawnCompatibility {
         boolean validLight = type.getCategory() == MobCategory.MONSTER
                 ? light <= 7
                 : light > 0;
-        return naturalSupport && validLight;
+        var id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+        boolean shorelineSuitable = id == null
+                || !isShorelineAmbusherPath(id.getPath())
+                || hasNearbyWater(level, pos, 4);
+        return naturalSupport && validLight && shorelineSuitable;
+    }
+
+    private static boolean hasNearbyWater(ServerLevelAccessor level, BlockPos center, int radius) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos sample = center.offset(dx, dy, dz);
+                    if (level.hasChunkAt(sample)
+                            && level.getFluidState(sample).is(FluidTags.WATER)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean canSpawnInNaturalWater(EntityType<Entity> type,
