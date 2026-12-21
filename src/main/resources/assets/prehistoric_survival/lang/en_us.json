@@ -22,5 +22,8 @@
   "message.prehistoric_survival.wildfire.contained": "The fire front has passed. The ground will recover over the next few days.",
   "message.prehistoric_survival.wildfire.recovered": "The scorched ground has recovered and forage is returning.",
   "message.prehistoric_survival.wildfire.cancelled": "The wildfire warning has faded because the drought ended.",
-  "message.prehistoric_survival.wildfire.disabled": "Wildfire events were disabled; the current event has been cancelled."
+  "message.prehistoric_survival.wildfire.disabled": "Wildfire events were disabled; the current event has been cancelled.",
+  "block.prehistoric_survival.wild_nest": "Wild Nest",
+  "message.prehistoric_survival.nest.empty": "An empty nest. There is no clutch here.",
+  "message.prehistoric_survival.nest.inspect": "Nest: %s · Eggs: %s · Approx. hatch in %s day(s)."
 }
