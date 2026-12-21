@@ -716,7 +716,7 @@ public final class HerdEcology {
                 var state = level.getBlockState(plant);
                 // Only consume wild short grass / fern. Crops, flowers, saplings,
                 // leaves, logs and player-built blocks are intentionally untouched.
-                if (!state.is(Blocks.SHORT_GRASS) && !state.is(Blocks.FERN)) continue;
+                if (!state.is(Blocks.GRASS) && !state.is(Blocks.FERN)) continue;
                 if (level.destroyBlock(plant, false)) return true;
             }
             return false;
