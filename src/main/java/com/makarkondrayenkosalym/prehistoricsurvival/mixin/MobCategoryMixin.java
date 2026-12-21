@@ -20,9 +20,9 @@ public abstract class MobCategoryMixin {
         int expanded = original;
 
         if (category == MobCategory.MONSTER) {
-            expanded = Math.max(original, 112);
+            expanded = Math.max(original, 128);
         } else if (category == MobCategory.CREATURE) {
-            expanded = Math.max(original, 64);
+            expanded = Math.max(original, 96);
         } else if (category == MobCategory.AMBIENT) {
             expanded = Math.max(original, 40);
         } else if (category == MobCategory.WATER_CREATURE) {
