@@ -91,5 +91,11 @@
   "item.prehistoric_survival.stone_hatchet": "Stone Hatchet",
   "block.prehistoric_survival.loose_stones": "Loose Stones",
   "block.prehistoric_survival.fallen_branches": "Fallen Branches",
-  "message.prehistoric_survival.woodcutting.need_hatchet": "You cannot fell a tree by hand. Gather pebbles and branches to craft a flint hatchet."
+  "message.prehistoric_survival.woodcutting.need_hatchet": "You cannot fell a tree by hand. Gather pebbles and branches to craft a flint hatchet.",
+  "item.prehistoric_survival.stoneworking_manual": "Stoneworking Manual",
+  "message.prehistoric_survival.stone_age.locked": "Stone tools are still too advanced. Master the flint hatchet, build a campfire, hunt your first prey and gain experience.",
+  "message.prehistoric_survival.stone_age.unlocked": "New stage mastered: stoneworking! You received a manual. Stone tools can now be crafted.",
+  "message.prehistoric_survival.stone_age.manual_1": "Stoneworking: use this manual with cobblestone and sticks when crafting stone tools.",
+  "message.prehistoric_survival.stone_age.manual_2": "The manual is returned by every recipe. Stone tools stay unlocked for this character.",
+  "message.prehistoric_survival.stone_age.progress_title": "=== Survival Progress ==="
 }
