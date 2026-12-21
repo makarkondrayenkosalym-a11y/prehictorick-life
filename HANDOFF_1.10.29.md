@@ -40,11 +40,17 @@ Bring back a visibly dense, varied prehistoric ecosystem: every major Overworld 
 
 Fast-forwarded the separate `fix/1.10.28-pf-retaliation-null-guard` branch into the ecosystem branch before this work. It adds a pseudo mixin that cancels only Prehistoric Fauna 2.3.3's retaliation-goal start when its inherited target is already null immediately before the unsafe UUID call. Valid retaliation behavior is left unchanged.
 
-## Important limits
+## Build verification
 
+- GitHub Actions push run **50774822397** and PR run **50774831183** both completed successfully; Gradle build and JAR upload passed for head commit `104233c93252c76899cb2c80359f10e3f5a8b886`.
+- Artifact ID: `17426079411`, name `prehistoric-survival-1.10.29`.
+- JAR: `prehistoric_survival-1.10.29.jar`, 574,410 bytes.
+- JAR SHA-256: `9ce028fd0bfd488cad6258928cb02e6a4d8b0ed8b3642b0f71657d2d88f687b8`.
+- Inspected `mods.toml`: mod ID `prehistoric_survival`, version `1.10.29`.
+- All 188 JSON resources in the JAR parse successfully. `PopulationDirector.class` and `PrehistoricFaunaRetaliationGoalMixin.class` are present.
 - No forced-spawn loop was added. This remains natural spawning, with source-mod placement / light / collision checks, player-distance checks and natural category caps.
 - Existing already-loaded entities are not respawned or redistributed by changing the candidate pool. Population turnover in older chunks can take time.
-- CI build success confirms compilation / packaging, not real spawn rates or TPS in a complete modpack.
+- CI success confirms compilation / packaging, not real spawn rates or TPS in a complete modpack.
 - In-game testing remains required for six-tier diversity and performance. The previous report of occasional lag makes TPS measurement especially important before raising category caps.
 
 ## Required tests
