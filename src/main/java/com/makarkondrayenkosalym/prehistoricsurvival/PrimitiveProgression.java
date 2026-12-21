@@ -7,51 +7,44 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.tags.BlockTags;
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Per-player, persistent progression for moving from flint tools to stone tools.
- *
- * Active play time is counted only while the player has recently moved or interacted.
- * A short grace period means normal pauses for inventory management do not reset progress,
- * while leaving the player AFK stops the timer.
+ * Material-based primitive progression. There is deliberately no timer:
+ * each step is unlocked by gathering and crafting the material needed by the next tool.
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class PrimitiveProgression {
-    private static final String ACTIVE_TICKS = "prehistoric_survival_primitive_active_ticks";
-    private static final String LAST_ACTIVE_TICK = "prehistoric_survival_primitive_last_active_tick";
-    private static final String HATCHET_READY = "prehistoric_survival_primitive_flint_hatchet";
-    private static final String FIRE_READY = "prehistoric_survival_primitive_campfire";
-    private static final String HUNT_READY = "prehistoric_survival_primitive_first_hunt";
-    private static final String STONE_AGE_UNLOCKED = "prehistoric_survival_primitive_stone_age";
-    private static final String LOCKED_HINT_SENT = "prehistoric_survival_primitive_locked_hint";
-
-    private static final long REQUIRED_ACTIVE_TICKS = 45L * 60L * 20L;
-    private static final long ACTIVITY_GRACE_TICKS = 2L * 60L * 20L;
+    private static final String FLINT_HATCHET_MADE = "prehistoric_survival_flint_hatchet_made";
+    private static final String BARK_FOUND = "prehistoric_survival_tree_bark_found";
+    private static final String BARK_CORD_MADE = "prehistoric_survival_bark_cord_made";
+    private static final String FLINT_PICKAXE_MADE = "prehistoric_survival_flint_pickaxe_made";
+    private static final String ROUGH_STONE_FOUND = "prehistoric_survival_rough_stone_found";
+    private static final String STONE_AGE_UNLOCKED = "prehistoric_survival_stone_age_unlocked";
 
     private PrimitiveProgression() {}
 
     public static boolean isStoneAgeUnlocked(Player player) {
-        return player.getPersistentData().getBoolean(STONE_AGE_UNLOCKED);
+        CompoundTag data = player.getPersistentData();
+        return data.getBoolean(STONE_AGE_UNLOCKED)
+                || hasItem(player, PrimitiveForaging.STONE_TOOL_HEAD.get())
+                || hasItem(player, PrimitiveForaging.STONE_HATCHET.get())
+                || hasItem(player, PrimitiveForaging.STONE_PICKAXE.get())
+                || hasItem(player, Items.STONE_SHOVEL)
+                || hasItem(player, Items.STONE_HOE);
     }
 
-    private static void markActivity(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.getPersistentData().putLong(LAST_ACTIVE_TICK, serverPlayer.level().getGameTime());
-        }
-    }
-
-    private static boolean hasItem(Player player, net.minecraft.world.item.Item item) {
+    private static boolean hasItem(Player player, Item item) {
         for (ItemStack stack : player.getInventory().items) {
             if (stack.is(item)) return true;
         }
@@ -61,123 +54,48 @@ public final class PrimitiveProgression {
         return false;
     }
 
-    private static void refreshHatchetMilestone(ServerPlayer player) {
-        CompoundTag data = player.getPersistentData();
-        if (!data.getBoolean(HATCHET_READY) && hasItem(player, PrimitiveForaging.FLINT_HATCHET.get())) {
-            data.putBoolean(HATCHET_READY, true);
+    private static int countItem(Player player, Item item) {
+        int count = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(item)) count += stack.getCount();
         }
+        return count;
     }
 
-    private static void tryUnlockStoneAge(ServerPlayer player) {
+    @SubscribeEvent
+    public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        ItemStack output = event.getCrafting();
         CompoundTag data = player.getPersistentData();
-        if (data.getBoolean(STONE_AGE_UNLOCKED)) return;
 
-        long activeTicks = data.getLong(ACTIVE_TICKS);
-        boolean hasHatchet = data.getBoolean(HATCHET_READY);
-        boolean hasCampfire = data.getBoolean(FIRE_READY);
-        boolean hasHunted = data.getBoolean(HUNT_READY);
-
-        if (activeTicks >= REQUIRED_ACTIVE_TICKS && hasHatchet && hasCampfire && hasHunted) {
+        if (output.is(PrimitiveForaging.FLINT_HATCHET.get())) {
+            data.putBoolean(FLINT_HATCHET_MADE, true);
+        } else if (output.is(PrimitiveForaging.BARK_CORD.get())) {
+            data.putBoolean(BARK_CORD_MADE, true);
+        } else if (output.is(PrimitiveForaging.FLINT_PICKAXE.get())) {
+            data.putBoolean(FLINT_PICKAXE_MADE, true);
+        } else if (output.is(PrimitiveForaging.STONE_TOOL_HEAD.get())
+                || output.is(PrimitiveForaging.STONE_HATCHET.get())
+                || output.is(PrimitiveForaging.STONE_PICKAXE.get())
+                || output.is(Items.STONE_SHOVEL) || output.is(Items.STONE_HOE)) {
             data.putBoolean(STONE_AGE_UNLOCKED, true);
-
-            ItemStack manual = new ItemStack(PrimitiveForaging.STONEWORKING_MANUAL.get());
-            if (!player.getInventory().add(manual)) {
-                player.drop(manual, false);
-            }
-
-            player.displayClientMessage(Component.translatable(
-                    "message.prehistoric_survival.stone_age.unlocked").withStyle(ChatFormatting.GOLD), false);
-            return;
-        }
-
-        if (activeTicks >= REQUIRED_ACTIVE_TICKS && !data.getBoolean(LOCKED_HINT_SENT)) {
-            data.putBoolean(LOCKED_HINT_SENT, true);
-            player.displayClientMessage(Component.translatable(
-                    "message.prehistoric_survival.stone_age.locked").withStyle(ChatFormatting.GRAY), false);
         }
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
-        if (player.isCreative() || player.isSpectator()) return;
+    public static void onResourceHarvested(BlockEvent.BreakEvent event) {
+        Player player = event.getPlayer();
+        if (!(player instanceof ServerPlayer serverPlayer)) return;
 
-        CompoundTag data = player.getPersistentData();
-        long now = player.level().getGameTime();
-
-        // Movement, sprinting and active item use keep the play timer alive.
-        if (player.getDeltaMovement().lengthSqr() > 0.0009D || player.isUsingItem() || player.isSprinting()) {
-            data.putLong(LAST_ACTIVE_TICK, now);
+        CompoundTag data = serverPlayer.getPersistentData();
+        ItemStack held = player.getMainHandItem();
+        if (event.getState().is(BlockTags.LOGS) && held.is(PrimitiveForaging.FLINT_HATCHET.get())) {
+            data.putBoolean(BARK_FOUND, true);
         }
-
-        if (data.contains(LAST_ACTIVE_TICK) && now - data.getLong(LAST_ACTIVE_TICK) <= ACTIVITY_GRACE_TICKS) {
-            data.putLong(ACTIVE_TICKS, data.getLong(ACTIVE_TICKS) + 1L);
+        if ((event.getState().is(BlockTags.BASE_STONE_OVERWORLD) || event.getState().is(Blocks.COBBLESTONE))
+                && held.is(PrimitiveForaging.FLINT_PICKAXE.get())) {
+            data.putBoolean(ROUGH_STONE_FOUND, true);
         }
-
-        refreshHatchetMilestone(player);
-
-        if (now % 20L == 0L) {
-            tryUnlockStoneAge(player);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onHatchetCrafted(PlayerEvent.ItemCraftedEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        markActivity(player);
-        if (event.getCrafting().is(PrimitiveForaging.FLINT_HATCHET.get())) {
-            player.getPersistentData().putBoolean(HATCHET_READY, true);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onCampfirePlaced(BlockEvent.EntityPlaceEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        markActivity(player);
-        if (event.getPlacedBlock().is(Blocks.CAMPFIRE) || event.getPlacedBlock().is(Blocks.SOUL_CAMPFIRE)) {
-            player.getPersistentData().putBoolean(FIRE_READY, true);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onCampfireUsed(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        markActivity(player);
-        var state = event.getLevel().getBlockState(event.getPos());
-        if (state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)) {
-            player.getPersistentData().putBoolean(FIRE_READY, true);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerHunt(LivingDeathEvent event) {
-        if (event.getEntity() instanceof Player) return;
-        if (event.getEntity().getKillCredit() instanceof ServerPlayer player) {
-            markActivity(player);
-            player.getPersistentData().putBoolean(HUNT_READY, true);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onBlockBroken(BlockEvent.BreakEvent event) {
-        markActivity(event.getPlayer());
-    }
-
-    @SubscribeEvent
-    public static void onBlockPlaced(BlockEvent.EntityPlaceEvent event) {
-        if (event.getEntity() instanceof Player player) {
-            markActivity(player);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onItemUsed(PlayerInteractEvent.RightClickItem event) {
-        markActivity(event.getEntity());
-    }
-
-    @SubscribeEvent
-    public static void onBlockInteracted(PlayerInteractEvent.LeftClickBlock event) {
-        markActivity(event.getEntity());
     }
 
     @SubscribeEvent
@@ -196,7 +114,20 @@ public final class PrimitiveProgression {
         if (now - lastHint >= 60L) {
             player.getPersistentData().putLong("prehistoric_survival_stone_tool_hint", now);
             player.displayClientMessage(Component.translatable(
-                    "message.prehistoric_survival.stone_age.locked").withStyle(ChatFormatting.GRAY), true);
+                    "message.prehistoric_survival.stone_age.need_materials").withStyle(ChatFormatting.GRAY), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void preventWoodenPickaxeUse(BlockEvent.BreakEvent event) {
+        Player player = event.getPlayer();
+        if (player.isCreative() || player.isSpectator()) return;
+        Item held = player.getMainHandItem().getItem();
+        if (held == Items.WOODEN_PICKAXE || held == Items.WOODEN_AXE
+                || held == Items.WOODEN_SHOVEL || held == Items.WOODEN_HOE) {
+            event.setCanceled(true);
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.primitive.wood_tools_disabled"), true);
         }
     }
 
@@ -213,33 +144,30 @@ public final class PrimitiveProgression {
 
     private static void sendProgress(ServerPlayer player) {
         CompoundTag data = player.getPersistentData();
-        refreshHatchetMilestone(player);
-
-        long activeTicks = data.getLong(ACTIVE_TICKS);
-        int minutes = (int) (activeTicks / (20L * 60L));
-        int remainingMinutes = (int) Math.max(0L,
-                (REQUIRED_ACTIVE_TICKS - activeTicks + 1199L) / 1200L);
-        boolean unlocked = data.getBoolean(STONE_AGE_UNLOCKED);
-
+        boolean stoneUnlocked = isStoneAgeUnlocked(player);
         player.sendSystemMessage(Component.translatable(
-                "message.prehistoric_survival.stone_age.progress_title").withStyle(ChatFormatting.GOLD));
-        player.sendSystemMessage(Component.translatable(
-                "message.prehistoric_survival.stone_age.progress_time", minutes, remainingMinutes)
-                .withStyle(unlocked ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
-        player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_stage_" +
-                (unlocked ? "unlocked" : "locked")));
-        player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_hatchet",
-                Component.translatable(data.getBoolean(HATCHET_READY) ? "message.prehistoric_survival.stone_age.progress_done"
-                        : "message.prehistoric_survival.stone_age.progress_needed")));
-        player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_fire",
-                Component.translatable(data.getBoolean(FIRE_READY) ? "message.prehistoric_survival.stone_age.progress_done"
-                        : "message.prehistoric_survival.stone_age.progress_needed")));
-        player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_hunt",
-                Component.translatable(data.getBoolean(HUNT_READY) ? "message.prehistoric_survival.stone_age.progress_done"
-                        : "message.prehistoric_survival.stone_age.progress_needed")));
-        if (unlocked) {
-            player.sendSystemMessage(Component.translatable("message.prehistoric_survival.stone_age.progress_manual")
-                    .withStyle(ChatFormatting.GREEN));
+                "message.prehistoric_survival.progress.title").withStyle(ChatFormatting.GOLD));
+        sendStep(player, "flint_hatchet", data.getBoolean(FLINT_HATCHET_MADE)
+                || hasItem(player, PrimitiveForaging.FLINT_HATCHET.get()));
+        sendStep(player, "tree_bark", data.getBoolean(BARK_FOUND)
+                || countItem(player, PrimitiveForaging.TREE_BARK.get()) > 0
+                || data.getBoolean(BARK_CORD_MADE));
+        sendStep(player, "flint_pickaxe", data.getBoolean(FLINT_PICKAXE_MADE)
+                || hasItem(player, PrimitiveForaging.FLINT_PICKAXE.get()));
+        sendStep(player, "rough_stone", data.getBoolean(ROUGH_STONE_FOUND)
+                || countItem(player, PrimitiveForaging.ROUGH_STONE.get()) > 0
+                || hasItem(player, PrimitiveForaging.STONE_TOOL_HEAD.get()));
+        sendStep(player, "stone_tools", stoneUnlocked);
+        if (stoneUnlocked) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.prehistoric_survival.progress.stone_unlocked").withStyle(ChatFormatting.GREEN));
         }
+    }
+
+    private static void sendStep(ServerPlayer player, String step, boolean complete) {
+        player.sendSystemMessage(Component.translatable(
+                "message.prehistoric_survival.progress." + step,
+                Component.translatable(complete ? "message.prehistoric_survival.progress.done"
+                        : "message.prehistoric_survival.progress.need")));
     }
 }
