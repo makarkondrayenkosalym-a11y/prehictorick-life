@@ -47,7 +47,7 @@ public final class WildNestBlock extends Block {
     }
 
     @Override
-    public boolean canSurvive(BlockState state, Level level, BlockPos pos) {
+    public boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
         return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
     }
 
