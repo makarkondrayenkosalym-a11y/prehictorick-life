@@ -123,6 +123,7 @@ public final class PopulationDirector {
         for (var type : ForgeRegistries.ENTITY_TYPES.getValues()) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
             if (id == null || type.getCategory() == MobCategory.MISC
+                    || isExcludedBossNaturalSpawn(id)
                     || isFishOrSquid(id)
                     || isExcludedNaturalCreature(id)
                     || isAlexMobsNaturalMonster(id, type)
@@ -141,6 +142,11 @@ public final class PopulationDirector {
      * global creature sweep. Keep their registry entries intact and skip them
      * when applying extra natural-spawn weights or optional-species additions.
      */
+    private static boolean isExcludedBossNaturalSpawn(ResourceLocation id) {
+        String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        return path.contains("corrupt") || path.equals("genas") || path.contains("genas_");
+    }
+
     private static boolean isExcludedNaturalCreature(ResourceLocation id) {
         String namespace = id.getNamespace();
         String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
