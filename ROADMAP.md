@@ -537,3 +537,14 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Separate land, freshwater and ocean apex territories.
 - [x] Exclude decorative skeleton / skull and sentinel entities from wildlife spawn selection.
 - [ ] Verify encounters in a fresh world and check TPS with every selected creature mod installed.
+
+
+## 1.10.19 — Night-hunt integration hardening
+
+- [x] Integrate the separate night-hunter branch into the ecosystem development branch; keep the default `main` branch untouched.
+- [x] Trigger the hunting response after one strong noise event or a short build-up of ordinary movement noise.
+- [x] Select hunters from the live Field Journal roster, with small predators weighted heavily and apex predators kept extremely rare and solitary.
+- [x] Let registered land predators clear only natural leaf blocks directly in front of them during a player pursuit; respect `mobGriefing` and loaded-chunk boundaries.
+- [x] Cache journal-based land-predator classification and the candidate pool to reduce repeated work in dense chases.
+- [x] Extend `/prehistoric diagnose` with active night-hunt settings, nearby hunter count and candidate counts by threat tier.
+- [ ] Verify trigger cadence, foliage clearance and apex rarity in a fresh multiplayer world; measure server performance under high wildlife density.
