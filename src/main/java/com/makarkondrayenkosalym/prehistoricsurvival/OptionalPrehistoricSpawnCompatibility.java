@@ -51,12 +51,16 @@ public final class OptionalPrehistoricSpawnCompatibility {
             if (id == null || rawType.getCategory() == MobCategory.MISC) continue;
 
             String namespace = id.getNamespace();
+            String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
             boolean prehistoric = namespace.equals("prehistoricfauna")
                     || namespace.equals("unearthed_journey")
                     || namespace.equals(UNUSUAL) || namespace.equals(SHINEAL);
-            if (!prehistoric) continue;
+            // Optional crocodilian packs and Titanoboa do not share one stable
+            // namespace. Resolve those by registry path instead of hard-binding
+            // the addon to a specific creature mod.
+            boolean integratedWildlife = isShorelineAmbusherPath(path) || path.contains("titanoboa");
+            if (!prehistoric && !integratedWildlife) continue;
 
-            String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
             if (isFishOrSquidPath(path)) continue;
             if (path.endsWith("_skeleton") || path.endsWith("_skull")
                     || path.contains("sentinel")
@@ -105,11 +109,13 @@ public final class OptionalPrehistoricSpawnCompatibility {
     }
 
     private static boolean isShorelineAmbusherPath(String path) {
-        return path.contains("purussaurus") || path.equals("alligator")
-                || path.contains("caiman") || path.contains("brachychampsa")
-                || path.contains("calsoyasuchus") || path.contains("barinasuchus")
-                || path.contains("kaprosuchus") || path.contains("beelz")
-                || path.contains("spinosaurus") || path.contains("diplocaulus");
+        return path.contains("purussaurus") || path.contains("alligator")
+                || path.contains("caiman") || path.contains("crocodile")
+                || path.contains("gharial") || path.contains("gator")
+                || path.contains("brachychampsa") || path.contains("calsoyasuchus")
+                || path.contains("barinasuchus") || path.contains("kaprosuchus")
+                || path.contains("beelz") || path.contains("spinosaurus")
+                || path.contains("diplocaulus");
     }
 
     private static boolean isAquaticPath(String path) {
@@ -128,8 +134,9 @@ public final class OptionalPrehistoricSpawnCompatibility {
                 || path.contains("hippocampus") || path.contains("jawless_fish")
                 || path.contains("panacanthocaris") || path.contains("ammon")
                 || path.contains("anomalocaris") || path.contains("scau") || path.contains("eryon")
-                || path.contains("purussaurus") || path.equals("alligator")
-                || path.contains("caiman");
+                || path.contains("purussaurus") || path.contains("alligator")
+                || path.contains("caiman") || path.contains("crocodile")
+                || path.contains("gharial") || path.contains("gator");
     }
 
     private static boolean isDeepWaterPath(String path) {
