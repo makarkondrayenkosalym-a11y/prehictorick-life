@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.9.9  
+**Development snapshot:** 1.10.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -305,3 +305,14 @@ Validation boundary: source changes are prepared for CI compilation. Spawn distr
 ## Roadmap — next ten milestones
 
 The planned sequence runs from 1.9.9 through 2.0.0: Field Journal UI, deeper bestiary records, track evidence, predator hunting AI, herbivore defence, food-web ecology, nests and young, hunting equipment / injuries, expeditions / fossil sites, then a unified 2.0.0 expedition ecosystem. See [ROADMAP.md](ROADMAP.md) for implementation gates and testing requirements.
+
+
+## 1.10.0 — Bestiary 2.0 and field evidence
+
+- Reworked species dossiers with field-derived diet, broad size class, hunting style, threat rating, estimated harvest, inspected-spoor status and research stage. Labels are derived from existing catalogue categories; unknown details remain explicitly unknown.
+- All Field Journal catalogue species can leave tracks, not only selected predators and optional expansion creatures.
+- Reduced the movement distance needed to leave spoor, added a per-animal spacing guard, relaxed duplicate suppression, increased the number / range / visibility of rendered footprints, and made tracks easier to inspect with Shift + right-click on nearby ground.
+- Track inspection now records the species in the player's persistent research evidence and exposes that knowledge in its Bestiary entry.
+- Territory entry no longer names the predator. Rare environmental text clues and positional footsteps / breathing / distant calls let players infer what is nearby.
+
+**Validation boundary:** CI verifies compilation and JAR packaging. Actual footprint visibility, Shift + right-click targeting, audio balance and dossier layout need in-game testing.

@@ -798,3 +798,22 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Shortened tab labels at narrow GUI widths, clipped the player summary to the actual panel width, compacted the threat badge on narrow bestiary cards and made survival bars use the remaining panel width.
 - Shifted bestiary cards down slightly to leave a clean gap after the search helper text.
 - The next ten milestone sequence is recorded in ROADMAP.md, ending with 2.0.0.
+
+
+# Prehistoric Survival 1.10.0 — Bestiary 2.0 and reliable field tracking
+
+## Changes
+- Track eligibility now includes every live entity whose registry ID has a Field Journal species entry, including the core herbivore catalogue. Previous tracking covered selected predator IDs and optional expansion species only.
+- Lowered the required movement distance for a spoor record to 1.5 blocks and added a per-mob 80-tick minimum interval.
+- Replaced the old same-owner duplicate rule (30 seconds / 3 blocks) with a 5-second same-block duplicate guard. This was suppressing ordinary short trails.
+- Increased local particle visibility from 10 to 18 marks per player, widened the display radius from 40 to 52 blocks, added vertical bounds and rendered four brighter marks per footprint.
+- Inspected spoor now records a unique species ID under the player's persistent `TrackEvidence` list. The Bestiary shows whether that species has inspected spoor.
+- Territory entry no longer prints the exact predator name or plays a generic bass note. Only 24% of territory entries show a vague environmental clue; players should identify the animal through positional calls / footsteps / foliage sound and spoor.
+- Improved the nearby predator sound envelope: distant calls can be heard from closer unseen hunters; close footsteps and breathing are more perceptible without exposing a name.
+- Bestiary dossiers now derive diet group, broad size class, hunting style, threat and research state from existing catalogue information. Unknown details remain explicitly unknown; estimated harvest remains labelled as approximate.
+- Version bumped to 1.10.0.
+
+## Validation boundary
+- CI compilation / packaging does not certify third-party movement patterns or the audible / visual result.
+- Test ordinary herd animals and predators walking on grass, sand, dirt and forest floor; confirm particles appear within 52 blocks, Shift + right-click on the ground near a mark inspects it, unique species evidence persists after relog, and sound cues are directional but not excessively loud.
+- Check dossier layout at default and narrow GUI scales.

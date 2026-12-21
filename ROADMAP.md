@@ -372,3 +372,14 @@ The following sequence is the product direction. A milestone is complete only af
 - Connect research, tracking, hunting, survival, camp utilities and co-op objectives into one readable progression.
 - Add a central expedition dashboard and curated difficulty / population settings.
 - Release only after fresh-world, multiplayer, performance and migration checks.
+
+
+## 1.10.0 — Bestiary 2.0 and reliable field tracking
+
+- [x] Add catalogue-wide spoor eligibility so herbivores and common listed animals leave evidence too.
+- [x] Reduce the track interval and remove the 30-second / 3-block duplicate suppression that was hiding most short trails.
+- [x] Make track particles larger, lighter, more frequent per nearby player and visible over a wider local radius.
+- [x] Record inspected species as persistent per-player track evidence.
+- [x] Add field dossier labels for diet, size class, hunting style, threat and research stage; avoid presenting missing catalogue facts as certainty.
+- [x] Remove direct predator-name warnings on territory entry; use rare environmental clues and rely on positional wildlife sounds.
+- [ ] Playtest spoor generation / visibility / inspection and sound mix in the user's full modpack.
