@@ -268,8 +268,6 @@ public final class PopulationDirector {
                 || path.contains("peak") || path.contains("mountain") || path.contains("highland");
         boolean ocean = biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN)
                 || path.contains("ocean") || path.contains("deep_sea");
-        boolean deepOcean = biome.is(BiomeTags.IS_DEEP_OCEAN) || path.contains("deep_ocean")
-                || path.contains("deep_sea");
         boolean plains = path.contains("plain") || path.contains("meadow") || path.contains("prairie")
                 || path.contains("grassland") || path.contains("steppe") || path.contains("lowland");
         boolean landCommon = forest || jungle || savanna || plains || cold || desert || mountain || beach;
@@ -306,7 +304,6 @@ public final class PopulationDirector {
             return ocean || river || swamp;
         }
 
-        if (isRiverPredator(id)) return river || swamp;
         if (name.contains("ammit") || name.contains("serpopard")) return desert;
         if (name.contains("purussaurus") || name.equals("alligator")
                 || name.contains("caiman")) return swamp || river;
@@ -318,6 +315,7 @@ public final class PopulationDirector {
             return swamp || river || savanna;
         }
         if (name.contains("diplocaulus")) return swamp || river || beach;
+        if (isRiverPredator(id)) return river || swamp;
         if (name.contains("dunk") || name.contains("dunkleosteus")) return false;
         if (name.contains("mammoth") || name.contains("yutyrannus")
                 || name.contains("antarctopelta") || name.contains("smilodon")
@@ -377,9 +375,9 @@ public final class PopulationDirector {
         if (isRareApex(id)) {
             return coniferous && (name.contains("tyrannosaurus") || name.equals("rex")) ? 2 : 1;
         }
+        if (name.contains("spinosaurus")) return 18;
         if (isRiverPredator(id)) return 20;
         if (isOceanApex(name)) return 14;
-        if (name.contains("spinosaurus")) return 18;
         if (isAquaticCategory(category) || isAquaticPath(name)) {
             return isFreshwaterAquaticPath(name) ? 18 : 14;
         }
