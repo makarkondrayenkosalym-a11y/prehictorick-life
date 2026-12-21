@@ -97,5 +97,14 @@
   "message.prehistoric_survival.stone_age.unlocked": "Новый этап освоен: каменная обработка! Ты получил пособие. Каменные инструменты теперь можно изготовить на верстаке.",
   "message.prehistoric_survival.stone_age.manual_1": "Каменная обработка: используй это пособие вместе с булыжником и палками при изготовлении каменных инструментов.",
   "message.prehistoric_survival.stone_age.manual_2": "Пособие возвращается после каждого рецепта. Каменные инструменты открыты навсегда для этого персонажа.",
-  "message.prehistoric_survival.stone_age.progress_title": "=== Прогресс выживания ==="
+  "message.prehistoric_survival.stone_age.progress_title": "=== Прогресс выживания ===",
+  "message.prehistoric_survival.stone_age.progress_time": "Активное время: %s мин. (до открытия по времени осталось: %s мин.)",
+  "message.prehistoric_survival.stone_age.progress_stage_locked": "Этап: каменный век ещё закрыт.",
+  "message.prehistoric_survival.stone_age.progress_stage_unlocked": "Этап: каменный век открыт.",
+  "message.prehistoric_survival.stone_age.progress_hatchet": "Кремнёвый топор: %s",
+  "message.prehistoric_survival.stone_age.progress_fire": "Костёр: %s",
+  "message.prehistoric_survival.stone_age.progress_hunt": "Первая охота: %s",
+  "message.prehistoric_survival.stone_age.progress_done": "выполнено",
+  "message.prehistoric_survival.stone_age.progress_needed": "не выполнено",
+  "message.prehistoric_survival.stone_age.progress_manual": "Пособие по каменной обработке позволяет создавать каменные инструменты."
 }
