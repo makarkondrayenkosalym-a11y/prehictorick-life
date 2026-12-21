@@ -598,7 +598,9 @@ public final class PopulationDirector {
             String speciesPath = id.getPath().toLowerCase(java.util.Locale.ROOT);
             double speciesMultiplier = speciesDensityMultiplier(id, speciesPath, multiplier);
             if (river && isRiverPredator(id)) speciesMultiplier *= 1.75D;
-            int weight = Math.max(1, Math.min(240, (int) Math.round(baseWeight * speciesMultiplier)));
+            int maximumWeight = preferredHabitat ? 240 : 180;
+            int weight = Math.max(1,
+                    Math.min(maximumWeight, (int) Math.round(baseWeight * speciesMultiplier)));
             int[] group = groupSize(id, type.getCategory());
             additions.add(new MobSpawnSettings.SpawnerData(type, weight, group[0], group[1]));
         }
