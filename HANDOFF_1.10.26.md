@@ -59,6 +59,7 @@ Do not merge into `main` until the in-game tests below have been completed.
 
 ## Verification status
 
-- GitHub Actions `gradle build` completed successfully for the initial 1.10.26 commit.
-- The JAR was inspected and contains the new particle classes, three track particle descriptions and textures, herbal medicine class, model, texture and recipe.
+- GitHub Actions run `50771558450` completed `gradle build` successfully for source commit `275e6bbcae0523ed315d39550f2e8b31c8026771` (build job `156675257022`).
+- Artifact `17423993312` (`prehistoric-survival-1.10.26`) was downloaded and inspected. All 188 JSON resources parse; the required particle/item textures and new classes are present.
+- Current branch head `01070b159c3eeff6b4f0c2a871ce7fbb2e3566ee` adds only this handoff document after the successfully built code commit.
 - A successful build is not a substitute for in-game testing. Multiplayer behavior, particle visibility at different graphics settings and balance still need manual verification.
