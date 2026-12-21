@@ -19,6 +19,9 @@
 
 ## Validation
 - Build on commit `c1939cfbe3d33a787be3e75bcea267b266b8b047` succeeded as workflow run `50775214148` for 1.10.30.
-- This 1.10.31 update includes the current 1.10.30 ecosystem base; rerun Actions before distribution.
+- Final synchronized branch commit `bc6b207ccf820c7ca00d0d54c7a113bb42fb753b` built successfully in GitHub Actions run `50776085025`, build job `156690441636`.
+- Artifact `17427257037`: `prehistoric-survival-1.10.31`.
+- Final JAR size: 581,297 bytes. SHA-256: `b5d4f1752ea10de301d7f3dbc58b6926c4af4991c72c3db66e9af6bfac94508f`.
+- JAR inspection passed: all six PNG textures and six particle JSON files are present and valid; `WildlifeTracking`, `TrackingParticleTypes` and the particle registration class are present.
 - Verify in game: all six size classes, old-world spoor loading, direction/age fade, multiple nearby animals and performance.
 - Do not merge to `main` before in-game validation.
