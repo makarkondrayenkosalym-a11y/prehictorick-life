@@ -318,3 +318,14 @@ The addon's registry sweep operates only on live Mob-category entity types and i
 - [x] Count every catalogued land predator from threat 2 upward against the local hunting cap.
 - [x] Remove night-hunt candidate IDs that have no matching Field Journal species profile.
 - [ ] Verify actual candidate availability, warning messages, spawn spacing and multiplayer caps in the full Forge 47.4.23 pack.
+
+
+## 1.9.9 — Field Journal interface overhaul
+
+- [x] Expand and adapt the journal panel to the available GUI size.
+- [x] Highlight the selected tab and improve player progression summary.
+- [x] Add live bestiary search by species name, group, habitat, behaviour and entity ID.
+- [x] Redesign species cards with hover feedback and threat color.
+- [x] Keep bestiary pagination synchronized with search results and show an empty state.
+- [x] Make quest / skill progress bars use the available panel width.
+- [ ] Verify keyboard focus, GUI scales, small resolutions and entity model previews in-game.

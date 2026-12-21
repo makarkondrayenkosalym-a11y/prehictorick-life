@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -14,17 +15,21 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Compact field notebook with bestiary, quests, skills and a first-time guide. */
 public final class FieldJournalScreen extends Screen {
-    private static final int PANEL_WIDTH = 560;
-    private static final int PANEL_HEIGHT = 270;
+    private static final int PANEL_WIDTH = 640;
+    private static final int PANEL_HEIGHT = 300;
     private final JournalData.Snapshot snapshot;
     private Tab tab = Tab.BESTIARY;
     private int speciesPage;
     private Button previousPageButton;
     private Button nextPageButton;
+    private Button[] tabButtons = new Button[0];
+    private EditBox speciesSearchBox;
     private JournalData.Species selectedSpecies;
     private LivingEntity previewEntity;
     private long detailOpenedAt;
@@ -40,32 +45,49 @@ public final class FieldJournalScreen extends Screen {
 
     @Override
     protected void init() {
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
+        int panelWidth = panelWidth();
+        int panelHeight = panelHeight();
+        int left = (this.width - panelWidth) / 2;
+        int top = (this.height - panelHeight) / 2;
         int tabY = top + 34;
-        addRenderableWidget(Button.builder(Component.literal("Бестиарий"), b -> selectTab(Tab.BESTIARY))
-                .bounds(left + 10, tabY, 84, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Задания"), b -> selectTab(Tab.QUESTS))
-                .bounds(left + 100, tabY, 84, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Навыки"), b -> selectTab(Tab.SKILLS))
-                .bounds(left + 190, tabY, 84, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Экспедиция"), b -> selectTab(Tab.EXPEDITION))
-                .bounds(left + 280, tabY, 84, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Выживание"), b -> selectTab(Tab.SURVIVAL))
-                .bounds(left + 370, tabY, 84, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Справка"), b -> selectTab(Tab.GUIDE))
-                .bounds(left + 460, tabY, 84, 20).build());
+
+        String[] labels = {"Виды", "Задания", "Навыки", "Экспедиция", "Выживание", "Справка"};
+        tabButtons = new Button[Tab.values().length];
+        int tabGap = 5;
+        int tabWidth = (panelWidth - 32 - tabGap * (tabButtons.length - 1)) / tabButtons.length;
+        for (int i = 0; i < tabButtons.length; i++) {
+            Tab target = Tab.values()[i];
+            int x = left + 16 + i * (tabWidth + tabGap);
+            tabButtons[i] = addRenderableWidget(Button.builder(Component.literal(labels[i]),
+                    button -> selectTab(target))
+                    .bounds(x, tabY, tabWidth, 20).build());
+        }
+
+        speciesSearchBox = new EditBox(this.font, left + 84, top + 76,
+                panelWidth - 102, 18, Component.literal(""));
+        speciesSearchBox.setMaxLength(40);
+        speciesSearchBox.setHint(Component.literal("Название, группа, среда обитания..."));
+        speciesSearchBox.setBordered(true);
+        speciesSearchBox.setTextColor(0xFF3B3022);
+        speciesSearchBox.setTextColorUneditable(0xFF6B5A43);
+        speciesSearchBox.setResponder(value -> {
+            speciesPage = 0;
+            updatePageButtonVisibility();
+        });
+        addRenderableWidget(speciesSearchBox);
 
         previousPageButton = addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
             speciesPage = Math.max(0, speciesPage - 1);
-        }).bounds(left + 12, top + PANEL_HEIGHT - 27, 24, 18).build());
+            updatePageButtonVisibility();
+        }).bounds(left + 14, top + panelHeight - 27, 24, 18).build());
         nextPageButton = addRenderableWidget(Button.builder(Component.literal("▶"), b -> {
-            int pages = Math.max(1, (JournalData.species().size() + 7) / 8);
+            int pages = Math.max(1, (filteredSpecies().size() + 7) / 8);
             speciesPage = Math.min(pages - 1, speciesPage + 1);
-        }).bounds(left + 40, top + PANEL_HEIGHT - 27, 24, 18).build());
-        updatePageButtonVisibility();
+            updatePageButtonVisibility();
+        }).bounds(left + 42, top + panelHeight - 27, 24, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
-                .bounds(left + PANEL_WIDTH - 82, top + PANEL_HEIGHT - 27, 70, 18).build());
+                .bounds(left + panelWidth - 82, top + panelHeight - 27, 70, 18).build());
+        updatePageButtonVisibility();
     }
 
     private void selectTab(Tab next) {
@@ -94,32 +116,36 @@ public final class FieldJournalScreen extends Screen {
             }
             previewEntity = living;
         }
+        updatePageButtonVisibility();
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            int left = (this.width - PANEL_WIDTH) / 2;
-            int top = (this.height - PANEL_HEIGHT) / 2;
+            int panelWidth = panelWidth();
+            int left = (this.width - panelWidth) / 2;
+            int top = (this.height - panelHeight()) / 2;
             if (selectedSpecies != null) {
-                if (mouseX >= left + 14 && mouseX <= left + 210
+                if (mouseX >= left + 14 && mouseX <= left + 220
                         && mouseY >= top + 76 && mouseY <= top + 101) {
                     selectedSpecies = null;
                     previewEntity = null;
+                    updatePageButtonVisibility();
                     return true;
                 }
             } else if (tab == Tab.BESTIARY) {
-                List<JournalData.Species> all = JournalData.species();
+                List<JournalData.Species> visibleSpecies = filteredSpecies();
                 int start = speciesPage * 8;
-                for (int i = 0; i < 8 && start + i < all.size(); i++) {
-                    JournalData.Species species = all.get(start + i);
+                int cardWidth = (panelWidth - 38) / 2;
+                for (int i = 0; i < 8 && start + i < visibleSpecies.size(); i++) {
+                    JournalData.Species species = visibleSpecies.get(start + i);
                     if (!snapshot.discoveredIds().contains(species.id())) continue;
                     int column = i / 4;
                     int row = i % 4;
-                    int x = left + 14 + column * 204;
-                    int y = top + 101 + row * 37;
-                    if (mouseX >= x && mouseX <= x + 196
-                            && mouseY >= y - 3 && mouseY <= y + 31) {
+                    int x = left + 14 + column * (cardWidth + 10);
+                    int y = top + 108 + row * 39;
+                    if (mouseX >= x && mouseX <= x + cardWidth
+                            && mouseY >= y - 3 && mouseY <= y + 33) {
                         openSpecies(species);
                         return true;
                     }
@@ -130,39 +156,99 @@ public final class FieldJournalScreen extends Screen {
     }
 
     private void updatePageButtonVisibility() {
-        boolean visible = tab == Tab.BESTIARY;
-        if (previousPageButton != null) previousPageButton.visible = visible;
-        if (nextPageButton != null) nextPageButton.visible = visible;
+        boolean visible = tab == Tab.BESTIARY && selectedSpecies == null;
+        int pages = Math.max(1, (filteredSpecies().size() + 7) / 8);
+        speciesPage = Math.max(0, Math.min(speciesPage, pages - 1));
+        if (previousPageButton != null) {
+            previousPageButton.visible = visible;
+            previousPageButton.active = visible && speciesPage > 0;
+        }
+        if (nextPageButton != null) {
+            nextPageButton.visible = visible;
+            nextPageButton.active = visible && speciesPage < pages - 1;
+        }
+        if (speciesSearchBox != null) {
+            speciesSearchBox.visible = visible;
+            if (!visible) speciesSearchBox.setFocused(false);
+        }
+        updateSelectedTabButtons();
+    }
+
+    private void updateSelectedTabButtons() {
+        for (int i = 0; i < tabButtons.length; i++) {
+            if (tabButtons[i] != null) tabButtons[i].active = tab != Tab.values()[i];
+        }
+    }
+
+    private List<JournalData.Species> filteredSpecies() {
+        String query = speciesSearchBox == null ? "" : speciesSearchBox.getValue().trim()
+                .toLowerCase(Locale.ROOT);
+        if (query.isEmpty()) return JournalData.species();
+        List<JournalData.Species> matches = new ArrayList<>();
+        for (JournalData.Species species : JournalData.species()) {
+            if (species.name().toLowerCase(Locale.ROOT).contains(query)
+                    || species.group().toLowerCase(Locale.ROOT).contains(query)
+                    || species.habitat().toLowerCase(Locale.ROOT).contains(query)
+                    || species.behaviour().toLowerCase(Locale.ROOT).contains(query)
+                    || species.id().toLowerCase(Locale.ROOT).contains(query)) {
+                matches.add(species);
+            }
+        }
+        return matches;
+    }
+
+    private int panelWidth() {
+        return Math.max(320, Math.min(PANEL_WIDTH, this.width - 24));
+    }
+
+    private int panelHeight() {
+        return Math.max(270, Math.min(PANEL_HEIGHT, this.height - 24));
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
+        int panelWidth = panelWidth();
+        int panelHeight = panelHeight();
+        int left = (this.width - panelWidth) / 2;
+        int top = (this.height - panelHeight) / 2;
 
-        // Leather cover, parchment pages and a narrow bound spine.
-        graphics.fill(left - 5, top - 5, left + PANEL_WIDTH + 5, top + PANEL_HEIGHT + 5, 0xA0000000);
-        graphics.fill(left - 3, top - 3, left + PANEL_WIDTH + 3, top + PANEL_HEIGHT + 3, 0xFF352217);
-        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xFF6D482B);
-        graphics.fill(left + 7, top + 5, left + PANEL_WIDTH - 7, top + PANEL_HEIGHT - 5, 0xFFB88C58);
-        graphics.fill(left + 11, top + 7, left + PANEL_WIDTH - 11, top + PANEL_HEIGHT - 7, 0xFFE7D6B2);
-        graphics.fill(left + PANEL_WIDTH / 2 - 3, top + 8,
-                left + PANEL_WIDTH / 2 + 3, top + PANEL_HEIGHT - 9, 0xFFB18A5D);
-        graphics.fill(left + PANEL_WIDTH / 2 - 1, top + 8,
-                left + PANEL_WIDTH / 2 + 1, top + PANEL_HEIGHT - 9, 0xFFD8C39C);
-        // Faint ruled lines make the inner sheets read like a field notebook.
-        for (int lineY = top + 72; lineY < top + PANEL_HEIGHT - 31; lineY += 16) {
-            graphics.fill(left + 16, lineY, left + PANEL_WIDTH / 2 - 8, lineY + 1, 0x35A58C68);
-            graphics.fill(left + PANEL_WIDTH / 2 + 8, lineY, left + PANEL_WIDTH - 16, lineY + 1, 0x35A58C68);
+        // Leather cover, inset parchment, visible stitching and a narrow bound spine.
+        graphics.fill(left - 5, top - 5, left + panelWidth + 5, top + panelHeight + 5, 0xA0000000);
+        graphics.fill(left - 3, top - 3, left + panelWidth + 3, top + panelHeight + 3, 0xFF352217);
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFF6D482B);
+        graphics.fill(left + 7, top + 5, left + panelWidth - 7, top + panelHeight - 5, 0xFFB88C58);
+        graphics.fill(left + 11, top + 7, left + panelWidth - 11, top + panelHeight - 7, 0xFFE7D6B2);
+        graphics.fill(left + panelWidth / 2 - 3, top + 8,
+                left + panelWidth / 2 + 3, top + panelHeight - 9, 0xFFB18A5D);
+        graphics.fill(left + panelWidth / 2 - 1, top + 8,
+                left + panelWidth / 2 + 1, top + panelHeight - 9, 0xFFD8C39C);
+        for (int lineY = top + 72; lineY < top + panelHeight - 31; lineY += 16) {
+            graphics.fill(left + 16, lineY, left + panelWidth / 2 - 8, lineY + 1, 0x35A58C68);
+            graphics.fill(left + panelWidth / 2 + 8, lineY, left + panelWidth - 16, lineY + 1, 0x35A58C68);
         }
-        graphics.fill(left + 15, top + 8, left + PANEL_WIDTH - 15, top + 28, 0xFFCFB98F);
-        graphics.drawString(font, "ПОЛЕВОЙ ДНЕВНИК • ЭКСПЕДИЦИОННЫЙ БЕСТИАРИЙ",
+
+        graphics.fill(left + 15, top + 8, left + panelWidth - 15, top + 28, 0xFFCFB98F);
+        graphics.drawString(font, "ПОЛЕВОЙ ЖУРНАЛ  /  PREHISTORIC SURVIVAL",
                 left + 19, top + 12, 0xFF49321F, false);
-        graphics.drawString(font, "Уровень " + snapshot.level()
-                        + "  •  Опыт " + snapshot.xpProgress() + "/100"
-                        + "  •  Изучено " + snapshot.discoveries() + "/" + snapshot.totalSpecies(),
-                left + 19, top + 59, 0xFF60452C, false);
+
+        int tabGap = 5;
+        int tabWidth = (panelWidth - 32 - tabGap * 5) / 6;
+        int activeIndex = tab.ordinal();
+        int activeX = left + 16 + activeIndex * (tabWidth + tabGap);
+        graphics.fill(activeX, top + 33, activeX + tabWidth, top + 55, 0xFF52674B);
+        graphics.fill(activeX, top + 53, activeX + tabWidth, top + 55, 0xFFD8B878);
+
+        graphics.drawString(font, "УРОВЕНЬ " + snapshot.level()
+                        + "    •    ОПЫТ " + snapshot.xpProgress() + "/100"
+                        + "    •    ОТКРЫТО " + snapshot.discoveries() + "/" + snapshot.totalSpecies(),
+                left + 19, top + 60, 0xFF60452C, false);
+        int xpX = left + 19;
+        int xpY = top + 70;
+        int xpWidth = panelWidth - 38;
+        graphics.fill(xpX, xpY, xpX + xpWidth, xpY + 4, 0xFF8C795C);
+        int xpFill = xpWidth * Math.max(0, Math.min(100, snapshot.xpProgress())) / 100;
+        if (xpFill > 0) graphics.fill(xpX, xpY, xpX + xpFill, xpY + 4, 0xFF65885A);
 
         switch (tab) {
             case BESTIARY -> renderBestiary(graphics, left, top, mouseX, mouseY);
@@ -182,59 +268,87 @@ public final class FieldJournalScreen extends Screen {
             renderSpeciesDetail(graphics, left, top, mouseX, mouseY);
             return;
         }
-        List<JournalData.Species> all = JournalData.species();
-        int pageSize = 8;
-        int pages = Math.max(1, (all.size() + pageSize - 1) / pageSize);
+
+        List<JournalData.Species> all = filteredSpecies();
+        int pages = Math.max(1, (all.size() + 7) / 8);
         speciesPage = Math.max(0, Math.min(speciesPage, pages - 1));
-        int start = speciesPage * pageSize;
+        int start = speciesPage * 8;
+        int cardWidth = (panelWidth() - 38) / 2;
 
-        graphics.drawString(font, "Клавиша G не нужна: наведи прицел на незнакомое животное и смотри около 3 секунд.",
-                left + 14, top + 78, 0xFF624E36, false);
-        graphics.drawString(font, "Полоса появится под прицелом; J открывает журнал. Нужен прямой обзор.",
-                left + 14, top + 90, 0xFF806744, false);
+        graphics.drawString(font, "ПОИСК", left + 17, top + 81, 0xFF624E36, false);
+        graphics.drawString(font,
+                "Записи с зелёной меткой изучены. Нажми на карточку, чтобы открыть подробный профиль.",
+                left + 16, top + 99, 0xFF806744, false);
 
-        for (int i = 0; i < pageSize && start + i < all.size(); i++) {
+        if (all.isEmpty()) {
+            graphics.fill(left + 22, top + 139, left + panelWidth() - 22, top + 205, 0xFFD9C9A6);
+            graphics.drawCenteredString(font, "Ничего не найдено",
+                    left + panelWidth() / 2, top + 157, 0xFF49321F);
+            graphics.drawCenteredString(font, "Попробуй другое название, группу или биом.",
+                    left + panelWidth() / 2, top + 173, 0xFF806744);
+        }
+
+        for (int i = 0; i < 8 && start + i < all.size(); i++) {
             JournalData.Species species = all.get(start + i);
             boolean discovered = snapshot.discoveredIds().contains(species.id());
             int column = i / 4;
             int row = i % 4;
-            int x = left + 14 + column * 204;
-            int y = top + 101 + row * 37;
+            int x = left + 14 + column * (cardWidth + 10);
+            int y = top + 108 + row * 39;
+            boolean hovered = mouseX >= x && mouseX <= x + cardWidth
+                    && mouseY >= y - 3 && mouseY <= y + 33;
 
-            graphics.fill(x, y - 3, x + 196, y + 31, discovered ? 0xFFE8D9B6 : 0xFFD9C9A6);
-            graphics.fill(x, y - 3, x + 3, y + 31, discovered ? 0xFF526E45 : 0xFF8A765A);
-            if (discovered && mouseX >= x && mouseX <= x + 196
-                    && mouseY >= y - 3 && mouseY <= y + 31) {
-                graphics.fill(x + 3, y - 3, x + 196, y + 31, 0x337F9B65);
+            graphics.fill(x - 1, y - 4, x + cardWidth + 1, y + 34,
+                    hovered && discovered ? 0xFF6B7958 : 0xFF8B704C);
+            graphics.fill(x, y - 3, x + cardWidth, y + 33,
+                    discovered ? 0xFFF0E2C2 : 0xFFDCCBA8);
+            int accent = discovered ? threatColor(species.threat()) : 0xFF8A765A;
+            graphics.fill(x, y - 3, x + 4, y + 33, accent);
+            if (hovered && discovered) {
+                graphics.fill(x + 4, y - 3, x + cardWidth, y + 33, 0x337F9B65);
             }
+
             if (discovered) {
-                graphics.drawString(font, species.name() + "  •  " + species.group(),
-                        x + 5, y, 0xFF4A3624, false);
-                graphics.drawString(font, trim(species.habitat(), 31),
-                        x + 5, y + 11, 0xFF68583F, false);
-                graphics.drawString(font, trim(species.behaviour(), 31),
-                        x + 5, y + 22, 0xFF75664E, false);
+                graphics.drawString(font, trim(species.name(), Math.max(12, cardWidth / 6 - 13)),
+                        x + 8, y, 0xFF3C2C1D, false);
+                graphics.drawString(font, "УГРОЗА " + species.threat() + "/10",
+                        x + cardWidth - 68, y, accent, false);
+                graphics.drawString(font, trim(species.group() + "  •  " + species.habitat(),
+                                Math.max(20, cardWidth / 6 - 4)),
+                        x + 8, y + 11, 0xFF68583F, false);
+                graphics.drawString(font, trim(species.behaviour(), Math.max(20, cardWidth / 6 - 4)),
+                        x + 8, y + 22, 0xFF75664E, false);
             } else {
                 graphics.drawString(font, "Неизвестный вид №" + (start + i + 1),
-                        x + 5, y, 0xFF55452F, false);
-                graphics.drawString(font, "Среда: " + trim(species.habitat(), 27),
-                        x + 5, y + 12, 0xFF66543B, false);
-                graphics.drawString(font, "Найди животное, чтобы изучить его.",
-                        x + 5, y + 23, 0xFF66543B, false);
+                        x + 8, y, 0xFF55452F, false);
+                graphics.drawString(font, "Среда: " + trim(species.habitat(),
+                                Math.max(20, cardWidth / 6 - 13)),
+                        x + 8, y + 11, 0xFF66543B, false);
+                graphics.drawString(font, "Найди животное, чтобы открыть запись.",
+                        x + 8, y + 22, 0xFF66543B, false);
             }
         }
 
-        graphics.drawString(font, "Страница " + (speciesPage + 1) + "/" + pages
-                        + "   •   " + snapshot.discoveries() + " открытий",
-                left + 78, top + PANEL_HEIGHT - 22, 0xFF5C452C, false);
+        String query = speciesSearchBox == null ? "" : speciesSearchBox.getValue().trim();
+        String pageText = "Страница " + (speciesPage + 1) + "/" + pages
+                + "   •   " + all.size() + " видов"
+                + (query.isEmpty() ? "   •   " + snapshot.discoveries() + " изучено" : "   •   фильтр: " + query);
+        graphics.drawString(font, trim(pageText, Math.max(24, (panelWidth() - 120) / 6)),
+                left + 78, top + panelHeight() - 22, 0xFF5C452C, false);
+    }
+
+    private static int threatColor(int threat) {
+        if (threat >= 8) return 0xFFC35C4D;
+        if (threat >= 5) return 0xFFB58A48;
+        return 0xFF68865B;
     }
 
     private void renderSpeciesDetail(GuiGraphics graphics, int left, int top,
                                      int mouseX, int mouseY) {
         int panelTop = top + 77;
-        int panelBottom = top + PANEL_HEIGHT - 18;
-        graphics.fill(left + 12, panelTop, left + PANEL_WIDTH - 12, panelBottom, 0xFF4A3423);
-        graphics.fill(left + 15, panelTop + 3, left + PANEL_WIDTH - 15, panelBottom - 3, 0xFFF0E1BF);
+        int panelBottom = top + panelHeight() - 18;
+        graphics.fill(left + 12, panelTop, left + panelWidth() - 12, panelBottom, 0xFF4A3423);
+        graphics.fill(left + 15, panelTop + 3, left + panelWidth() - 15, panelBottom - 3, 0xFFF0E1BF);
         double elapsed = Math.max(0L, System.currentTimeMillis() - detailOpenedAt);
         double progress = Math.min(1.0D, elapsed / 220.0D);
         double eased = 1.0D - (1.0D - progress) * (1.0D - progress);
@@ -340,13 +454,14 @@ public final class FieldJournalScreen extends Screen {
             int y = top + 97 + i * 21;
             boolean done = snapshot.completedQuests().contains(quest.id());
             int progress = Math.min(quest.current(), quest.goal());
-            graphics.fill(left + 12, y - 3, left + PANEL_WIDTH - 18, y + 18,
+            graphics.fill(left + 12, y - 3, left + panelWidth() - 18, y + 18,
                     done ? 0x4D6F8F56 : 0x337B6546);
             graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
                             + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
                     left + 16, y, done ? 0xFF365B35 : 0xFF49321F, false);
-            graphics.fill(left + 18, y + 12, left + 402, y + 16, 0xFF303A34);
-            int width = (int) (384.0D * Math.min(1.0D, (double) progress / quest.goal()));
+            int questBarWidth = panelWidth() - 54;
+            graphics.fill(left + 18, y + 12, left + 18 + questBarWidth, y + 16, 0xFF303A34);
+            int width = (int) (questBarWidth * Math.min(1.0D, (double) progress / quest.goal()));
             if (width > 0) graphics.fill(left + 18, y + 12, left + 18 + width, y + 16,
                     done ? 0xFF79AA70 : 0xFFB69A62);
         }
@@ -369,13 +484,15 @@ public final class FieldJournalScreen extends Screen {
 
     private void drawSkill(GuiGraphics graphics, int x, int y, String name, int level,
                            int xpProgress, String effect) {
-        graphics.fill(x, y - 2, x + 390, y + 29, 0xD6D7C39F);
+        int skillPanelWidth = panelWidth() - 56;
+        graphics.fill(x, y - 2, x + skillPanelWidth, y + 29, 0xD6D7C39F);
         graphics.fill(x, y - 2, x + 3, y + 29, 0xFF98744B);
         graphics.drawString(font, name + "  •  уровень " + level
                 + "  •  опыт " + xpProgress + "/100", x + 6, y, 0xFF4A3624, false);
         graphics.drawString(font, effect, x + 6, y + 11, 0xFF6B583D, false);
-        graphics.fill(x + 6, y + 23, x + 376, y + 27, 0xFF303A34);
-        int width = 370 * Math.max(0, Math.min(100, xpProgress)) / 100;
+        int skillBarWidth = skillPanelWidth - 20;
+        graphics.fill(x + 6, y + 23, x + 6 + skillBarWidth, y + 27, 0xFF303A34);
+        int width = skillBarWidth * Math.max(0, Math.min(100, xpProgress)) / 100;
         if (width > 0) graphics.fill(x + 6, y + 23, x + 6 + width, y + 27, 0xFFB69A62);
     }
 
@@ -405,14 +522,14 @@ public final class FieldJournalScreen extends Screen {
             int y = top + 126 + i * 28;
             boolean done = expedition.completedQuests().contains(quest.id());
             int progress = Math.min(quest.current(), quest.goal());
-            graphics.fill(left + 12, y - 3, left + PANEL_WIDTH - 18, y + 18,
+            graphics.fill(left + 12, y - 3, left + panelWidth() - 18, y + 18,
                     done ? 0x4D6F8F56 : 0x337B6546);
             graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
                             + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
                     left + 16, y, done ? 0xFF365B35 : 0xFF49321F, false);
             graphics.drawString(font, quest.description(), left + 24, y + 11, 0xFF665139, false);
-            graphics.fill(left + 24, y + 17, left + PANEL_WIDTH - 22, y + 20, 0xFF303A34);
-            int width = (int) ((PANEL_WIDTH - 46) * Math.min(1.0D, (double) progress / quest.goal()));
+            graphics.fill(left + 24, y + 17, left + panelWidth() - 22, y + 20, 0xFF303A34);
+            int width = (int) ((panelWidth() - 46) * Math.min(1.0D, (double) progress / quest.goal()));
             if (width > 0) graphics.fill(left + 24, y + 17, left + 24 + width, y + 20,
                     done ? 0xFF79AA70 : 0xFFB69A62);
         }

@@ -775,3 +775,20 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 ## Validation boundary
 - CI compilation / packaging confirms source compatibility and JAR creation, not in-game mob registry availability or third-party combat AI.
 - Test nights 1–4, 5–14 and 15+ in the full Forge 47.4.23 modpack; confirm a response can appear, the local cap is respected and apex / aquatic predators are not pulled into the land-hunt system.
+
+
+# Prehistoric Survival 1.9.9 — Field Journal interface overhaul
+
+## Changes
+- Increased the journal's maximum layout from 560×270 to 640×300 with adaptive sizing against the current GUI dimensions.
+- Reworked the tab strip and added a distinct active-tab highlight.
+- Added a level / XP / discovery header and an XP progress strip.
+- Added a client-side live search across species name, group, habitat, behaviour and registry ID.
+- Rebuilt bestiary cards with wider hit areas, hover feedback, and threat-colored accents / threat labels.
+- Search results drive pagination and display an explicit empty state.
+- Quest and skill progress bars scale to the available panel width.
+- Bumped the development snapshot to 1.9.9.
+
+## Verification boundary
+- CI compilation and JAR packaging do not verify GUI rendering, keyboard focus, resolution scaling, language layout or third-party entity previews.
+- Test the journal with default and changed GUI scales, short and wide resolutions, mouse / keyboard navigation, empty and multi-page searches, and a range of researched entity models.

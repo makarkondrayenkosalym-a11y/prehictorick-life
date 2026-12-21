@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.9.8  
+**Development snapshot:** 1.9.9  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -288,3 +288,15 @@ Validation boundary: source changes are prepared for CI compilation. Spawn distr
 - Removed candidate IDs without a Field Journal species profile from the night-hunt pools; only documented, classified predators can be selected.
 
 **Validation boundary:** CI verifies compilation and packaging. Night frequency, candidate presence in the exact dependency build, third-party target AI and multiplayer balance still need in-game testing.
+
+
+## 1.9.9 — Field Journal interface overhaul
+
+- Expanded the parchment journal layout and added responsive panel sizing so the notebook uses more of the available screen while retaining a centered layout.
+- Reworked tab navigation with a clear active-tab state, expanded level / discovery summary and an experience progress strip.
+- Added a live bestiary search over species name, group, habitat, behaviour and registry ID.
+- Rebuilt bestiary cards with larger hit areas, stronger hover feedback, and color-coded threat levels.
+- Pagination now follows the current search results; empty searches show a clear no-results state.
+- Quest and skill progress bars now use the available journal width instead of fixed-size bars.
+
+**Validation boundary:** CI verifies compilation and packaging. Check the journal at different GUI scales and screen resolutions, keyboard focus / search interaction, and entity preview rendering in-game.
