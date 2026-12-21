@@ -20,7 +20,7 @@
 
 ## Campfire and surface coal
 
-- Two flint shards craft a reusable-in-recipe flint spark item; the vanilla campfire recipe accepts this spark.
+- Two flint shards craft a single-use flint spark; the vanilla campfire recipe accepts this spark.
 - Three rare coal fragments craft one charcoal; an alternate campfire recipe also accepts charcoal.
 - A low-frequency loose-charcoal patch generates only in selected forests, taiga, snowy taiga, groves and windswept forests.
 - Right-click harvesting gives one coal fragment. The resource patch regenerates using the existing scheduled-tick system.
@@ -37,7 +37,7 @@
 - Mowzie's Naga is also excluded from cold-land biomes.
 - Water category caps were reduced to WATER_CREATURE 14, WATER_AMBIENT 8 and axolotl / underground-water groups 6.
 - Common aquatic population multipliers were reduced; rare ocean apex species retain their separate weight handling.
-- A local aquatic crowd limit blocks new natural aquatic spawns when 14 aquatic mobs are already within the nearby spawn area.
+- A local aquatic crowd limit blocks common natural aquatic spawns when 14 aquatic mobs are already nearby; rare ocean apexes bypass this local cap.
 - Existing loaded mobs are not forcibly deleted.
 
 ## Cold survival
