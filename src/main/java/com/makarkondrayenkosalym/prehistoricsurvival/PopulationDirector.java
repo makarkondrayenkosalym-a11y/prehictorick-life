@@ -16,6 +16,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.level.LevelEvent;
@@ -390,6 +391,17 @@ public final class PopulationDirector {
                 || name.equals("rex") || name.contains("tyrannosaurus");
     }
 
+    private static boolean isLargeTerritorialPredator(ResourceLocation id) {
+        String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        JournalData.Species species = JournalData.species(id.toString());
+        if (species != null && species.threat() >= 8) {
+            String group = species.group().toLowerCase(java.util.Locale.ROOT);
+            if (group.contains("хищ") || group.contains("опасн")) return true;
+        }
+        return RARE_APEX.contains(id.toString()) || isOceanApex(name)
+                || name.contains("purussaurus") || name.contains("spinosaurus");
+    }
+
     private static int baseWeight(ResourceLocation id, MobCategory category,
                                    String biomePath, Holder<Biome> biome) {
         String name = id.getPath().toLowerCase(java.util.Locale.ROOT);
@@ -482,6 +494,23 @@ public final class PopulationDirector {
             // Forge's FinalizeSpawn.setSpawnCancelled prevents the mob from
             // joining the world. Eggs, commands and spawners remain untouched.
             event.setSpawnCancelled(true);
+            return;
+        }
+
+        // Keep only the largest apex predators territorially separated. Mid-
+        // sized and small hunters remain common; this prevents giant threats
+        // from stacking together around the same river bend or clearing.
+        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+        if (id != null && isLargeTerritorialPredator(id)
+                && event.getEntity().level() instanceof ServerLevel level) {
+            AABB territory = event.getEntity().getBoundingBox().inflate(96.0D, 32.0D, 96.0D);
+            boolean occupied = level.getEntitiesOfClass(Mob.class, territory,
+                    other -> other != event.getEntity() && other.isAlive()
+                            && ForgeRegistries.ENTITY_TYPES.getKey(other.getType()) != null
+                            && isLargeTerritorialPredator(
+                                    ForgeRegistries.ENTITY_TYPES.getKey(other.getType())))
+                    .size() > 0;
+            if (occupied) event.setSpawnCancelled(true);
         }
     }
 
