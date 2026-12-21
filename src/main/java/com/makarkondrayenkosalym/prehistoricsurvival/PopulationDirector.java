@@ -159,6 +159,7 @@ public final class PopulationDirector {
                 || name.contains("garfish") || name.contains("coelacanth")
                 || name.contains("hyneria") || name.contains("ophiodon")
                 || name.contains("palaeophis") || name.contains("dunk")
+                || name.contains("megalodon") || name.contains("livyatan")
                 || name.contains("leedsichthys") || name.contains("protosphyraena")
                 || name.contains("jaekelopterus") || name.contains("opabinia")
                 || name.contains("stethacanthus") || name.contains("tartuosteus")
