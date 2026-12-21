@@ -1,6 +1,7 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
@@ -9,14 +10,20 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -24,8 +31,26 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class PrimitiveForaging {
+    private static final String TREE_FELLING = "prehistoric_survival_tree_felling_active";
+    private static final int MAX_TREE_LOGS = 48;
+    private static final Tier FLINT_TIER = new Tier() {
+        @Override public int getUses() { return 72; }
+        @Override public float getSpeed() { return 1.25F; }
+        @Override public float getAttackDamageBonus() { return 0.0F; }
+        @Override public int getLevel() { return 0; }
+        @Override public int getEnchantmentValue() { return 4; }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.EMPTY; }
+    };
+
     private static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, PrehistoricSurvival.MOD_ID);
     private static final DeferredRegister<Item> ITEMS =
@@ -38,12 +63,12 @@ public final class PrimitiveForaging {
     public static final RegistryObject<Item> FLINT_SHARD =
             ITEMS.register("flint_shard", () -> new Item(new Item.Properties()));
 
-    /** A short, weak but serviceable first tool. */
+    /** Small, deliberately slow first-stage tools. */
     public static final RegistryObject<Item> FLINT_HATCHET =
-            ITEMS.register("flint_hatchet", () -> new AxeItem(Tiers.WOOD, 2.0F, -3.4F,
+            ITEMS.register("flint_hatchet", () -> new AxeItem(FLINT_TIER, 2.0F, -3.4F,
                     new Item.Properties().durability(72)));
     public static final RegistryObject<Item> FLINT_PICKAXE =
-            ITEMS.register("flint_pickaxe", () -> new PickaxeItem(Tiers.WOOD, 1, -3.1F,
+            ITEMS.register("flint_pickaxe", () -> new PickaxeItem(FLINT_TIER, 1, -3.1F,
                     new Item.Properties().durability(84)));
 
     public static final RegistryObject<Item> TREE_BARK =
@@ -62,8 +87,7 @@ public final class PrimitiveForaging {
             ITEMS.register("stone_pickaxe", () -> new PickaxeItem(Tiers.STONE, 1, -2.8F,
                     new Item.Properties().durability(220)));
 
-    // Kept registered so older worlds containing this item remain loadable. It is no longer
-    // part of progression: stone tools are earned through materials, not a timed manual.
+    // Retained only to keep old saves containing the earlier 1.10.39 item loadable.
     public static final RegistryObject<Item> STONEWORKING_MANUAL =
             ITEMS.register("stoneworking_manual", StoneworkingManualItem::new);
 
@@ -125,20 +149,124 @@ public final class PrimitiveForaging {
         }
     }
 
+    /**
+     * Fell a connected natural tree from its lowest log. A nearby leaf canopy is required,
+     * so log walls, houses and player-built beams are not treated as trees.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void fellNaturalTree(BlockEvent.BreakEvent event) {
+        Player player = event.getPlayer();
+        if (player.isCreative() || player.isSpectator()) return;
+        if (!event.getState().is(BlockTags.LOGS)) return;
+        if (!(player.level() instanceof ServerLevel level)) return;
+        if (player.getPersistentData().getBoolean(TREE_FELLING)) return;
+
+        Item held = player.getMainHandItem().getItem();
+        boolean validHatchet = held == FLINT_HATCHET.get()
+                || (PrimitiveProgression.isStoneAgeUnlocked(player) && held instanceof AxeItem);
+        if (!validHatchet) return;
+
+        BlockPos root = event.getPos();
+        List<BlockPos> logs = findConnectedTreeLogs(level, root);
+        if (logs.size() < 3) return;
+
+        int lowestY = logs.stream().mapToInt(BlockPos::getY).min().orElse(root.getY());
+        if (root.getY() != lowestY || !hasNearbyLeaves(level, logs)) return;
+
+        event.setCanceled(true);
+        player.getPersistentData().putBoolean(TREE_FELLING, true);
+        logs.sort(Comparator.comparingInt(BlockPos::getY).reversed());
+        int felled = 0;
+        try {
+            for (BlockPos logPos : logs) {
+                if (level.getBlockState(logPos).is(BlockTags.LOGS)
+                        && level.destroyBlock(logPos, true, player)) {
+                    felled++;
+                    if (held == FLINT_HATCHET.get() || PrimitiveProgression.isStoneAgeUnlocked(player)) {
+                        giveMaterial(player, TREE_BARK.get(), 1);
+                    }
+                }
+            }
+        } finally {
+            player.getPersistentData().putBoolean(TREE_FELLING, false);
+        }
+
+        if (felled > 1) {
+            player.getPersistentData().putBoolean("prehistoric_survival_tree_bark_found", true);
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.woodcutting.tree_felled", felled), true);
+            if (felled > 1) {
+                player.getMainHandItem().hurtAndBreak(felled - 1, player,
+                        p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            }
+        }
+    }
+
+    private static List<BlockPos> findConnectedTreeLogs(ServerLevel level, BlockPos root) {
+        List<BlockPos> found = new ArrayList<>();
+        Set<BlockPos> visited = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(root.immutable());
+
+        while (!queue.isEmpty() && found.size() < MAX_TREE_LOGS) {
+            BlockPos pos = queue.removeFirst();
+            if (!visited.add(pos)) continue;
+            if (Math.abs(pos.getX() - root.getX()) > 4
+                    || Math.abs(pos.getZ() - root.getZ()) > 4
+                    || pos.getY() < root.getY() - 1
+                    || pos.getY() > root.getY() + 18) continue;
+            if (!level.getBlockState(pos).is(BlockTags.LOGS)) continue;
+
+            found.add(pos);
+            for (Direction direction : Direction.values()) {
+                queue.addLast(pos.relative(direction));
+            }
+        }
+        return found;
+    }
+
+    private static boolean hasNearbyLeaves(ServerLevel level, List<BlockPos> logs) {
+        for (BlockPos log : logs) {
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dy = -1; dy <= 4; dy++) {
+                    for (int dz = -3; dz <= 3; dz++) {
+                        if (level.getBlockState(log.offset(dx, dy, dz)).is(BlockTags.LEAVES)) return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     @SubscribeEvent
     public static void collectPrimitiveMaterials(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
         if (player.level().isClientSide || player.isCreative() || player.isSpectator()) return;
+        if (player.getPersistentData().getBoolean(TREE_FELLING)) return;
 
         ItemStack held = player.getMainHandItem();
-        if (event.getState().is(BlockTags.LOGS) && held.is(FLINT_HATCHET.get())) {
+        if (event.getState().is(BlockTags.LOGS)
+                && (held.is(FLINT_HATCHET.get())
+                || (PrimitiveProgression.isStoneAgeUnlocked(player) && held.getItem() instanceof AxeItem))) {
             giveMaterial(player, TREE_BARK.get(), 1);
         }
 
         boolean naturalStone = event.getState().is(BlockTags.BASE_STONE_OVERWORLD)
                 || event.getState().is(Blocks.COBBLESTONE);
-        if (naturalStone && held.is(FLINT_PICKAXE.get())) {
+        if (naturalStone && (held.is(FLINT_PICKAXE.get())
+                || (held.is(STONE_PICKAXE.get()) && PrimitiveProgression.isStoneAgeUnlocked(player)))) {
             giveMaterial(player, ROUGH_STONE.get(), 1);
+        }
+    }
+
+    @SubscribeEvent
+    public static void preventForagePatchBreaking(BlockEvent.BreakEvent event) {
+        Player player = event.getPlayer();
+        if (player.isCreative() || player.isSpectator()) return;
+        if (event.getState().is(LOOSE_STONES.get()) || event.getState().is(FALLEN_BRANCHES.get())) {
+            event.setCanceled(true);
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.foraging.gather_by_hand"), true);
         }
     }
 
