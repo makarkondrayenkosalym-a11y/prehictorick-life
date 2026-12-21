@@ -2,20 +2,22 @@
 
 - Repository: `makarkondrayenkosalym-a11y/prehictorick-life`
 - Branch: `feature/1.10.39-stone-age-progression`
+- Target PR: `#19` into `main`
 - Minecraft: `1.20.1`
 - Forge: `47.2.0`
 - Java: `17`
 - Version: `1.10.45`
 
 ## Changes
-- Fixed the drying-rack model with a dedicated wooden texture and separated timber geometry. The shelf slats/posts/rails touch at their joints but no longer overlap.
-- Drying rack now accepts armour and elytra as well as food. Right-click with armour stores it instead of equipping it; Shift + empty-hand right-click can hang a currently equipped garment. Clothing dries in 2 minutes under a roof; food still takes 10 minutes. Breaking the rack drops all stored contents.
+
+- Rebuilt the drying-rack model with a dedicated wooden texture and separated timber geometry. The shelf slats/posts/rails meet at joints without intersecting.
+- Drying rack accepts armour and elytra as well as food. Right-clicking with an armour item stores it instead of equipping it; Shift + empty-hand right-click can hang a currently equipped garment. Clothing dries in 2 minutes under a roof; food still takes 10 minutes. Breaking the rack drops all stored contents.
 - Added field bedroll: usable at night or during thunderstorms, including wet/cold and monster-threatened areas. It does not set a respawn point. Ordinary beds refuse sleep in deep caves, extreme cold or when the player is soaked; vanilla's nearby-monster restriction is preserved.
 - Added camp sawhorse and hand saw. Manual planks crafting gives one plank per log; using a saw on the sawhorse yields four planks and damages the saw.
 - Added rain collector: fills one complete flask charge every two minutes of exposed rain; capacity three charges. Stored water is returned as filled flasks if the collector is broken.
 - Added freshness tracking and tooltip lines for apples, carrots, potatoes, beetroot, berries and melon slices. Stale produce may cause nausea; very stale produce can poison. Added dried apple, carrot and potato items with long shelf life, produced on the drying rack.
 - Added all new items and blocks to the Prehistoric Survival creative tab; updated RU/EN text and field journal.
-- Added a registry-ID spawn filter for the Genos entity from One Punch Man add-ons. Natural, chunk-generation, structure and patrol/reinforcement spawns are cancelled; explicit spawn eggs, commands and spawners remain available.
+- Disabled automatic spawns for **Henos** from Prehistoric Fauna (`prehistoricfauna:henos`). It is excluded from Prehistoric Survival's extra population lists and optional spawn-placement compatibility; a final Forge spawn-event guard cancels remaining natural, chunk-generation, structure, patrol and reinforcement spawn attempts. This leaves other Prehistoric Fauna species unaffected. Player-triggered spawn eggs and commands are not targeted.
 
 ## Compatibility
 - Waterskin refill ray-trace from 1.10.44 is unchanged.
@@ -23,10 +25,6 @@
 - Existing saved drying-rack food slots are retained by the same block entity and NBT keys.
 
 ## Validation
-- GitHub Actions compilation and resource packaging passed on the first 1.10.45 source/resource commit (run 50836280530); the final Genos spawn-filter addition requires its own CI run.
+- The initial 1.10.45 source/resource commit passed GitHub Actions build and packaging (run 50836280530).
+- The Henos-specific correction is in the latest source commit; its own Actions run is being checked now.
 - In-game checks are still required for clothing placement/collection, bedroll sleeping with nearby hostiles, sleep rejection in cold caves, rain collection timing, saw wear/output, produce freshness and rack persistence.
-
-
-## Genos spawn filter
-- The filter matches entity registry paths containing `genos` across add-on namespaces, so it does not depend on one specific mod ID.
-- Only automatic world spawning is suppressed; `/summon`, spawn eggs and spawners are not filtered.
