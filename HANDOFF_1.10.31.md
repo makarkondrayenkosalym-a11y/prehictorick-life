@@ -37,10 +37,21 @@ They are not the fatal stack in this log.
 - Preserved the 1.10.29 six-tier ecosystem work and other features.
 - No changes to `main`.
 
-## Validation boundary
+## Build validation
 
-- GitHub Actions build and JAR packaging must pass.
-- Inspect the final JAR for both mixin classes and both mixin-config entries.
-- CI compilation alone cannot prove runtime Mixin application. The user's exact startup path with Forge 47.4.23 and Prehistoric Fauna 2.3.3 must be tested after installing 1.10.31.
+- GitHub Actions push run **50776943914** and PR run **50776952789** both succeeded for source commit `3b2569867d086dad452c0c573479c13bb563cd84`.
+- Gradle `compileJava`, `build`, and `Upload JAR` completed successfully in both runs.
+- Artifact ID: `17426902208`; name: `prehistoric-survival-1.10.31`.
+- JAR size: **575,081 bytes**.
+- JAR SHA-256: `b1e556d8da67bb38474031ba0b54fd2de84472dafb6d1aac1c6a365b711a81a4`.
+- Verified that the JAR contains both `TargetGoalAccessor.class` and `PrehistoricFaunaRetaliationGoalMixin.class`.
+- Verified mixin config registers both entries in order: `TargetGoalAccessor` before `PrehistoricFaunaRetaliationGoalMixin`.
+- Inspected compiled accessor metadata: its `@Mixin` target is `net/minecraft/world/entity/ai/goal/target/TargetGoal` and its `@Accessor` points to `targetMob`.
+- All 188 JSON resources inside the JAR parse successfully.
+
+## Runtime validation boundary
+
+- CI compilation and packaging cannot prove runtime Mixin application.
+- The user's exact Forge 47.4.23 + Prehistoric Fauna 2.3.3 startup path must still be tested with 1.10.31.
 - After startup succeeds, reproduce the original Dilong retaliation edge case and verify valid retaliation still works.
 - No claim of a runtime-tested session is made until the complete modpack is launched successfully.
