@@ -31,7 +31,10 @@ public abstract class PrehistoricFaunaRetaliationGoalMixin {
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/LivingEntity;getUUID()Ljava/util/UUID;"
             ),
-            cancellable = true
+            cancellable = true,
+            // Optional compatibility guard: if a future Prehistoric Fauna release
+            // changes this exact call site, do not crash mixin application itself.
+            require = 0
     )
     private void prehistoricSurvival$guardMissingRetaliationTarget(CallbackInfo ci) {
         if (this.targetMob == null) {
