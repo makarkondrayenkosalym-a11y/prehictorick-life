@@ -2,7 +2,7 @@
 
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
-**Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
+**Target:** Minecraft 1.20.1 · Forge 47.4.23 · Java 17  
 **Development snapshot:** 1.10.32  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  

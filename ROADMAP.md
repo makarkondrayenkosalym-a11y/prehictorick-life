@@ -686,15 +686,6 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Replace inherited-field shadowing with a dedicated `TargetGoalAccessor` mixin targeting the declaring class.
 - [x] Register the accessor and keep the null-retaliation guard narrowly scoped to Prehistoric Fauna's goal.
 - [x] Preserve the Forge potential-spawn defensive-copy fix and the current six-tier ecology.
-- [x] GitHub Actions push and PR builds passed; packaged JAR contains both mixins and the config entries parse correctly.
+- [ ] Verify GitHub Actions build and inspect the packaged 1.10.31 JAR.
 - [ ] Launch the complete Forge 47.4.23 + Prehistoric Fauna 2.3.3 modpack and confirm startup reaches the title screen.
 - [ ] Reproduce the original Dilong retaliation null-target edge case in-game.
-
-## 1.10.32 — Sleeping predator retaliation crash fix
-
-- [x] Diagnose the second Dilong crash: 1.10.31 mixin was present but its @Pseudo injection could silently miss the deobfuscated start/getUUID callsite.
-- [x] Target the exact runtime SRG names recorded in the user's Forge log and require one injection match.
-- [x] Keep TargetGoalAccessor for inherited targetMob access.
-- [x] Allow attacked resting predators to retaliate against players while retaining the rest restriction against proactive wildlife hunting.
-- [ ] Verify push/PR builds and inspect the final JAR metadata.
-- [ ] Runtime-test hit/wake/retaliation of a resting Dilong in Forge 47.4.23 + Prehistoric Fauna 2.3.3.
