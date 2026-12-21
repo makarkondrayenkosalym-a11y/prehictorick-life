@@ -118,6 +118,14 @@ public final class HerdEcology {
             "prehistoricfauna:yandusaurus",
             "prehistoricfauna:ruixinia",
             "prehistoricfauna:dongbeititan",
+            "shineals_prehistoric_expansion:amargasaurus",
+            "shineals_prehistoric_expansion:mammoth",
+            "shineals_prehistoric_expansion:triceratops",
+            "unusualprehistory:mammoth",
+            "unusualprehistory:megatherium",
+            "unusualprehistory:paraceratherium",
+            "unusualprehistory:gigantopithicus",
+            "unusualprehistory:trike",
             "alexsmobs:bison"
     );
 
@@ -150,7 +158,25 @@ public final class HerdEcology {
             "unearthed_journey:purussaurus",
             "unearthed_journey:alligator",
             "unearthed_journey:megalodon",
-            "unearthed_journey:livyatan"
+            "unearthed_journey:livyatan",
+            "shineals_prehistoric_expansion:utahraptor",
+            "shineals_prehistoric_expansion:carnotaurus",
+            "shineals_prehistoric_expansion:spinosaurus",
+            "shineals_prehistoric_expansion:phorusrhacidae",
+            "shineals_prehistoric_expansion:serpopard",
+            "shineals_prehistoric_expansion:harpy",
+            "shineals_prehistoric_expansion:ammit",
+            "unusualprehistory:veloci",
+            "unusualprehistory:austroraptor",
+            "unusualprehistory:barinasuchus",
+            "unusualprehistory:kaprosuchus",
+            "unusualprehistory:smilodon",
+            "unusualprehistory:megalania",
+            "unusualprehistory:ulughbegsaurus",
+            "unusualprehistory:hwachavenator",
+            "unusualprehistory:majunga",
+            "unusualprehistory:beelz",
+            "alexsmobs:caiman"
     );
 
     private static final Set<Mob> GOALS_INSTALLED =
