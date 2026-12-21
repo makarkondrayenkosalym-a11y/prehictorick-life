@@ -319,8 +319,22 @@ public final class PopulationDirector {
                     && !coldYutyrannus) continue;
             if (!habitatMatches(id, entry.type.getCategory(), biome, biomePath)) continue;
 
-            double speciesMultiplier = isSmallAquaticPath(speciesPath)
-                    ? 1.0D + (multiplier - 1.0D) * 0.20D : multiplier;
+            double speciesMultiplier = multiplier;
+            // Source-mod spawn tables can contain huge herbivores at high weights.
+            // Keep them present but rarer, while boosting pack and medium predators.
+            if (isRareApex(id)) {
+                speciesMultiplier = Math.min(speciesMultiplier, 1.35D);
+            } else if (isLargeHerbivorePath(speciesPath)) {
+                speciesMultiplier *= 0.50D;
+            } else if (isRiverPredator(id)) {
+                JournalData.Species riverSpecies = JournalData.species(id.toString());
+                int threat = riverSpecies == null ? 5 : riverSpecies.threat();
+                speciesMultiplier *= threat >= 9 ? 0.40D : threat >= 8 ? 0.60D : 0.90D;
+            } else if (isPackPredatorPath(speciesPath)) {
+                speciesMultiplier *= 1.15D;
+            } else if (isPredatorPath(speciesPath)) {
+                speciesMultiplier *= 1.25D;
+            }
             if (river && isRiverPredator(id)) speciesMultiplier *= 1.75D;
             int extraWeight = (int) Math.round(entry.getWeight().asInt() * (speciesMultiplier - 1.0D));
             if (coldLand) {
