@@ -458,3 +458,13 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Disable natural vanilla slime spawns (slime chunks and swamp rules) while preserving spawn eggs, commands and spawners.
 - [x] Add a config toggle: `disableVanillaSlimeNaturalSpawns` (default true).
 - [ ] Verify first-world-tick stability, dinosaur variety / density, and slime suppression in a fresh full-modpack world.
+
+
+## 1.10.6 — Live biome population audit
+- [x] Refactor extra spawn-entry generation into one shared builder used by the Forge spawn event and diagnostics.
+- [x] Report candidate species added by Population Director for the player's current biome and every mob category.
+- [x] Report candidate spawn weights and pack / herd group sizes so missing species and low weights are visible.
+- [x] Report the vanilla slime natural-spawn config state in the same diagnostic.
+- [x] Clarify that candidate weights do not bypass natural mob caps, light, spawn placement, distance or collision rules.
+- [ ] Build and inspect the packaged JAR.
+- [ ] In a fresh full-modpack world, compare diagnostics in plains, forest, jungle, desert, swamp, river and ocean; verify actual spawn distribution and that vanilla slimes no longer spawn naturally.
