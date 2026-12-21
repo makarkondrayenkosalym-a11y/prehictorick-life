@@ -564,8 +564,24 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Use curated Field Journal habitat notes as a final compatibility filter for species without a more specific biome rule.
 - [x] Cache the journal species map used by biome habitat checks so dense spawn events do not rebuild or repeatedly scan the roster.
 - [x] Expand small-bodied wildlife weights for Coelophysis, Megapnosaurus, Kayentavenator, Tanycolagreus, Ornithomimus, Dryosaurus, Psittacosaurus, Incisivosaurus, Beipiaosaurus, Sinosauropteryx and Dodo where those entities are registered.
-- [x] Give small flying species and larger flyers their own weights and group sizes (Anurognathus / Anuro, Dimorphodon, Pteranodon, Harpy and Phorusrhacidae).
+- [x] Give small flying species and larger flyers their own weights and group sizes (Anurognathus / Anuro, Dimorphodon, Pteranodon and Harpy).
 - [x] Keep small insects on their dedicated population path and expose small-fauna / flying / insect roster counts in `/prehistoric diagnose`.
 - [x] Tighten several species-specific ranges: Dodo follows coniferous forest habitat, Pteranodon is jungle-weighted, Utahraptor uses open forest as well as plains, and Gigantopithecus stays in forest / jungle.
 - [ ] Verify actual species presence in birch forest, dark forest, taiga, jungle, desert, savanna and wetlands; ensure flying mobs use safe source-mod spawn placement.
 - [ ] Compare spawn variety and TPS in a fresh multiplayer world with the complete creature-mod set.
+
+
+## 1.10.22 — Widespread flyers and a richer wildlife roster
+
+- [x] Expand flying-species recognition across registered pterosaur families (Anuro, Dimorphodon, Pteranodon, Pterodaustro, Harpy and matching expansion species discovered by registry path).
+- [x] Allow confirmed flyers across the major Overworld land habitat families: forests, jungles, plains, savannas, deserts, mountains, cold land, wetlands, river valleys and coasts; keep them out of open-ocean spawn pools.
+- [x] Apply a minimum per-species flyer weight target to both original source-mod spawn entries and additional registered species, respecting the existing 240 per-entry ceiling and normal mob caps.
+- [x] Increase flyer group sizes where appropriate while keeping apex / large specialist flyers in small groups.
+- [x] Keep flightless Phorusrhacidae / terror birds classified as ground hunters rather than aerial wildlife.
+- [x] Broaden small terrestrial dinosaur habitats so compact species rotate through more than forest edges without changing Dodo's conifer-forest preference.
+- [x] Include registered safe Alex's Mobs wildlife in the population director; continue excluding MONSTER-category / known hostile entities, MISC entities and ordinary small fish.
+- [x] Label newly discovered pterosaur-like entities as flying wildlife in the Field Journal and report the safe Alex's Mobs roster count in `/prehistoric diagnose`.
+- [x] Preserve dynamic registry discovery, loaded-biome checks, natural mob caps and the existing safe ground / water spawn placement rules.
+- [ ] Verify actual flight AI, spawn rates and the new species rotation in every major Overworld biome with the complete creature-mod set.
+- [ ] Verify that Alex's Mobs passive wildlife does not crowd out prehistoric species; measure TPS and multiplayer behaviour in a fresh world.
+- [ ] Check that no new species appear in the wrong dimension or outside their source-mod natural spawn conditions.
