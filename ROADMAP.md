@@ -557,3 +557,15 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Keep older config files compatible: a previous value of four remains accepted, while runtime logic safely caps the effective threshold at two.
 - [x] Keep combat noise, block changes and sprint noise connected to the same server-side hunting response.
 - [ ] Compare real night-hunt cadence at threshold 1 and 2 in a multiplayer world; tune response chance and cooldown from observed results.
+
+
+## 1.10.21 — Habitat-aware wildlife diversity
+
+- [x] Use curated Field Journal habitat notes as a final compatibility filter for species without a more specific biome rule.
+- [x] Cache the journal species map used by biome habitat checks so dense spawn events do not rebuild or repeatedly scan the roster.
+- [x] Expand small-bodied wildlife weights for Coelophysis, Megapnosaurus, Kayentavenator, Tanycolagreus, Ornithomimus, Dryosaurus, Psittacosaurus, Incisivosaurus, Beipiaosaurus, Sinosauropteryx and Dodo where those entities are registered.
+- [x] Give small flying species and larger flyers their own weights and group sizes (Anurognathus / Anuro, Dimorphodon, Pteranodon, Harpy and Phorusrhacidae).
+- [x] Keep small insects on their dedicated population path and expose small-fauna / flying / insect roster counts in `/prehistoric diagnose`.
+- [x] Tighten several species-specific ranges: Dodo follows coniferous forest habitat, Pteranodon is jungle-weighted, Utahraptor uses open forest as well as plains, and Gigantopithecus stays in forest / jungle.
+- [ ] Verify actual species presence in birch forest, dark forest, taiga, jungle, desert, savanna and wetlands; ensure flying mobs use safe source-mod spawn placement.
+- [ ] Compare spawn variety and TPS in a fresh multiplayer world with the complete creature-mod set.
