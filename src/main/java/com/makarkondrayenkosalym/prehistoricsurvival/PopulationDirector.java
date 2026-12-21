@@ -88,8 +88,27 @@ public final class PopulationDirector {
             "unusualprehistory:veloci", "unusualprehistory:austroraptor");
 
     private static volatile List<net.minecraft.world.entity.EntityType<?>> optionalTypes;
+    private static volatile Map<String, JournalData.Species> habitatSpeciesCache;
 
     private PopulationDirector() {}
+
+    private static JournalData.Species cachedJournalSpecies(String id) {
+        Map<String, JournalData.Species> cache = habitatSpeciesCache;
+        if (cache == null) {
+            synchronized (PopulationDirector.class) {
+                cache = habitatSpeciesCache;
+                if (cache == null) {
+                    Map<String, JournalData.Species> built = new HashMap<>();
+                    for (JournalData.Species species : JournalData.species()) {
+                        built.put(species.id(), species);
+                    }
+                    cache = Map.copyOf(built);
+                    habitatSpeciesCache = cache;
+                }
+            }
+        }
+        return cache.get(id);
+    }
 
     private static List<net.minecraft.world.entity.EntityType<?>> optionalTypes() {
         List<net.minecraft.world.entity.EntityType<?>> cached = optionalTypes;
@@ -436,6 +455,8 @@ public final class PopulationDirector {
         if (containsAnyPath(name, "dryosaurus", "camptosaurus", "thescelosaurus",
                 "stegosaurus", "pachycephalosaurus", "ornithomimus",
                 "gargoyleosaurus", "beipiaosaurus", "psittacosaurus")) return 24;
+        if (containsAnyPath(name, "anuro", "anurognathus", "dodo",
+                "sinosauropteryx", "incisivosaurus", "tanycolagreus")) return 20;
         return 0;
     }
 
@@ -447,6 +468,70 @@ public final class PopulationDirector {
 
     private static boolean isSmallInsectPath(String name) {
         return containsAnyPath(name, "cockroach", "centipede", "leafcutter_ant", "tarantula_hawk");
+    }
+
+    private static boolean isSmallWildlifePath(String name) {
+        return containsAnyPath(name, "coelophysis", "megapnosaurus", "kayentavenator",
+                "tanycolagreus", "ornithomimus", "anzu", "dryosaurus",
+                "psittacosaurus", "incisivosaurus", "beipiaosaurus",
+                "sinosauropteryx", "dodo");
+    }
+
+    private static boolean isFlyingWildlifePath(String name) {
+        return containsAnyPath(name, "anuro", "anurognathus", "dimorphodon",
+                "pteranodon", "harpy", "phorusrhacidae", "phorusrhacos", "pterodaustro");
+    }
+
+    private static boolean journalHabitatMatches(ResourceLocation id, String path,
+                                                  boolean forest, boolean jungle,
+                                                  boolean savanna, boolean desert,
+                                                  boolean plains, boolean cold,
+                                                  boolean swamp, boolean river,
+                                                  boolean beach, boolean ocean,
+                                                  boolean mountain) {
+        JournalData.Species species = cachedJournalSpecies(id.toString());
+        if (species == null) return true;
+        String habitat = species.habitat().toLowerCase(java.util.Locale.ROOT);
+        boolean described = false;
+        boolean matches = false;
+        if (containsAnyPath(habitat, "лес", "редколес", "можжевел", "woodland", "forest")) {
+            described = true;
+            matches |= forest || jungle;
+        }
+        if (containsAnyPath(habitat, "джунг")) {
+            described = true;
+            matches |= jungle || forest;
+        }
+        if (containsAnyPath(habitat, "равнин", "луг", "степ", "саванн",
+                "поля", "долин", "открыт", "прер")) {
+            described = true;
+            matches |= plains || savanna;
+        }
+        if (containsAnyPath(habitat, "пустын", "каньон", "сух")) {
+            described = true;
+            matches |= desert || savanna || (mountain && path.contains("badlands"));
+        }
+        if (containsAnyPath(habitat, "холод", "снеж", "снег", "таёж")) {
+            described = true;
+            matches |= cold;
+        }
+        if (containsAnyPath(habitat, "болот", "топ", "мангр", "заболоч")) {
+            described = true;
+            matches |= swamp || river;
+        }
+        if (containsAnyPath(habitat, "рек", "озёр", "озер", "ручь")) {
+            described = true;
+            matches |= river || swamp;
+        }
+        if (containsAnyPath(habitat, "пляж", "побереж", "прибреж", "берег")) {
+            described = true;
+            matches |= beach || ocean || river || swamp;
+        }
+        if (containsAnyPath(habitat, "гор", "пик", "скал")) {
+            described = true;
+            matches |= mountain || (forest && !plains);
+        }
+        return !described || matches;
     }
 
     private static boolean habitatMatches(ResourceLocation id, MobCategory category,
@@ -533,14 +618,14 @@ public final class PopulationDirector {
 
         if (name.contains("ammit")) return desert;
         if (name.contains("serpopard")) return desert || savanna;
-        if (name.contains("dodo")) return path.contains("juniper");
+        if (name.contains("dodo")) return coniferousForest || path.contains("juniper");
         if (name.contains("anurognathus")) return forest || jungle;
-        if (name.contains("pteranodon")) return forest || jungle || mountain;
+        if (name.contains("pteranodon")) return jungle;
         if (name.contains("therizino")) return forest || jungle;
         if (name.contains("phorusrhacidae") || name.contains("phorusrhacos")) {
             return plains || savanna;
         }
-        if (name.contains("utahraptor")) return plains;
+        if (name.contains("utahraptor")) return plains || forest;
         if (name.contains("velociraptor") || name.contains("dakotaraptor")) {
             return plains || savanna || forest || jungle || desert;
         }
@@ -561,7 +646,8 @@ public final class PopulationDirector {
         if (name.contains("mammoth") || name.contains("yutyrannus")
                 || name.contains("antarctopelta") || name.contains("smilodon")
                 || name.contains("iceberg")) return cold;
-        if (name.contains("gigantopith") || name.contains("psittacosaurus")
+        if (name.contains("gigantopith")) return jungle || forest;
+        if (name.contains("psittacosaurus")
                 || name.contains("veloci") && id.getNamespace().equals(UNUSUAL)) return jungle || forest || plains;
         if (name.contains("trike") || name.contains("triceratops")
                 || name.contains("edmontosaurus") || name.contains("camptosaurus")) {
@@ -595,9 +681,13 @@ public final class PopulationDirector {
             return forest || jungle || plains || savanna || desert || mountain;
         }
 
-        // Every remaining registered prehistoric land species is allowed across
-        // terrestrial biome families. Specific climate / habitat exclusions above
-        // still narrow specialist species. This creates a broad 15+ species pool.
+        // Use the journal's own habitat notes for curated species before applying
+        // the broad fallback for dynamically discovered optional creatures.
+        if (journalHabitatMatches(id, path, forest, jungle, savanna, desert,
+                plains, cold, swamp, river, beach, ocean, mountain)) {
+            return isSupportedPopulationNamespace(id) && !ocean;
+        }
+        if (cachedJournalSpecies(id.toString()) != null) return false;
         if (isSupportedPopulationNamespace(id)) return !ocean;
 
         return landCommon || biome.is(BiomeTags.IS_BADLANDS)
@@ -674,6 +764,14 @@ public final class PopulationDirector {
             if (forestWeight > 0) return forestWeight;
         }
         if (isSmallInsectPath(name)) return name.contains("cockroach") ? 18 : 12;
+        if (isFlyingWildlifePath(name)) {
+            if (name.contains("harpy")) return 2;
+            if (name.contains("phorusrhac")) return 10;
+            if (name.contains("pteranodon")) return 7;
+            if (name.contains("dimorphodon")) return 12;
+            return 18;
+        }
+        if (isSmallWildlifePath(name)) return 18;
         if (name.contains("brachiosaurus")) return savanna ? 22 : 14;
         if (isPackPredatorPath(name)) return 28;
         if (isPredatorPath(name)) return 23;
@@ -707,6 +805,10 @@ public final class PopulationDirector {
                 || name.contains("jaekelopterus") || name.contains("harpy")) {
             return new int[]{1, 1};
         }
+        if (name.contains("pteranodon")) return new int[]{1, 2};
+        if (name.contains("dimorphodon")) return new int[]{2, 4};
+        if (name.contains("anuro")) return new int[]{3, 6};
+        if (name.contains("phorusrhac")) return new int[]{1, 2};
         if (name.contains("serpopard")) return new int[]{1, 2};
         if (isRiverPredator(id)) {
             JournalData.Species riverSpecies = JournalData.species(id.toString());
@@ -720,6 +822,7 @@ public final class PopulationDirector {
             return new int[]{4, 7};
         }
         if (isPredatorPath(name)) return new int[]{2, 4};
+        if (isSmallWildlifePath(name)) return new int[]{3, 6};
         if (name.contains("mammoth")) return new int[]{2, 4};
         if (name.contains("brachiosaurus")) return new int[]{1, 2};
         if (isLargeHerbivorePath(name)) return new int[]{2, 4};
@@ -898,11 +1001,18 @@ public final class PopulationDirector {
 
         Map<String, Integer> rosterByMod = new TreeMap<>();
         Map<String, Integer> rosterByCategory = new TreeMap<>();
+        int smallWildlifeCount = 0;
+        int flyingWildlifeCount = 0;
+        int insectCount = 0;
         for (EntityType<?> candidate : optionalTypes()) {
             ResourceLocation candidateId = ForgeRegistries.ENTITY_TYPES.getKey(candidate);
             if (candidateId == null) continue;
+            String candidatePath = candidateId.getPath().toLowerCase(java.util.Locale.ROOT);
             rosterByMod.merge(candidateId.getNamespace(), 1, Integer::sum);
             rosterByCategory.merge(candidate.getCategory().name(), 1, Integer::sum);
+            if (isSmallInsectPath(candidatePath)) insectCount++;
+            if (isSmallWildlifePath(candidatePath)) smallWildlifeCount++;
+            if (isFlyingWildlifePath(candidatePath)) flyingWildlifeCount++;
         }
         String rosterSummary = rosterByMod.entrySet().stream()
                 .map(entry -> entry.getKey() + " " + entry.getValue())
@@ -913,6 +1023,12 @@ public final class PopulationDirector {
         source.sendSuccess(() -> Component.literal("§7Зарегистрированный ростер: §f"
                 + optionalTypes().size() + " §7видов (§f" + rosterSummary + "§7)"), false);
         source.sendSuccess(() -> Component.literal("§7Категории ростера: §f" + categorySummary), false);
+        final int smallWildlifeReport = smallWildlifeCount;
+        final int flyingWildlifeReport = flyingWildlifeCount;
+        final int insectReport = insectCount;
+        source.sendSuccess(() -> Component.literal("§7Мелкая фауна: §f" + smallWildlifeReport
+                + " §7· летающие виды: §f" + flyingWildlifeReport
+                + " §7· насекомые Alex's Mobs: §f" + insectReport), false);
 
         final int predatorCountReport = predatorCount;
         source.sendSuccess(() -> Component.literal("§7Существа в радиусе 64 блоков: §f"
