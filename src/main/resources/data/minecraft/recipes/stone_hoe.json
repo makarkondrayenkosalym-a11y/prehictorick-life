@@ -1,18 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "CCM",
-    " B "
+    "SB",
+    " C"
   ],
   "key": {
-    "C": {
-      "item": "minecraft:cobblestone"
-    },
-    "M": {
-      "item": "prehistoric_survival:stoneworking_manual"
+    "S": {
+      "item": "prehistoric_survival:stone_tool_head"
     },
     "B": {
-      "item": "minecraft:stick"
+      "item": "prehistoric_survival:dry_branch"
+    },
+    "C": {
+      "item": "prehistoric_survival:bark_cord"
     }
   },
   "result": {
