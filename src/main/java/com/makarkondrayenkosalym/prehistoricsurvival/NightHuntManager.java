@@ -67,7 +67,6 @@ public final class NightHuntManager {
                     || !(mob.level() instanceof ServerLevel level)
                     || !(mob.getTarget() instanceof net.minecraft.world.entity.player.Player target)
                     || !target.isAlive()
-                    || !mob.getNavigation().isInProgress()
                     || mob.distanceToSqr(target) > 48.0D * 48.0D
                     || !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)) {
                 return;
