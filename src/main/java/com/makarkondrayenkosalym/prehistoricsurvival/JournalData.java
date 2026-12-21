@@ -283,7 +283,8 @@ public final class JournalData {
         // Curated entries above still take precedence over this generic matcher.
         if (path.contains("titanoboa")) return 8;
         if (containsAny(path, "dimetrodon")) return 7;
-        if (containsAny(path, "oviraptor", "nigersaurus", "edmontonia", "ajnabia")) return 2;
+        if (containsAny(path, "oviraptor", "nigersaurus", "edmontonia", "ajnabia",
+                "tapejara", "protoceratops", "shunosaurus")) return 2;
         if (containsAny(path, "ammit", "tyrannosaurus", "rex", "dunk",
                 "spinosaurus", "megalodon", "livyatan")) return 10;
 
