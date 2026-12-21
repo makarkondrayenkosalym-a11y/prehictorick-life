@@ -180,7 +180,7 @@ public final class PrimitiveForaging {
 
         event.setCanceled(true);
         player.getPersistentData().putBoolean(TREE_FELLING, true);
-        logs.sort(Comparator.comparingInt(BlockPos::getY).reversed());
+        logs.sort((first, second) -> Integer.compare(second.getY(), first.getY()));
         int felled = 0;
         try {
             for (BlockPos logPos : logs) {
