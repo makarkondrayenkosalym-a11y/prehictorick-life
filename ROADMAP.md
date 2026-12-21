@@ -651,3 +651,19 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Verify Caiman / alligator / Brachychampsa / Calsoyasuchus in rivers and confirm no Hippocampus natural spawns.
 - [ ] Measure server TPS with the new cached spawn pools and dense populations; check that Alex's Mobs passive land wildlife no longer crowds out prehistoric species.
 - [ ] Confirm track visibility under low / fancy particle settings and in multiplayer.
+
+## 1.10.29 — Six-tier wildlife distribution across the Overworld
+
+- [x] Add a secondary low-weight roaming pool for land species outside their primary biome, so a biome is not left without an entire wildlife size / guild tier when source-mod spawn tables are narrow.
+- [x] Provide separate small / medium / large herbivore and small / medium / large predator weights.
+- [x] Keep primary habitat weights stronger than secondary roaming weights; preserve desert, savanna, forest, cold, specialist and river preferences.
+- [x] Keep aquatic / marine species, flyers, insects, apex specialists and true habitat specialists out of the land-roamer pool.
+- [x] Expand compact wildlife and small-predator registry-path recognition for optional prehistoric creature mods.
+- [x] Increase regular pack / medium-predator augmentation and remove the remaining 15% large-herbivore weight penalty.
+- [x] Restrict Population Director additions to the Overworld; retain source-mod spawn placement checks and natural mob caps.
+- [x] Add six-tier counts to `/prehistoric diagnose` so biome candidate variety can be measured instead of guessed.
+- [x] Integrate the Prehistoric Fauna retaliation null-target guard from the 1.10.28 side branch.
+- [ ] Verify all six land tiers appear in forest, plains, savanna, desert / Badlands, taiga / snowy land and suitable mountain biomes.
+- [ ] Verify large hunters remain rarer than medium / small predators and apex hunters remain rare and solitary.
+- [ ] Check that aquatic species remain in water-only habitats and no land roamers are added to oceans, caves, the Nether or the End.
+- [ ] Measure TPS and entity counts in a new world and in already-generated terrain; adjust secondary weights only from observed population results.
