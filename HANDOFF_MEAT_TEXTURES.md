@@ -1,6 +1,6 @@
 # Meat, freshness and preservation — implementation handoff
 
-**Target:** Prehistoric Survival 1.10.21 · Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
+**Target:** Prehistoric Survival 1.10.24 · Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
 **Branch:** `feature/unique-meat-textures`  
 **PR:** #12 — resource assets and meat gameplay implementation.
 

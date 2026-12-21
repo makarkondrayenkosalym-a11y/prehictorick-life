@@ -18,17 +18,19 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Adds catalogue-aware harvest materials to eligible player kills.
- * Meat type follows the animal's life stage, body size and species.
+ * All drop decisions are made on the logical server.
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class FieldHarvesting {
-    private FieldHarvesting() {}
+    private FieldHarvesting() {
+    }
 
     @SubscribeEvent
     public static void onAnimalDrops(LivingDropsEvent event) {
         if (event.getEntity().level().isClientSide()
-                || !(event.getEntity() instanceof Mob mob)) return;
-
+                || !(event.getEntity() instanceof Mob mob)) {
+            return;
+        }
         ServerPlayer hunter = HuntingProgression.responsiblePlayer(event.getSource());
         if (hunter == null || hunter.isCreative() || hunter.isSpectator()) return;
 
@@ -56,6 +58,7 @@ public final class FieldHarvesting {
                     .withStyle(ChatFormatting.GREEN), true);
             return;
         }
+
         int bodyTier = Math.max(1, Math.min(5, (species.threat() + 1) / 2));
         String group = species.group().toLowerCase(java.util.Locale.ROOT);
         boolean juvenile = mob instanceof AgeableMob ageable && ageable.isBaby();
@@ -71,6 +74,8 @@ public final class FieldHarvesting {
             bodyTier = Math.min(5, bodyTier + 1);
         }
 
+        // Retain the current ecosystem's physical-size profiling for meat yield.
+        bodyTier = Math.max(bodyTier, WildlifeBodyProfile.sizeTier(mob));
         if (group.contains("рыба")) {
             int fishCount = 1 + random.nextInt(2) + skillYieldBonus + (cleanHarvest ? 1 : 0);
             addDrop(event, mob, new ItemStack(Items.COD, fishCount));
@@ -103,10 +108,6 @@ public final class FieldHarvesting {
                 ? 1 + (bodyTier - 2) / 2 + random.nextInt(2)
                 : random.nextInt(100) < 25 ? 1 : 0;
 
-        if (juvenile) {
-            hideCount = Math.max(0, hideCount - 1);
-            boneCount = Math.max(0, boneCount - 1);
-        }
         if (cleanHarvest) {
             meatCount += 1;
             if (bodyTier >= 2) hideCount += 1;
@@ -122,14 +123,23 @@ public final class FieldHarvesting {
                 addDrop(event, mob, new ItemStack(MeatRegistry.PRIME_DELICACY.get(), 1));
             }
         }
-
         if (hideCount > 0) addDrop(event, mob, new ItemStack(Items.LEATHER, hideCount));
         if (boneCount > 0) addDrop(event, mob, new ItemStack(Items.BONE, boneCount));
+
+        if (juvenile) {
+            hideCount = Math.max(0, hideCount - 1);
+            boneCount = Math.max(0, boneCount - 1);
+        }
+        if (cleanHarvest) {
+            meatCount += 1;
+            if (bodyTier >= 2) hideCount += 1;
+        }
 
         if (cleanHarvest) {
             damageKnifeIfUsed(hunter, true);
             hunter.displayClientMessage(Component.literal(
-                    "Аккуратная разделка: добычи больше благодаря охотничьему ножу.")
+                    "Аккуратная разделка: добычи больше благодаря охотничьему ножу. Размер туши: "
+                            + bodyTier + "/5.")
                     .withStyle(ChatFormatting.GREEN), true);
             if (mob.level() instanceof net.minecraft.server.level.ServerLevel level) {
                 level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.5D, mob.getZ(),

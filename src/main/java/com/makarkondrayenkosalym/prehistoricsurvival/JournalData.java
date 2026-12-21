@@ -210,6 +210,14 @@ public final class JournalData {
         return extendedSpeciesCache;
     }
 
+    private static boolean isFlyingSpeciesPath(String path) {
+        return containsAny(path, "anuro", "dimorphodon", "pteranodon", "harpy",
+                "pterodaustro", "pterosaur", "pterodactyl", "quetzalcoatlus",
+                "rhamphorhynch", "tapejara", "ornithocheir", "anhanguera",
+                "azhdarch", "nyctosaurus", "eudimorphodon", "dsungaripterus",
+                "germanodactylus");
+    }
+
     private static Species dynamicSpecies(ResourceLocation id, MobCategory category) {
         String path = id.getPath();
         String name = java.util.Arrays.stream(path.split("_"))
@@ -225,15 +233,19 @@ public final class JournalData {
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE
                 || path.contains("purussaurus") || path.equals("alligator")
                 || path.contains("caiman");
+        boolean flying = isFlyingSpeciesPath(path);
         boolean hostile = category == MobCategory.MONSTER;
         int threat = threatFor(path, category);
         boolean dangerous = threat >= 5;
         String group = fish ? (dangerous ? "Доисторическая хищная рыба" : "Доисторическая рыба")
                 : aquatic ? (dangerous ? "Водный хищник" : "Водное животное")
+                : flying ? (dangerous ? "Летающий хищник" : "Летающее животное")
                 : dangerous || hostile ? "Опасный хищник" : "Доисторическое животное";
         String habitat = aquatic ? "Океаны, реки и водоёмы — зависит от вида"
+                : flying ? "Леса, равнины, горы, влажные низины и побережья"
                 : "Подходящие леса, равнины и открытые биомы";
         String behaviour = aquatic ? "Изучай с берега или на безопасной глубине."
+                : flying ? "Летающий вид. Наблюдай за ним на открытом участке и не подходи слишком близко."
                 : dangerous ? "Опасный вид. Не приближайся без подготовки; сначала изучи поведение."
                 : "Новый обитатель экосистемы. Сначала изучи его поведение.";
         return new Species(id.toString(), name, group, habitat, behaviour, threat);

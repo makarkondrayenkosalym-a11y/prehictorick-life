@@ -564,8 +564,53 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Use curated Field Journal habitat notes as a final compatibility filter for species without a more specific biome rule.
 - [x] Cache the journal species map used by biome habitat checks so dense spawn events do not rebuild or repeatedly scan the roster.
 - [x] Expand small-bodied wildlife weights for Coelophysis, Megapnosaurus, Kayentavenator, Tanycolagreus, Ornithomimus, Dryosaurus, Psittacosaurus, Incisivosaurus, Beipiaosaurus, Sinosauropteryx and Dodo where those entities are registered.
-- [x] Give small flying species and larger flyers their own weights and group sizes (Anurognathus / Anuro, Dimorphodon, Pteranodon, Harpy and Phorusrhacidae).
+- [x] Give small flying species and larger flyers their own weights and group sizes (Anurognathus / Anuro, Dimorphodon, Pteranodon and Harpy).
 - [x] Keep small insects on their dedicated population path and expose small-fauna / flying / insect roster counts in `/prehistoric diagnose`.
 - [x] Tighten several species-specific ranges: Dodo follows coniferous forest habitat, Pteranodon is jungle-weighted, Utahraptor uses open forest as well as plains, and Gigantopithecus stays in forest / jungle.
 - [ ] Verify actual species presence in birch forest, dark forest, taiga, jungle, desert, savanna and wetlands; ensure flying mobs use safe source-mod spawn placement.
 - [ ] Compare spawn variety and TPS in a fresh multiplayer world with the complete creature-mod set.
+
+
+## 1.10.22 — Widespread flyers and a richer wildlife roster
+
+- [x] Expand flying-species recognition across registered pterosaur families (Anuro, Dimorphodon, Pteranodon, Pterodaustro, Harpy and matching expansion species discovered by registry path).
+- [x] Allow confirmed flyers across the major Overworld land habitat families: forests, jungles, plains, savannas, deserts, mountains, cold land, wetlands, river valleys and coasts; keep them out of open-ocean spawn pools.
+- [x] Apply a minimum per-species flyer weight target to both original source-mod spawn entries and additional registered species, respecting the existing 240 per-entry ceiling and normal mob caps.
+- [x] Increase flyer group sizes where appropriate while keeping apex / large specialist flyers in small groups.
+- [x] Keep flightless Phorusrhacidae / terror birds classified as ground hunters rather than aerial wildlife.
+- [x] Broaden small terrestrial dinosaur habitats so compact species rotate through more than forest edges without changing Dodo's conifer-forest preference.
+- [x] Include registered safe Alex's Mobs wildlife in the population director; continue excluding MONSTER-category / known hostile entities, MISC entities and ordinary small fish.
+- [x] Label newly discovered pterosaur-like entities as flying wildlife in the Field Journal and report the safe Alex's Mobs roster count in `/prehistoric diagnose`.
+- [x] Preserve dynamic registry discovery, loaded-biome checks, natural mob caps and the existing safe ground / water spawn placement rules.
+- [ ] Verify actual flight AI, spawn rates and the new species rotation in every major Overworld biome with the complete creature-mod set.
+- [ ] Verify that Alex's Mobs passive wildlife does not crowd out prehistoric species; measure TPS and multiplayer behaviour in a fresh world.
+- [ ] Check that no new species appear in the wrong dimension or outside their source-mod natural spawn conditions.
+
+
+## 1.10.23 — Body-size food web and smarter prey selection
+
+- [x] Add one shared, bounded body-size profile derived from live entity width, height and maximum health; no per-mod hard-coded entity IDs are required.
+- [x] Use the same body-size tiers for field-harvest yield and carcass food-resource units.
+- [x] Make lone predators avoid prey above their physical size tier; nearby packs can challenge prey one size tier larger and apex predators retain a wider prey range.
+- [x] Improve target scoring to prefer manageable prey while retaining distance, threat, health and ambush-opportunity factors.
+- [x] Expand carcass scavenging eligibility to catalogue species labelled as dangerous as well as explicitly labelled predators.
+- [x] Preserve existing food-web persistence, carcass decay, loaded-chunk limits, hunting permits and vanilla/source-mod movement / attack goals.
+- [ ] Verify body tiers against tiny prey, common farm animals, medium dinosaurs, large herbivores and apex species in the complete modpack.
+- [ ] Observe lone and pack hunters over multiple in-game days; confirm that predators neither ignore all medium prey nor repeatedly target oversized herds.
+- [ ] Check carcass feeding, skill bonuses, knife harvesting, loot stacking and multiplayer performance.
+
+
+## 1.10.24 — Proactive herd awareness and family defence
+
+- [x] Add low-frequency line-of-sight predator awareness so eligible herds can react before the first animal is bitten.
+- [x] Propagate one alarm through a nearby same-species group; staggered scans and per-entity cooldowns prevent repeated alarm spam.
+- [x] Let up to two adults move to the threat-facing side of the nearest juvenile when a predator is detected near the group.
+- [x] Keep other herd members fleeing, then allow the existing cohesion goal to pull the group back together after the danger passes.
+- [x] Scale escape duration and movement speed, plus adult defence duration, with the detected predator's journal threat tier.
+- [x] Extend herd recognition to additional low-threat herbivore / herd / animal entries discovered in the Field Journal for the four supported prehistoric namespaces.
+- [x] Extend predator recognition to journal-labelled dangerous / aggressive species, while retaining the curated registry roster.
+- [x] Give threat awareness a separate strict per-dimension scan budget so it cannot starve the existing water, grazing and seasonal migration searches.
+- [x] Cache dynamic herd / predator classification by registry ID; retain loaded-chunk and line-of-sight checks.
+- [ ] Verify predator approach detection ranges and false-alarm rate around mixed herds in a complete modpack.
+- [ ] Test adult protection with babies, fleeing speed for low / high threat hunters, and regrouping after the predator leaves.
+- [ ] Measure scan frequency and server TPS with dense populations and multiple players in multiplayer.

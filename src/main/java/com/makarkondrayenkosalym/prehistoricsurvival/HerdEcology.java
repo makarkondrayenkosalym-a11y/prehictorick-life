@@ -9,6 +9,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.GameRules;
@@ -33,17 +34,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Low-cost, species-matched herd routines layered over native creature AI.
  *
- * The system adds cohesion, short alarm responses, occasional grazing/rest pauses
- * and infrequent safe-bank water seeking. Expensive spatial searches share a
- * per-dimension tick budget and never force-load chunks.
+ * The system adds proactive predator awareness, alarm propagation, adult
+ * protection of nearby juveniles, threat-scaled escape, cohesion, seasonal
+ * migration, grazing and safe-bank water seeking. Spatial searches are capped
+ * per dimension and never force-load chunks.
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HerdEcology {
     private static final String PANIC_TICKS = "prehistoric_survival_herd_panic_ticks";
+    private static final String PANIC_STRENGTH = "prehistoric_survival_herd_panic_strength";
     private static final String THREAT_X = "prehistoric_survival_herd_threat_x";
     private static final String THREAT_Y = "prehistoric_survival_herd_threat_y";
     private static final String THREAT_Z = "prehistoric_survival_herd_threat_z";
@@ -62,6 +66,7 @@ public final class HerdEcology {
     private static final String MIGRATION_X = "prehistoric_survival_migration_x";
     private static final String MIGRATION_Y = "prehistoric_survival_migration_y";
     private static final String MIGRATION_Z = "prehistoric_survival_migration_z";
+    private static final String NEXT_THREAT_SCAN = "prehistoric_survival_next_threat_scan";
 
     private static final int ALARM_RADIUS = 26;
     private static final int ALARM_DURATION_TICKS = 120;
@@ -69,7 +74,10 @@ public final class HerdEcology {
     private static final double COHESION_RADIUS = 22.0D;
     private static final double COHESION_DISTANCE = 9.0D;
     private static final int MAX_SPATIAL_SEARCHES_PER_LEVEL_TICK = 4;
+    private static final int MAX_THREAT_SCANS_PER_LEVEL_TICK = 2;
     private static final int WATER_SEARCH_RADIUS = 10;
+    private static final int THREAT_DETECTION_RADIUS = 17;
+    private static final int MAX_FAMILY_GUARDIANS = 2;
 
     private static final Direction[] HORIZONTAL_DIRECTIONS = {
             Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST
@@ -182,6 +190,9 @@ public final class HerdEcology {
     private static final Set<Mob> GOALS_INSTALLED =
             Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<ServerLevel, TickBudget> SPATIAL_BUDGETS = new WeakHashMap<>();
+    private static final Map<ServerLevel, TickBudget> THREAT_SCAN_BUDGETS = new WeakHashMap<>();
+    private static final Map<String, Boolean> HERD_CLASSIFICATION = new ConcurrentHashMap<>();
+    private static final Map<String, Boolean> PREDATOR_CLASSIFICATION = new ConcurrentHashMap<>();
 
     private HerdEcology() {
     }
@@ -189,6 +200,46 @@ public final class HerdEcology {
     private static String registryId(Mob mob) {
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         return key == null ? "" : key.toString();
+    }
+
+    /**
+     * Keep the curated herd roster, but also recognise additional low-threat
+     * herbivores discovered by the Field Journal in supported prehistoric mods.
+     * The classification is cached by registry ID; optional mods remain optional.
+     */
+    private static boolean isHerdSpecies(Mob mob) {
+        String id = registryId(mob);
+        if (HERD_SPECIES.contains(id)) return true;
+        if (id.isEmpty() || mob.getType().getCategory() != MobCategory.CREATURE) return false;
+        return HERD_CLASSIFICATION.computeIfAbsent(id, key -> {
+            boolean prehistoricNamespace = key.startsWith("prehistoricfauna:")
+                    || key.startsWith("unearthed_journey:")
+                    || key.startsWith("unusualprehistory:")
+                    || key.startsWith("shineals_prehistoric_expansion:");
+            if (!prehistoricNamespace) return false;
+            JournalData.Species species = JournalData.species(key);
+            if (species == null || species.threat() > 3) return false;
+            String group = species.group().toLowerCase(java.util.Locale.ROOT);
+            if (group.contains("хищ") || group.contains("опасн")
+                    || group.contains("водн") || group.contains("морск")
+                    || group.contains("рыб") || group.contains("летающ")) return false;
+            return group.contains("травояд") || group.contains("стад")
+                    || group.contains("животное") || group.contains("птица");
+        });
+    }
+
+    /** Cached recognition for the curated predator roster and journal-labelled hunters. */
+    private static boolean isPredatorSpecies(Mob mob) {
+        String id = registryId(mob);
+        if (PREDATOR_SPECIES.contains(id)) return true;
+        if (id.isEmpty()) return false;
+        return PREDATOR_CLASSIFICATION.computeIfAbsent(id, key -> {
+            JournalData.Species species = JournalData.species(key);
+            if (species == null || species.threat() < 5) return false;
+            String group = species.group().toLowerCase(java.util.Locale.ROOT);
+            return group.contains("хищ") || group.contains("опасн")
+                    || group.contains("агрессив");
+        });
     }
 
     private static boolean consumeSpatialBudget(ServerLevel level) {
@@ -203,6 +254,19 @@ public final class HerdEcology {
         return true;
     }
 
+    /** Awareness has its own small budget so it cannot starve migration, grazing or water seeking. */
+    private static boolean consumeThreatScanBudget(ServerLevel level) {
+        long now = level.getGameTime();
+        TickBudget budget = THREAT_SCAN_BUDGETS.computeIfAbsent(level, ignored -> new TickBudget());
+        if (budget.tick != now) {
+            budget.tick = now;
+            budget.used = 0;
+        }
+        if (budget.used >= MAX_THREAT_SCANS_PER_LEVEL_TICK) return false;
+        budget.used++;
+        return true;
+    }
+
     private static final class TickBudget {
         private long tick = Long.MIN_VALUE;
         private int used;
@@ -211,8 +275,11 @@ public final class HerdEcology {
     @SubscribeEvent
     public static void onMobJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) return;
-        if (!HERD_SPECIES.contains(registryId(mob)) || !GOALS_INSTALLED.add(mob)) return;
+        if (!isHerdSpecies(mob) || !GOALS_INSTALLED.add(mob)) return;
 
+        // This goal has no movement flags: it only senses nearby hunters and
+        // broadcasts an alarm. HerdPanicGoal then owns the actual escape path.
+        mob.goalSelector.addGoal(0, new HerdThreatAwarenessGoal(mob));
         mob.goalSelector.addGoal(0, new HerdPanicGoal(mob));
         mob.goalSelector.addGoal(1, new HerdWildfireEscapeGoal(mob));
         if (PrehistoricSurvival.isHerdFamiliesEnabled() && mob instanceof AgeableMob ageable) {
@@ -234,7 +301,7 @@ public final class HerdEcology {
                 || !(event.getEntity() instanceof Mob injured)
                 || event.getAmount() <= 0.0F) return;
 
-        if (!HERD_SPECIES.contains(registryId(injured))) return;
+        if (!isHerdSpecies(injured)) return;
         Entity attacker = event.getSource().getEntity();
         if (attacker == null || attacker == injured) return;
 
@@ -251,7 +318,7 @@ public final class HerdEcology {
             if (alerted >= MAX_ALARMED_MEMBERS) break;
             if (juvenileUnderAttack && member != injured
                     && member instanceof AgeableMob adult && !adult.isBaby()
-                    && guardians < 2) {
+                    && guardians < MAX_FAMILY_GUARDIANS) {
                 setDefense(adult, injured, attacker);
                 guardians++;
             } else {
@@ -263,7 +330,11 @@ public final class HerdEcology {
 
     private static void setDefense(AgeableMob guardian, Mob juvenile, Entity attacker) {
         CompoundTag tag = guardian.getPersistentData();
-        tag.putInt(DEFENSE_TICKS, Math.max(tag.getInt(DEFENSE_TICKS), 140));
+        JournalData.Species predator = attacker instanceof Mob hunter
+                ? JournalData.species(registryId(hunter)) : null;
+        int threat = predator == null ? 2 : Math.max(2, predator.threat());
+        int defenseDuration = Math.min(210, 140 + threat * 6);
+        tag.putInt(DEFENSE_TICKS, Math.max(tag.getInt(DEFENSE_TICKS), defenseDuration));
         tag.putDouble(DEFENSE_THREAT_X, attacker.getX());
         tag.putDouble(DEFENSE_THREAT_Y, attacker.getY());
         tag.putDouble(DEFENSE_THREAT_Z, attacker.getZ());
@@ -274,17 +345,116 @@ public final class HerdEcology {
 
     private static void setPanic(Mob member, Entity attacker) {
         CompoundTag tag = member.getPersistentData();
-        tag.putInt(PANIC_TICKS, Math.max(tag.getInt(PANIC_TICKS), ALARM_DURATION_TICKS));
+        JournalData.Species predator = attacker instanceof Mob hunter
+                ? JournalData.species(registryId(hunter)) : null;
+        int threat = predator == null ? 2 : Math.max(2, predator.threat());
+        int duration = Math.min(200, ALARM_DURATION_TICKS + threat * 10);
+        tag.putInt(PANIC_TICKS, Math.max(tag.getInt(PANIC_TICKS), duration));
+        tag.putInt(PANIC_STRENGTH, Math.max(tag.getInt(PANIC_STRENGTH), threat));
         tag.putDouble(THREAT_X, attacker.getX());
         tag.putDouble(THREAT_Y, attacker.getY());
         tag.putDouble(THREAT_Z, attacker.getZ());
     }
 
+    /**
+     * Raise one alarm for the nearby same-species group. If young are present,
+     * up to two adults move to the threat-facing side of the nearest juvenile;
+     * the remaining group members flee and later regroup through cohesion AI.
+     */
+    private static void broadcastHerdAlarm(Mob signal, Mob attacker) {
+        AABB area = signal.getBoundingBox().inflate(ALARM_RADIUS, 8.0D, ALARM_RADIUS);
+        List<Mob> members = signal.level().getEntitiesOfClass(Mob.class, area,
+                candidate -> candidate.isAlive() && candidate.getType() == signal.getType());
+        if (members.isEmpty()) return;
+        members.sort(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(signal)));
+
+        AgeableMob threatenedJuvenile = null;
+        if (PrehistoricSurvival.isHerdFamiliesEnabled()) {
+            threatenedJuvenile = members.stream()
+                    .filter(AgeableMob.class::isInstance)
+                    .map(AgeableMob.class::cast)
+                    .filter(candidate -> candidate.isBaby())
+                    .min(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(attacker)))
+                    .orElse(null);
+        }
+
+        int guardians = 0;
+        int alerted = 0;
+        for (Mob member : members) {
+            if (alerted >= MAX_ALARMED_MEMBERS) break;
+            if (threatenedJuvenile != null && member != threatenedJuvenile
+                    && member instanceof AgeableMob adult && !adult.isBaby()
+                    && guardians < MAX_FAMILY_GUARDIANS) {
+                setDefense(adult, threatenedJuvenile, attacker);
+                guardians++;
+            } else {
+                setPanic(member, attacker);
+            }
+            alerted++;
+        }
+    }
+
     private static boolean hasNearbyPredator(Mob mob, double radius) {
         AABB area = mob.getBoundingBox().inflate(radius);
         return !mob.level().getEntitiesOfClass(Mob.class, area,
-                candidate -> candidate.isAlive() && PREDATOR_SPECIES.contains(registryId(candidate))
+                candidate -> candidate.isAlive() && isPredatorSpecies(candidate)
                         && candidate != mob).isEmpty();
+    }
+
+    /**
+     * Senses a predator before it lands the first hit. Per-entity cooldowns,
+     * staggered tick phases and a separate per-level scan budget keep this
+     * from turning into one full-radius search per herd animal every tick.
+     */
+    private static final class HerdThreatAwarenessGoal extends Goal {
+        private final Mob mob;
+        private Mob detectedThreat;
+
+        private HerdThreatAwarenessGoal(Mob mob) {
+            this.mob = mob;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!(mob.level() instanceof ServerLevel level) || !mob.isAlive()
+                    || mob.isNoAi() || mob.isPassenger() || mob.getTarget() != null
+                    || mob.getPersistentData().getInt(PANIC_TICKS) > 0
+                    || mob.getPersistentData().getInt(DEFENSE_TICKS) > 0
+                    || mob.tickCount % 60 != Math.floorMod(mob.getId(), 60)) return false;
+
+            CompoundTag data = mob.getPersistentData();
+            long now = level.getGameTime();
+            if (now < data.getLong(NEXT_THREAT_SCAN) || !consumeThreatScanBudget(level)) return false;
+            data.putLong(NEXT_THREAT_SCAN, now + 90L + mob.getRandom().nextInt(71));
+
+            AABB area = mob.getBoundingBox().inflate(THREAT_DETECTION_RADIUS, 9.0D,
+                    THREAT_DETECTION_RADIUS);
+            double maxDistance = THREAT_DETECTION_RADIUS * (double) THREAT_DETECTION_RADIUS;
+            detectedThreat = level.getEntitiesOfClass(Mob.class, area,
+                    candidate -> candidate != mob && candidate.isAlive()
+                            && isPredatorSpecies(candidate)
+                            && candidate.distanceToSqr(mob) <= maxDistance
+                            && mob.hasLineOfSight(candidate))
+                    .stream()
+                    .min(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(mob)))
+                    .orElse(null);
+            return detectedThreat != null;
+        }
+
+        @Override
+        public void start() {
+            if (detectedThreat != null) broadcastHerdAlarm(mob, detectedThreat);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return false;
+        }
+
+        @Override
+        public void stop() {
+            detectedThreat = null;
+        }
     }
 
     private static final class HerdPanicGoal extends Goal {
@@ -316,7 +486,9 @@ public final class HerdEcology {
         @Override
         public void tick() {
             CompoundTag tag = mob.getPersistentData();
-            tag.putInt(PANIC_TICKS, Math.max(0, tag.getInt(PANIC_TICKS) - 1));
+            int remainingPanic = Math.max(0, tag.getInt(PANIC_TICKS) - 1);
+            tag.putInt(PANIC_TICKS, remainingPanic);
+            if (remainingPanic == 0) tag.remove(PANIC_STRENGTH);
             if (--repathDelay <= 0) {
                 moveAwayFromThreat();
                 repathDelay = 12;
@@ -337,8 +509,11 @@ public final class HerdEcology {
                     mob.getX() + away.x * distance, mob.getY(), mob.getZ() + away.z * distance);
             if (!mob.level().hasChunkAt(destination) || !mob.level().hasChunkAt(destination.below())) return;
             if (!mob.level().getBlockState(destination.below()).blocksMotion()) return;
+            int threatStrength = Math.max(1, Math.min(10,
+                    mob.getPersistentData().getInt(PANIC_STRENGTH)));
+            double fleeSpeed = 1.12D + threatStrength * 0.018D;
             mob.getNavigation().moveTo(destination.getX() + 0.5D, destination.getY(),
-                    destination.getZ() + 0.5D, 1.20D);
+                    destination.getZ() + 0.5D, fleeSpeed);
         }
     }
 
