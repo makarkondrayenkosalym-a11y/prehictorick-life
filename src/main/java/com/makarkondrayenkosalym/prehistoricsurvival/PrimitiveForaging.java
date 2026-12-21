@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
@@ -44,6 +43,8 @@ public final class PrimitiveForaging {
     public static final RegistryObject<Item> STONE_HATCHET =
             ITEMS.register("stone_hatchet", () -> new AxeItem(Tiers.STONE, 4.0F, -3.1F,
                     new Item.Properties().durability(240)));
+    public static final RegistryObject<Item> STONEWORKING_MANUAL =
+            ITEMS.register("stoneworking_manual", StoneworkingManualItem::new);
 
     private static final VoxelShape STONE_SHAPE = Shapes.or(
             Block.box(2, 0, 3, 8, 3, 9), Block.box(8, 0, 5, 14, 2, 10),
@@ -74,6 +75,7 @@ public final class PrimitiveForaging {
             event.accept(FLINT_PEBBLE);
             event.accept(DRY_BRANCH);
             event.accept(FLINT_SHARD);
+            event.accept(STONEWORKING_MANUAL);
         }
     }
 
@@ -83,7 +85,8 @@ public final class PrimitiveForaging {
         Player player = event.getPlayer();
         if (player.isCreative() || player.isSpectator()) return;
         Item heldItem = player.getMainHandItem().getItem();
-        if (heldItem == FLINT_HATCHET.get() || heldItem == STONE_HATCHET.get()) return;
+        if (heldItem == FLINT_HATCHET.get()) return;
+        if (PrimitiveProgression.isStoneAgeUnlocked(player) && heldItem instanceof AxeItem) return;
 
         event.setCanceled(true);
         long now = player.level().getGameTime();
