@@ -381,6 +381,7 @@ public final class PopulationDirector {
                 || path.contains("mesa") || path.contains("arid")
                 || path.contains("taiga") || path.contains("grove")
                 || path.contains("snow") || path.contains("frozen")
+                || path.contains("ice") || path.contains("tundra") || path.contains("glacier")
                 || path.contains("mountain") || path.contains("peak")
                 || path.contains("highland") || path.contains("swamp")
                 || path.contains("mangrove") || path.contains("marsh")
