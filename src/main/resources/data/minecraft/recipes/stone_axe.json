@@ -1,18 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "CCM",
-    "CB ",
-    " B "
+    "BBB",
+    " S ",
+    " S "
   ],
   "key": {
-    "C": {
-      "item": "minecraft:cobblestone"
-    },
-    "M": {
-      "item": "prehistoric_survival:stoneworking_manual"
-    },
     "B": {
+      "item": "minecraft:barrier"
+    },
+    "S": {
       "item": "minecraft:stick"
     }
   },
