@@ -961,3 +961,31 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 - Full in-game validation remains necessary for species distribution / population pressure, slime-chunk suppression and swamp suppression under the complete Forge 47.4.23 modpack.
 - Use `/prehistoric diagnose` in representative biomes to inspect loaded prehistoric species and the biome's base Prehistoric Fauna spawn entries. The command's base-table count does not include event-added candidates.
 - Branch: `fix/1.10.5-no-slimes-more-dinos`. Base branch: `feature/1.10.5-nests-and-young`. `main` was not changed.
+
+
+---
+
+# Prehistoric Survival 1.10.6 — Live biome population diagnostics
+
+- Branch: `feature/1.10.6-spawn-diagnostics`
+- Base: `feature/1.10.5-nests-and-young` at commit `0df65ba75cbcf8b678b409c5c4d1f0f32df74b9c`
+- Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17
+- Version: 1.10.6
+- `main` remains unchanged.
+
+## Changes
+- Extracted the extra natural-spawn entry calculation into `additionalSpawnEntries(...)`.
+- The Forge `LevelEvent.PotentialSpawns` handler and `/prehistoric diagnose` now call the same calculation, avoiding a misleading diagnostic that only inspected the biome's original spawn table.
+- The diagnostic walks each mob category for the current biome and reports:
+  - supported prehistoric entries already in the biome's base tables;
+  - new / boosted entries that this Population Director computes;
+  - summed weights and top candidates, including pack / herd group sizes;
+  - current natural vanilla slime suppression config state;
+  - local loaded wildlife counts and catalogue predator count.
+- Output explicitly warns that spawn weights do not guarantee a spawn and do not bypass mob caps, light, safe placement or other vanilla checks.
+- No forced spawn, chunk loading, mob-cap bypass, or native creature-AI replacement was introduced.
+
+## Validation boundary
+- CI build and artifact upload are required; inspect the packaged JAR metadata before distributing.
+- Runtime verification remains open: check first world tick, command output and natural populations in plains, forests, jungle, desert, swamp, river and ocean with the complete dependency set.
+- Compare actual nearby mob counts over a few in-game days; a candidate listed by the diagnostic is eligible under the add-on's rules, not guaranteed to appear on every spawn attempt.
