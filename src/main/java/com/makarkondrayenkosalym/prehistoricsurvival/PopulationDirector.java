@@ -1120,6 +1120,17 @@ public final class PopulationDirector {
                 : "§7не активен")), false);
         source.sendSuccess(() -> Component.literal("§7Профиль плотности: §f"
                 + PrehistoricSurvival.getPopulationDensityProfile()), false);
+        final boolean aridReport = isAridBiome(biome, biomePath);
+        final boolean savannaReport = isSavannaBiome(biome, biomePath);
+        source.sendSuccess(() -> Component.literal("§7Профиль биома: §f"
+                + (aridReport ? "пустыня / бэдлендс" : savannaReport ? "саванна"
+                : isForestBiome(biome, biomePath) ? "лес" : "обычный / иной")), false);
+        source.sendSuccess(() -> Component.literal("§7Усиленные виды для региона: §f"
+                + (aridReport ? "мегалания · карнотавр · велоцираптор · протоцератопс · спинозавр"
+                : savannaReport ? "трицератопс · паразауролоф · карнотавр · амаргазавр · анкилозавр"
+                : isForestBiome(biome, biomePath) ? "трицератопс · анкилозавр · стегозавр · гадрозавры · лесные хищники"
+                : "ростер по заметкам полевого журнала")), false);
+        source.sendSuccess(() -> Component.literal("§7Кандидаты спавна кэшируются по биому и категории; наземная фауна Alex's Mobs не получает динозавровый множитель."), false);
         source.sendSuccess(() -> Component.literal("§7Ванильные слизни: "
                 + (PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
