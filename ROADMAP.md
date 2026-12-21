@@ -418,3 +418,15 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Allow selected robust herbivores and bison to counterattack: adults retaliate, while juvenile guardians first interpose and fight only when the predator closes in.
 - [x] Leave actual attack damage / animation to the native creature AI; do not inject extra damage.
 - [ ] Playtest every listed species, target-selector conflicts, family defence, and herd escape in the full modpack.
+
+
+## 1.10.4 — Food-web ecology
+
+- [x] Add persistent, dimension-local carcass resources when catalogue wildlife dies; do not duplicate player drops.
+- [x] Scale remains biomass by body width and max health with a hard 1–10 unit bound.
+- [x] Decay carcass biomass over time and remove empty / expired records.
+- [x] Add bounded scavenging / carrion-feeding goal for catalogue predators and selected opportunistic scavengers.
+- [x] Use same-medium, loaded-only nearest-carcass lookup and native navigation; no chunk forcing or global entity scan.
+- [x] Allow feeding to consume biomass and restore a small amount of health with a long per-mob cooldown.
+- [x] Make existing herbivore grazing consume at most two natural short-grass / fern plants per session, obeying mobGriefing and avoiding crops / trees / player builds.
+- [ ] Playtest carnivore feeding, vulture / scavenger support, aquatic / land separation, corpse decay and grazing in a dense world.

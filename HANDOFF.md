@@ -870,3 +870,21 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Branch remains feature/ecosys
 ## Validation boundary
 - CI compilation / packaging certifies source compatibility and JAR creation, not the native defensive attack behaviour of every modded species.
 - Test predator target acquisition before damage, calf attack / guardian interposition, adult Triceratops / Ankylosaurus / bison retaliation, small-herbivore flight, and target-selector conflicts. Check for cases where a defensive adult receives a target but its source mob has no native attack goal.
+
+
+# Prehistoric Survival 1.10.4 — Food-web ecology
+
+## Changes
+- New server-side class FoodWebEcology records a carcass when a living catalogue Mob dies. Records are saved in per-dimension SavedData (ID `prehistoric_survival_carcass_resources`); no entity or block is spawned and no bonus player drops are created.
+- Carcass biomass is based on bounding width and max health, clamped to 1–10 units. It persists as an available food source; one biomass unit decays every 1,200 ticks and total life is hard-capped at 12,000 ticks (10 minutes). Consuming one unit reduces the stored remains; empty records are removed.
+- Predators identified by Bestiary group plus selected opportunistic scavengers (Alex's Mobs vulture / Tasmanian devil / grizzly bear registry IDs) receive a goal to find nearby carrion only when they have no live target.
+- Search range is bounded to 16–28 blocks for catalogue predators and 34 blocks for the explicit opportunistic scavenger whitelist. The query checks a bounded saved list (128 records maximum per dimension), same land / water medium and already-loaded chunks only.
+- On reaching the carcass the animal consumes one biomass unit, receives a small health recovery (up to 4 health), and receives a 1,200-tick feed cooldown. Navigation remains the native mob navigation system.
+- Carcass resources persist after world save / reload. Their record contains ID, species ID, position, created / decay timestamps, remaining biomass and aquatic flag.
+- Existing HerdGrazingGoal now consumes up to two nearby natural short-grass / fern plants per grazing session, only when mobGriefing is enabled and forage quality is at least 0.55. It intentionally excludes crops, flowers, saplings, leaves, logs and player-built blocks. Seasonal / drought forage quality continues to influence whether grazing occurs.
+- Version bumped to 1.10.4.
+
+## Validation boundary
+- Both CI workflows must complete; this certifies compilation / packaging only.
+- In-game test: kill a large animal without collecting drops, verify a nearby predator / vulture navigates to the death location; allow time for remains to decay; test a carcass near water versus one on land; check that a predator on live hunt does not abandon prey to scavenge; observe that natural grass / fern disappears during grazing only with mobGriefing=true; verify crops / trees / player structures remain untouched.
+- The carcass is data-only at this stage: there is no visible corpse model/block. Feeding is signalled by animal behaviour and a small composter particle cue.

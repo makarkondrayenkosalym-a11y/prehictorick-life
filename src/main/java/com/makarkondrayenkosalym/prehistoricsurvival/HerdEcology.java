@@ -12,7 +12,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -634,6 +636,7 @@ public final class HerdEcology {
         private final Mob mob;
         private int duration;
         private int elapsed;
+        private int bites;
 
         private HerdGrazingGoal(Mob mob) {
             this.mob = mob;
@@ -679,6 +682,7 @@ public final class HerdEcology {
         @Override
         public void start() {
             elapsed = 0;
+            bites = 0;
             double forageQuality = ClimateEcology.forageQuality(mob.level(), mob.blockPosition());
             int baseDuration = 45 + mob.getRandom().nextInt(76);
             duration = Math.max(25, (int) Math.round(baseDuration * (0.55D + forageQuality * 0.65D)));
@@ -689,12 +693,33 @@ public final class HerdEcology {
         @Override
         public void tick() {
             elapsed++;
-            if (elapsed % 30 == 0 && mob.level() instanceof ServerLevel level
-                    && ClimateEcology.forageQuality(level, mob.blockPosition()) >= 0.55D) {
+            if (elapsed % 30 != 0 || bites >= 2
+                    || !(mob.level() instanceof ServerLevel level)
+                    || ClimateEcology.forageQuality(level, mob.blockPosition()) < 0.55D) return;
+
+            if (nibbleNaturalVegetation(level)) {
+                bites++;
                 level.sendParticles(ParticleTypes.COMPOSTER,
                         mob.getX(), mob.getY() + 0.25D, mob.getZ(),
-                        1, 0.18D, 0.06D, 0.18D, 0.01D);
+                        2, 0.18D, 0.06D, 0.18D, 0.01D);
             }
+        }
+
+        private boolean nibbleNaturalVegetation(ServerLevel level) {
+            if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return false;
+            BlockPos origin = mob.blockPosition();
+            for (int attempt = 0; attempt < 9; attempt++) {
+                int dx = mob.getRandom().nextInt(5) - 2;
+                int dz = mob.getRandom().nextInt(5) - 2;
+                BlockPos plant = origin.offset(dx, 0, dz);
+                if (!level.hasChunkAt(plant)) continue;
+                var state = level.getBlockState(plant);
+                // Only consume wild short grass / fern. Crops, flowers, saplings,
+                // leaves, logs and player-built blocks are intentionally untouched.
+                if (!state.is(Blocks.SHORT_GRASS) && !state.is(Blocks.FERN)) continue;
+                if (level.destroyBlock(plant, false)) return true;
+            }
+            return false;
         }
 
         private void scheduleNext() {

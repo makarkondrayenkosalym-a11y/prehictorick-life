@@ -351,3 +351,16 @@ The planned sequence runs from 1.9.9 through 2.0.0: Field Journal UI, deeper bes
 - Existing native attack goals still perform the actual strike; no generic damage injection or forced movement is used.
 
 **Validation boundary:** CI verifies compilation and JAR packaging. Actual parent response, native defensive attack behaviours, predator target conflicts and herd movement need in-game playtesting.
+
+
+## 1.10.4 — Food-web ecology
+
+- Every death of a catalogue Mob creates a bounded, dimension-local carcass resource in SavedData. It stores species, position, aquatic / land context, biomass and decay timestamps. It creates no extra player loot and does not place blocks or entities.
+- Carcass biomass scales with creature width and maximum health (1–10 units). One unit decays every 1,200 game ticks; total lifetime is capped at 12,000 ticks (10 minutes). Scavengers and catalogued predators can consume one unit at a time.
+- Predators and selected opportunistic scavengers (Alex's Mobs vulture, Tasmanian devil and grizzly bear IDs) receive a bounded feeding goal. They seek the nearest same-medium carcass with native navigation, only when they have no live target, then consume one unit and recover a small amount of health. Feeding has a 1,200-tick cooldown.
+- The carcass list is capped at 128 per dimension, persisted through SavedData, and searches are simple bounded data-list lookups. No chunk loads, spawned corpse entities, forced drops or global entity scans are used.
+- Herd grazing now removes at most two nearby natural short-grass / fern plants per grazing session when mobGriefing is enabled and forage quality is sufficient. Crops, flowers, saplings, leaves, logs and player-built blocks are excluded.
+
+**Visual scope:** carcasses are lightweight invisible food-web records, not rendered corpse models or blocks. Animals visibly travel to the recorded site and use a small feeding particle cue. Custom corpse models can be added later for species that need them.
+
+**Validation boundary:** CI verifies compilation and packaging. Predator / vulture navigation, grass consumption, carcass decay, aquatic filtering and server performance require in-game playtesting.
