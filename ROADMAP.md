@@ -468,3 +468,17 @@ The following sequence is the product direction. A milestone is complete only af
 - [x] Clarify that candidate weights do not bypass natural mob caps, light, spawn placement, distance or collision rules.
 - [ ] Build and inspect the packaged JAR.
 - [ ] In a fresh full-modpack world, compare diagnostics in plains, forest, jungle, desert, swamp, river and ocean; verify actual spawn distribution and that vanilla slimes no longer spawn naturally.
+
+
+## 1.10.7 — Dense biome populations and aquatic spawn correction
+- [x] Identify fish-like entity IDs even when source mods register them as `MobCategory.CREATURE`.
+- [x] Register killifish / carp-like and other identified marine species with water-only spawn placement.
+- [x] Keep freshwater fish in inland biome candidate pools (including rivers, wetlands and lake biomes), while requiring actual water at the spawn position; keep ocean species in marine biomes.
+- [x] Include every registered non-MISC living mob from Prehistoric Fauna, Unearthed Journey, Unusual Prehistory and ShineaL's Prehistoric Expansion in the extra population pass.
+- [x] Add Unearthed Journey dynamic creatures to the Field Journal catalogue.
+- [x] Raise `very_abundant` spawn-weight multiplier to 5× and make common herds larger (4–8); threat-based predator groups stay smaller.
+- [x] Add river-specific weight pressure for crocodilians and freshwater predators.
+- [x] Treat taiga / spruce / pine / conifer biomes as forest habitat; allow rare Tyrannosaurus encounters there.
+- [x] Extend `/prehistoric diagnose` to count unique eligible species in the current biome pool and report whether it reaches 15+.
+- [ ] Use `/prehistoric diagnose` in at least seven biome families and confirm 15+ eligible prehistoric species in the candidate pool where the installed roster supports it.
+- [ ] Verify fish never appear on dry land and check live density / TPS over multiple in-game days in a fresh world.

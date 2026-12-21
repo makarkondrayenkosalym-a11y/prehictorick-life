@@ -3,7 +3,7 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.6  
+**Development snapshot:** 1.10.7  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
@@ -409,3 +409,16 @@ The unverified 1.10.3 target-change alarm / adult counterattack extension was ro
 - No forced spawning, mob-cap bypass or chunk loading was added.
 
 **Validation boundary:** CI verifies compilation and JAR packaging. Actual species density, habitat fit and slime suppression still need a fresh-world test with the full modpack.
+
+
+## 1.10.7 — Dense biome populations, water-only fish and dangerous rivers
+
+- Corrected fish-like prehistoric species that are registered as `MobCategory.CREATURE`: killifish / carp-like species can be selected in inland biome pools (so lake features work), but use water-only spawn placement and cannot spawn on dry land. They are no longer treated as ordinary land wildlife.
+- Added all non-MISC living entity types from the Prehistoric Fauna, Unearthed Journey, Unusual Prehistory and ShineaL's Prehistoric Expansion registries to the population director, while retaining exclusions for display models and the known swamp anomalies.
+- Added the full Unearthed Journey roster to the dynamic Field Journal catalogue.
+- Raised the `very_abundant` natural-spawn weight multiplier from 3× to 5× and increased common herd sizes to 4–8. Predator groups stay smaller according to threat.
+- Increased river encounter pressure for crocodilian / freshwater predator species; rivers and wetlands now favour dangerous river species instead of sharing the generic land pool.
+- Included taiga / coniferous forests in the forest habitat matcher, allowing rare Tyrannosaurus encounters there.
+- No forced spawning or mob-cap bypass was added. Spawn density still depends on available natural mob cap, suitable spawn surfaces, light, placement checks and nearby players.
+
+**Validation boundary:** CI verifies compilation and JAR packaging. A new full-modpack world still needs checks in coniferous forest, ordinary forest, jungle, plains, desert, swamp, river and ocean. `/prehistoric diagnose` reports the number of unique eligible species in the current biome pool and whether it meets 15+. This is a candidate-pool target, not 15 guaranteed living mobs at once.

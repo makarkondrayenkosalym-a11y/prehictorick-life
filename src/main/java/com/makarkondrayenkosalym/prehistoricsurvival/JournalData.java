@@ -168,8 +168,9 @@ public final class JournalData {
 
     /**
      * Includes the curated core roster and every registered living creature from
-     * Prehistoric Fauna, Unusual Prehistory, ShineaL's expansion, Alex's Mobs
-     * and vanilla non-hostile wildlife. MISC entities, vanilla monsters and
+     * Prehistoric Fauna, Unearthed Journey, Unusual Prehistory, ShineaL's
+     * expansion, Alex's Mobs and vanilla non-hostile wildlife. MISC entities,
+     * vanilla monsters and
      * excluded swamp slime anomalies are not catalogued as wildlife.
      */
     public static List<Species> species() {
@@ -185,6 +186,7 @@ public final class JournalData {
             if (id == null || type.getCategory() == MobCategory.MISC) continue;
             String namespace = id.getNamespace();
             if (!namespace.equals("prehistoricfauna")
+                    && !namespace.equals("unearthed_journey")
                     && !namespace.equals("unusualprehistory")
                     && !namespace.equals("shineals_prehistoric_expansion")
                     && !namespace.equals("alexsmobs")

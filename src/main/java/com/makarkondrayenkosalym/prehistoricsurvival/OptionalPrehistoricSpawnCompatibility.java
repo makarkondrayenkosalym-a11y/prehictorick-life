@@ -37,7 +37,13 @@ public final class OptionalPrehistoricSpawnCompatibility {
         for (EntityType<?> rawType : ForgeRegistries.ENTITY_TYPES.getValues()) {
             var id = ForgeRegistries.ENTITY_TYPES.getKey(rawType);
             if (id == null || rawType.getCategory() == MobCategory.MISC) continue;
-            if (!id.getNamespace().equals(UNUSUAL) && !id.getNamespace().equals(SHINEAL)) continue;
+
+            String namespace = id.getNamespace();
+            boolean prehistoric = namespace.equals("prehistoricfauna")
+                    || namespace.equals("unearthed_journey")
+                    || namespace.equals(UNUSUAL) || namespace.equals(SHINEAL);
+            if (!prehistoric) continue;
+
             String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
             if (path.contains("slime") || path.contains("sludge") || path.equals("encrusted")) continue;
             if (id.toString().equals("unusualprehistory:iceberg_mammoth")
@@ -49,20 +55,43 @@ public final class OptionalPrehistoricSpawnCompatibility {
             boolean aquatic = category == MobCategory.WATER_CREATURE
                     || category == MobCategory.WATER_AMBIENT
                     || category == MobCategory.UNDERGROUND_WATER_CREATURE
-                    || category == MobCategory.AXOLOTLS;
+                    || category == MobCategory.AXOLOTLS
+                    || isAquaticPath(path);
 
+            // Fish-like species registered as CREATURE (e.g. killifish) must
+            // use water placement too. Do this for every prehistoric namespace,
+            // not only the two optional expansion mods.
             if (aquatic) {
                 event.register(entityType, SpawnPlacements.Type.IN_WATER,
                         Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                         OptionalPrehistoricSpawnCompatibility::canSpawnInNaturalWater,
                         SpawnPlacementRegisterEvent.Operation.REPLACE);
-            } else {
-                event.register(entityType, SpawnPlacements.Type.ON_GROUND,
-                        Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                        OptionalPrehistoricSpawnCompatibility::canSpawnOnNaturalGround,
-                        SpawnPlacementRegisterEvent.Operation.REPLACE);
+                continue;
             }
+
+            // Preserve the existing safe-ground compatibility bridge for the
+            // two expansion mods. Core Prehistoric Fauna / Unearthed retain
+            // their native land placement rules.
+            if (!namespace.equals(UNUSUAL) && !namespace.equals(SHINEAL)) continue;
+            event.register(entityType, SpawnPlacements.Type.ON_GROUND,
+                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    OptionalPrehistoricSpawnCompatibility::canSpawnOnNaturalGround,
+                    SpawnPlacementRegisterEvent.Operation.REPLACE);
         }
+    }
+
+    private static boolean isAquaticPath(String path) {
+        return path.contains("fish") || path.contains("carp") || path.contains("killifish")
+                || path.contains("minnow") || path.contains("cyprin") || path.contains("piranha")
+                || path.contains("garfish") || path.contains("coelacanth")
+                || path.contains("hyneria") || path.contains("ophiodon")
+                || path.contains("palaeophis") || path.contains("dunk")
+                || path.contains("leedsichthys") || path.contains("protosphyraena")
+                || path.contains("jaekelopterus") || path.contains("opabinia")
+                || path.contains("stethacanthus") || path.contains("tartuosteus")
+                || path.contains("hippocampus") || path.contains("jawless_fish")
+                || path.contains("panacanthocaris") || path.contains("ammon")
+                || path.contains("scau") || path.contains("eryon");
     }
 
     private static boolean naturalReason(MobSpawnType reason) {
