@@ -84,7 +84,7 @@ public final class PrimitiveForaging {
 
     /** Primitive pickaxe: it can work natural stone, but does so slowly. */
     public static final RegistryObject<Item> FLINT_PICKAXE =
-            ITEMS.register("flint_pickaxe", () -> new PickaxeItem(FLINT_PICK_TIER, 0.0F, -3.6F,
+            ITEMS.register("flint_pickaxe", () -> new PickaxeItem(FLINT_PICK_TIER, 0, -3.6F,
                     new Item.Properties().durability(84)) {
                 @Override public boolean hasCraftingRemainingItem() { return true; }
                 @Override public ItemStack getCraftingRemainingItem(ItemStack stack) { return stack.copy(); }
