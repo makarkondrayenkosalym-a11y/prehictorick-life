@@ -7,6 +7,7 @@
   "mixins": [
     "SpawnPlacementsMixin",
     "MobCategoryMixin",
+    "TargetGoalAccessor",
     "PrehistoricFaunaRetaliationGoalMixin"
   ],
   "injectors": {
