@@ -421,4 +421,4 @@ The unverified 1.10.3 target-change alarm / adult counterattack extension was ro
 - Included taiga / coniferous forests in the forest habitat matcher, allowing rare Tyrannosaurus encounters there.
 - No forced spawning or mob-cap bypass was added. Spawn density still depends on available natural mob cap, suitable spawn surfaces, light, placement checks and nearby players.
 
-**Validation boundary:** CI verifies compilation and JAR packaging. A new full-modpack world still needs checks in coniferous forest, ordinary forest, jungle, plains, desert, swamp, river and ocean. The 15+ target refers to eligible species in the biome pool, not 15 guaranteed living mobs at once.
+**Validation boundary:** CI verifies compilation and JAR packaging. A new full-modpack world still needs checks in coniferous forest, ordinary forest, jungle, plains, desert, swamp, river and ocean. `/prehistoric diagnose` reports the number of unique eligible species in the current biome pool and whether it meets 15+. This is a candidate-pool target, not 15 guaranteed living mobs at once.
