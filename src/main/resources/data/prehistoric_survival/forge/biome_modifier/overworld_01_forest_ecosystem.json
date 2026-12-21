@@ -58,31 +58,31 @@
     },
     {
       "type": "prehistoricfauna:dilophosaurus",
-      "weight": 8,
+      "weight": 12,
       "minCount": 1,
       "maxCount": 3
     },
     {
       "type": "prehistoricfauna:allosaurus",
-      "weight": 7,
+      "weight": 8,
       "minCount": 1,
       "maxCount": 2
     },
     {
       "type": "prehistoricfauna:ceratosaurus",
-      "weight": 4,
+      "weight": 5,
       "minCount": 1,
       "maxCount": 2
     },
     {
       "type": "prehistoricfauna:sinraptor",
-      "weight": 3,
+      "weight": 4,
       "minCount": 1,
       "maxCount": 2
     },
     {
       "type": "prehistoricfauna:tyrannosaurus",
-      "weight": 1,
+      "weight": 2,
       "minCount": 1,
       "maxCount": 1
     },
@@ -94,19 +94,19 @@
     },
     {
       "type": "prehistoricfauna:megapnosaurus",
-      "weight": 9,
+      "weight": 11,
       "minCount": 2,
       "maxCount": 4
     },
     {
       "type": "prehistoricfauna:kayentavenator",
-      "weight": 7,
+      "weight": 9,
       "minCount": 1,
       "maxCount": 2
     },
     {
       "type": "prehistoricfauna:tanycolagreus",
-      "weight": 6,
+      "weight": 8,
       "minCount": 1,
       "maxCount": 3
     },
@@ -124,6 +124,24 @@
     },
     {
       "type": "shineals_prehistoric_expansion:utahraptor",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "unusualprehistory:austroraptor",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "unusualprehistory:hwachavenator",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "unusualprehistory:majunga",
       "weight": 4,
       "minCount": 1,
       "maxCount": 2
