@@ -1,1 +1,7 @@
-{"variants":{"":{"model":"minecraft:block/anvil"}}}
+{
+  "variants": {
+    "": {
+      "model": "prehistoric_survival:block/ironworking_station"
+    }
+  }
+}
