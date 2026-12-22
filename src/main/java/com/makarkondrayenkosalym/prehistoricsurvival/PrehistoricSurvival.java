@@ -243,10 +243,10 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> CLUB = ITEMS.register("club",
             () -> new SwordItem(Tiers.WOOD, 3, -2.45F, new Item.Properties().durability(300)));
     public static final RegistryObject<Item> MACHETE = ITEMS.register("machete",
-            () -> new SwordItem(Tiers.STONE, 3, -1.90F, new Item.Properties().durability(500)));
+            () -> new SwordItem(Tiers.STONE, 5, -1.85F, new Item.Properties().durability(600)));
     public static final RegistryObject<Item> FIELD_SPEAR = ITEMS.register("field_spear",
-            () -> new ReachSpearItem(Tiers.IRON, 3, -3.10F, new Item.Properties().durability(650),
-                    1.15D, "field_spear"));
+            () -> new ReachSpearItem(Tiers.IRON, 4, -2.85F, new Item.Properties().durability(800),
+                    1.30D, "field_spear"));
     public static final RegistryObject<Item> DRIED_APPLE = ITEMS.register("dried_apple",
             () -> new PlantFoodItem(5, 0.45F, 360_000L));
     public static final RegistryObject<Item> DRIED_CARROT = ITEMS.register("dried_carrot",
