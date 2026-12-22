@@ -222,8 +222,6 @@
   "message.prehistoric_survival.snare.baited": "The snare is baited. Small herbivores may smell it and approach.",
   "message.prehistoric_survival.snare.already_baited": "This snare already has bait.",
   "message.prehistoric_survival.snare.caught": "The snare caught %s! You have a few seconds to harvest it.",
-  "message.prehistoric_survival.snare.caught_baited": "The baited snare caught %s! You have 12 seconds to harvest it."
-  "message.prehistoric_survival.snare.already_baited": "This snare already has bait.",
-  "message.prehistoric_survival.snare.caught": "The snare caught %s! You have a few seconds to harvest it.",
-  "message.prehistoric_survival.snare.caught_baited": "The baited snare caught %s! You have 12 seconds to harvest it."
+  "message.prehistoric_survival.snare.caught_baited": "The baited snare caught %s! You have 12 seconds to harvest it.",
+  "message.prehistoric_survival.snare.cooldown": "The snare is resetting. Give it a moment."
 }
