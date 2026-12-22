@@ -649,6 +649,7 @@ public final class PrehistoricSurvival {
         MeatRegistry.register(modBus);
         TrackingParticleTypes.register(modBus);
         PrimitiveForaging.register(modBus);
+        CampExpansion.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         CREATIVE_TABS.register(modBus);
