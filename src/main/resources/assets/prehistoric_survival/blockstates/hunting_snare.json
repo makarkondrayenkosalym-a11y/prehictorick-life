@@ -1,8 +1,28 @@
 {
   "variants": {
-    "armed=false,baited=false": { "model": "prehistoric_survival:block/hunting_snare" },
-    "armed=false,baited=true": { "model": "prehistoric_survival:block/hunting_snare" },
-    "armed=true,baited=false": { "model": "prehistoric_survival:block/hunting_snare" },
-    "armed=true,baited=true": { "model": "prehistoric_survival:block/hunting_snare_baited" }
+    "armed=false,baited=false,meat_baited=false": {
+      "model": "prehistoric_survival:block/hunting_snare"
+    },
+    "armed=false,baited=false,meat_baited=true": {
+      "model": "prehistoric_survival:block/hunting_snare"
+    },
+    "armed=false,baited=true,meat_baited=false": {
+      "model": "prehistoric_survival:block/hunting_snare"
+    },
+    "armed=false,baited=true,meat_baited=true": {
+      "model": "prehistoric_survival:block/hunting_snare"
+    },
+    "armed=true,baited=false,meat_baited=false": {
+      "model": "prehistoric_survival:block/hunting_snare"
+    },
+    "armed=true,baited=false,meat_baited=true": {
+      "model": "prehistoric_survival:block/hunting_snare"
+    },
+    "armed=true,baited=true,meat_baited=false": {
+      "model": "prehistoric_survival:block/hunting_snare_baited"
+    },
+    "armed=true,baited=true,meat_baited=true": {
+      "model": "prehistoric_survival:block/hunting_snare_meat_baited"
+    }
   }
 }

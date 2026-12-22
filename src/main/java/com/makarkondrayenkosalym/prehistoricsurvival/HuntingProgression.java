@@ -190,29 +190,40 @@ public final class HuntingProgression {
         }
     }
 
-    public static void tryTriggerSnare(Mob mob, BlockPos position) {
-        tryTriggerSnare(mob, position, false);
+    public static boolean isSuitableSnarePrey(Mob mob, boolean baited) {
+        return isSuitableSnarePrey(mob, baited, false);
     }
 
-    public static boolean isSuitableSnarePrey(Mob mob, boolean baited) {
+    public static boolean isSuitableSnarePrey(Mob mob, boolean baited, boolean meatBait) {
         if (!mob.isAlive() || mob.isNoAi() || mob.isPassenger() || !mob.onGround()) return false;
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
+        if (species == null) return false;
+
+        if (meatBait) {
+            String group = species.group().toLowerCase(java.util.Locale.ROOT);
+            return baited && group.contains("хищ") && !group.contains("водн")
+                    && species.threat() <= 3
+                    && mob.getBbWidth() <= 1.35F && mob.getBbHeight() <= 1.75F;
+        }
+
         int maxThreat = baited ? 3 : 2;
         float maxWidth = baited ? 1.50F : 1.25F;
         float maxHeight = baited ? 1.85F : 1.55F;
-        return species != null && species.threat() <= maxThreat
-                && species.group().contains("Травоядное")
+        return species.group().contains("Травоядное") && species.threat() <= maxThreat
                 && mob.getBbWidth() <= maxWidth && mob.getBbHeight() <= maxHeight;
     }
 
-    public static void tryTriggerSnare(Mob mob, BlockPos position, boolean baited) {
+    public static void tryTriggerSnare(Mob mob, BlockPos position) {
         if (!(mob.level() instanceof ServerLevel level)) return;
         BlockState snareState = level.getBlockState(position);
         if (!(snareState.getBlock() instanceof HuntingSnareBlock snareBlock)
                 || !snareState.getValue(HuntingSnareBlock.ARMED)) return;
+
         boolean hasBait = snareState.getValue(HuntingSnareBlock.BAITED);
-        if (!isSuitableSnarePrey(mob, hasBait)) return;
+        boolean meatBait = snareState.getValue(HuntingSnareBlock.MEAT_BAITED);
+        if (!isSuitableSnarePrey(mob, hasBait, meatBait)) return;
+
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
         if (species == null) return;
@@ -220,28 +231,36 @@ public final class HuntingProgression {
         CompoundTag data = mob.getPersistentData();
         if (data.getLong(SNARED_UNTIL) > level.getGameTime()) return;
 
+        long duration = meatBait ? 140L : hasBait ? 240L : 120L;
         data.putBoolean(SNARE_WAS_NO_AI, mob.isNoAi());
-        data.putLong(SNARED_UNTIL, level.getGameTime() + (hasBait ? 240L : 120L));
+        data.putLong(SNARED_UNTIL, level.getGameTime() + duration);
         mob.setTarget(null);
         mob.getNavigation().stop();
         mob.setNoAi(true);
         mob.setDeltaMovement(Vec3.ZERO);
 
-        // Keep the trap in the world. A successful capture consumes its bait and
-        // puts the snare on cooldown until the animal is released.
         level.setBlock(position, snareState.setValue(HuntingSnareBlock.ARMED, false)
-                .setValue(HuntingSnareBlock.BAITED, false), 3);
-        level.scheduleTick(position, snareBlock, hasBait ? 240 : 120);
-        level.playSound(null, position, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.8F, 0.75F);
+                .setValue(HuntingSnareBlock.BAITED, false)
+                .setValue(HuntingSnareBlock.MEAT_BAITED, false), 3);
+        level.scheduleTick(position, snareBlock, (int) duration);
+        level.playSound(null, position, SoundEvents.TRIPWIRE_CLICK_ON,
+                SoundSource.BLOCKS, 0.8F, meatBait ? 0.95F : 0.75F);
         level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.25D, mob.getZ(),
                 6, 0.2D, 0.1D, 0.2D, 0.05D);
-        String messageKey = hasBait
-                ? "message.prehistoric_survival.snare.caught_baited"
+
+        String messageKey = meatBait
+                ? "message.prehistoric_survival.snare.caught_meat"
+                : hasBait ? "message.prehistoric_survival.snare.caught_baited"
                 : "message.prehistoric_survival.snare.caught";
         level.players().stream().filter(player -> player.distanceToSqr(mob) <= 24.0D * 24.0D)
                 .forEach(player -> player.displayClientMessage(
                         net.minecraft.network.chat.Component.translatable(messageKey, species.name())
                                 .withStyle(ChatFormatting.GREEN), true));
+    }
+
+    /** Compatibility overload retained for integrations compiled against older releases. */
+    public static void tryTriggerSnare(Mob mob, BlockPos position, boolean ignoredBaitFlag) {
+        tryTriggerSnare(mob, position);
     }
 
     @SubscribeEvent

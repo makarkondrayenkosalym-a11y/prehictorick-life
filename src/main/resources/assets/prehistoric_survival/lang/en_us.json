@@ -197,7 +197,7 @@
   "item.prehistoric_survival.scarecrow": "Camp Scarecrow",
   "block.prehistoric_survival.scarecrow": "Camp Scarecrow",
   "tooltip.prehistoric_survival.block.drying_rack": "Right-click with raw food or clothing. Under a roof: clothing dries in 2 minutes, food in 10 minutes. Empty hand collects ready items; Shift collects all.",
-  "tooltip.prehistoric_survival.block.bedroll": "A real 2×1 bed. Place on a flat surface and right-click at night. Works even near monsters and does not set a respawn point.",
+  "tooltip.prehistoric_survival.block.bedroll": "A compact ground-laid sleeping mat that occupies one block. Place it on a solid surface and right-click at night. Works near monsters and does not set a respawn point.",
   "tooltip.prehistoric_survival.block.sawhorse": "Load a log, mount the hand saw, then empty-hand right-click to make 4 planks. Shift + right-click removes the saw or log.",
   "tooltip.prehistoric_survival.block.rain_collector": "Leave exposed during rain. Collects one flask charge every 2 minutes; right-click with an empty waterskin. Capacity: 3 charges.",
   "tooltip.prehistoric_survival.block.scarecrow": "Scares small and selected medium predators, including Utahraptor and Ceratosaurus, within 10 blocks. It cannot stop tyrannosaurs or other giants.",
@@ -218,11 +218,17 @@
   "tooltip.prehistoric_survival.fire_drill": "Right-click an unlit campfire base. Reusable, but wears down with each attempt.",
   "tooltip.prehistoric_survival.fire_drill_chance": "Ignition chance: 35%. Each attempt uses 1 durability.",
   "item.prehistoric_survival.forage_bait": "Forage Bait",
-  "tooltip.prehistoric_survival.forage_bait": "Use on a hunting snare. It can hold a slightly larger herbivore for up to 12 seconds.",
+  "tooltip.prehistoric_survival.forage_bait": "Plant bait for herbivores. Use it on a hunting snare to attract small prey and hold it for up to 12 seconds.",
   "message.prehistoric_survival.campfire.fire_drill_failed": "The bow drill slipped and failed to catch. It lost a little durability.",
   "message.prehistoric_survival.snare.baited": "The snare is baited. Small herbivores may smell it and approach.",
   "message.prehistoric_survival.snare.already_baited": "This snare already has bait.",
   "message.prehistoric_survival.snare.caught": "The snare caught %s! You have a few seconds to harvest it.",
   "message.prehistoric_survival.snare.caught_baited": "The baited snare caught %s! You have 12 seconds to harvest it.",
-  "message.prehistoric_survival.snare.cooldown": "The snare is resetting. Give it a moment."
+  "message.prehistoric_survival.snare.cooldown": "The snare is resetting. Give it a moment.",
+  "block.prehistoric_survival.bear_trap": "Iron Bear Trap",
+  "item.prehistoric_survival.bear_trap": "Iron Bear Trap",
+  "tooltip.prehistoric_survival.block.bear_trap": "A heavy reusable trap. It triggers on dangerous large wildlife, deals damage and slows the prey. Resets after 5 seconds.",
+  "message.prehistoric_survival.bear_trap.triggered": "The trap snapped shut on %s! The animal is wounded and slowed.",
+  "message.prehistoric_survival.snare.meat_baited": "The snare is baited with meat. Small land predators may smell it and approach.",
+  "message.prehistoric_survival.snare.caught_meat": "The meat bait lured %s! The snare will hold it for about 7 seconds."
 }

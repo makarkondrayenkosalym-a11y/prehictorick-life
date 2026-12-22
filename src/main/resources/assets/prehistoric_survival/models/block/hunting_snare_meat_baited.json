@@ -1,0 +1,10 @@
+{
+  "parent":"minecraft:block/block",
+  "textures":{"particle":"minecraft:block/brown_wool","base":"minecraft:block/brown_wool","rope":"minecraft:block/stripped_spruce_log","bait":"minecraft:item/beef"},
+  "elements":[
+    {"from":[2,0,2],"to":[14,1,14],"faces":{"down":{"texture":"#base"},"up":{"texture":"#base"},"north":{"texture":"#base"},"south":{"texture":"#base"},"west":{"texture":"#base"},"east":{"texture":"#base"}}},
+    {"from":[2,1,7],"to":[14,2,9],"faces":{"down":{"texture":"#rope"},"up":{"texture":"#rope"},"north":{"texture":"#rope"},"south":{"texture":"#rope"},"west":{"texture":"#rope"},"east":{"texture":"#rope"}}},
+    {"from":[7,1,2],"to":[9,2,14],"faces":{"down":{"texture":"#rope"},"up":{"texture":"#rope"},"north":{"texture":"#rope"},"south":{"texture":"#rope"},"west":{"texture":"#rope"},"east":{"texture":"#rope"}}},
+    {"from":[5,2,5],"to":[11,4,11],"faces":{"down":{"texture":"#bait"},"up":{"texture":"#bait"},"north":{"texture":"#bait"},"south":{"texture":"#bait"},"west":{"texture":"#bait"},"east":{"texture":"#bait"}}}
+  ]
+}

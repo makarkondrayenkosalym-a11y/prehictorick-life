@@ -197,7 +197,7 @@
   "item.prehistoric_survival.scarecrow": "Лагерное пугало",
   "block.prehistoric_survival.scarecrow": "Лагерное пугало",
   "tooltip.prehistoric_survival.block.drying_rack": "ПКМ с сырой едой или одеждой. Под крышей: одежда сохнет 2 минуты, еда — 10 минут. Пустая рука забирает готовое; Shift — забирает всё.",
-  "tooltip.prehistoric_survival.block.bedroll": "Это настоящая кровать 2×1 блока. Размещай на ровной площадке и нажимай ПКМ ночью. Позволяет спать рядом с монстрами, не задаёт точку возрождения.",
+  "tooltip.prehistoric_survival.block.bedroll": "Один компактный наземный блок. Размещай на твёрдой поверхности и нажимай ПКМ ночью. Позволяет спать рядом с монстрами, не задаёт точку возрождения.",
   "tooltip.prehistoric_survival.block.sawhorse": "Положи бревно на пилораму, затем закрепи ручную пилу. Нажми ПКМ пустой рукой, чтобы получить 4 доски. Shift+ПКМ — снять пилу или бревно.",
   "tooltip.prehistoric_survival.block.rain_collector": "Оставь под открытым небом во время дождя. Каждые 2 минуты собирает заряд воды; ПКМ с пустой флягой, вместимость — 3 заряда.",
   "tooltip.prehistoric_survival.block.scarecrow": "Отпугивает мелких и некоторых средних хищников, включая Utahraptor и Ceratosaurus, в радиусе 10 блоков. Тираннозавров и других гигантов не остановит.",
@@ -218,11 +218,17 @@
   "tooltip.prehistoric_survival.fire_drill": "ПКМ по незажжённой основе костра. Инструмент многоразовый, но постепенно изнашивается.",
   "tooltip.prehistoric_survival.fire_drill_chance": "Шанс розжига: 35%. Каждая попытка тратит 1 единицу прочности.",
   "item.prehistoric_survival.forage_bait": "Растительная приманка",
-  "tooltip.prehistoric_survival.forage_bait": "Используй на охотничьей ловушке. Она сможет удержать более крупную травоядную добычу до 12 секунд.",
+  "tooltip.prehistoric_survival.forage_bait": "Растительная приманка для травоядных. Используй на охотничьей ловушке: она привлечёт небольшую добычу и удержит её до 12 секунд.",
   "message.prehistoric_survival.campfire.fire_drill_failed": "Сверло не разожгло трут. Попробуй ещё раз — инструмент немного износился.",
   "message.prehistoric_survival.snare.baited": "Ловушка наживлена растительной приманкой. Небольшие травоядные могут учуять её и подойти ближе.",
   "message.prehistoric_survival.snare.already_baited": "В этой ловушке уже есть приманка.",
   "message.prehistoric_survival.snare.caught": "Ловушка поймала %s! У животного есть несколько секунд, чтобы его добыть.",
   "message.prehistoric_survival.snare.caught_baited": "Наживлённая ловушка поймала %s! У животного есть 12 секунд, чтобы его добыть.",
-  "message.prehistoric_survival.snare.cooldown": "Ловушка перезаряжается. Подожди немного."
+  "message.prehistoric_survival.snare.cooldown": "Ловушка перезаряжается. Подожди немного.",
+  "block.prehistoric_survival.bear_trap": "Железный капкан",
+  "item.prehistoric_survival.bear_trap": "Железный капкан",
+  "tooltip.prehistoric_survival.block.bear_trap": "Тяжёлый многоразовый капкан. Срабатывает на опасных крупных животных, наносит урон и замедляет добычу. Перезаряжается через 5 секунд.",
+  "message.prehistoric_survival.bear_trap.triggered": "Капкан защёлкнулся на %s! Животное ранено и замедлено.",
+  "message.prehistoric_survival.snare.meat_baited": "Ловушка наживлена мясом. Небольшие наземные хищники могут учуять запах и подойти ближе.",
+  "message.prehistoric_survival.snare.caught_meat": "Мясная приманка привлекла %s! Капкан удержит его около 7 секунд."
 }

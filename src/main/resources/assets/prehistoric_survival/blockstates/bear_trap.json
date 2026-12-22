@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "armed=true": {
+      "model": "prehistoric_survival:block/bear_trap_armed"
+    },
+    "armed=false": {
+      "model": "prehistoric_survival:block/bear_trap_spent"
+    }
+  }
+}

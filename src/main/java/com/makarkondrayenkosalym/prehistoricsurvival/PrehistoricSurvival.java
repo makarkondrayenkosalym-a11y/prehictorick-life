@@ -201,6 +201,8 @@ public final class PrehistoricSurvival {
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
     public static final RegistryObject<Block> HUNTING_SNARE_BLOCK =
             BLOCKS.register("hunting_snare", HuntingSnareBlock::new);
+    public static final RegistryObject<Block> BEAR_TRAP_BLOCK =
+            BLOCKS.register("bear_trap", BearTrapBlock::new);
     public static final RegistryObject<Block> WILD_NEST_BLOCK =
             BLOCKS.register("wild_nest", WildNestBlock::new);
     public static final RegistryObject<Block> IRONWORKING_STATION_BLOCK =
@@ -240,6 +242,9 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare",
             () -> new BlockItem(HUNTING_SNARE_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> FORAGE_BAIT = ITEMS.register("forage_bait", ForageBaitItem::new);
+    public static final RegistryObject<Item> BEAR_TRAP = ITEMS.register("bear_trap",
+            () -> new CampEquipmentBlockItem(BEAR_TRAP_BLOCK.get(),
+                    "tooltip.prehistoric_survival.block.bear_trap"));
     public static final RegistryObject<Item> CLUB = ITEMS.register("club",
             () -> new SwordItem(Tiers.WOOD, 3, -2.45F, new Item.Properties().durability(300)));
     public static final RegistryObject<Item> MACHETE = ITEMS.register("machete", MacheteItem::new);
@@ -273,6 +278,7 @@ public final class PrehistoricSurvival {
                         output.accept(MACHETE.get());
                         output.accept(FIELD_SPEAR.get());
                         output.accept(HUNTING_SNARE.get());
+                        output.accept(BEAR_TRAP.get());
                         output.accept(FORAGE_BAIT.get());
                         output.accept(WILD_NEST.get());
                         output.accept(HUNT_TROPHY.get());
