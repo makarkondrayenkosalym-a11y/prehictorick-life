@@ -203,6 +203,14 @@ public final class PrehistoricSurvival {
             BLOCKS.register("hunting_snare", HuntingSnareBlock::new);
     public static final RegistryObject<Block> WILD_NEST_BLOCK =
             BLOCKS.register("wild_nest", WildNestBlock::new);
+    public static final RegistryObject<Block> IRONWORKING_STATION_BLOCK =
+            BLOCKS.register("ironworking_station", IronworkingStationBlock::new);
+    public static final RegistryObject<Item> IRONWORKING_STATION =
+            ITEMS.register("ironworking_station", () -> new BlockItem(IRONWORKING_STATION_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> IRON_SHEET =
+            ITEMS.register("iron_sheet", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STONE_HAMMER =
+            ITEMS.register("stone_hammer", () -> new Item(new Item.Properties().durability(96)));
     public static final RegistryObject<Item> WILD_NEST = ITEMS.register("wild_nest",
             () -> new BlockItem(WILD_NEST_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> FIELD_KNIFE = ITEMS.register("field_knife",
@@ -257,6 +265,9 @@ public final class PrehistoricSurvival {
                         output.accept(SPLINT.get());
                         output.accept(HERBAL_MEDICINE.get());
                         output.accept(FIELD_KNIFE.get());
+                        output.accept(IRONWORKING_STATION.get());
+                        output.accept(IRON_SHEET.get());
+                        output.accept(STONE_HAMMER.get());
                         output.accept(CLUB.get());
                         output.accept(BONE_SPEAR.get());
                         output.accept(REINFORCED_SPEAR.get());
