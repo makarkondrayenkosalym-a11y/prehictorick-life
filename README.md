@@ -10,6 +10,14 @@ A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, h
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
 
+## 1.14.2 — Camp block registration crash fix
+
+- Fixed a startup crash during deferred registration of the expedition camp blocks. The alarm post previously copied block properties from `Blocks.STRIPPED_SPRUCE_LOG`, triggering an invalid vanilla log-state lookup (`axis` requested from `minecraft:air`) on the user's Forge 1.20.1 setup.
+- Removed vanilla `Blocks.*` property-copy calls from all ten Camp Expansion block constructors. Each block now defines its map color, strength and sound directly, while retaining its intended collision/occlusion and tool-drop settings.
+- Bumped the addon version to 1.14.2.
+
+**Validation boundary:** source checks and CI compilation / packaging validate the patch. A fresh client launch with the same modpack is still required to confirm startup and world entry.
+
 ## 1.14.1 — Clean respawn and unwanted brute spawn suppression
 
 - Fixed infection persistence on death: wound infection and food-borne illness timers are cleared when a player dies, and their symptom effects are removed from the replacement player. Illness is still preserved during non-death clones such as returning from the End.

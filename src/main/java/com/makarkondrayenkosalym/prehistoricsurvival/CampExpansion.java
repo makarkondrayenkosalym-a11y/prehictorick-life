@@ -23,9 +23,9 @@ import net.minecraft.world.item.Tiers;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -180,7 +180,7 @@ public final class CampExpansion {
                 Block.box(12, 10, 3, 13, 16, 13), Block.box(3, 14, 3, 13, 16, 13));
 
         public TanningRackBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.SPRUCE_PLANKS)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(2.0F).sound(SoundType.WOOD).noOcclusion());
         }
 
@@ -229,7 +229,7 @@ public final class CampExpansion {
         public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 8);
 
         public WaterCisternBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.BARREL).strength(2.4F)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.4F)
                     .sound(SoundType.WOOD));
             registerDefaultState(defaultBlockState().setValue(LEVEL, 0));
         }
@@ -291,7 +291,7 @@ public final class CampExpansion {
         private static final String COOLDOWN = "prehistoric_survival_alarm_cooldown";
 
         public AlarmPostBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.STRIPPED_SPRUCE_LOG)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(2.8F).sound(SoundType.WOOD).noOcclusion());
         }
 
@@ -326,7 +326,7 @@ public final class CampExpansion {
         private static final String NEXT_HIT = "prehistoric_survival_spiked_barricade_next_hit";
 
         public SpikedBarricadeBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(3.0F, 5.0F).sound(SoundType.WOOD).noOcclusion());
         }
 
@@ -352,7 +352,7 @@ public final class CampExpansion {
     /** A much harder outer wall intended for late-game camp perimeters. */
     public static final class ReinforcedPalisadeBlock extends Block {
         public ReinforcedPalisadeBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_BRICKS)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(8.0F, 14.0F).sound(SoundType.WOOD).requiresCorrectToolForDrops());
         }
     }
@@ -369,7 +369,7 @@ public final class CampExpansion {
         private static final VoxelShape OPEN_W = Block.box(0, 0, 0, 16, 16, 3);
 
         public ReinforcedGateBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                     .strength(7.5F, 13.0F).sound(SoundType.METAL).noOcclusion());
             registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(OPEN, false));
         }
@@ -436,7 +436,7 @@ public final class CampExpansion {
     /** Converts bones and hide into a plate component used by advanced equipment recipes. */
     public static final class BoneWorkbenchBlock extends Block {
         public BoneWorkbenchBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.CRAFTING_TABLE)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(3.0F).sound(SoundType.WOOD));
         }
 
@@ -465,7 +465,7 @@ public final class CampExpansion {
     /** A dedicated treatment station; expensive poultices cure infections and bandages/splints work normally. */
     public static final class FieldClinicBlock extends Block {
         public FieldClinicBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.BARREL)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(2.5F).sound(SoundType.WOOD).noOcclusion());
         }
 
@@ -506,7 +506,7 @@ public final class CampExpansion {
         private static final String COOLDOWN = "prehistoric_survival_blind_cooldown";
 
         public HuntingBlindBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.SPRUCE_PLANKS)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(2.2F).sound(SoundType.WOOD).noOcclusion());
         }
 
@@ -552,7 +552,7 @@ public final class CampExpansion {
                 Block.box(0, 11, 0, 2, 16, 16), Block.box(14, 11, 0, 16, 16, 16));
 
         public WatchtowerBlock() {
-            super(BlockBehaviour.Properties.copy(Blocks.SPRUCE_PLANKS)
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(3.5F).sound(SoundType.WOOD).noOcclusion().requiresCorrectToolForDrops());
         }
 
