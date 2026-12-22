@@ -1,1 +1,3 @@
-{"parent":"minecraft:block/anvil"}
+{
+  "parent": "prehistoric_survival:block/ironworking_station"
+}
