@@ -81,10 +81,12 @@ public final class HuntingProgression {
 
         ItemStack weapon = player.getMainHandItem();
         if (permit.reinforcedWeapon()) {
-            return weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get());
+            return weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get())
+                    || weapon.is(PrehistoricSurvival.FIELD_SPEAR.get());
         }
         return weapon.is(PrehistoricSurvival.BONE_SPEAR.get())
-                || weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get());
+                || weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get())
+                || weapon.is(PrehistoricSurvival.FIELD_SPEAR.get());
     }
 
     private static String missingRequirements(ServerPlayer player, JournalData.Species species) {
@@ -120,8 +122,10 @@ public final class HuntingProgression {
 
         boolean correctWeapon = permit.reinforcedWeapon()
                 ? player.getMainHandItem().is(PrehistoricSurvival.REINFORCED_SPEAR.get())
+                    || player.getMainHandItem().is(PrehistoricSurvival.FIELD_SPEAR.get())
                 : player.getMainHandItem().is(PrehistoricSurvival.BONE_SPEAR.get())
-                || player.getMainHandItem().is(PrehistoricSurvival.REINFORCED_SPEAR.get());
+                    || player.getMainHandItem().is(PrehistoricSurvival.REINFORCED_SPEAR.get())
+                    || player.getMainHandItem().is(PrehistoricSurvival.FIELD_SPEAR.get());
         if (!correctWeapon) {
             if (missing) text.append("; ");
             text.append(permit.reinforcedWeapon() ? "усиленное копьё" : "костяное копьё");
