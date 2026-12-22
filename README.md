@@ -3,12 +3,21 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.67  
+**Development snapshot:** 1.10.68  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.10.68 — Natural-spawn-only spider suppression
+
+- Restrict the spider / cave-spider / creeper suppression path to `NATURAL` and `CHUNK_GENERATION` spawn types.
+- Hostile modded spiders are still recognized by registry path, while harmless spider-like mobs remain unaffected.
+- Spawn eggs, commands, spawners, breeding, dispensers and other non-natural spawn routes are no longer caught by the fallback finalization event.
+- Keep the trap recovery and custom trap textures from 1.10.67.
+
+**Validation boundary:** Forge 47.2.0 / Java 17 compile and JAR packaging; verify natural spawns are denied while spawn eggs / commands remain usable.
 
 ## 1.10.67 — Spider spawn control and iron trap refinement
 
