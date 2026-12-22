@@ -1,10 +1,8 @@
 {
   "variants": {
-    "baited=false": {
-      "model": "prehistoric_survival:block/hunting_snare"
-    },
-    "baited=true": {
-      "model": "prehistoric_survival:block/hunting_snare_baited"
-    }
+    "armed=false,baited=false": { "model": "prehistoric_survival:block/hunting_snare" },
+    "armed=false,baited=true": { "model": "prehistoric_survival:block/hunting_snare" },
+    "armed=true,baited=false": { "model": "prehistoric_survival:block/hunting_snare" },
+    "armed=true,baited=true": { "model": "prehistoric_survival:block/hunting_snare_baited" }
   }
 }
