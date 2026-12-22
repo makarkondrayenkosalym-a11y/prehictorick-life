@@ -3,12 +3,21 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.37  
+**Development snapshot:** 1.10.67  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.10.67 — Spider spawn control and iron trap refinement
+
+- Natural spawning is blocked for vanilla spiders, cave spiders and hostile modded entities whose registry path identifies them as spiders. Harmless spider-like creatures are not filtered.
+- The iron bear trap now requires a stone-tier pickaxe or better to drop when mined, making it recoverable by the player without allowing hand-mining to recover the item.
+- Replaced generic vanilla iron / chain surfaces on the trap model with dedicated weathered-steel plate, serrated jaw and spring textures.
+- Updated the journal and RU / EN tooltip to explain how to recover the trap.
+
+**Validation boundary:** CI compilation, packaged-resource validation and an in-game natural-spawn / pickaxe-harvest check are required.
 
 ## 1.10.37 — Primitive foraging and tool-gated woodcutting
 
