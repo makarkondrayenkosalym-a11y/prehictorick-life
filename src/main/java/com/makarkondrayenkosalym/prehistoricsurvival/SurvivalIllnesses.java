@@ -36,8 +36,8 @@ public final class SurvivalIllnesses {
     }
 
     public static void exposeToDirtyWater(ServerPlayer player) {
-        if (player.getRandom().nextFloat() < 0.24F) {
-            inflict(player, STOMACH, 3600L);
+        if (player.getRandom().nextFloat() < 0.45F) {
+            inflict(player, STOMACH, 5400L);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "Началось расстройство желудка. Отдохни, пей чистую воду и найди лекарство.")
                     .withStyle(ChatFormatting.RED), true);
@@ -49,8 +49,8 @@ public final class SurvivalIllnesses {
     }
 
     public static void contractWoundInfection(ServerPlayer player) {
-        if (player.getRandom().nextFloat() < 0.18F) {
-            inflict(player, WOUND, 5200L);
+        if (player.getRandom().nextFloat() < 0.34F) {
+            inflict(player, WOUND, 7800L);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "Рана воспаляется! Нужна лекарственная трава, обычный бинт уже не поможет.")
                     .withStyle(ChatFormatting.RED), true);
@@ -85,7 +85,7 @@ public final class SurvivalIllnesses {
 
     public static double thirstMultiplier(ServerPlayer player) {
         if (!hasIllness(player)) return 1.0D;
-        return data(player).getInt(TYPE) == WOUND ? 1.22D : 1.16D;
+        return data(player).getInt(TYPE) == WOUND ? 1.50D : 1.35D;
     }
 
     @SubscribeEvent
