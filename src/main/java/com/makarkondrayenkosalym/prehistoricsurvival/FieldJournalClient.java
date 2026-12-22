@@ -14,6 +14,13 @@ import org.lwjgl.glfw.GLFW;
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class FieldJournalClient {
+    public static final KeyMapping TOGGLE_SURVIVAL_HUD = new KeyMapping(
+            "key.prehistoric_survival.toggle_survival_hud",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_H,
+            "key.categories.prehistoric_survival"
+    );
+
     public static final KeyMapping OPEN_JOURNAL = new KeyMapping(
             "key.prehistoric_survival.open_journal",
             InputConstants.Type.KEYSYM,
@@ -35,6 +42,7 @@ public final class FieldJournalClient {
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(OPEN_JOURNAL);
+        event.register(TOGGLE_SURVIVAL_HUD);
     }
 
     public static void open(JournalData.Snapshot snapshot) {

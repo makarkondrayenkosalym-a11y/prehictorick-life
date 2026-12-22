@@ -12,7 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -36,6 +38,10 @@ public final class SurvivalNeeds {
     private static final String ROOFED_SHELTER = "RoofedShelter";
     private static final String NEAR_FIRE = "NearFire";
     private static final String CAMP_COMFORT = "CampComfort";
+    private static final String NEAR_HEAT_SOURCE = "NearHeatSource";
+    private static final String NEAR_DRYING_RACK = "NearDryingRack";
+    private static final String COLD_EXPOSURE_TICKS = "ColdExposureTicks";
+    private static final String COLD_WARNING_SENT = "ColdWarningSent";
 
     private SurvivalNeeds() {}
 
@@ -61,6 +67,27 @@ public final class SurvivalNeeds {
         CompoundTag values = data(player);
         return new Stats(rounded(values.getDouble(HYDRATION)),
                 rounded(values.getDouble(STAMINA)), rounded(values.getDouble(TEMPERATURE)));
+    }
+
+    public static int wetnessPercent(ServerPlayer player) {
+        return rounded(data(player).getDouble(WETNESS));
+    }
+
+    public static int bodyTemperature(ServerPlayer player) {
+        return rounded(data(player).getDouble(TEMPERATURE));
+    }
+
+    /** Drying stored garments removes some of the player's accumulated wetness. */
+    public static void dryPlayer(ServerPlayer player, double amount) {
+        CompoundTag values = data(player);
+        double before = values.getDouble(WETNESS);
+        double after = clamp(before - Math.max(0.0D, amount), 0.0D, 100.0D);
+        values.putDouble(WETNESS, after);
+        if (before > 0.0D && after < before) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.prehistoric_survival.drying_rack.clothes_dried",
+                    rounded(after)).withStyle(ChatFormatting.AQUA), true);
+        }
     }
 
     private static int rounded(double value) {
@@ -89,6 +116,8 @@ public final class SurvivalNeeds {
             values.putLong(DEHYDRATION_TICKS, 0L);
             values.putDouble(WETNESS, 0.0D);
             values.putDouble(CARRY_LOAD, 0.0D);
+            values.putInt(COLD_EXPOSURE_TICKS, 0);
+            values.putBoolean(COLD_WARNING_SENT, false);
             if (player.tickCount % 40 == 0) sendSnapshot(player, values);
             return;
         }
@@ -98,6 +127,7 @@ public final class SurvivalNeeds {
         updateHydration(player, values);
         updateStamina(player, values);
         updateTemperature(player, values);
+        updateColdExposure(player, values);
 
         if (player.tickCount % 20 == 0) {
             if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
@@ -143,13 +173,16 @@ public final class SurvivalNeeds {
         double survivalEfficiency = Math.min(0.18D,
                 Math.max(0, JournalData.skillLevel(player, "SurvivalExperience") - 1) * 0.02D);
         double loadRatio = clamp(values.getDouble(CARRY_LOAD) / 100.0D, 0.0D, 1.25D);
+        double wetnessRatio = clamp(values.getDouble(WETNESS) / 100.0D, 0.0D, 1.0D);
+        double wetSprintPenalty = 1.0D + wetnessRatio * 0.30D;
         if (player.isSprinting()) {
-            stamina -= (1.0D + loadRatio * 0.72D) * (1.0D - survivalEfficiency);
+            stamina -= (1.0D + loadRatio * 0.72D) * wetSprintPenalty
+                    * (1.0D - survivalEfficiency);
             if (player.isInWater()) stamina -= 0.35D * (1.0D - survivalEfficiency);
         } else if (player.isSleeping()) {
             stamina += 1.25D;
         } else if (player.onGround()) {
-            stamina += 0.48D;
+            stamina += 0.48D - wetnessRatio * 0.16D;
         } else {
             stamina += 0.20D;
         }
@@ -193,7 +226,11 @@ public final class SurvivalNeeds {
         if (player.isOnFire()) target += 34.0D;
         target += ClimateEcology.seasonalTemperatureModifier(level, pos);
         target -= values.getDouble(WETNESS) * 0.11D;
-        if (values.getBoolean(NEAR_FIRE)) target += (50.0D - target) * 0.18D + 1.5D;
+        if (values.getBoolean(NEAR_FIRE)) {
+            target += (50.0D - target) * 0.24D + 2.5D;
+        } else if (values.getBoolean(NEAR_HEAT_SOURCE)) {
+            target += (50.0D - target) * 0.12D + 1.0D;
+        }
         if (values.getBoolean(CAMP_COMFORT)) target += (50.0D - target) * 0.16D;
 
         int leather = countLeatherArmour(player);
@@ -239,6 +276,10 @@ public final class SurvivalNeeds {
         }
 
         if (PrehistoricSurvival.isBodyTemperatureEnabled()) {
+            if (values.getInt(COLD_EXPOSURE_TICKS) >= 6_000) {
+                int severity = values.getInt(COLD_EXPOSURE_TICKS) >= 12_000 ? 1 : 0;
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, severity, true, false));
+            }
             if (temperature <= 20.0D || temperature >= 82.0D)
                 player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
             if (temperature <= 10.0D || temperature >= 92.0D)
@@ -258,6 +299,8 @@ public final class SurvivalNeeds {
         boolean wasComfortable = values.getBoolean(CAMP_COMFORT);
         values.putBoolean(ROOFED_SHELTER, camp.roofed());
         values.putBoolean(NEAR_FIRE, camp.nearFire());
+        values.putBoolean(NEAR_HEAT_SOURCE, camp.nearFire() || hasNearbyHeatSource(player));
+        values.putBoolean(NEAR_DRYING_RACK, camp.nearDryingRack());
         values.putBoolean(CAMP_COMFORT, camp.comfortable());
         if (!wasComfortable && camp.comfortable()) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
@@ -272,6 +315,59 @@ public final class SurvivalNeeds {
                     "Вы перегружены. Сбросьте часть вещей: бег будет быстрее расходовать силы.")
                     .withStyle(ChatFormatting.GOLD), true);
         }
+    }
+
+    /**
+     * Cold exposure accumulates for five minutes in genuinely cold surroundings.
+     * A torch / lantern reduces exposure; a campfire also warms the body faster.
+     */
+    private static void updateColdExposure(ServerPlayer player, CompoundTag values) {
+        if (!PrehistoricSurvival.isBodyTemperatureEnabled()) {
+            values.putInt(COLD_EXPOSURE_TICKS, 0);
+            values.putBoolean(COLD_WARNING_SENT, false);
+            return;
+        }
+
+        double ambient = ambientTemperature(player, values);
+        int exposure = Math.max(0, values.getInt(COLD_EXPOSURE_TICKS));
+        if (values.getBoolean(NEAR_HEAT_SOURCE)) {
+            exposure = Math.max(0, exposure - 20);
+        } else if (ambient <= 32.0D) {
+            int coldGain = values.getDouble(WETNESS) >= 60.0D ? 14 : 10;
+            exposure = Math.min(24_000, exposure + coldGain);
+        } else {
+            exposure = Math.max(0, exposure - 10);
+        }
+        values.putInt(COLD_EXPOSURE_TICKS, exposure);
+
+        if (exposure >= 6_000 && !values.getBoolean(COLD_WARNING_SENT)) {
+            values.putBoolean(COLD_WARNING_SENT, true);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.prehistoric_survival.cold.warning").withStyle(ChatFormatting.AQUA), true);
+        }
+        if (exposure == 0) values.putBoolean(COLD_WARNING_SENT, false);
+    }
+
+    private static boolean hasNearbyHeatSource(ServerPlayer player) {
+        Level level = player.level();
+        BlockPos center = player.blockPosition();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dy = -1; dy <= 2; dy++) {
+                for (int dz = -5; dz <= 5; dz++) {
+                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (!level.hasChunkAt(cursor)) continue;
+                    BlockState state = level.getBlockState(cursor);
+                    if (state.getBlock() instanceof CampfireBlock
+                            && state.hasProperty(BlockStateProperties.LIT)
+                            && state.getValue(BlockStateProperties.LIT)) return true;
+                    if (state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH)
+                            || state.is(Blocks.SOUL_TORCH) || state.is(Blocks.SOUL_WALL_TORCH)
+                            || state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static double calculateCarryLoad(ServerPlayer player) {
@@ -306,6 +402,8 @@ public final class SurvivalNeeds {
             wetness += 0.26D;
         } else if (nearFire) {
             wetness -= 1.35D;
+        } else if (values.getBoolean(NEAR_DRYING_RACK) && roofed) {
+            wetness -= 0.95D;
         } else if (roofed) {
             wetness -= 0.34D;
         } else {
@@ -315,8 +413,8 @@ public final class SurvivalNeeds {
         wetness = clamp(wetness, 0.0D, 100.0D);
         values.putDouble(WETNESS, wetness);
         if (wetness >= 70.0D && player.tickCount % 400 == 0) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "Одежда промокла. Ищи укрытие или сушись у костра — мокрая одежда ускоряет охлаждение.")
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.prehistoric_survival.wetness.warning")
                     .withStyle(ChatFormatting.AQUA), true);
         }
     }
@@ -332,9 +430,9 @@ public final class SurvivalNeeds {
         ItemStack held = player.getItemInHand(event.getHand());
         if (!(held.getItem() instanceof WaterskinItem)) return;
 
-        var fluid = event.getLevel().getFluidState(event.getPos());
-        if (fluid.is(FluidTags.WATER) && fluid.isSource()) {
-            boolean contaminated = isContaminatedWater(event.getLevel(), event.getPos());
+        BlockPos waterPos = findWaterskinSource(player, event.getLevel(), event.getPos());
+        if (waterPos != null) {
+            boolean contaminated = isContaminatedWater(event.getLevel(), waterPos);
             net.minecraft.world.InteractionHand filterHand =
                     event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
                             ? net.minecraft.world.InteractionHand.OFF_HAND
@@ -349,6 +447,7 @@ public final class SurvivalNeeds {
             }
             WaterskinItem.refill(held, !contaminated || filtered);
             event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     filtered ? "Фляга наполнена и очищена фильтром: 3 порции."
                             : contaminated ? "Фляга наполнена болотной водой. Она загрязнена!"
@@ -367,6 +466,52 @@ public final class SurvivalNeeds {
                     "Ты прокипятил воду у костра. Теперь она безопасна.")
                     .withStyle(ChatFormatting.GREEN), true);
         }
+    }
+
+    /**
+     * Resolve source water along the player's view ray. RightClickBlock often reports
+     * the solid floor under a shallow pool, which is not the fluid block being targeted.
+     */
+    private static BlockPos findWaterskinSource(ServerPlayer player, Level level, BlockPos clickedPos) {
+        net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+        net.minecraft.world.phys.Vec3 look = player.getLookAngle().normalize();
+        net.minecraft.world.phys.Vec3 end = eye.add(look.scale(6.0D));
+
+        net.minecraft.world.phys.BlockHitResult fluidHit = level.clip(new net.minecraft.world.level.ClipContext(
+                eye, end,
+                net.minecraft.world.level.ClipContext.Block.OUTLINE,
+                net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY,
+                player));
+        if (fluidHit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            BlockPos hitPos = fluidHit.getBlockPos();
+            var hitFluid = level.getFluidState(hitPos);
+            if (hitFluid.is(FluidTags.WATER) && hitFluid.isSource()) return hitPos.immutable();
+        }
+
+        // Bounded fallback for modded fluid shapes and clicks on submerged terrain.
+        BlockPos best = null;
+        double bestDistance = 2.25D;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = 0; dy <= 2; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos candidate = clickedPos.offset(dx, dy, dz);
+                    if (!level.hasChunkAt(candidate)) continue;
+                    var fluid = level.getFluidState(candidate);
+                    if (!fluid.is(FluidTags.WATER) || !fluid.isSource()) continue;
+
+                    net.minecraft.world.phys.Vec3 center = net.minecraft.world.phys.Vec3.atCenterOf(candidate);
+                    double alongRay = center.subtract(eye).dot(look);
+                    if (alongRay < 0.0D || alongRay > 6.0D) continue;
+                    net.minecraft.world.phys.Vec3 nearestPoint = eye.add(look.scale(alongRay));
+                    double distance = center.distanceToSqr(nearestPoint);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = candidate.immutable();
+                    }
+                }
+            }
+        }
+        return best;
     }
 
     private static boolean isContaminatedWater(Level level, BlockPos pos) {

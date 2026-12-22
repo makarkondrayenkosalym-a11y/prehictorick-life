@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -24,9 +25,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Snowball;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -52,7 +54,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
@@ -196,10 +197,20 @@ public final class PrehistoricSurvival {
             DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     private static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
     public static final RegistryObject<Block> HUNTING_SNARE_BLOCK =
             BLOCKS.register("hunting_snare", HuntingSnareBlock::new);
     public static final RegistryObject<Block> WILD_NEST_BLOCK =
             BLOCKS.register("wild_nest", WildNestBlock::new);
+    public static final RegistryObject<Block> IRONWORKING_STATION_BLOCK =
+            BLOCKS.register("ironworking_station", IronworkingStationBlock::new);
+    public static final RegistryObject<Item> IRONWORKING_STATION =
+            ITEMS.register("ironworking_station", () -> new BlockItem(IRONWORKING_STATION_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> IRON_SHEET =
+            ITEMS.register("iron_sheet", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STONE_HAMMER =
+            ITEMS.register("stone_hammer", () -> new Item(new Item.Properties().durability(96)));
     public static final RegistryObject<Item> WILD_NEST = ITEMS.register("wild_nest",
             () -> new BlockItem(WILD_NEST_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> FIELD_KNIFE = ITEMS.register("field_knife",
@@ -211,7 +222,8 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> LARGE_GAME_MEAT = ITEMS.register("large_game_meat",
             () -> new RawGameMeatItem(8, 0.78F));
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
-            () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
+            () -> new ReachSpearItem(Tiers.STONE, 2, -2.7F, new Item.Properties().durability(180),
+                    0.75D, "bone_spear"));
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
     public static final RegistryObject<Item> BANDAGE = ITEMS.register("bandage", () -> new TreatmentItem(false));
     public static final RegistryObject<Item> HERBAL_MEDICINE = ITEMS.register("herbal_medicine", HerbalMedicineItem::new);
@@ -222,16 +234,64 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> LARGE_DRIED_MEAT = ITEMS.register("large_dried_meat",
             () -> new SmokedMeatItem(9, 0.92F));
     public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
-            () -> new SwordItem(Tiers.IRON, 3, -2.7F, new Item.Properties()));
+            () -> new ReachSpearItem(Tiers.IRON, 4, -2.65F, new Item.Properties().durability(650),
+                    1.15D, "reinforced_spear"));
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
     public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare",
             () -> new BlockItem(HUNTING_SNARE_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FORAGE_BAIT = ITEMS.register("forage_bait", ForageBaitItem::new);
     public static final RegistryObject<Item> CLUB = ITEMS.register("club",
             () -> new SwordItem(Tiers.WOOD, 3, -2.45F, new Item.Properties().durability(300)));
-    public static final RegistryObject<Item> MACHETE = ITEMS.register("machete",
-            () -> new SwordItem(Tiers.STONE, 3, -1.90F, new Item.Properties().durability(500)));
+    public static final RegistryObject<Item> MACHETE = ITEMS.register("machete", MacheteItem::new);
     public static final RegistryObject<Item> FIELD_SPEAR = ITEMS.register("field_spear",
-            () -> new SwordItem(Tiers.IRON, 3, -3.10F, new Item.Properties().durability(650)));
+            () -> new ReachSpearItem(Tiers.IRON, 5, -2.90F, new Item.Properties().durability(1_000),
+                    1.40D, "field_spear"));
+    public static final RegistryObject<Item> DRIED_APPLE = ITEMS.register("dried_apple",
+            () -> new PlantFoodItem(5, 0.45F, 360_000L));
+    public static final RegistryObject<Item> DRIED_CARROT = ITEMS.register("dried_carrot",
+            () -> new PlantFoodItem(4, 0.40F, 360_000L));
+    public static final RegistryObject<Item> DRIED_POTATO = ITEMS.register("dried_potato",
+            () -> new PlantFoodItem(3, 0.30F, 360_000L));
+
+    public static final RegistryObject<CreativeModeTab> SURVIVAL_ITEMS_TAB =
+            CREATIVE_TABS.register("survival_items", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.prehistoric_survival.items"))
+                    .icon(() -> new ItemStack(WATERSKIN.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(WATERSKIN.get());
+                        output.accept(WATER_FILTER.get());
+                        output.accept(BANDAGE.get());
+                        output.accept(SPLINT.get());
+                        output.accept(HERBAL_MEDICINE.get());
+                        output.accept(FIELD_KNIFE.get());
+                        output.accept(IRONWORKING_STATION.get());
+                        output.accept(IRON_SHEET.get());
+                        output.accept(STONE_HAMMER.get());
+                        output.accept(CLUB.get());
+                        output.accept(BONE_SPEAR.get());
+                        output.accept(REINFORCED_SPEAR.get());
+                        output.accept(MACHETE.get());
+                        output.accept(FIELD_SPEAR.get());
+                        output.accept(HUNTING_SNARE.get());
+                        output.accept(FORAGE_BAIT.get());
+                        output.accept(WILD_NEST.get());
+                        output.accept(HUNT_TROPHY.get());
+                        output.accept(CampCacheRegistry.CAMP_CACHE_ITEM.get());
+                        output.accept(RAW_GAME_MEAT.get());
+                        output.accept(LARGE_GAME_MEAT.get());
+                        output.accept(DRIED_MEAT.get());
+                        output.accept(LARGE_DRIED_MEAT.get());
+                        output.accept(DRIED_APPLE.get());
+                        output.accept(DRIED_CARROT.get());
+                        output.accept(DRIED_POTATO.get());
+                        for (RegistryObject<Item> item : PrimitiveForaging.itemsForCreativeTab()) {
+                            output.accept(item.get());
+                        }
+                        for (RegistryObject<Item> item : MeatRegistry.itemsForCreativeTab()) {
+                            output.accept(item.get());
+                        }
+                    })
+                    .build());
 
     static {
         CONFIG_BUILDER.push("wetlands");
@@ -548,37 +608,10 @@ public final class PrehistoricSurvival {
         PrimitiveForaging.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
-        modBus.addListener(this::addCreativeItems);
+        CREATIVE_TABS.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CONFIG);
         JournalNetwork.register();
         MinecraftForge.EVENT_BUS.register(new GameplayEvents());
-    }
-
-    private void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            event.accept(BONE_SPEAR);
-            event.accept(REINFORCED_SPEAR);
-            event.accept(FIELD_KNIFE);
-            event.accept(CLUB);
-            event.accept(MACHETE);
-            event.accept(FIELD_SPEAR);
-        }
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(WATERSKIN);
-            event.accept(WATER_FILTER);
-            event.accept(BANDAGE);
-            event.accept(SPLINT);
-            event.accept(HERBAL_MEDICINE);
-            event.accept(HUNTING_SNARE);
-            event.accept(WILD_NEST);
-        }
-        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
-            event.accept(DRIED_MEAT);
-            event.accept(RAW_GAME_MEAT);
-        }
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            event.accept(HUNT_TROPHY);
-        }
     }
 
     private static PredatorProfile profileFor(String registryId) {
@@ -656,6 +689,9 @@ public final class PrehistoricSurvival {
                     recordMovementNoise(player);
                     RiverAmbushManager.tick(player);
                 }
+                if (player.tickCount % 200 == 0) {
+                    recordRawMeatScent(player);
+                }
                 return;
             }
             if (!(event.getEntity() instanceof Mob mob) || mob.tickCount % 20 != 0) return;
@@ -686,6 +722,36 @@ public final class PrehistoricSurvival {
             if (horizontalSpeedSqr < 0.0025D) return;
             createPlayerNoise(player, "prehistoric_survival_movement_noise", 80L,
                     30, 56, 90, 190, 1, 2);
+        }
+
+        /**
+         * Raw, un-smoked meat leaves a scent trail. Nearby tracked predators can investigate
+         * the player's last position, with a stronger signal at night. Smoked meat is safe.
+         * This runs every ten seconds and adds only a short-lived point to the existing
+         * bounded noise system; it never spawns or force-loads entities/chunks.
+         */
+        private static void recordRawMeatScent(Player player) {
+            if (!(player.level() instanceof ServerLevel level)
+                    || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
+            int rawUnits = 0;
+            for (ItemStack stack : player.getInventory().items) {
+                if (!stack.isEmpty() && stack.getItem() instanceof MeatFoodItem meat && !meat.isSmoked()) {
+                    rawUnits += stack.getCount();
+                }
+            }
+            ItemStack offhand = player.getOffhandItem();
+            if (!offhand.isEmpty() && offhand.getItem() instanceof MeatFoodItem meat && !meat.isSmoked()) {
+                rawUnits += offhand.getCount();
+            }
+            if (rawUnits <= 0) return;
+
+            int intensity = Math.min(4, (rawUnits + 1) / 2);
+            long time = Math.floorMod(level.getDayTime(), 24000L);
+            boolean night = time >= 13000L && time < 23000L;
+            int radius = night ? 34 + intensity * 8 : 20 + intensity * 6;
+            int duration = night ? 500 : 280;
+            int investigators = night ? 3 : 1;
+            NoiseStore.add(level, player.position(), radius, duration, investigators);
         }
 
         private static void createPlayerNoise(Player player, String cooldownKey, long cooldown,

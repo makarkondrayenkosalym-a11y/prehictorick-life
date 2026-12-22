@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SH ",
+    " B ",
+    " C "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone"
+    },
+    "H": {
+      "item": "prehistoric_survival:stone_pickaxe_head"
+    },
+    "B": {
+      "item": "prehistoric_survival:dry_branch"
+    },
+    "C": {
+      "item": "prehistoric_survival:bark_cord"
+    }
+  },
+  "result": {
+    "item": "minecraft:stone_shovel",
+    "count": 1
+  }
+}

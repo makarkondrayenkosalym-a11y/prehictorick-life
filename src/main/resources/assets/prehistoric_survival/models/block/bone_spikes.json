@@ -1,0 +1,36 @@
+{
+  "parent":"minecraft:block/block",
+  "textures":{
+    "particle":"minecraft:block/spruce_planks",
+    "wood":"minecraft:block/spruce_planks",
+    "binding":"minecraft:block/stripped_spruce_log",
+    "bone":"minecraft:block/bone_block_side",
+    "bone_tip":"minecraft:block/bone_block_top"
+  },
+  "elements":[
+    {"from":[0,0,0],"to":[16,2,16],"faces":{
+      "down":{"texture":"#wood"},"up":{"texture":"#wood"},
+      "north":{"texture":"#wood"},"south":{"texture":"#wood"},
+      "west":{"texture":"#wood"},"east":{"texture":"#wood"}}},
+    {"from":[2,2,2],"to":[4,10,4],"faces":{
+      "down":{"texture":"#bone"},"up":{"texture":"#bone_tip"},
+      "north":{"texture":"#bone"},"south":{"texture":"#bone"},
+      "west":{"texture":"#bone"},"east":{"texture":"#bone"}}},
+    {"from":[12,2,2],"to":[14,10,4],"faces":{
+      "down":{"texture":"#bone"},"up":{"texture":"#bone_tip"},
+      "north":{"texture":"#bone"},"south":{"texture":"#bone"},
+      "west":{"texture":"#bone"},"east":{"texture":"#bone"}}},
+    {"from":[2,2,12],"to":[4,10,14],"faces":{
+      "down":{"texture":"#bone"},"up":{"texture":"#bone_tip"},
+      "north":{"texture":"#bone"},"south":{"texture":"#bone"},
+      "west":{"texture":"#bone"},"east":{"texture":"#bone"}}},
+    {"from":[12,2,12],"to":[14,10,14],"faces":{
+      "down":{"texture":"#bone"},"up":{"texture":"#bone_tip"},
+      "north":{"texture":"#bone"},"south":{"texture":"#bone"},
+      "west":{"texture":"#bone"},"east":{"texture":"#bone"}}},
+    {"from":[3,3,7],"to":[13,4,9],"faces":{
+      "down":{"texture":"#binding"},"up":{"texture":"#binding"},
+      "north":{"texture":"#binding"},"south":{"texture":"#binding"},
+      "west":{"texture":"#binding"},"east":{"texture":"#binding"}}}
+  ]
+}

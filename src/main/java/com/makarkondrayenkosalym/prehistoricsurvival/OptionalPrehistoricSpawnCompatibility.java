@@ -62,6 +62,10 @@ public final class OptionalPrehistoricSpawnCompatibility {
                     || isKnownOptionalWildlifePath(path);
             if (!prehistoric && !integratedWildlife) continue;
 
+            // Henos/Genos is a structure boss, never part of ordinary prehistoric populations.
+            if (namespace.equals("prehistoricfauna")
+                    && (path.equals("henos") || path.equals("genos"))) continue;
+
             if (isFishOrSquidPath(path)) continue;
             if (path.endsWith("_skeleton") || path.endsWith("_skull")
                     || path.contains("sentinel")
@@ -171,7 +175,8 @@ public final class OptionalPrehistoricSpawnCompatibility {
         var id = ForgeRegistries.ENTITY_TYPES.getKey(type);
         if (id == null) return false;
         String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
-        return path.contains("corrupt") || path.equals("genas") || path.contains("genas_");
+        return path.contains("methuselah")
+                || path.contains("corrupt") || path.equals("genas") || path.contains("genas_");
     }
 
     private static boolean canSpawnOnNaturalGround(EntityType<Entity> type,

@@ -142,8 +142,17 @@ public final class PopulationDirector {
      * global creature sweep. Keep their registry entries intact and skip them
      * when applying extra natural-spawn weights or optional-species additions.
      */
+    private static final Set<String> MOWZIE_BOSSES = Set.of(
+            "frostmaw", "ferrous_wroughtnaut", "wroughtnaut", "umvuthi", "barako", "tongbi");
+
     private static boolean isExcludedBossNaturalSpawn(ResourceLocation id) {
+        String namespace = id.getNamespace().toLowerCase(java.util.Locale.ROOT);
         String path = id.getPath().toLowerCase(java.util.Locale.ROOT);
+        if (path.contains("methuselah")) return true;
+        // Prehistoric Fauna's oversized boss is commonly referred to as Henos/Genos.
+        if (namespace.equals("prehistoricfauna")
+                && (path.equals("henos") || path.equals("genos"))) return true;
+        if (namespace.equals("mowziesmobs") && MOWZIE_BOSSES.contains(path)) return true;
         return path.contains("corrupt") || path.equals("genas") || path.contains("genas_");
     }
 
@@ -182,11 +191,13 @@ public final class PopulationDirector {
                 return configured * (path.contains("albino") ? 0.05D : 0.15D);
             }
             if (isOceanApex(path)) return configured * 0.95D;
-            if (isAquaticPath(path)) return configured * 0.90D;
+            // Keep rare marine apex encounters nearly unchanged, but reduce common
+            // aquatic entries that were overfilling small lakes and rivers.
+            if (isAquaticPath(path)) return configured * 0.45D;
             return configured;
         }
         if (ALEXSMOBS_INSECTS.contains(path)) return 0.35D;
-        if (ALEXSMOBS_PROTECTED_AQUATIC.contains(path)) return 1.10D;
+        if (ALEXSMOBS_PROTECTED_AQUATIC.contains(path)) return 0.55D;
         return 1.0D;
     }
 
@@ -547,8 +558,8 @@ public final class PopulationDirector {
 
         for (MobSpawnSettings.SpawnerData entry : original) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entry.type);
-            if (id == null || isFishOrSquid(id) || isExcludedNaturalCreature(id)
-                    || isAlexMobsNaturalMonster(id, entry.type)) continue;
+            if (id == null || isExcludedBossNaturalSpawn(id) || isFishOrSquid(id)
+                    || isExcludedNaturalCreature(id) || isAlexMobsNaturalMonster(id, entry.type)) continue;
             present.add(id.toString());
 
             if (!isSupportedPopulationNamespace(id) || multiplier <= 1.0D
@@ -803,7 +814,7 @@ public final class PopulationDirector {
      * They are deliberately much stronger than the old low source weights.
      */
     private static int coldForestSpeciesWeight(String name) {
-        if (name.contains("yutyrannus")) return 8;
+        if (name.contains("yutyrannus")) return 18;
         if (name.contains("mammoth")) return 12;
         if (name.contains("antarctopelta")) return 16;
         if (name.contains("hwachavenator")) return 14;
@@ -1165,7 +1176,7 @@ public final class PopulationDirector {
             int coldRosterWeight = coldForestSpeciesWeight(name);
             if (coldRosterWeight > 0) return coldRosterWeight;
         }
-        if (name.contains("yutyrannus")) return cold ? 8 : 1;
+        if (name.contains("yutyrannus")) return cold ? 18 : 1;
         if (name.contains("ammit") && desert) return 2;
         if (name.contains("serpopard")) return 8;
         if (name.contains("titanoboa")) return 4;
@@ -1279,11 +1290,20 @@ public final class PopulationDirector {
     @SubscribeEvent
     public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
         MobSpawnType spawnType = event.getSpawnType();
-        if (spawnType != MobSpawnType.NATURAL
-                && spawnType != MobSpawnType.CHUNK_GENERATION) return;
-
         EntityType<?> type = event.getEntity().getType();
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+
+        // Never allow cinematic Mowzie boss encounters to appear through natural,
+        // structure or other world-generated spawn paths. Commands, eggs and
+        // spawners remain available for players who explicitly want them.
+        boolean explicitPlayerSpawn = spawnType == MobSpawnType.SPAWN_EGG
+                || spawnType == MobSpawnType.COMMAND || spawnType == MobSpawnType.SPAWNER;
+        if (id != null && isExcludedBossNaturalSpawn(id) && !explicitPlayerSpawn) {
+            event.setSpawnCancelled(true);
+            return;
+        }
+        if (spawnType != MobSpawnType.NATURAL
+                && spawnType != MobSpawnType.CHUNK_GENERATION) return;
         boolean disableAlexMobsMonster = PrehistoricSurvival.isAlexMobsMonstersNaturalSpawnsDisabled()
                 && id != null && isAlexMobsNaturalMonster(id, type);
         boolean disableSlime = PrehistoricSurvival.isVanillaSlimeNaturalSpawnsDisabled()
@@ -1300,13 +1320,16 @@ public final class PopulationDirector {
         boolean disableHippocampus = id != null && spawnPath.contains("hippocampus");
         boolean disableFishOrSquid = isFishOrSquid(id)
                 || type == EntityType.SQUID || type == EntityType.GLOW_SQUID;
-        float rareApexSpawnChance = spawnPath.contains("titanoboa") ? 0.40F : 0.28F;
+        float rareApexSpawnChance = spawnPath.contains("titanoboa") ? 0.40F
+                : spawnPath.contains("yutyrannus") ? 0.62F : 0.28F;
         boolean rareApexRejected = id != null && isRareApex(id)
                 && event.getEntity().getRandom().nextFloat() >= rareApexSpawnChance;
         boolean reduceCreeper = PrehistoricSurvival.isVanillaCreeperNaturalSpawnsReduced()
                 && type == EntityType.CREEPER
                 && event.getEntity().getRandom().nextFloat() >= 0.20F;
         boolean disableColdAquatic = false;
+        boolean disableColdMowzieNaga = false;
+        boolean aquaticCrowded = false;
         if (event.getEntity().level() instanceof ServerLevel spawnLevel) {
             Holder<Biome> spawnBiome = spawnLevel.getBiome(event.getEntity().blockPosition());
             ResourceLocation spawnBiomeId = spawnBiome.unwrapKey()
@@ -1316,11 +1339,21 @@ public final class PopulationDirector {
             boolean aquaticEntity = isAquaticCategory(type.getCategory())
                     || (id != null && isAquaticPath(spawnPath));
             disableColdAquatic = aquaticEntity && isColdLandBiome(spawnBiome, spawnBiomePath);
+            disableColdMowzieNaga = id != null && id.getNamespace().equals("mowziesmobs")
+                    && spawnPath.equals("naga") && isColdLandBiome(spawnBiome, spawnBiomePath);
+            if (aquaticEntity && !isOceanApex(spawnPath)) {
+                AABB localWaterArea = event.getEntity().getBoundingBox().inflate(32.0D, 16.0D, 32.0D);
+                aquaticCrowded = spawnLevel.getEntitiesOfClass(Mob.class, localWaterArea, mob -> {
+                    ResourceLocation nearbyId = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
+                    return isAquaticCategory(mob.getType().getCategory())
+                            || (nearbyId != null && isAquaticPath(nearbyId.getPath()));
+                }).size() >= 14;
+            }
         }
 
         if (disableSlime || disableUndead || disableBat || disableAlexMobsMonster
                 || disableFishOrSquid || disableHippocampus || rareApexRejected
-                || reduceCreeper || disableColdAquatic) {
+                || reduceCreeper || disableColdAquatic || disableColdMowzieNaga || aquaticCrowded) {
             // Forge's FinalizeSpawn.setSpawnCancelled prevents the mob from
             // joining the world. Eggs, commands and spawners remain untouched.
             event.setSpawnCancelled(true);
@@ -1448,8 +1481,8 @@ public final class PopulationDirector {
         source.sendSuccess(() -> Component.literal("§7Монстры Alex's Mobs (акулы и водная фауна сохранены): "
                 + (PrehistoricSurvival.isAlexMobsMonstersNaturalSpawnsDisabled()
                 ? "§cестественный спавн отключён" : "§aестественный спавн разрешён")), false);
-        source.sendSuccess(() -> Component.literal("§7Лимиты дикой природы: §fMONSTER 128 · CREATURE 128 · AMBIENT 56 · WATER_CREATURE 40 · WATER_AMBIENT 18 · AQUATIC 12"), false);
-        source.sendSuccess(() -> Component.literal("§7Водный баланс: §fмелкая рыба и обычные кальмары ограничены · акулы, мегалодон, крупные морские виды и гигантский кальмар допускаются в океанах · в холодных наземных биомах водная фауна запрещена"), false);
+        source.sendSuccess(() -> Component.literal("§7Лимиты дикой природы: §fMONSTER 128 · CREATURE 128 · AMBIENT 56 · WATER_CREATURE 14 · WATER_AMBIENT 8 · рядом не более 14 водных мобов"), false);
+        source.sendSuccess(() -> Component.literal("§7Водный баланс: §fобычная водная фауна снижена и локально ограничена · редкие морские апексы сохранены · в холодных наземных биомах водная фауна запрещена"), false);
 
         Map<String, Integer> rosterByMod = new TreeMap<>();
         Map<String, Integer> rosterByCategory = new TreeMap<>();

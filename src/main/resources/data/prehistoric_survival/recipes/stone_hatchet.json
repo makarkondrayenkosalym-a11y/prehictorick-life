@@ -1,16 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "CC ",
-    "CA ",
+    "HS ",
+    "CB ",
     " B "
   ],
   "key": {
-    "C": {
-      "item": "minecraft:cobblestone"
+    "H": {
+      "item": "prehistoric_survival:stone_axe_head"
     },
-    "A": {
-      "item": "prehistoric_survival:flint_hatchet"
+    "S": {
+      "item": "minecraft:stone"
+    },
+    "C": {
+      "item": "prehistoric_survival:bark_cord"
     },
     "B": {
       "item": "prehistoric_survival:dry_branch"

@@ -1,1 +1,26 @@
-{"type":"minecraft:crafting_shaped","pattern":[" IF"," SI","  L"],"key":{"I":{"item":"minecraft:iron_ingot"},"F":{"item":"minecraft:flint"},"S":{"item":"minecraft:stick"},"L":{"item":"minecraft:leather"}},"result":{"item":"prehistoric_survival:machete","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " IF",
+    " SI",
+    "  L"
+  ],
+  "key": {
+    "I": {
+      "item": "prehistoric_survival:iron_sheet"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:machete",
+    "count": 1
+  }
+}

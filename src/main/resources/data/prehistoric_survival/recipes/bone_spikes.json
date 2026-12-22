@@ -1,0 +1,6 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "pattern":["BSB","SCS","BSB"],
+  "key":{"B":{"item":"minecraft:bone"},"S":{"item":"minecraft:stick"},"C":{"item":"prehistoric_survival:bark_cord"}},
+  "result":{"item":"prehistoric_survival:bone_spikes","count":2}
+}

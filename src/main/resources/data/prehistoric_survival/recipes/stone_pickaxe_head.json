@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    "RP "
+  ],
+  "key": {
+    "R": {
+      "item": "prehistoric_survival:rough_stone"
+    },
+    "P": {
+      "item": "prehistoric_survival:flint_pickaxe"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:stone_pickaxe_head",
+    "count": 1
+  }
+}

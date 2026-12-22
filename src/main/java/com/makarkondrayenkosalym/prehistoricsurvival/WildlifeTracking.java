@@ -593,35 +593,25 @@ public final class WildlifeTracking {
                 : age < RECENT_TRACK_TICKS ? "свежие" : "старые";
         long minutesAgo = Math.max(1L, age / 1_200L);
 
-        event.getEntity().sendSystemMessage(Component.literal(
-                "Следы: " + speciesName(track.speciesId)));
-        event.getEntity().sendSystemMessage(Component.literal(
-                "Возраст: " + ageText + " (примерно " + minutesAgo + " мин. назад)."));
-        event.getEntity().sendSystemMessage(Component.literal(
-                "Класс размера: " + (track.sizeTier <= 2 ? "маленький"
-                        : track.sizeTier == 3 ? "средний" : "крупный") + "."));
-        event.getEntity().sendSystemMessage(Component.literal(
-                "Направление движения: " + DIRECTIONS[Math.floorMod(track.direction, 8)] + "."));
-        event.getEntity().sendSystemMessage(Component.literal(
-                "Размер отпечатка: " + sizeName(track.bodyWidth) + "."));
-        event.getEntity().sendSystemMessage(Component.literal(
-                "Поверхность: " + surfaceName(track.surface) + "; " + surfaceQuality(track.surface) + "."));
+        StringBuilder report = new StringBuilder()
+                .append("Следы: ").append(speciesName(track.speciesId))
+                .append("  |  Возраст: ").append(ageText).append(" (около ")
+                .append(minutesAgo).append(" мин.)")
+                .append("  |  Размер: ").append(track.sizeTier <= 2 ? "маленький"
+                        : track.sizeTier == 3 ? "средний" : "крупный")
+                .append("  |  Направление: ").append(DIRECTIONS[Math.floorMod(track.direction, 8)])
+                .append("  |  Отпечаток: ").append(sizeName(track.bodyWidth))
+                .append("  |  Поверхность: ").append(surfaceName(track.surface))
+                .append(" — ").append(surfaceQuality(track.surface));
         int trailCount = data.trailCount(track.ownerId, track.position, level.getGameTime(), 28.0D);
-        if (trailCount > 1) {
-            event.getEntity().sendSystemMessage(Component.literal(
-                    "Цепочка: рядом найдено " + trailCount + " связанных отпечатков."));
-        }
-        if (track.blood) {
-            event.getEntity().sendSystemMessage(Component.literal(
-                    "На следе заметна кровь. Животное недавно получило ранение."));
-        }
-
+        if (trailCount > 1) report.append("  |  Цепочка: ").append(trailCount).append(" следов");
+        if (track.blood) report.append("  |  Кровь: животное ранено");
         Territory territory = data.territoryById(track.ownerId.toString());
         if (territory != null && territory.contains(event.getPos())) {
-            event.getEntity().sendSystemMessage(Component.literal(
-                    "Вы находитесь внутри территории этого хищника. Радиус опасной зоны около "
-                            + territory.radius + " блоков."));
+            report.append("  |  ВНИМАНИЕ: территория хищника, радиус около ")
+                    .append(territory.radius).append(" блоков");
         }
+        event.getEntity().displayClientMessage(Component.literal(report.toString()), true);
 
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);

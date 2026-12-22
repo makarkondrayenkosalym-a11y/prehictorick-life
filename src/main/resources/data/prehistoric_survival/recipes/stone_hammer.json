@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " SS",
+    " BS",
+    "B  "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:cobblestone"
+    },
+    "B": {
+      "item": "prehistoric_survival:dry_branch"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:stone_hammer",
+    "count": 1
+  }
+}

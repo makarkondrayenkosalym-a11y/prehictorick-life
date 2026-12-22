@@ -1,8 +1,8 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -88,16 +88,30 @@ public final class MeatRegistry {
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
-        modBus.addListener(MeatRegistry::addCreativeItems);
     }
 
-    private static void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() != CreativeModeTabs.FOOD_AND_DRINKS) return;
-        for (RegistryObject<Item> item : CREATIVE_ITEMS) event.accept(item);
-        event.accept(PrehistoricSurvival.SMALL_GAME_MEAT);
-        event.accept(PrehistoricSurvival.LARGE_GAME_MEAT);
-        event.accept(PrehistoricSurvival.SMALL_DRIED_MEAT);
-        event.accept(PrehistoricSurvival.LARGE_DRIED_MEAT);
+    public static List<RegistryObject<Item>> itemsForCreativeTab() {
+        return List.copyOf(CREATIVE_ITEMS);
+    }
+
+    /** Returns the matching preserved form for supported raw meat, or EMPTY for unsupported items. */
+    public static ItemStack driedVariant(ItemStack rawStack) {
+        if (rawStack == null || rawStack.isEmpty()) return ItemStack.EMPTY;
+        Item raw = rawStack.getItem();
+        if (raw instanceof MeatFoodItem meat && !meat.isSmoked()) {
+            return new ItemStack(smokedFor(raw));
+        }
+        if (rawStack.is(Items.APPLE)) return new ItemStack(PrehistoricSurvival.DRIED_APPLE.get());
+        if (rawStack.is(Items.CARROT)) return new ItemStack(PrehistoricSurvival.DRIED_CARROT.get());
+        if (rawStack.is(Items.POTATO)) return new ItemStack(PrehistoricSurvival.DRIED_POTATO.get());
+        if (rawStack.is(Items.BEEF)) return new ItemStack(Items.COOKED_BEEF);
+        if (rawStack.is(Items.PORKCHOP)) return new ItemStack(Items.COOKED_PORKCHOP);
+        if (rawStack.is(Items.CHICKEN)) return new ItemStack(Items.COOKED_CHICKEN);
+        if (rawStack.is(Items.MUTTON)) return new ItemStack(Items.COOKED_MUTTON);
+        if (rawStack.is(Items.RABBIT)) return new ItemStack(Items.COOKED_RABBIT);
+        if (rawStack.is(Items.COD)) return new ItemStack(Items.COOKED_COD);
+        if (rawStack.is(Items.SALMON)) return new ItemStack(Items.COOKED_SALMON);
+        return ItemStack.EMPTY;
     }
 
     public static Item meatForSpecies(String speciesId, int bodyTier, boolean juvenile, int threat) {
@@ -116,7 +130,7 @@ public final class MeatRegistry {
         }
 
         if (threat >= 8) return OTHER_SPECIES_MEAT.get();
-        if (bodyTier <= 1) return PrehistoricSurvival.SMALL_GAME_MEAT.get();
+        if (bodyTier <= 1) return PrehistoricSurvival.RAW_GAME_MEAT.get();
         if (bodyTier >= 4) return PrehistoricSurvival.LARGE_GAME_MEAT.get();
         return PrehistoricSurvival.RAW_GAME_MEAT.get();
     }
@@ -144,7 +158,7 @@ public final class MeatRegistry {
         if (rawMeat == PRIME_DELICACY.get()) return SMOKED_PRIME_DELICACY.get();
         if (rawMeat == OTHER_SPECIES_MEAT.get()) return SMOKED_OTHER_SPECIES_MEAT.get();
         if (rawMeat == PrehistoricSurvival.SMALL_GAME_MEAT.get())
-            return PrehistoricSurvival.SMALL_DRIED_MEAT.get();
+            return PrehistoricSurvival.DRIED_MEAT.get();
         if (rawMeat == PrehistoricSurvival.RAW_GAME_MEAT.get())
             return PrehistoricSurvival.DRIED_MEAT.get();
         if (rawMeat == PrehistoricSurvival.LARGE_GAME_MEAT.get())

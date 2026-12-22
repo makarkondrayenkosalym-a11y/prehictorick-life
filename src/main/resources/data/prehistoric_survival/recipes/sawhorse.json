@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B B",
+    "BBB",
+    "C C"
+  ],
+  "key": {
+    "B": {
+      "item": "prehistoric_survival:dry_branch"
+    },
+    "C": {
+      "item": "prehistoric_survival:bark_cord"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:sawhorse",
+    "count": 1
+  }
+}

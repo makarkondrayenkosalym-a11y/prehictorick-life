@@ -9,6 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -26,6 +28,9 @@ public final class FoodPreservation {
     private static final long RAW_MEAT_LIFETIME = 48_000L;
     private static final long RAW_FISH_LIFETIME = 36_000L;
     private static final long COOKED_MEAT_LIFETIME = 120_000L;
+    private static final long FRESH_FRUIT_LIFETIME = 60_000L;
+    private static final long FRESH_VEGETABLE_LIFETIME = 48_000L;
+    private static final long FRESH_BERRY_LIFETIME = 30_000L;
     private static final long MAX_CATCH_UP = 720_000L;
 
     private FoodPreservation() {}
@@ -186,9 +191,55 @@ public final class FoodPreservation {
         tag.putLong(ITEM_LAST_TIME, now);
     }
 
+    @SubscribeEvent
+    public static void addFreshnessTooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.getItem() instanceof PlantFoodItem || !isFreshPlantFood(stack)) return;
+        int freshness = getFreshnessPercent(stack,
+                event.getEntity() == null ? null : event.getEntity().level());
+        ChatFormatting colour = freshness >= 70 ? ChatFormatting.GREEN
+                : freshness >= 30 ? ChatFormatting.GOLD : ChatFormatting.RED;
+        event.getToolTip().add(Component.translatable(
+                "tooltip.prehistoric_survival.freshness", freshness).withStyle(colour));
+        if (freshness <= 25) {
+            event.getToolTip().add(Component.translatable(
+                    "tooltip.prehistoric_survival.spoiled_warning").withStyle(ChatFormatting.RED));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFreshProduceEaten(LivingEntityUseItemEvent.Finish event) {
+        ItemStack eaten = event.getItem();
+        if (!isFreshPlantFood(eaten) || event.getEntity().level().isClientSide) return;
+        int freshness = getFreshnessPercent(eaten, event.getEntity().level());
+        if (freshness <= 25) {
+            event.getEntity().addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.CONFUSION, 100, 0));
+        }
+        if (freshness <= 10 && event.getEntity().getRandom().nextFloat() < 0.20F) {
+            event.getEntity().addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.POISON, 80, 0));
+        }
+    }
+
+    private static boolean isFreshPlantFood(ItemStack stack) {
+        return !stack.isEmpty() && (stack.is(Items.APPLE) || stack.is(Items.CARROT)
+                || stack.is(Items.POTATO) || stack.is(Items.BEETROOT)
+                || stack.is(Items.SWEET_BERRIES) || stack.is(Items.GLOW_BERRIES)
+                || stack.is(Items.MELON_SLICE));
+    }
+
     private static long lifetimeFor(ItemStack stack) {
         if (stack.isEmpty()) return -1L;
         if (stack.getItem() instanceof MeatFoodItem meat) return meat.getShelfLifeTicks();
+        if (stack.getItem() instanceof PlantFoodItem plant) return plant.getShelfLifeTicks();
+
+        if (stack.is(Items.APPLE)) return FRESH_FRUIT_LIFETIME;
+        if (stack.is(Items.CARROT) || stack.is(Items.POTATO) || stack.is(Items.BEETROOT)) {
+            return FRESH_VEGETABLE_LIFETIME;
+        }
+        if (stack.is(Items.SWEET_BERRIES) || stack.is(Items.GLOW_BERRIES)
+                || stack.is(Items.MELON_SLICE)) return FRESH_BERRY_LIFETIME;
 
         if (stack.is(Items.COD) || stack.is(Items.SALMON) || stack.is(Items.TROPICAL_FISH)) {
             return RAW_FISH_LIFETIME;

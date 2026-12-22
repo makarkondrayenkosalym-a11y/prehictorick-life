@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:barrier"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:stone_tool_head",
+    "count": 1
+  }
+}

@@ -14,8 +14,14 @@ public final class SurvivalHud {
     private static volatile int hydration = 100;
     private static volatile int stamina = 100;
     private static volatile int temperature = 50;
+    private static volatile boolean visible = true;
 
     private SurvivalHud() {}
+
+    public static boolean toggleVisibility() {
+        visible = !visible;
+        return visible;
+    }
 
     public static void update(int newHydration, int newStamina, int newTemperature) {
         hydration = clamp(newHydration);
@@ -26,7 +32,7 @@ public final class SurvivalHud {
     @SubscribeEvent
     public static void onRender(RenderGuiEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.player.isCreative() || minecraft.player.isSpectator()) return;
+        if (!visible || minecraft.player == null || minecraft.player.isCreative() || minecraft.player.isSpectator()) return;
         GuiGraphics graphics = event.getGuiGraphics();
         int x = 8, y = 8, width = 86;
         graphics.fill(x - 4, y - 4, x + 151, y + 49, 0xA0080D0E);

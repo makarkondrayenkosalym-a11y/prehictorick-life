@@ -1,10 +1,20 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [" I ", " B ", " L "],
+  "pattern": [
+    " I ",
+    " B ",
+    " L "
+  ],
   "key": {
-    "I": { "item": "minecraft:iron_ingot" },
-    "B": { "item": "prehistoric_survival:bone_spear" },
-    "L": { "item": "minecraft:leather" }
+    "I": {
+      "item": "prehistoric_survival:iron_sheet"
+    },
+    "B": {
+      "item": "prehistoric_survival:bone_spear"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
   },
   "result": {
     "item": "prehistoric_survival:reinforced_spear",

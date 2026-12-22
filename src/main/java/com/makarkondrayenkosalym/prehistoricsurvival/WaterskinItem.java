@@ -59,7 +59,7 @@ public final class WaterskinItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (waterUnits(stack) <= 0) {
             if (!level.isClientSide) player.displayClientMessage(Component.literal(
-                    "Фляга пуста. Shift + ПКМ по источнику воды — наполнить.")
+                    "Фляга пуста. Shift + ПКМ по воде или по блоку под водой — наполнить.")
                     .withStyle(ChatFormatting.GRAY), true);
             return InteractionResultHolder.pass(stack);
         }

@@ -1,6 +1,6 @@
 {
   "type": "forge:add_features",
-  "biomes": "#minecraft:is_overworld",
+  "biomes": "#prehistoric_survival:forage_fields",
   "features": [
     "prehistoric_survival:loose_stones",
     "prehistoric_survival:fallen_branches"

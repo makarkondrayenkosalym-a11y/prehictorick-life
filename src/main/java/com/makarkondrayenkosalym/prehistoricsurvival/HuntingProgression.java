@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -80,10 +81,12 @@ public final class HuntingProgression {
 
         ItemStack weapon = player.getMainHandItem();
         if (permit.reinforcedWeapon()) {
-            return weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get());
+            return weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get())
+                    || weapon.is(PrehistoricSurvival.FIELD_SPEAR.get());
         }
         return weapon.is(PrehistoricSurvival.BONE_SPEAR.get())
-                || weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get());
+                || weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get())
+                || weapon.is(PrehistoricSurvival.FIELD_SPEAR.get());
     }
 
     private static String missingRequirements(ServerPlayer player, JournalData.Species species) {
@@ -119,8 +122,10 @@ public final class HuntingProgression {
 
         boolean correctWeapon = permit.reinforcedWeapon()
                 ? player.getMainHandItem().is(PrehistoricSurvival.REINFORCED_SPEAR.get())
+                    || player.getMainHandItem().is(PrehistoricSurvival.FIELD_SPEAR.get())
                 : player.getMainHandItem().is(PrehistoricSurvival.BONE_SPEAR.get())
-                || player.getMainHandItem().is(PrehistoricSurvival.REINFORCED_SPEAR.get());
+                    || player.getMainHandItem().is(PrehistoricSurvival.REINFORCED_SPEAR.get())
+                    || player.getMainHandItem().is(PrehistoricSurvival.FIELD_SPEAR.get());
         if (!correctWeapon) {
             if (missing) text.append("; ");
             text.append(permit.reinforcedWeapon() ? "усиленное копьё" : "костяное копьё");
@@ -186,31 +191,56 @@ public final class HuntingProgression {
     }
 
     public static void tryTriggerSnare(Mob mob, BlockPos position) {
-        if (!(mob.level() instanceof ServerLevel level) || !mob.isAlive() || mob.isNoAi()
-                || mob.isPassenger() || !mob.onGround()) return;
+        tryTriggerSnare(mob, position, false);
+    }
+
+    public static boolean isSuitableSnarePrey(Mob mob, boolean baited) {
+        if (!mob.isAlive() || mob.isNoAi() || mob.isPassenger() || !mob.onGround()) return false;
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
-        if (species == null || species.threat() > 2 || !species.group().contains("Травоядное")
-                || mob.getBbWidth() > 1.25F || mob.getBbHeight() > 1.55F) return;
+        int maxThreat = baited ? 3 : 2;
+        float maxWidth = baited ? 1.50F : 1.25F;
+        float maxHeight = baited ? 1.85F : 1.55F;
+        return species != null && species.threat() <= maxThreat
+                && species.group().contains("Травоядное")
+                && mob.getBbWidth() <= maxWidth && mob.getBbHeight() <= maxHeight;
+    }
+
+    public static void tryTriggerSnare(Mob mob, BlockPos position, boolean baited) {
+        if (!(mob.level() instanceof ServerLevel level)) return;
+        BlockState snareState = level.getBlockState(position);
+        if (!(snareState.getBlock() instanceof HuntingSnareBlock snareBlock)
+                || !snareState.getValue(HuntingSnareBlock.ARMED)) return;
+        boolean hasBait = snareState.getValue(HuntingSnareBlock.BAITED);
+        if (!isSuitableSnarePrey(mob, hasBait)) return;
+        var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
+        JournalData.Species species = key == null ? null : JournalData.species(key.toString());
+        if (species == null) return;
 
         CompoundTag data = mob.getPersistentData();
         if (data.getLong(SNARED_UNTIL) > level.getGameTime()) return;
 
         data.putBoolean(SNARE_WAS_NO_AI, mob.isNoAi());
-        data.putLong(SNARED_UNTIL, level.getGameTime() + 120L);
+        data.putLong(SNARED_UNTIL, level.getGameTime() + (hasBait ? 240L : 120L));
         mob.setTarget(null);
         mob.getNavigation().stop();
         mob.setNoAi(true);
         mob.setDeltaMovement(Vec3.ZERO);
 
-        level.destroyBlock(position, false);
+        // Keep the trap in the world. A successful capture consumes its bait and
+        // puts the snare on cooldown until the animal is released.
+        level.setBlock(position, snareState.setValue(HuntingSnareBlock.ARMED, false)
+                .setValue(HuntingSnareBlock.BAITED, false), 3);
+        level.scheduleTick(position, snareBlock, hasBait ? 240 : 120);
         level.playSound(null, position, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.8F, 0.75F);
         level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.25D, mob.getZ(),
                 6, 0.2D, 0.1D, 0.2D, 0.05D);
+        String messageKey = hasBait
+                ? "message.prehistoric_survival.snare.caught_baited"
+                : "message.prehistoric_survival.snare.caught";
         level.players().stream().filter(player -> player.distanceToSqr(mob) <= 24.0D * 24.0D)
                 .forEach(player -> player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal("Ловушка поймала " + species.name()
-                                + "! У животного есть несколько секунд, чтобы его добыть.")
+                        net.minecraft.network.chat.Component.translatable(messageKey, species.name())
                                 .withStyle(ChatFormatting.GREEN), true));
     }
 
