@@ -2,9 +2,11 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -14,7 +16,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.util.RandomSource;
+
+import java.util.Comparator;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -49,6 +55,7 @@ public final class HuntingSnareBlock extends Block {
 
         if (!player.getAbilities().instabuild) held.shrink(1);
         level.setBlock(pos, state.setValue(BAITED, true), 3);
+        level.scheduleTick(pos, this, 20);
         player.displayClientMessage(Component.translatable(
                 "message.prehistoric_survival.snare.baited"), true);
         return InteractionResult.CONSUME;
@@ -65,9 +72,31 @@ public final class HuntingSnareBlock extends Block {
         return SHAPE;
     }
 
+    /**
+     * Baited snares periodically release a weak plant scent. The nearest eligible
+     * small herbivore investigates it; unbaited snares remain passive.
+     */
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(BAITED) || !level.hasChunkAt(pos)) return;
+
+        Mob prey = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(9.0D),
+                        mob -> HuntingProgression.isSuitableSnarePrey(mob, true)
+                                && mob.getNavigation().isDone())
+                .stream()
+                .min(Comparator.comparingDouble(mob -> mob.distanceToSqr(
+                        pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D)))
+                .orElse(null);
+
+        if (prey != null) {
+            prey.getNavigation().moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.78D);
+        }
+        level.scheduleTick(pos, this, 40);
+    }
+
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!level.isClientSide && entity instanceof net.minecraft.world.entity.Mob mob) {
+        if (!level.isClientSide && entity instanceof Mob mob) {
             HuntingProgression.tryTriggerSnare(mob, pos, state.getValue(BAITED));
         }
         super.entityInside(state, level, pos, entity);
