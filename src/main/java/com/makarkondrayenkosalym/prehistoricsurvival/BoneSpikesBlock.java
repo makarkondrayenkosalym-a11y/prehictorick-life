@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -20,7 +21,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** Defensive bone stakes hurt players and dangerous wildlife crossing them. */
+/** Defensive bone stakes hurt players, hostile monsters and dangerous prehistoric wildlife. */
 public final class BoneSpikesBlock extends Block {
     private static final String NEXT_HIT = "prehistoric_survival_bone_spikes_next_hit";
     private static final VoxelShape SHAPE = Shapes.or(
@@ -61,17 +62,21 @@ public final class BoneSpikesBlock extends Block {
     private void damageCrossingEntity(Level level, BlockPos pos, Entity entity) {
         if (level.isClientSide || !entity.isAlive() || !entity.onGround()) return;
         boolean player = entity instanceof Player;
+        boolean hostileMonster = entity instanceof Mob mob
+                && mob.getType().getCategory() == MobCategory.MONSTER;
         boolean dangerousWildlife = false;
         if (entity instanceof Mob mob) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
             JournalData.Species species = id == null ? null : JournalData.species(id.toString());
             dangerousWildlife = species != null && species.threat() >= 3;
         }
-        if (!player && !dangerousWildlife) return;
+        if (!player && !hostileMonster && !dangerousWildlife) return;
+
         long now = level.getGameTime();
         if (entity.getPersistentData().getLong(NEXT_HIT) > now) return;
         entity.getPersistentData().putLong(NEXT_HIT, now + 20L);
         if (!entity.hurt(level.damageSources().generic(), player ? 1.0F : 2.5F)) return;
+
         level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.7F, 0.65F);
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.CRIT, entity.getX(), entity.getY() + 0.15D, entity.getZ(),
