@@ -24,6 +24,7 @@
   "item.prehistoric_survival.hunt_trophy": "Охотничий трофей",
   "item.prehistoric_survival.club": "Дубинка",
   "item.prehistoric_survival.machete": "Мачете",
+  "tooltip.prehistoric_survival.machete.fieldcraft": "Быстро прорубает листву, лианы и высокую траву. Иногда находит полезные материалы.",
   "item.prehistoric_survival.field_spear": "Охотничье копьё",
   "block.prehistoric_survival.hunting_snare": "Примитивная ловушка",
   "key.prehistoric_survival.open_journal": "Открыть полевой журнал",
