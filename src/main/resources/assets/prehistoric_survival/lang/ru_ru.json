@@ -231,7 +231,7 @@
   "message.prehistoric_survival.snare.cooldown": "Ловушка перезаряжается. Подожди немного.",
   "block.prehistoric_survival.bear_trap": "Железный капкан",
   "item.prehistoric_survival.bear_trap": "Железный капкан",
-  "tooltip.prehistoric_survival.block.bear_trap": "Тяжёлый многоразовый капкан. Срабатывает на опасных крупных животных, наносит урон и замедляет добычу. Перезаряжается через 5 секунд.",
+  "tooltip.prehistoric_survival.block.bear_trap": "Тяжёлый многоразовый капкан. Срабатывает на опасных крупных животных, наносит урон и замедляет добычу. Перезаряжается через 5 секунд. Чтобы снять капкан и забрать его, добывай каменной киркой или лучше.",
   "message.prehistoric_survival.bear_trap.triggered": "Капкан защёлкнулся на %s! Животное ранено и замедлено.",
   "message.prehistoric_survival.snare.meat_baited": "Ловушка наживлена мясом. Небольшие наземные хищники могут учуять запах и подойти ближе.",
   "message.prehistoric_survival.snare.caught_meat": "Мясная приманка привлекла %s! Капкан удержит его около 7 секунд."
