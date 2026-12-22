@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "prehistoric_survival:item/raw_game_meat"
+    "layer0": "prehistoric_survival:item/juvenile_game_meat"
   }
 }
