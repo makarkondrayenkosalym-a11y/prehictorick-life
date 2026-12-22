@@ -65,10 +65,12 @@ public final class FoodPreservation {
             ItemStack stack = player.getInventory().getItem(slot);
             if (stack.isEmpty() || !isPerishable(stack)) continue;
 
-            clearCampStorage(stack);
             stampIfMissing(stack, now);
             int before = getFreshnessPercent(stack, player.level());
-            advanceStack(stack, now, rate);
+            // A stack just removed from the Camp Cache still carries its stored-rate marker.
+            // Apply the elapsed interval at that rate before clearing the marker.
+            advanceStack(stack, now, rate * campStorageRate(stack));
+            clearCampStorage(stack);
             int after = getFreshnessPercent(stack, player.level());
             if (after != before) freshnessChanged = true;
             if (before > 0 && after == 0) newlySpoiled = true;
@@ -147,6 +149,12 @@ public final class FoodPreservation {
         return stack;
     }
 
+    private static double campStorageRate(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(STORED_FOOD_RATE, Tag.TAG_DOUBLE)) return 1.0D;
+        return Math.max(0.0D, Math.min(1.0D, tag.getDouble(STORED_FOOD_RATE)));
+    }
+
     public static int getFreshnessPercent(ItemStack stack, Level level) {
         long lifetime = lifetimeFor(stack);
         if (lifetime <= 0L || !PrehistoricSurvival.isFoodSpoilageEnabled()) return 100;
@@ -159,9 +167,7 @@ public final class FoodPreservation {
         long now = worldTime(level);
         if (last > 0L && now > last) {
             long elapsed = Math.min(now - last, MAX_CATCH_UP);
-            double storageRate = tag.contains(STORED_FOOD_RATE, Tag.TAG_DOUBLE)
-                    ? Math.max(0.0D, Math.min(1.0D, tag.getDouble(STORED_FOOD_RATE)))
-                    : 1.0D;
+            double storageRate = campStorageRate(stack);
             age += Math.max(0L, Math.round(elapsed
                     * Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
                     * HARDCORE_SPOILAGE_MULTIPLIER * storageRate));
