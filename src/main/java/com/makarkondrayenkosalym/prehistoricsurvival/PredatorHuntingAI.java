@@ -1,5 +1,6 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -146,6 +148,18 @@ public final class PredatorHuntingAI {
     }
 
     @SubscribeEvent
+    public static void onPredatorAttackPlayer(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()
+                || !player.isAlive() || player.isCreative() || player.isSpectator()
+                || !(event.getSource().getEntity() instanceof Mob hunter)
+                || !hunter.isAlive() || !isPredator(hunter)) return;
+
+        int threat = predatorThreat(hunter);
+        float multiplier = threat >= 9 ? 1.85F : threat >= 7 ? 1.65F : 1.35F;
+        event.setAmount(event.getAmount() * multiplier);
+    }
+
+    @SubscribeEvent
     public static void onPredatorKill(LivingDeathEvent event) {
         if (!(event.getSource().getEntity() instanceof Mob hunter)
                 || hunter.level().isClientSide() || !isPredator(hunter)) return;
@@ -190,18 +204,18 @@ public final class PredatorHuntingAI {
         if (!isSuitablePrey(hunter, prey, false)) return;
 
         String hunterId = registryId(hunter);
-        AABB area = hunter.getBoundingBox().inflate(28.0D, 10.0D, 28.0D);
+        AABB area = hunter.getBoundingBox().inflate(34.0D, 12.0D, 34.0D);
         List<Mob> pack = hunter.level().getEntitiesOfClass(Mob.class, area,
                 member -> member != hunter && member.isAlive() && !member.isNoAi() && !member.isPassenger()
                         && (!(member instanceof AgeableMob ageable) || !ageable.isBaby())
                         && hunterId.equals(registryId(member))
                         && (member.getTarget() == null || !member.getTarget().isAlive())
-                        && member.distanceToSqr(prey) <= 34.0D * 34.0D);
+                        && member.distanceToSqr(prey) <= 40.0D * 40.0D);
         pack.sort(Comparator.comparingDouble(member -> member.distanceToSqr(prey)));
 
         int alerted = 0;
         for (Mob member : pack) {
-            if (alerted >= 3) break;
+            if (alerted >= 4) break;
             member.getPersistentData().putBoolean(SHARED_TARGET, true);
             member.setTarget(prey);
             alerted++;

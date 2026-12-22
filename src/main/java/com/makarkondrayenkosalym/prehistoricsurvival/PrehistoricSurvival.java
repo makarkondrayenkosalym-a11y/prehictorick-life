@@ -623,10 +623,18 @@ public final class PrehistoricSurvival {
     public static boolean areNightHuntResponsesEnabled() { return NIGHT_HUNT_RESPONSES_ENABLED.get(); }
     public static int getNightHuntNoiseThreshold() { return NIGHT_HUNT_NOISE_THRESHOLD.get(); }
     public static int getNightHuntNoiseWindowTicks() { return NIGHT_HUNT_NOISE_WINDOW_TICKS.get(); }
-    public static int getNightHuntCooldownTicks() { return NIGHT_HUNT_COOLDOWN_TICKS.get(); }
-    public static int getNightHuntSpawnChance() { return NIGHT_HUNT_SPAWN_CHANCE.get(); }
-    public static int getNightHuntMaxNearbyPredators() { return NIGHT_HUNT_MAX_NEARBY_PREDATORS.get(); }
-    public static int getNightHuntGroupSize() { return NIGHT_HUNT_GROUP_SIZE.get(); }
+    public static int getNightHuntCooldownTicks() {
+        return Math.max(2_400, (int) Math.round(NIGHT_HUNT_COOLDOWN_TICKS.get() * 0.65D));
+    }
+    public static int getNightHuntSpawnChance() {
+        return Math.min(95, (int) Math.round(NIGHT_HUNT_SPAWN_CHANCE.get() * 1.35D));
+    }
+    public static int getNightHuntMaxNearbyPredators() {
+        return Math.min(16, (int) Math.ceil(NIGHT_HUNT_MAX_NEARBY_PREDATORS.get() * 1.25D));
+    }
+    public static int getNightHuntGroupSize() {
+        return Math.min(4, (int) Math.ceil(NIGHT_HUNT_GROUP_SIZE.get() * 1.50D));
+    }
 
     public static String getPopulationDensityProfile() {
         String profile = POPULATION_DENSITY_PROFILE.get();

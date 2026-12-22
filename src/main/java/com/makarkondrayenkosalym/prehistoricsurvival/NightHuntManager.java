@@ -302,11 +302,11 @@ public final class NightHuntManager {
     private static int selectionWeight(int threat) {
         // The small hunters dominate random rolls; apex threats stay in the
         // pool from day one but are weighted much less often.
-        if (threat <= 3) return 16;
-        if (threat <= 5) return 10;
-        if (threat <= 7) return 5;
-        if (threat <= 8) return 2;
-        return 1;
+        if (threat <= 3) return 14;
+        if (threat <= 5) return 12;
+        if (threat <= 7) return 8;
+        if (threat <= 8) return 3;
+        return 2;
     }
 
     private static int groupSizeForThreat(int threat) {

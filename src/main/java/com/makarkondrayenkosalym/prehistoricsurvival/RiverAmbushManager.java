@@ -53,7 +53,7 @@ public final class RiverAmbushManager {
                 || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
 
         int trackingLevel = JournalData.skillLevel(player, "TrackingExperience");
-        double warningRange = Math.min(40.0D, 18.0D + Math.max(0, trackingLevel - 1) * 2.5D);
+        double warningRange = Math.min(48.0D, 22.0D + Math.max(0, trackingLevel - 1) * 2.8D);
         Mob nearest = level.getEntitiesOfClass(Mob.class,
                         player.getBoundingBox().inflate(warningRange),
                         RiverAmbushManager::isAquaticHunter)
@@ -80,7 +80,7 @@ public final class RiverAmbushManager {
         // override another target or attack a player who is only walking on shore.
         if (nearest.getTarget() == null && player.isInWaterOrBubble()
                 && nearest.isInWaterOrBubble()
-                && nearest.distanceToSqr(player) <= 12.5D * 12.5D) {
+                && nearest.distanceToSqr(player) <= 16.0D * 16.0D) {
             nearest.setTarget(player);
             nearest.getLookControl().setLookAt(player, 25.0F, 25.0F);
         }
