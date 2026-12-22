@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IHI",
+    " R "
+  ],
+  "key": {
+    "I": {
+      "item": "prehistoric_survival:iron_sheet"
+    },
+    "H": {
+      "item": "prehistoric_survival:tanned_hide"
+    },
+    "R": {
+      "item": "prehistoric_survival:reinforced_rope"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:field_repair_kit",
+    "count": 2
+  }
+}

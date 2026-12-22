@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    " B ",
+    " R "
+  ],
+  "key": {
+    "I": {
+      "item": "prehistoric_survival:iron_sheet"
+    },
+    "B": {
+      "item": "prehistoric_survival:bone_armor_plate"
+    },
+    "R": {
+      "item": "prehistoric_survival:reinforced_spear"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:steel_spear",
+    "count": 1
+  }
+}

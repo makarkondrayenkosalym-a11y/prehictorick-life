@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "BHB",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "B": {
+      "item": "prehistoric_survival:bandage"
+    },
+    "H": {
+      "item": "prehistoric_survival:herbal_medicine"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:field_clinic",
+    "count": 1
+  }
+}

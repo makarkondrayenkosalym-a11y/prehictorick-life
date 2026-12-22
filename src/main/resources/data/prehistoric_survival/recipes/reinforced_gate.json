@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IPI",
+    "PGP",
+    "IPI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "G": {
+      "item": "prehistoric_survival:palisade_gate"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:reinforced_gate",
+    "count": 1
+  }
+}

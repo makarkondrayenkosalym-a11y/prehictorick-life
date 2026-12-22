@@ -1,0 +1,23 @@
+{
+  "parent": "prehistoric_survival:story/discovery_ten",
+  "display": {
+    "icon": {
+      "item": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.prehistoric_survival.discovery_twentyfive.title"
+    },
+    "description": {
+      "translate": "advancements.prehistoric_survival.discovery_twentyfive.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "discovered": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

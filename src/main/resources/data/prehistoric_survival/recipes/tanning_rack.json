@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "SCS",
+    "S S"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "C": {
+      "item": "prehistoric_survival:bark_cord"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:tanning_rack",
+    "count": 1
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "prehistoric_survival:block/water_cistern_empty"
+    },
+    "level=1": {
+      "model": "prehistoric_survival:block/water_cistern_1"
+    },
+    "level=2": {
+      "model": "prehistoric_survival:block/water_cistern_2"
+    },
+    "level=3": {
+      "model": "prehistoric_survival:block/water_cistern_3"
+    },
+    "level=4": {
+      "model": "prehistoric_survival:block/water_cistern_4"
+    },
+    "level=5": {
+      "model": "prehistoric_survival:block/water_cistern_5"
+    },
+    "level=6": {
+      "model": "prehistoric_survival:block/water_cistern_6"
+    },
+    "level=7": {
+      "model": "prehistoric_survival:block/water_cistern_7"
+    },
+    "level=8": {
+      "model": "prehistoric_survival:block/water_cistern_8"
+    }
+  }
+}

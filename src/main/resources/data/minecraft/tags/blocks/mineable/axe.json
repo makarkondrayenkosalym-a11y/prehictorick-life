@@ -3,6 +3,14 @@
   "values": [
     "prehistoric_survival:field_guide_board",
     "prehistoric_survival:palisade_wall",
-    "prehistoric_survival:palisade_gate"
+    "prehistoric_survival:palisade_gate",
+    "prehistoric_survival:tanning_rack",
+    "prehistoric_survival:water_cistern",
+    "prehistoric_survival:alarm_post",
+    "prehistoric_survival:spiked_barricade",
+    "prehistoric_survival:bone_workbench",
+    "prehistoric_survival:field_clinic",
+    "prehistoric_survival:hunting_blind",
+    "prehistoric_survival:watchtower"
   ]
 }

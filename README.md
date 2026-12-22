@@ -22,6 +22,12 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation
 
 **Validation boundary:** Forge 47.2.0 / Java 17 compilation and resource parsing are checked by CI. Rain collection, threat marking, blind concealment, gate collision and item repair still need a live in-game test.
 
+- Restored the functional camp-expansion source after the initial registration-only commit so the main branch compiles again.
+- Added a true two-block palisade: a single item places both halves, mining either half removes the other, the upper half returns only one item, the recipe yields four wall blocks, and sharpened log silhouettes replace the old fence-like look.
+- Added discovery advancements for 1, 5, 10 and 25 species, plus apex, aquatic, flying and herbivorous discoveries. Awards use the completed Field Journal study event.
+- Rebuilt the bedroll's canvas, leather underside and linen-pillow textures; retained its vanilla two-block sleeping behaviour.
+- Replaced the bone spear's broken hand-model texture reference with a dedicated item sprite and refreshed the iron trap's three metal textures.
+
 ## 1.13.0 — Camp-cache freshness handoff fix
 
 - Fixed food returning from the Camp Cache: elapsed time since its last cache update is now charged at the stored-food rate (0.25×), before the storage marker is removed.

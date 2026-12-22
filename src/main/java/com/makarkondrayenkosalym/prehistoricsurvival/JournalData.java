@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -379,6 +380,32 @@ public final class JournalData {
         if (survival >= QUEST_SURVIVAL_TICKS) completeQuest(player, data, "one_day", "Первые сутки в дикой природе", 50);
     }
 
+    private static void awardDiscoveryAdvancement(ServerPlayer player, String path) {
+        if (player.getServer() == null) return;
+        var advancement = player.getServer().getAdvancements().getAdvancement(
+                new ResourceLocation(PrehistoricSurvival.MOD_ID, "story/" + path));
+        if (advancement != null) player.getAdvancements().award(advancement, "discovered");
+    }
+
+    private static void awardDiscoveryMilestones(ServerPlayer player, Species species, int discoveries) {
+        if (discoveries == 1) awardDiscoveryAdvancement(player, "discovery_first");
+        if (discoveries >= 5) awardDiscoveryAdvancement(player, "discovery_five");
+        if (discoveries >= 10) awardDiscoveryAdvancement(player, "discovery_ten");
+        if (discoveries >= 25) awardDiscoveryAdvancement(player, "discovery_twentyfive");
+
+        if (species.threat() >= 8) awardDiscoveryAdvancement(player, "discovery_apex");
+        String group = species.group().toLowerCase(Locale.ROOT);
+        if (group.contains("вод") || group.contains("мор") || group.contains("рыб")) {
+            awardDiscoveryAdvancement(player, "discovery_water");
+        }
+        if (group.contains("лет") || group.contains("птерозавр") || group.contains("птиц")) {
+            awardDiscoveryAdvancement(player, "discovery_flyer");
+        }
+        if (group.contains("травояд") || group.contains("стад")) {
+            awardDiscoveryAdvancement(player, "discovery_herbivore");
+        }
+    }
+
     private static void discover(ServerPlayer player, String id) {
         Species species = species(id);
         if (species == null) return;
@@ -390,10 +417,12 @@ public final class JournalData {
         discovered.add(StringTag.valueOf(id));
         data.put("Discovered", discovered);
         data.putInt("Discoveries", data.getInt("Discoveries") + 1);
+        int discoveries = data.getInt("Discoveries");
         addExperience(data, 20, 30, "ResearchExperience");
         player.sendSystemMessage(Component.literal("Новая запись в полевом журнале: " + species.name()));
         JournalNetwork.sendDiscoveryToast(player, species.name(), species.group(), species.habitat());
         updateQuests(player, data);
+        awardDiscoveryMilestones(player, species, discoveries);
     }
 
     public static void registerTrackInspection(ServerPlayer player, String speciesId) {

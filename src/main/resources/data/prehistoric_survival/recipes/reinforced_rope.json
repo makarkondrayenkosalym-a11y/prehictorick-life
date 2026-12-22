@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B B",
+    "BSB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "prehistoric_survival:bark_cord"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:reinforced_rope",
+    "count": 2
+  }
+}

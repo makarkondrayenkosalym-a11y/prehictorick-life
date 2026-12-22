@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MDM",
+    "D D"
+  ],
+  "key": {
+    "M": {
+      "item": "prehistoric_survival:dried_meat"
+    },
+    "D": {
+      "item": "prehistoric_survival:dried_apple"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:trail_rations",
+    "count": 2
+  }
+}

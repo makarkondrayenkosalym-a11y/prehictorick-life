@@ -1,0 +1,23 @@
+{
+  "parent": "prehistoric_survival:story/discovery_first",
+  "display": {
+    "icon": {
+      "item": "prehistoric_survival:field_guide_board"
+    },
+    "title": {
+      "translate": "advancements.prehistoric_survival.discovery_five.title"
+    },
+    "description": {
+      "translate": "advancements.prehistoric_survival.discovery_five.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "discovered": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "HB",
+    "BP"
+  ],
+  "key": {
+    "H": {
+      "item": "prehistoric_survival:herbal_medicine"
+    },
+    "B": {
+      "item": "prehistoric_survival:bandage"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:field_poultice",
+    "count": 2
+  }
+}

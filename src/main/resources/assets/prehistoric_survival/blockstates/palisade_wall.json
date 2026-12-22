@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "half=lower": {
       "model": "prehistoric_survival:block/palisade_wall"
+    },
+    "half=upper": {
+      "model": "prehistoric_survival:block/palisade_wall_upper"
     }
   }
 }
