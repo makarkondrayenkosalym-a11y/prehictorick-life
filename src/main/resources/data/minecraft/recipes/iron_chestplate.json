@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "prehistoric_survival:iron_sheet"
+    }
+  },
+  "result": {
+    "item": "minecraft:iron_chestplate"
+  }
+}
