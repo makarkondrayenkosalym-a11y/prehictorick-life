@@ -3,12 +3,20 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.68  
+**Development snapshot:** 1.10.69  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.10.69 — Field spear attack pacing
+
+- The final iron field spear's attack-speed modifier changes from `-2.15` to `-2.60`, reducing its effective attack speed from 1.85 to 1.40 attacks per second (about 32% longer between full-strength attacks).
+- Damage, durability, reach bonus and the reinforced / bone spear remain unchanged.
+- This is a pacing nerf to offset the field spear's longer-than-normal melee reach.
+
+**Validation boundary:** Forge 47.2.0 / Java 17 compile and JAR packaging; verify the item tooltip and actual cooldown in game.
 
 ## 1.10.68 — Natural-spawn-only spider suppression
 
