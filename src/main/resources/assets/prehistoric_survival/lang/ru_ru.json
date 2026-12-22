@@ -213,7 +213,10 @@
   "item.prehistoric_survival.forage_bait": "Растительная приманка",
   "tooltip.prehistoric_survival.forage_bait": "Используй на охотничьей ловушке. Она сможет удержать более крупную травоядную добычу до 12 секунд.",
   "message.prehistoric_survival.campfire.fire_drill_failed": "Сверло не разожгло трут. Попробуй ещё раз — инструмент немного износился.",
-  "message.prehistoric_survival.snare.baited": "Ловушка наживлена растительной приманкой. Теперь она удерживает более крупную добычу дольше.",
+  "message.prehistoric_survival.snare.baited": "Ловушка наживлена растительной приманкой. Небольшие травоядные могут учуять её и подойти ближе.",
+  "message.prehistoric_survival.snare.already_baited": "В этой ловушке уже есть приманка.",
+  "message.prehistoric_survival.snare.caught": "Ловушка поймала %s! У животного есть несколько секунд, чтобы его добыть.",
+  "message.prehistoric_survival.snare.caught_baited": "Наживлённая ловушка поймала %s! У животного есть 12 секунд, чтобы его добыть."
   "message.prehistoric_survival.snare.already_baited": "В этой ловушке уже есть приманка.",
   "message.prehistoric_survival.snare.caught": "Ловушка поймала %s! У животного есть несколько секунд, чтобы его добыть.",
   "message.prehistoric_survival.snare.caught_baited": "Наживлённая ловушка поймала %s! У животного есть 12 секунд, чтобы его добыть."
