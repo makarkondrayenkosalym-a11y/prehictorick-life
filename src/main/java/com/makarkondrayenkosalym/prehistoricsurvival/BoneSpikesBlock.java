@@ -2,6 +2,7 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -43,7 +44,7 @@ public final class BoneSpikesBlock extends Block {
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
                                         CollisionContext context) {
-        return SHAPE;
+        return Block.box(0, 0, 0, 16, 2, 16);
     }
 
     @Override
@@ -58,8 +59,10 @@ public final class BoneSpikesBlock extends Block {
                     if (mob.hurt(level.damageSources().generic(), 2.5F)) {
                         mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 35, 0));
                         level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.7F, 0.65F);
-                        level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.15D, mob.getZ(),
-                                4, 0.18D, 0.05D, 0.18D, 0.02D);
+                        if (level instanceof ServerLevel serverLevel) {
+                            serverLevel.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.15D, mob.getZ(),
+                                    4, 0.18D, 0.05D, 0.18D, 0.02D);
+                        }
                     }
                 }
             }
