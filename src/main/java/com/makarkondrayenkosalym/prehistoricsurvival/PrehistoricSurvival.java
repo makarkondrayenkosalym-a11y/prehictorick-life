@@ -255,7 +255,7 @@ public final class PrehistoricSurvival {
             () -> new SwordItem(Tiers.WOOD, 3, -2.45F, new Item.Properties().durability(300)));
     public static final RegistryObject<Item> MACHETE = ITEMS.register("machete", MacheteItem::new);
     public static final RegistryObject<Item> FIELD_SPEAR = ITEMS.register("field_spear",
-            () -> new ReachSpearItem(Tiers.IRON, 2, -2.15F, new Item.Properties().durability(1_000),
+            () -> new ReachSpearItem(Tiers.IRON, 2, -2.60F, new Item.Properties().durability(1_000),
                     1.15D, "field_spear"));
     public static final RegistryObject<Item> DRIED_APPLE = ITEMS.register("dried_apple",
             () -> new PlantFoodItem(5, 0.45F, 360_000L));
