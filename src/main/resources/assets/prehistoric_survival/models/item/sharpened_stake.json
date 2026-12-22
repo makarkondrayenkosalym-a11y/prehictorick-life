@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "prehistoric_survival:item/sharpened_stake"
+  }
+}

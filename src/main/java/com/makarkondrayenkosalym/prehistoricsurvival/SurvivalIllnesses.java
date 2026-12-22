@@ -11,13 +11,21 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Persistent, treatable food-borne and wound infections. */
+/**
+ * Persistent, independently tracked food-borne and wound infections.
+ * The separate timers prevent one infection from silently replacing the other.
+ * Legacy single-infection NBT is migrated lazily when a player is next processed.
+ */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class SurvivalIllnesses {
     private static final String ROOT = "prehistoric_survival_illnesses";
     private static final String TYPE = "Type";
     private static final String REMAINING = "RemainingTicks";
     private static final String NEXT_SYMPTOM = "NextSymptom";
+    private static final String STOMACH_REMAINING = "StomachRemainingTicks";
+    private static final String WOUND_REMAINING = "WoundRemainingTicks";
+    private static final String NEXT_STOMACH_SYMPTOM = "NextStomachSymptom";
+    private static final String NEXT_WOUND_SYMPTOM = "NextWoundSymptom";
     private static final int NONE = 0;
     private static final int STOMACH = 1;
     private static final int WOUND = 2;
@@ -26,18 +34,42 @@ public final class SurvivalIllnesses {
 
     private static CompoundTag data(ServerPlayer player) {
         CompoundTag persistent = player.getPersistentData();
-        if (!persistent.contains(ROOT, Tag.TAG_COMPOUND)) persistent.put(ROOT, new CompoundTag());
-        return persistent.getCompound(ROOT);
+        if (!persistent.contains(ROOT, Tag.TAG_COMPOUND)) {
+            persistent.put(ROOT, new CompoundTag());
+        }
+        CompoundTag values = persistent.getCompound(ROOT);
+        migrateLegacy(values);
+        return values;
+    }
+
+    private static void migrateLegacy(CompoundTag values) {
+        if (!values.contains(TYPE, Tag.TAG_INT)) return;
+        int oldType = values.getInt(TYPE);
+        long oldRemaining = Math.max(0L, values.getLong(REMAINING));
+        long oldNext = Math.max(0L, values.getLong(NEXT_SYMPTOM));
+        if (oldType == STOMACH && oldRemaining > 0L) {
+            values.putLong(STOMACH_REMAINING,
+                    Math.max(values.getLong(STOMACH_REMAINING), oldRemaining));
+            values.putLong(NEXT_STOMACH_SYMPTOM, oldNext);
+        } else if (oldType == WOUND && oldRemaining > 0L) {
+            values.putLong(WOUND_REMAINING,
+                    Math.max(values.getLong(WOUND_REMAINING), oldRemaining));
+            values.putLong(NEXT_WOUND_SYMPTOM, oldNext);
+        }
+        values.remove(TYPE);
+        values.remove(REMAINING);
+        values.remove(NEXT_SYMPTOM);
     }
 
     public static boolean hasIllness(ServerPlayer player) {
         CompoundTag values = data(player);
-        return values.getInt(TYPE) != NONE && values.getLong(REMAINING) > 0L;
+        return values.getLong(STOMACH_REMAINING) > 0L
+                || values.getLong(WOUND_REMAINING) > 0L;
     }
 
     public static void exposeToDirtyWater(ServerPlayer player) {
-        if (player.getRandom().nextFloat() < 0.24F) {
-            inflict(player, STOMACH, 3600L);
+        if (player.getRandom().nextFloat() < 0.45F) {
+            inflict(player, STOMACH, 5400L);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "Началось расстройство желудка. Отдохни, пей чистую воду и найди лекарство.")
                     .withStyle(ChatFormatting.RED), true);
@@ -49,8 +81,8 @@ public final class SurvivalIllnesses {
     }
 
     public static void contractWoundInfection(ServerPlayer player) {
-        if (player.getRandom().nextFloat() < 0.18F) {
-            inflict(player, WOUND, 5200L);
+        if (player.getRandom().nextFloat() < 0.34F) {
+            inflict(player, WOUND, 7800L);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "Рана воспаляется! Нужна лекарственная трава, обычный бинт уже не поможет.")
                     .withStyle(ChatFormatting.RED), true);
@@ -59,10 +91,15 @@ public final class SurvivalIllnesses {
 
     private static void inflict(ServerPlayer player, int type, long duration) {
         CompoundTag values = data(player);
-        long old = values.getInt(TYPE) == type ? values.getLong(REMAINING) : 0L;
-        values.putInt(TYPE, type);
-        values.putLong(REMAINING, Math.max(old, duration));
-        values.putLong(NEXT_SYMPTOM, 0L);
+        if (type == STOMACH) {
+            values.putLong(STOMACH_REMAINING,
+                    Math.max(values.getLong(STOMACH_REMAINING), duration));
+            values.putLong(NEXT_STOMACH_SYMPTOM, 0L);
+        } else if (type == WOUND) {
+            values.putLong(WOUND_REMAINING,
+                    Math.max(values.getLong(WOUND_REMAINING), duration));
+            values.putLong(NEXT_WOUND_SYMPTOM, 0L);
+        }
     }
 
     public static boolean treat(ServerPlayer player) {
@@ -84,8 +121,11 @@ public final class SurvivalIllnesses {
     }
 
     public static double thirstMultiplier(ServerPlayer player) {
-        if (!hasIllness(player)) return 1.0D;
-        return data(player).getInt(TYPE) == WOUND ? 1.22D : 1.16D;
+        CompoundTag values = data(player);
+        double multiplier = 1.0D;
+        if (values.getLong(STOMACH_REMAINING) > 0L) multiplier = 1.35D;
+        if (values.getLong(WOUND_REMAINING) > 0L) multiplier = Math.max(multiplier, 1.50D);
+        return multiplier;
     }
 
     @SubscribeEvent
@@ -95,37 +135,38 @@ public final class SurvivalIllnesses {
                 || player.isCreative() || player.isSpectator()) return;
 
         CompoundTag values = data(player);
-        int type = values.getInt(TYPE);
-        long remaining = values.getLong(REMAINING);
-        if (type == NONE || remaining <= 0L) {
-            if (type != NONE) {
-                player.getPersistentData().remove(ROOT);
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "Недуг прошёл. Самочувствие постепенно нормализуется.")
-                        .withStyle(ChatFormatting.GREEN), true);
-            }
-            return;
-        }
+        long stomach = Math.max(0L, values.getLong(STOMACH_REMAINING));
+        long wound = Math.max(0L, values.getLong(WOUND_REMAINING));
+        boolean hadIllness = stomach > 0L || wound > 0L;
+        if (!hadIllness) return;
 
-        remaining = Math.max(0L, remaining - 20L);
-        values.putLong(REMAINING, remaining);
         long now = player.level().getGameTime();
-        if (now >= values.getLong(NEXT_SYMPTOM)) {
-            values.putLong(NEXT_SYMPTOM, now + (type == WOUND ? 100L : 140L));
-            if (type == STOMACH) {
+        if (stomach > 0L) {
+            stomach = Math.max(0L, stomach - 20L);
+            values.putLong(STOMACH_REMAINING, stomach);
+            if (stomach > 0L && now >= values.getLong(NEXT_STOMACH_SYMPTOM)) {
+                values.putLong(NEXT_STOMACH_SYMPTOM, now + 140L);
                 player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, true, false));
                 player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 100, 0, true, false));
                 if (player.getFoodData().getFoodLevel() > 4) {
-                    player.getFoodData().setFoodLevel(Math.max(4, player.getFoodData().getFoodLevel() - 1));
+                    player.getFoodData().setFoodLevel(
+                            Math.max(4, player.getFoodData().getFoodLevel() - 1));
                 }
-            } else if (type == WOUND) {
+            }
+        }
+
+        if (wound > 0L) {
+            wound = Math.max(0L, wound - 20L);
+            values.putLong(WOUND_REMAINING, wound);
+            if (wound > 0L && now >= values.getLong(NEXT_WOUND_SYMPTOM)) {
+                values.putLong(NEXT_WOUND_SYMPTOM, now + 100L);
                 player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0, true, false));
                 player.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0, true, false));
                 player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 100, 0, true, false));
             }
         }
 
-        if (remaining == 0L) {
+        if (stomach == 0L && wound == 0L) {
             player.getPersistentData().remove(ROOT);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "Недуг прошёл. Самочувствие постепенно нормализуется.")

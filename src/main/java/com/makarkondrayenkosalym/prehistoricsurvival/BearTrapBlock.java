@@ -29,7 +29,8 @@ public final class BearTrapBlock extends Block {
     private static final int RESET_TICKS = 100;
 
     public BearTrapBlock() {
-        super(Properties.of().strength(2.4F, 4.5F).sound(SoundType.METAL).noOcclusion());
+        super(Properties.of().strength(2.4F, 4.5F).sound(SoundType.METAL).noOcclusion()
+                .requiresCorrectToolForDrops());
         registerDefaultState(defaultBlockState().setValue(ARMED, true));
     }
 
@@ -83,7 +84,7 @@ public final class BearTrapBlock extends Block {
         level.playSound(null, pos, SoundEvents.TRIPWIRE_CLICK_ON,
                 SoundSource.BLOCKS, 1.0F, 0.55F);
         if (level instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.2D, mob.getZ(),
+            serverLevel.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.2D, mob.getZ(), 
                     11, 0.28D, 0.08D, 0.28D, 0.04D);
         }
         level.players().stream().filter(player -> player.distanceToSqr(mob) <= 18.0D * 18.0D)

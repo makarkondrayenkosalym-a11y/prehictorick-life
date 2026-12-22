@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "prehistoric_survival:field_guide_board",
+    "prehistoric_survival:palisade_wall",
+    "prehistoric_survival:palisade_gate"
+  ]
+}

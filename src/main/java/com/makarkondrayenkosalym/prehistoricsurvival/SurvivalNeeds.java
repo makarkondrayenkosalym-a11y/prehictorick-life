@@ -42,6 +42,7 @@ public final class SurvivalNeeds {
     private static final String NEAR_DRYING_RACK = "NearDryingRack";
     private static final String COLD_EXPOSURE_TICKS = "ColdExposureTicks";
     private static final String COLD_WARNING_SENT = "ColdWarningSent";
+    private static final double HARDCORE_NEED_PRESSURE = 1.50D;
 
     private SurvivalNeeds() {}
 
@@ -149,6 +150,7 @@ public final class SurvivalNeeds {
         if (values.getDouble(TEMPERATURE) >= 75.0D) loss += 0.025D;
         if (player.isOnFire()) loss += 0.05D;
         loss *= PrehistoricSurvival.getThirstDrainMultiplier();
+        loss *= HARDCORE_NEED_PRESSURE;
         loss *= ClimateEcology.thirstMultiplier(player);
         loss *= SurvivalIllnesses.thirstMultiplier(player);
         double survivalEfficiency = Math.min(0.18D,
@@ -174,20 +176,20 @@ public final class SurvivalNeeds {
                 Math.max(0, JournalData.skillLevel(player, "SurvivalExperience") - 1) * 0.02D);
         double loadRatio = clamp(values.getDouble(CARRY_LOAD) / 100.0D, 0.0D, 1.25D);
         double wetnessRatio = clamp(values.getDouble(WETNESS) / 100.0D, 0.0D, 1.0D);
-        double wetSprintPenalty = 1.0D + wetnessRatio * 0.30D;
+        double wetSprintPenalty = 1.0D + wetnessRatio * 0.45D;
         if (player.isSprinting()) {
-            stamina -= (1.0D + loadRatio * 0.72D) * wetSprintPenalty
-                    * (1.0D - survivalEfficiency);
+            stamina -= (1.0D + loadRatio * 0.90D) * wetSprintPenalty
+                    * 1.35D * (1.0D - survivalEfficiency);
             if (player.isInWater()) stamina -= 0.35D * (1.0D - survivalEfficiency);
         } else if (player.isSleeping()) {
-            stamina += 1.25D;
+            stamina += 1.10D;
         } else if (player.onGround()) {
-            stamina += 0.48D - wetnessRatio * 0.16D;
+            stamina += 0.40D - wetnessRatio * 0.20D;
         } else {
             stamina += 0.20D;
         }
         if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
-            stamina += 0.42D;
+            stamina += 0.30D;
         }
         stamina = clamp(stamina, 0.0D, 100.0D);
         values.putDouble(STAMINA, stamina);
@@ -202,7 +204,7 @@ public final class SurvivalNeeds {
         double current = values.getDouble(TEMPERATURE);
         double target = ambientTemperature(player, values);
         double maximumStep = (player.isInWater() ? 0.13D : 0.045D)
-                * PrehistoricSurvival.getTemperatureChangeMultiplier();
+                * PrehistoricSurvival.getTemperatureChangeMultiplier() * 1.35D;
         values.putDouble(TEMPERATURE,
                 clamp(current + clamp(target - current, -maximumStep, maximumStep), 0.0D, 100.0D));
     }
@@ -254,12 +256,12 @@ public final class SurvivalNeeds {
         double temperature = values.getDouble(TEMPERATURE);
 
         if (PrehistoricSurvival.isThirstEnabled()) {
-            if (hydration <= 20.0D)
+            if (hydration <= 25.0D)
                 player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
-            if (hydration <= 8.0D)
+            if (hydration <= 12.0D)
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
-            if (hydration <= 0.0D && values.getLong(DEHYDRATION_TICKS) >= 200L
-                    && player.tickCount % 200 == 0) {
+            if (hydration <= 0.0D && values.getLong(DEHYDRATION_TICKS) >= 160L
+                    && player.tickCount % 160 == 0) {
                 player.hurt(player.damageSources().starve(), 1.0F);
             }
         }
@@ -276,8 +278,8 @@ public final class SurvivalNeeds {
         }
 
         if (PrehistoricSurvival.isBodyTemperatureEnabled()) {
-            if (values.getInt(COLD_EXPOSURE_TICKS) >= 6_000) {
-                int severity = values.getInt(COLD_EXPOSURE_TICKS) >= 12_000 ? 1 : 0;
+            if (values.getInt(COLD_EXPOSURE_TICKS) >= 4_800) {
+                int severity = values.getInt(COLD_EXPOSURE_TICKS) >= 9_600 ? 1 : 0;
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, severity, true, false));
             }
             if (temperature <= 20.0D || temperature >= 82.0D)
@@ -333,7 +335,7 @@ public final class SurvivalNeeds {
         if (values.getBoolean(NEAR_HEAT_SOURCE)) {
             exposure = Math.max(0, exposure - 20);
         } else if (ambient <= 32.0D) {
-            int coldGain = values.getDouble(WETNESS) >= 60.0D ? 14 : 10;
+            int coldGain = values.getDouble(WETNESS) >= 60.0D ? 19 : 13;
             exposure = Math.min(24_000, exposure + coldGain);
         } else {
             exposure = Math.max(0, exposure - 10);

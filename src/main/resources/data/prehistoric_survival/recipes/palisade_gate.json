@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IWI",
+    "IWI",
+    " C "
+  ],
+  "key": {
+    "I": {
+      "item": "prehistoric_survival:iron_sheet"
+    },
+    "W": {
+      "item": "prehistoric_survival:palisade_wall"
+    },
+    "C": {
+      "item": "prehistoric_survival:bark_cord"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:palisade_gate",
+    "count": 1
+  }
+}

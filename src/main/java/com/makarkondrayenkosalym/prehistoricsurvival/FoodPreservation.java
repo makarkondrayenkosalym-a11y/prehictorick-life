@@ -25,9 +25,10 @@ public final class FoodPreservation {
     private static final String AGE = "PrehistoricSpoilageTicks";
     private static final String STORED_FOOD_RATE = "PrehistoricStoredFoodRate";
     private static final double STORED_FOOD_AGE_RATE = 0.25D;
-    private static final long RAW_MEAT_LIFETIME = 48_000L;
-    private static final long RAW_FISH_LIFETIME = 36_000L;
-    private static final long COOKED_MEAT_LIFETIME = 120_000L;
+    private static final double HARDCORE_SPOILAGE_MULTIPLIER = 1.35D;
+    private static final long RAW_MEAT_LIFETIME = 36_000L;
+    private static final long RAW_FISH_LIFETIME = 26_000L;
+    private static final long COOKED_MEAT_LIFETIME = 90_000L;
     private static final long FRESH_FRUIT_LIFETIME = 60_000L;
     private static final long FRESH_VEGETABLE_LIFETIME = 48_000L;
     private static final long FRESH_BERRY_LIFETIME = 30_000L;
@@ -57,16 +58,19 @@ public final class FoodPreservation {
 
         boolean freshnessChanged = false;
         boolean newlySpoiled = false;
-        double rate = Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier());
+        double rate = Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
+                * HARDCORE_SPOILAGE_MULTIPLIER;
 
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             if (stack.isEmpty() || !isPerishable(stack)) continue;
 
-            clearCampStorage(stack);
             stampIfMissing(stack, now);
             int before = getFreshnessPercent(stack, player.level());
-            advanceStack(stack, now, rate);
+            // A stack just removed from the Camp Cache still carries its stored-rate marker.
+            // Apply the elapsed interval at that rate before clearing the marker.
+            advanceStack(stack, now, rate * campStorageRate(stack));
+            clearCampStorage(stack);
             int after = getFreshnessPercent(stack, player.level());
             if (after != before) freshnessChanged = true;
             if (before > 0 && after == 0) newlySpoiled = true;
@@ -125,7 +129,8 @@ public final class FoodPreservation {
             stampIfMissing(stack, now);
             refreshTimestamp(stack, now);
         } else {
-            advanceStack(stack, now, Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier()));
+            advanceStack(stack, now, Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
+                    * HARDCORE_SPOILAGE_MULTIPLIER);
         }
         markCampStored(stack);
     }
@@ -139,9 +144,15 @@ public final class FoodPreservation {
             return stack;
         }
         double rate = Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
-                * STORED_FOOD_AGE_RATE;
+                * HARDCORE_SPOILAGE_MULTIPLIER * STORED_FOOD_AGE_RATE;
         advanceStack(stack, now, rate);
         return stack;
+    }
+
+    private static double campStorageRate(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(STORED_FOOD_RATE, Tag.TAG_DOUBLE)) return 1.0D;
+        return Math.max(0.0D, Math.min(1.0D, tag.getDouble(STORED_FOOD_RATE)));
     }
 
     public static int getFreshnessPercent(ItemStack stack, Level level) {
@@ -156,12 +167,10 @@ public final class FoodPreservation {
         long now = worldTime(level);
         if (last > 0L && now > last) {
             long elapsed = Math.min(now - last, MAX_CATCH_UP);
-            double storageRate = tag.contains(STORED_FOOD_RATE, Tag.TAG_DOUBLE)
-                    ? Math.max(0.0D, Math.min(1.0D, tag.getDouble(STORED_FOOD_RATE)))
-                    : 1.0D;
+            double storageRate = campStorageRate(stack);
             age += Math.max(0L, Math.round(elapsed
                     * Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
-                    * storageRate));
+                    * HARDCORE_SPOILAGE_MULTIPLIER * storageRate));
         }
         double remaining = 1.0D - Math.min(1.0D, age / (double) lifetime);
         return Math.max(0, Math.min(100, (int) Math.floor(remaining * 100.0D)));

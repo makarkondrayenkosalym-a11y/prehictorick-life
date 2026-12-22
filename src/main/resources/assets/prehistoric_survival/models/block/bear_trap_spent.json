@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/iron_block",
-    "plate": "minecraft:block/iron_block",
-    "jaw": "minecraft:block/iron_bars",
-    "spring": "minecraft:block/chain"
+    "particle": "prehistoric_survival:block/bear_trap_plate",
+    "plate": "prehistoric_survival:block/bear_trap_plate",
+    "jaw": "prehistoric_survival:block/bear_trap_jaw",
+    "spring": "prehistoric_survival:block/bear_trap_spring"
   },
   "elements": [
     {

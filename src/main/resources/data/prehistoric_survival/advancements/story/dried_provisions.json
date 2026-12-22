@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "prehistoric_survival:drying_rack"
+    },
+    "title": {
+      "translate": "advancements.prehistoric_survival.dried_provisions.title"
+    },
+    "description": {
+      "translate": "advancements.prehistoric_survival.dried_provisions.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "prehistoric_survival:drying_rack"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "prehistoric_survival:story/fire_keeper"
+}

@@ -67,9 +67,9 @@ public final class WildlifeTracking {
 
     private static final long TRACK_LIFETIME_TICKS = 24_000L;
     private static final long FRESH_TRACK_TICKS = 1_200L;
-    private static final long RECENT_TRACK_TICKS = 6_000L;
-    private static final long BLEEDING_TRACK_DURATION_TICKS = 600L;
-    private static final long TRAIL_LOOKBACK_TICKS = 6_000L;
+    private static final long RECENT_TRACK_TICKS = 9_000L;
+    private static final long BLEEDING_TRACK_DURATION_TICKS = 1_800L;
+    private static final long TRAIL_LOOKBACK_TICKS = 9_000L;
     private static final double TRACK_STEP_DISTANCE_SQR = 2.25D;
     private static final int MAX_TRACKS_PER_DIMENSION = 512;
     private static final int MAX_TERRITORIES_PER_DIMENSION = 64;

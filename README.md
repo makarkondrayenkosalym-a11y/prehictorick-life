@@ -3,12 +3,80 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.37  
+**Development snapshot:** 1.13.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.13.0 — Camp-cache freshness handoff fix
+
+- Fixed food returning from the Camp Cache: elapsed time since its last cache update is now charged at the stored-food rate (0.25×), before the storage marker is removed.
+- Freshness tooltips and persisted spoilage age now agree at the exact moment food leaves storage; food no longer receives an accidental full-rate catch-up interval.
+- Ordinary carried food remains at the normal spoilage rate, and the cache's four-times-slower preservation remains unchanged.
+
+**Validation boundary:** source-level transition logic and CI compilation / packaging; moving food in and out of the Camp Cache in a live world still needs playtesting.
+
+## 1.12.0 — Independent infection tracking and medical reliability
+
+- Fixed a state-overwrite bug: dirty-water illness and wound infection now have separate persistent timers and symptom schedules, so contracting one no longer erases the other.
+- Both infections can coexist; thirst pressure uses the stronger active illness modifier instead of stacking two extreme multipliers.
+- Herbal medicine clears both active infection tracks in one deliberate treatment.
+- Existing single-illness player data is migrated automatically into the new fields on first access; no manual reset is needed.
+- Expired illness data is removed only after both timers reach zero; clone/death persistence remains intact.
+
+**Validation boundary:** Java/Forge compilation and packaged resources are checked in CI. A real-world test should verify simultaneous illness, herbal treatment, death/respawn persistence and legacy-world migration.
+
+## 1.11.0 — Brutal survival and predator pressure
+
+- Increased the survival pressure across hydration, stamina, temperature exposure, food spoilage, bleeding and untreated infections.
+- Raised the chance and duration of injuries; a wound left untreated can become infected sooner, while bandages, splints and herbal medicine remain the intended counterplay.
+- Shortened food freshness windows and accelerated spoilage, making drying, smoking, clean storage and carrying only essential provisions much more important.
+- Increased nocturnal hunt response odds, group size and the local predator cap; reduced the response cooldown and made mid/high-threat predators less improbable.
+- Predator melee attacks now scale with catalogued threat, while pack coordination can alert one additional same-species hunter.
+- River ambushes detect swimmers from farther away; tracking skills still widen warning distance.
+- Extended blood-trail persistence and made recent tracks remain useful for longer.
+- Increased hunting permit requirements so large and apex prey demand more research, track reading and previous hunts.
+- Added a final stage to the in-game guide explaining the hardcore survival priorities.
+
+**Balance note:** this is a deliberately punishing default ruleset, not a literal multiplier on every number. Existing config toggles still control whether the underlying survival systems are enabled. Runtime playtesting is required to tune the feel of predator damage and survival drain.
+
+## 1.10.70 — Full-playthrough progression, guide board and camp fortifications
+
+- Added the Field Guide Board: place it in a camp and right-click to open the synced Field Journal.
+- Added a defensive Palisade Wall and a manually operated Palisade Gate for building a secure camp perimeter.
+- Added Sharpened Stakes as an intermediate crafting material and Expedition Rations as a late-game preserved meal.
+- Reworked the guide into nine clear stages, from first flint tools and fire to hunting permits, medicine, camp defence, ironworking and long expeditions.
+- Added 15 story advancements with small pop-culture nods, each connected to a real inventory milestone.
+
+**Validation boundary:** Forge 47.2.0 / Java 17 compilation, advancement and recipe parsing, model / blockstate validation and packaged PNG checks. In-game placement, gate collision, board interaction and achievement toasts still need playtesting.
+
+## 1.10.69 — Field spear attack pacing
+
+- The final iron field spear's attack-speed modifier changes from `-2.15` to `-2.60`, reducing its effective attack speed from 1.85 to 1.40 attacks per second (about 32% longer between full-strength attacks).
+- Damage, durability, reach bonus and the reinforced / bone spear remain unchanged.
+- This is a pacing nerf to offset the field spear's longer-than-normal melee reach.
+
+**Validation boundary:** Forge 47.2.0 / Java 17 compile and JAR packaging; verify the item tooltip and actual cooldown in game.
+
+## 1.10.68 — Natural-spawn-only spider suppression
+
+- Restrict the spider / cave-spider / creeper suppression path to `NATURAL` and `CHUNK_GENERATION` spawn types.
+- Hostile modded spiders are still recognized by registry path, while harmless spider-like mobs remain unaffected.
+- Spawn eggs, commands, spawners, breeding, dispensers and other non-natural spawn routes are no longer caught by the fallback finalization event.
+- Keep the trap recovery and custom trap textures from 1.10.67.
+
+**Validation boundary:** Forge 47.2.0 / Java 17 compile and JAR packaging; verify natural spawns are denied while spawn eggs / commands remain usable.
+
+## 1.10.67 — Spider spawn control and iron trap refinement
+
+- Natural spawning is blocked for vanilla spiders, cave spiders and hostile modded entities whose registry path identifies them as spiders. Harmless spider-like creatures are not filtered.
+- The iron bear trap now requires a stone-tier pickaxe or better to drop when mined, making it recoverable by the player without allowing hand-mining to recover the item.
+- Replaced generic vanilla iron / chain surfaces on the trap model with dedicated weathered-steel plate, serrated jaw and spring textures.
+- Updated the journal and RU / EN tooltip to explain how to recover the trap.
+
+**Validation boundary:** CI compilation, packaged-resource validation and an in-game natural-spawn / pickaxe-harvest check are required.
 
 ## 1.10.37 — Primitive foraging and tool-gated woodcutting
 

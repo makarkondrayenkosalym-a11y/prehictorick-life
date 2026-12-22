@@ -77,8 +77,8 @@ public final class SurvivalInjuries {
         long now = player.level().getGameTime();
         if (now < values.getLong(INJURY_COOLDOWN)) return;
 
-        if (event.getSource().is(DamageTypes.FALL) && event.getAmount() >= 4.5F) {
-            long duration = event.getAmount() >= 8.0F ? 2400L : 1400L;
+        if (event.getSource().is(DamageTypes.FALL) && event.getAmount() >= 4.0F) {
+            long duration = event.getAmount() >= 8.0F ? 3600L : 2200L;
             values.putLong(SPRAIN_TICKS, Math.max(values.getLong(SPRAIN_TICKS), duration));
             values.putLong(INJURY_COOLDOWN, now + 300L);
             player.setSprinting(false);
@@ -88,8 +88,8 @@ public final class SurvivalInjuries {
             return;
         }
 
-        if (event.getSource().getEntity() != null && player.getRandom().nextFloat() < 0.28F) {
-            long bleedingDuration = event.getAmount() >= 6.0F ? 1800L : 1200L;
+        if (event.getSource().getEntity() != null && player.getRandom().nextFloat() < 0.48F) {
+            long bleedingDuration = event.getAmount() >= 6.0F ? 2700L : 1800L;
             values.putLong(BLEEDING_TICKS, Math.max(values.getLong(BLEEDING_TICKS), bleedingDuration));
             values.putLong(UNTREATED_TICKS, 0L);
             values.putBoolean(INFECTION_ROLLED, false);
@@ -120,13 +120,13 @@ public final class SurvivalInjuries {
             values.putLong(BLEEDING_TICKS, bleeding);
             long untreated = values.getLong(UNTREATED_TICKS) + 20L;
             values.putLong(UNTREATED_TICKS, untreated);
-            if (untreated >= 400L && !values.getBoolean(INFECTION_ROLLED)) {
+            if (untreated >= 300L && !values.getBoolean(INFECTION_ROLLED)) {
                 values.putBoolean(INFECTION_ROLLED, true);
                 SurvivalIllnesses.contractWoundInfection(player);
             }
             values.putLong(BLEEDING_PULSE, values.getLong(BLEEDING_PULSE) + 20L);
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
-            if (values.getLong(BLEEDING_PULSE) >= 120L) {
+            if (values.getLong(BLEEDING_PULSE) >= 100L) {
                 values.putLong(BLEEDING_PULSE, 0L);
                 player.hurt(player.damageSources().generic(), 0.5F);
             }

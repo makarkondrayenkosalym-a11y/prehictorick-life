@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "prehistoric_survival:expedition_ration"
+    },
+    "title": {
+      "translate": "advancements.prehistoric_survival.expedition_ration.title"
+    },
+    "description": {
+      "translate": "advancements.prehistoric_survival.expedition_ration.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "prehistoric_survival:expedition_ration"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "prehistoric_survival:story/smokehouse"
+}
