@@ -222,8 +222,6 @@
   "message.prehistoric_survival.snare.baited": "Ловушка наживлена растительной приманкой. Небольшие травоядные могут учуять её и подойти ближе.",
   "message.prehistoric_survival.snare.already_baited": "В этой ловушке уже есть приманка.",
   "message.prehistoric_survival.snare.caught": "Ловушка поймала %s! У животного есть несколько секунд, чтобы его добыть.",
-  "message.prehistoric_survival.snare.caught_baited": "Наживлённая ловушка поймала %s! У животного есть 12 секунд, чтобы его добыть."
-  "message.prehistoric_survival.snare.already_baited": "В этой ловушке уже есть приманка.",
-  "message.prehistoric_survival.snare.caught": "Ловушка поймала %s! У животного есть несколько секунд, чтобы его добыть.",
-  "message.prehistoric_survival.snare.caught_baited": "Наживлённая ловушка поймала %s! У животного есть 12 секунд, чтобы его добыть."
+  "message.prehistoric_survival.snare.caught_baited": "Наживлённая ловушка поймала %s! У животного есть 12 секунд, чтобы его добыть.",
+  "message.prehistoric_survival.snare.cooldown": "Ловушка перезаряжается. Подожди немного."
 }
