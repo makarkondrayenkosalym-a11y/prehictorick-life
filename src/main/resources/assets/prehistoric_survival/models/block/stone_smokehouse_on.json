@@ -1,0 +1,6 @@
+{
+  "parent": "prehistoric_survival:block/stone_smokehouse",
+  "textures": {
+    "front": "prehistoric_survival:block/stone_smokehouse_front_on"
+  }
+}

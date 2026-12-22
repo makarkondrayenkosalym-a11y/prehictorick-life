@@ -357,10 +357,27 @@ public final class CampExpansion {
     /** A manually operated camp alarm that briefly highlights catalogued predators nearby. */
     public static final class AlarmPostBlock extends Block {
         private static final String COOLDOWN = "prehistoric_survival_alarm_cooldown";
+        private static final VoxelShape SHAPE = Shapes.or(
+                Block.box(5, 0, 5, 11, 2, 11),
+                Block.box(7, 2, 7, 9, 14, 9),
+                Block.box(2, 12, 7, 7, 14, 9),
+                Block.box(9, 12, 7, 14, 14, 9),
+                Block.box(6, 14, 6, 10, 16, 10));
 
         public AlarmPostBlock() {
             super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(2.8F).sound(SoundType.WOOD).noOcclusion());
+        }
+
+        @Override
+        public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
+                                            CollisionContext context) {
+            return SHAPE;
         }
 
         @Override
@@ -419,9 +436,23 @@ public final class CampExpansion {
 
     /** A much harder outer wall intended for late-game camp perimeters. */
     public static final class ReinforcedPalisadeBlock extends Block {
+        private static final VoxelShape WALL = Block.box(1, 0, 2, 15, 16, 14);
+
         public ReinforcedPalisadeBlock() {
             super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-                    .strength(8.0F, 14.0F).sound(SoundType.WOOD).requiresCorrectToolForDrops());
+                    .strength(8.0F, 14.0F).sound(SoundType.WOOD)
+                    .noOcclusion().requiresCorrectToolForDrops());
+        }
+
+        @Override
+        public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return WALL;
+        }
+
+        @Override
+        public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
+                                            CollisionContext context) {
+            return WALL;
         }
     }
 
@@ -429,12 +460,12 @@ public final class CampExpansion {
     public static final class ReinforcedGateBlock extends Block {
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
         public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
-        private static final VoxelShape CLOSED_NS = Block.box(0, 0, 5, 16, 16, 11);
-        private static final VoxelShape CLOSED_EW = Block.box(5, 0, 0, 11, 16, 16);
-        private static final VoxelShape OPEN_N = Block.box(0, 0, 0, 3, 16, 16);
-        private static final VoxelShape OPEN_E = Block.box(0, 0, 13, 16, 16, 16);
-        private static final VoxelShape OPEN_S = Block.box(13, 0, 0, 16, 16, 16);
-        private static final VoxelShape OPEN_W = Block.box(0, 0, 0, 16, 16, 3);
+        private static final VoxelShape CLOSED_NS = Block.box(1, 0, 5, 15, 16, 11);
+        private static final VoxelShape CLOSED_EW = Block.box(5, 0, 1, 11, 16, 15);
+        private static final VoxelShape OPEN_N = Block.box(1, 0, 1, 4, 16, 15);
+        private static final VoxelShape OPEN_E = Block.box(1, 0, 12, 15, 16, 15);
+        private static final VoxelShape OPEN_S = Block.box(12, 0, 1, 15, 16, 15);
+        private static final VoxelShape OPEN_W = Block.box(1, 0, 1, 15, 16, 4);
 
         public ReinforcedGateBlock() {
             super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
@@ -503,9 +534,27 @@ public final class CampExpansion {
 
     /** Converts bones and hide into a plate component used by advanced equipment recipes. */
     public static final class BoneWorkbenchBlock extends Block {
+        private static final VoxelShape SHAPE = Shapes.or(
+                Block.box(1, 0, 1, 15, 2, 15),
+                Block.box(2, 2, 2, 4, 9, 4), Block.box(12, 2, 2, 14, 9, 4),
+                Block.box(2, 2, 12, 4, 9, 14), Block.box(12, 2, 12, 14, 9, 14),
+                Block.box(1, 9, 1, 15, 12, 15),
+                Block.box(3, 12, 3, 13, 13, 13), Block.box(6, 12, 6, 10, 14, 10));
+
         public BoneWorkbenchBlock() {
             super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-                    .strength(3.0F).sound(SoundType.WOOD));
+                    .strength(3.0F).sound(SoundType.WOOD).noOcclusion());
+        }
+
+        @Override
+        public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
+                                            CollisionContext context) {
+            return SHAPE;
         }
 
         @Override

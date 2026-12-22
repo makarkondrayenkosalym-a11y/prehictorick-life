@@ -2,53 +2,53 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "prehistoric_survival:block/bedroll_canvas",
-    "leather": "prehistoric_survival:block/bedroll_leather",
+    "particle": "prehistoric_survival:block/bedroll",
+    "quilt": "prehistoric_survival:block/bedroll",
     "canvas": "prehistoric_survival:block/bedroll_canvas",
-    "cloth": "prehistoric_survival:block/bedroll",
+    "leather": "prehistoric_survival:block/bedroll_leather",
     "pillow": "prehistoric_survival:block/bedroll_pillow"
   },
   "elements": [
     {
       "from": [
-        1,
         0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#leather"
+        },
+        "up": {
+          "texture": "#canvas"
+        },
+        "north": {
+          "texture": "#leather"
+        },
+        "south": {
+          "texture": "#leather"
+        },
+        "west": {
+          "texture": "#leather"
+        },
+        "east": {
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
         1
       ],
       "to": [
         15,
-        2,
-        15
-      ],
-      "faces": {
-        "down": {
-          "texture": "#leather"
-        },
-        "up": {
-          "texture": "#canvas"
-        },
-        "north": {
-          "texture": "#leather"
-        },
-        "south": {
-          "texture": "#leather"
-        },
-        "west": {
-          "texture": "#leather"
-        },
-        "east": {
-          "texture": "#leather"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        2,
-        5
-      ],
-      "to": [
-        14,
         3,
         15
       ],
@@ -57,83 +57,51 @@
           "texture": "#canvas"
         },
         "up": {
-          "texture": "#cloth"
+          "texture": "#quilt"
         },
         "north": {
           "texture": "#canvas"
         },
         "south": {
-          "texture": "#cloth"
+          "texture": "#canvas"
         },
         "west": {
-          "texture": "#leather"
+          "texture": "#canvas"
         },
         "east": {
-          "texture": "#leather"
+          "texture": "#canvas"
         }
       }
     },
     {
       "from": [
-        3,
         2,
+        3,
         1
       ],
       "to": [
-        13,
-        4,
-        5
-      ],
-      "faces": {
-        "down": {
-          "texture": "#pillow"
-        },
-        "up": {
-          "texture": "#pillow"
-        },
-        "north": {
-          "texture": "#pillow"
-        },
-        "south": {
-          "texture": "#pillow"
-        },
-        "west": {
-          "texture": "#pillow"
-        },
-        "east": {
-          "texture": "#pillow"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        2,
-        12
-      ],
-      "to": [
         14,
         4,
-        15
+        7
       ],
       "faces": {
         "down": {
-          "texture": "#leather"
+          "texture": "#pillow"
         },
         "up": {
-          "texture": "#cloth"
+          "texture": "#pillow"
         },
         "north": {
-          "texture": "#leather"
+          "texture": "#pillow"
         },
         "south": {
-          "texture": "#leather"
+          "texture": "#pillow"
         },
         "west": {
-          "texture": "#leather"
+          "texture": "#pillow"
         },
         "east": {
-          "texture": "#leather"
+          "texture": "#pillow"
         }
       }
     }

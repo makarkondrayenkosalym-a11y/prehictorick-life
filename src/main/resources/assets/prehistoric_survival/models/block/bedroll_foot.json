@@ -2,21 +2,20 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "prehistoric_survival:block/bedroll_canvas",
-    "cloth": "prehistoric_survival:block/bedroll",
+    "particle": "prehistoric_survival:block/bedroll",
+    "quilt": "prehistoric_survival:block/bedroll",
     "canvas": "prehistoric_survival:block/bedroll_canvas",
-    "pillow": "prehistoric_survival:block/bedroll_pillow",
     "leather": "prehistoric_survival:block/bedroll_leather"
   },
   "elements": [
     {
       "from": [
-        1,
+        0,
         0,
         0
       ],
       "to": [
-        15,
+        16,
         2,
         16
       ],
@@ -45,17 +44,46 @@
       "from": [
         1,
         2,
-        12
+        1
       ],
       "to": [
         15,
         3,
-        14
+        15
       ],
       "faces": {
         "down": {
-          "texture": "#leather"
+          "texture": "#canvas"
         },
+        "up": {
+          "texture": "#quilt"
+        },
+        "north": {
+          "texture": "#canvas"
+        },
+        "south": {
+          "texture": "#canvas"
+        },
+        "west": {
+          "texture": "#canvas"
+        },
+        "east": {
+          "texture": "#canvas"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        2
+      ],
+      "to": [
+        5,
+        3.2,
+        15
+      ],
+      "faces": {
         "up": {
           "texture": "#leather"
         },
@@ -75,51 +103,16 @@
     },
     {
       "from": [
-        2,
-        2,
-        11
+        11,
+        3,
+        2
       ],
       "to": [
-        4,
-        3,
+        13,
+        3.2,
         15
       ],
       "faces": {
-        "down": {
-          "texture": "#leather"
-        },
-        "up": {
-          "texture": "#leather"
-        },
-        "north": {
-          "texture": "#leather"
-        },
-        "south": {
-          "texture": "#leather"
-        },
-        "west": {
-          "texture": "#leather"
-        },
-        "east": {
-          "texture": "#leather"
-        }
-      }
-    },
-    {
-      "from": [
-        12,
-        2,
-        11
-      ],
-      "to": [
-        14,
-        3,
-        15
-      ],
-      "faces": {
-        "down": {
-          "texture": "#leather"
-        },
         "up": {
           "texture": "#leather"
         },

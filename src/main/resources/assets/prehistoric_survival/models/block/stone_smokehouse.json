@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "particle": "prehistoric_survival:block/stone_smokehouse_side",
+    "bottom": "prehistoric_survival:block/stone_smokehouse_side",
+    "side": "prehistoric_survival:block/stone_smokehouse_side",
+    "top": "prehistoric_survival:block/stone_smokehouse_top",
+    "front": "prehistoric_survival:block/stone_smokehouse_front"
+  }
+}

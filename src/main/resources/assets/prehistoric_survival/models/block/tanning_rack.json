@@ -4,7 +4,7 @@
   "textures": {
     "particle": "prehistoric_survival:block/tanning_rack",
     "wood": "prehistoric_survival:block/tanning_rack",
-    "hide": "minecraft:block/brown_wool"
+    "hide": "prehistoric_survival:block/tanned_hide"
   },
   "elements": [
     {

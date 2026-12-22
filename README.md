@@ -3,12 +3,23 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.14.3  
+**Development snapshot:** 1.16.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.16.0 — Bedroll, camp block fixes and river overflow
+
+- Replaced the bedroll inventory sprite with a dedicated, correctly mapped item icon. Its placed two-block mattress is now a thin three-pixel sleeping mat with no legs, matching its floor-level collision shape.
+- Fixed the bone workbench's missing bone texture reference, added a bottom support panel so the ground no longer shows through underneath, and matched its collision to the table shape.
+- Inset reinforced palisade and gate geometry so their model elements no longer reach into adjacent blocks. Corrected their collision profiles; the alarm post now has pole-sized collision instead of an invisible full cube.
+- Rebuilt the stone smokehouse's block, lit and item models with new stone textures. Its recipe now uses cobblestone, a furnace and bricks; it no longer consumes a campfire. The block retains the vanilla smoker inventory and smoking recipes.
+- Reworked floods into river overflow: only exposed surface river biomes can be selected; water spreads onto exposed low riverbanks with firm ground below, reaches one block above the river level and stays within a small radius. Caves, interiors, lakes and oceans are excluded.
+- Added a flood-data schema migration: any old large active flood zones from earlier versions stop expanding and restore untouched terrain safely after the update.
+- Refreshed textures for the camp alarm post, water cistern, field clinic, hunting blind, watchtower, tanning rack, spiked barricade, fletching rack and reinforced timber defenses.
+- Preserved the three creative tabs and all previously implemented camp functions: tanning hides, storing rainwater, sounding alarms, treating injuries, hiding from hunters, surveying wildlife, crafting bone plates and making arrows.
 
 ## 1.15.0 — Camp crafting, three creative tabs and timber textures
 

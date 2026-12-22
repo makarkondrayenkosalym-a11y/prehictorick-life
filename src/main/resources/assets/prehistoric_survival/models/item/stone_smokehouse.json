@@ -1,1 +1,3 @@
-{"parent":"minecraft:block/smoker"}
+{
+  "parent": "prehistoric_survival:block/stone_smokehouse"
+}

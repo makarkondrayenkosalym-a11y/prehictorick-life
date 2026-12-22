@@ -2,21 +2,21 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "prehistoric_survival:block/bedroll_canvas",
-    "cloth": "prehistoric_survival:block/bedroll",
+    "particle": "prehistoric_survival:block/bedroll",
+    "quilt": "prehistoric_survival:block/bedroll",
     "canvas": "prehistoric_survival:block/bedroll_canvas",
-    "pillow": "prehistoric_survival:block/bedroll_pillow",
-    "leather": "prehistoric_survival:block/bedroll_leather"
+    "leather": "prehistoric_survival:block/bedroll_leather",
+    "pillow": "prehistoric_survival:block/bedroll_pillow"
   },
   "elements": [
     {
       "from": [
-        1,
+        0,
         0,
         0
       ],
       "to": [
-        15,
+        16,
         2,
         16
       ],
@@ -43,13 +43,45 @@
     },
     {
       "from": [
+        1,
+        2,
+        7
+      ],
+      "to": [
+        15,
+        3,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#canvas"
+        },
+        "up": {
+          "texture": "#quilt"
+        },
+        "north": {
+          "texture": "#canvas"
+        },
+        "south": {
+          "texture": "#canvas"
+        },
+        "west": {
+          "texture": "#canvas"
+        },
+        "east": {
+          "texture": "#canvas"
+        }
+      }
+    },
+    {
+      "from": [
         2,
         2,
         1
       ],
       "to": [
         14,
-        4.5,
+        4,
         7
       ],
       "faces": {
@@ -75,19 +107,16 @@
     },
     {
       "from": [
-        1,
-        2,
+        3,
+        3,
         8
       ],
       "to": [
-        2,
-        3,
+        5,
+        3.2,
         15
       ],
       "faces": {
-        "down": {
-          "texture": "#leather"
-        },
         "up": {
           "texture": "#leather"
         },
@@ -107,19 +136,16 @@
     },
     {
       "from": [
-        14,
-        2,
+        11,
+        3,
         8
       ],
       "to": [
-        15,
-        3,
+        13,
+        3.2,
         15
       ],
       "faces": {
-        "down": {
-          "texture": "#leather"
-        },
         "up": {
           "texture": "#leather"
         },

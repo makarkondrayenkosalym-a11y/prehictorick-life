@@ -1,22 +1,23 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "SSS",
-    "SCS",
-    "SBS"
+    "CCC",
+    "CFC",
+    "BBB"
   ],
   "key": {
-    "S": {
-      "item": "minecraft:stone_bricks"
-    },
     "C": {
-      "item": "minecraft:campfire"
+      "item": "minecraft:cobblestone"
+    },
+    "F": {
+      "item": "minecraft:furnace"
     },
     "B": {
       "item": "minecraft:bricks"
     }
   },
   "result": {
-    "item": "prehistoric_survival:stone_smokehouse"
+    "item": "prehistoric_survival:stone_smokehouse",
+    "count": 1
   }
 }

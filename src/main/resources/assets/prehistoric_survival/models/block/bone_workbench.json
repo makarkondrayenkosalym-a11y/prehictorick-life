@@ -4,18 +4,50 @@
   "textures": {
     "particle": "prehistoric_survival:block/bone_workbench",
     "wood": "prehistoric_survival:block/bone_workbench",
-    "bone": "minecraft:block/bone_block"
+    "bone": "prehistoric_survival:block/bone_fragments"
   },
   "elements": [
     {
       "from": [
-        2,
+        1,
         0,
+        1
+      ],
+      "to": [
+        15,
+        2,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
         2
       ],
       "to": [
         4,
-        10,
+        9,
         4
       ],
       "faces": {
@@ -42,12 +74,12 @@
     {
       "from": [
         12,
-        0,
+        2,
         2
       ],
       "to": [
         14,
-        10,
+        9,
         4
       ],
       "faces": {
@@ -74,12 +106,12 @@
     {
       "from": [
         2,
-        0,
+        2,
         12
       ],
       "to": [
         4,
-        10,
+        9,
         14
       ],
       "faces": {
@@ -106,12 +138,12 @@
     {
       "from": [
         12,
-        0,
+        2,
         12
       ],
       "to": [
         14,
-        10,
+        9,
         14
       ],
       "faces": {

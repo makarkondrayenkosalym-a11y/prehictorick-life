@@ -1,14 +1,17 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SmokerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 
-/** Stone-built smoker upgrade with the vanilla smoker inventory and all smoking recipes. */
+/**
+ * Stone-built smoker with the vanilla smoker block entity, inventory and smoking recipes.
+ * It uses ordinary furnace fuel; crafting it does not require an unobtainable campfire.
+ */
 public final class StoneSmokehouseBlock extends SmokerBlock {
     public StoneSmokehouseBlock() {
-        super(BlockBehaviour.Properties.copy(Blocks.SMOKER)
-                .strength(2.6F, 5.0F).sound(SoundType.STONE));
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                .strength(2.6F, 5.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
     }
 }

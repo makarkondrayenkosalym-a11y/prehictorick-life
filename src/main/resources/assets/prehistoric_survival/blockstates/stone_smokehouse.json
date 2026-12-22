@@ -1,33 +1,33 @@
 {
   "variants": {
     "facing=north,lit=false": {
-      "model": "minecraft:block/smoker"
+      "model": "prehistoric_survival:block/stone_smokehouse"
     },
     "facing=north,lit=true": {
-      "model": "minecraft:block/smoker_on"
+      "model": "prehistoric_survival:block/stone_smokehouse_on"
     },
     "facing=east,lit=false": {
-      "model": "minecraft:block/smoker",
+      "model": "prehistoric_survival:block/stone_smokehouse",
       "y": 90
     },
     "facing=east,lit=true": {
-      "model": "minecraft:block/smoker_on",
+      "model": "prehistoric_survival:block/stone_smokehouse_on",
       "y": 90
     },
     "facing=south,lit=false": {
-      "model": "minecraft:block/smoker",
+      "model": "prehistoric_survival:block/stone_smokehouse",
       "y": 180
     },
     "facing=south,lit=true": {
-      "model": "minecraft:block/smoker_on",
+      "model": "prehistoric_survival:block/stone_smokehouse_on",
       "y": 180
     },
     "facing=west,lit=false": {
-      "model": "minecraft:block/smoker",
+      "model": "prehistoric_survival:block/stone_smokehouse",
       "y": 270
     },
     "facing=west,lit=true": {
-      "model": "minecraft:block/smoker_on",
+      "model": "prehistoric_survival:block/stone_smokehouse_on",
       "y": 270
     }
   }

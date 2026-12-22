@@ -429,16 +429,16 @@ public final class PrehistoricSurvival {
         FLOOD_COOLDOWN_DAYS = CONFIG_BUILDER.defineInRange("floodEventCooldownDays", 6, 1, 30);
         FLOOD_PREDATOR_PRESSURE = CONFIG_BUILDER.comment("Follow-range multiplier for configured predators near the active flood zone.")
                 .defineInRange("floodSeasonPredatorPressureMultiplier", 1.25D, 1.0D, 2.0D);
-        FLOOD_MAX_RISE = CONFIG_BUILDER.comment("Hard maximum flood rise in blocks. Catastrophic events can reach this value, but are rare.")
-                .defineInRange("maximumFloodRiseBlocks", 20, 1, 20);
-        FLOOD_CATASTROPHIC_CHANCE = CONFIG_BUILDER.comment("Chance (percent) that a flood is catastrophic, with a rise between 12 blocks and the configured maximum.")
-                .defineInRange("catastrophicFloodChancePercent", 3, 0, 20);
-        FLOOD_SEVERE_CHANCE = CONFIG_BUILDER.comment("Chance (percent) after the catastrophic roll that a flood is severe, with a rise of about 5-9 blocks.")
-                .defineInRange("severeFloodChancePercent", 17, 0, 60);
-        FLOOD_RADIUS = CONFIG_BUILDER.comment("Maximum horizontal radius of the temporary flood front around its chosen water source.")
-                .defineInRange("floodRadiusBlocks", 28, 8, 64);
-        FLOOD_SEARCH_RADIUS = CONFIG_BUILDER.comment("How far from an online player a natural water source may be selected as the flood origin.")
-                .defineInRange("floodSourceSearchRadius", 24, 8, 64);
+        FLOOD_MAX_RISE = CONFIG_BUILDER.comment("River overflow height above the channel. The revised river event always rises by exactly one block.")
+                .defineInRange("maximumFloodRiseBlocks", 1, 1, 1);
+        FLOOD_CATASTROPHIC_CHANCE = CONFIG_BUILDER.comment("Legacy setting retained for old configs; the river overflow does not use catastrophic rises.")
+                .defineInRange("catastrophicFloodChancePercent", 0, 0, 0);
+        FLOOD_SEVERE_CHANCE = CONFIG_BUILDER.comment("Legacy setting retained for old configs; the river overflow does not use severe rises.")
+                .defineInRange("severeFloodChancePercent", 0, 0, 0);
+        FLOOD_RADIUS = CONFIG_BUILDER.comment("Maximum horizontal reach of the modest one-block riverbank overflow.")
+                .defineInRange("floodRadiusBlocks", 14, 8, 24);
+        FLOOD_SEARCH_RADIUS = CONFIG_BUILDER.comment("How far from an online player a natural river channel may be selected as the overflow origin.")
+                .defineInRange("floodSourceSearchRadius", 32, 8, 64);
         FLOOD_MAX_BLOCKS = CONFIG_BUILDER.comment("Maximum blocks journaled by each local flood zone.")
                 .defineInRange("maximumFloodChangedBlocksPerPlayerZone", 6000, 256, 20000);
         FLOOD_MAX_TOTAL_BLOCKS = CONFIG_BUILDER.comment("Global cap across every active player flood zone on this server.")
@@ -1076,7 +1076,7 @@ public final class PrehistoricSurvival {
                     if (level.random.nextInt(100) < FLOOD_CHANCE_PERCENT.get()) {
                         data.weatherStage = WARNING;
                         data.warningEndsAt = now + FLOOD_WARNING_TICKS.get();
-                        announce(level, "Предупреждение о наводнении: ливень затянулся. В низинах может резко подняться вода. Ищите возвышенность.");
+                        announce(level, "Предупреждение: реки могут выйти из берегов. Вода поднимется примерно на один блок и затопит низкие участки рядом с руслом.");
                     }
                 }
                 data.setDirty();
@@ -1131,10 +1131,10 @@ public final class PrehistoricSurvival {
                 zone.floodOrigin = source.asLong();
                 zone.playerX = player.blockPosition().getX();
                 zone.playerZ = player.blockPosition().getZ();
-                zone.minimumFloodY = Math.max(level.getMinBuildHeight() + 1, source.getY() - 10);
-                zone.maximumFloodY = Math.min(level.getMaxBuildHeight() - 3, source.getY() + rise);
+                zone.minimumFloodY = Math.max(level.getMinBuildHeight() + 1, source.getY() - 1);
+                zone.maximumFloodY = Math.min(level.getMaxBuildHeight() - 3, source.getY() + 1);
                 zone.rise = rise;
-                zone.radius = FLOOD_RADIUS.get();
+                zone.radius = Math.min(FLOOD_RADIUS.get(), 14);
                 zone.pending.addLast(source.asLong());
                 zone.visited.add(source.asLong());
                 zone.floodBuilding = true;
@@ -1167,12 +1167,12 @@ public final class PrehistoricSurvival {
             if (createdZones == 0) {
                 announce(level, skippedOverlaps > 0
                         ? "Вода поднимается в уже затопленных районах, новые отдельные зоны не нужны."
-                        : "Ливень прошёл, но рядом с игроками не нашлось подходящих водоёмов для безопасного разлива.");
+                        : "Ливень прошёл, но рядом с игроками не нашлось подходящей реки для небольшого разлива берегов.");
                 return;
             }
 
-            announce(level, "НАВОДНЕНИЕ НАЧИНАЕТСЯ В " + createdZones
-                    + " МЕСТАХ СЕРВЕРА! Следите за водой рядом с собой. Поднимайтесь на возвышенность.");
+            announce(level, "РАЗЛИВ РЕК НАЧИНАЕТСЯ В " + createdZones
+                    + " МЕСТАХ СЕРВЕРА! Вода поднимается на один блок и выходит на низкие берега рядом с руслом.");
         }
 
         private static void cancelWarning(ServerLevel level, FloodData data, long now, String message) {
@@ -1201,24 +1201,9 @@ public final class PrehistoricSurvival {
             return total;
         }
 
+        /** River overflow is restrained: it reaches exactly one block above the current river level. */
         private static int rollFloodRise(ServerLevel level) {
-            int maximum = FLOOD_MAX_RISE.get();
-            if (maximum <= 1) return 1;
-
-            int catastrophicChance = FLOOD_CATASTROPHIC_CHANCE.get();
-            int severeChance = FLOOD_SEVERE_CHANCE.get();
-            int roll = level.random.nextInt(100);
-
-            if (roll < catastrophicChance) {
-                int minimumCatastrophic = Math.min(12, maximum);
-                return minimumCatastrophic + level.random.nextInt(maximum - minimumCatastrophic + 1);
-            }
-            if (roll < catastrophicChance + severeChance) {
-                int minimumSevere = Math.min(5, maximum);
-                int maximumSevere = Math.min(9, maximum);
-                return minimumSevere + level.random.nextInt(maximumSevere - minimumSevere + 1);
-            }
-            return 1 + level.random.nextInt(Math.min(3, maximum));
+            return 1;
         }
 
         private static BlockPos findWaterSourceNearPlayer(ServerLevel level, Player player) {
@@ -1246,6 +1231,7 @@ public final class PrehistoricSurvival {
                         BlockState above = level.getBlockState(cursor.above());
                         if (!state.getFluidState().is(FluidTags.WATER)
                                 || !state.getFluidState().isSource()
+                                || !level.canSeeSky(cursor)
                                 || (!above.isAir() && !above.canBeReplaced())) {
                             continue;
                         }
@@ -1266,7 +1252,8 @@ public final class PrehistoricSurvival {
                                 - connectedWater * 18.0D;
                         String biome = level.getBiome(cursor).unwrapKey()
                                 .map(key -> key.location().getPath()).orElse("");
-                        if (isWaterwayBiome(biome)) score -= 90.0D;
+                        if (!isRiverBiome(biome)) continue;
+                        score -= 90.0D;
 
                         if (score < bestScore) {
                             bestScore = score;
@@ -1276,6 +1263,10 @@ public final class PrehistoricSurvival {
                 }
             }
             return best;
+        }
+
+        private static boolean isRiverBiome(String path) {
+            return path != null && path.toLowerCase(java.util.Locale.ROOT).contains("river");
         }
 
         private static boolean isWaterwayBiome(String path) {
@@ -1413,6 +1404,12 @@ public final class PrehistoricSurvival {
                 }
 
                 if (level.getBlockEntity(pos) != null || isClosedBarrier(state)) continue;
+
+                // The overflow may only cover exposed riverbanks with firm ground below.
+                // This prevents floating water, underground cave filling and water inside buildings.
+                BlockState groundBelow = level.getBlockState(pos.below());
+                if (!level.canSeeSky(pos)
+                        || !groundBelow.isFaceSturdy(level, pos.below(), Direction.UP)) continue;
 
                 BlockState floodedState = null;
                 if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
@@ -2005,6 +2002,7 @@ public final class PrehistoricSurvival {
         }
 
         private static final class FloodData extends SavedData {
+            private static final int SCHEMA_VERSION = 2;
             private int weatherStage = IDLE;
             private int rainTicks;
             private boolean attemptedDuringStorm;
@@ -2019,6 +2017,7 @@ public final class PrehistoricSurvival {
 
             private static FloodData load(CompoundTag tag) {
                 FloodData data = new FloodData();
+                int savedSchema = tag.getInt("Schema");
                 boolean newSchema = tag.contains("WeatherStage", Tag.TAG_INT);
                 if (newSchema) {
                     data.weatherStage = Math.max(IDLE, Math.min(WARNING, tag.getInt("WeatherStage")));
@@ -2029,6 +2028,10 @@ public final class PrehistoricSurvival {
                     if (tag.contains("Zones", Tag.TAG_LIST)) {
                         ListTag list = tag.getList("Zones", Tag.TAG_COMPOUND);
                         for (int i = 0; i < list.size(); i++) data.zones.add(FloodZone.load(list.getCompound(i)));
+                    }
+                    if (savedSchema < SCHEMA_VERSION) {
+                        migrateOldZonesToRestoration(data.zones);
+                        data.setDirty();
                     }
                     return data;
                 }
@@ -2062,11 +2065,30 @@ public final class PrehistoricSurvival {
                     FloodZone migrated = FloodZone.load(legacyZone);
                     data.zones.add(migrated);
                 }
+                if (savedSchema < SCHEMA_VERSION) {
+                    migrateOldZonesToRestoration(data.zones);
+                    data.setDirty();
+                }
                 return data;
+            }
+
+            private static void migrateOldZonesToRestoration(List<FloodZone> zones) {
+                for (FloodZone zone : zones) {
+                    if (zone.stage != ACTIVE) continue;
+                    zone.stage = RESTORING;
+                    zone.floodBuilding = false;
+                    zone.pending.clear();
+                    zone.restorationQueue.clear();
+                    List<Long> positions = new ArrayList<>(zone.changedBlocks.keySet());
+                    for (int i = positions.size() - 1; i >= 0; i--) {
+                        zone.restorationQueue.addLast(positions.get(i));
+                    }
+                }
             }
 
             @Override
             public CompoundTag save(CompoundTag tag) {
+                tag.putInt("Schema", SCHEMA_VERSION);
                 tag.putInt("WeatherStage", weatherStage);
                 tag.putInt("RainTicks", rainTicks);
                 tag.putBoolean("AttemptedDuringStorm", attemptedDuringStorm);
