@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -202,7 +203,12 @@ public final class HuntingProgression {
     }
 
     public static void tryTriggerSnare(Mob mob, BlockPos position, boolean baited) {
-        if (!(mob.level() instanceof ServerLevel level) || !isSuitableSnarePrey(mob, baited)) return;
+        if (!(mob.level() instanceof ServerLevel level)) return;
+        BlockState snareState = level.getBlockState(position);
+        if (!(snareState.getBlock() instanceof HuntingSnareBlock snareBlock)
+                || !snareState.getValue(HuntingSnareBlock.ARMED)) return;
+        boolean hasBait = snareState.getValue(HuntingSnareBlock.BAITED);
+        if (!isSuitableSnarePrey(mob, hasBait)) return;
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
         if (species == null) return;
@@ -211,17 +217,21 @@ public final class HuntingProgression {
         if (data.getLong(SNARED_UNTIL) > level.getGameTime()) return;
 
         data.putBoolean(SNARE_WAS_NO_AI, mob.isNoAi());
-        data.putLong(SNARED_UNTIL, level.getGameTime() + (baited ? 240L : 120L));
+        data.putLong(SNARED_UNTIL, level.getGameTime() + (hasBait ? 240L : 120L));
         mob.setTarget(null);
         mob.getNavigation().stop();
         mob.setNoAi(true);
         mob.setDeltaMovement(Vec3.ZERO);
 
-        level.destroyBlock(position, false);
+        // Keep the trap in the world. A successful capture consumes its bait and
+        // puts the snare on cooldown until the animal is released.
+        level.setBlock(position, snareState.setValue(HuntingSnareBlock.ARMED, false)
+                .setValue(HuntingSnareBlock.BAITED, false), 3);
+        level.scheduleTick(position, snareBlock, hasBait ? 240 : 120);
         level.playSound(null, position, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.8F, 0.75F);
         level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.25D, mob.getZ(),
                 6, 0.2D, 0.1D, 0.2D, 0.05D);
-        String messageKey = baited
+        String messageKey = hasBait
                 ? "message.prehistoric_survival.snare.caught_baited"
                 : "message.prehistoric_survival.snare.caught";
         level.players().stream().filter(player -> player.distanceToSqr(mob) <= 24.0D * 24.0D)
