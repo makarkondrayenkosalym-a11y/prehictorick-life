@@ -3,12 +3,18 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.14.1  
+**Development snapshot:** 1.14.3  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.14.3 — Bedroll texture overhaul
+
+- Replaced all four 16×16 bedroll block texture maps with a coordinated pixel-art set: worn olive sleeping cloth, tan woven canvas, dark brown leather edging/straps, and a light padded pillow.
+- The existing two-part bedroll block model, placement states, collision and sleep behavior are unchanged. The new maps are used by both head and foot model variants as well as the held block-item model.
+- Version bumped to 1.14.3.
 
 ## 1.14.2 — Camp block registration crash fix
 
