@@ -24,6 +24,7 @@
   "item.prehistoric_survival.hunt_trophy": "Hunting Trophy",
   "item.prehistoric_survival.club": "Wooden Club",
   "item.prehistoric_survival.machete": "Machete",
+  "tooltip.prehistoric_survival.machete.fieldcraft": "Cuts through leaves, vines and tall plants quickly. May yield useful field materials.",
   "item.prehistoric_survival.field_spear": "Hunting Spear",
   "block.prehistoric_survival.hunting_snare": "Primitive Snare",
   "key.prehistoric_survival.open_journal": "Open Field Journal",
