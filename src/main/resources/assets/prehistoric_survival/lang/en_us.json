@@ -213,7 +213,10 @@
   "item.prehistoric_survival.forage_bait": "Forage Bait",
   "tooltip.prehistoric_survival.forage_bait": "Use on a hunting snare. It can hold a slightly larger herbivore for up to 12 seconds.",
   "message.prehistoric_survival.campfire.fire_drill_failed": "The bow drill slipped and failed to catch. It lost a little durability.",
-  "message.prehistoric_survival.snare.baited": "The snare is baited. It can now hold larger prey for longer.",
+  "message.prehistoric_survival.snare.baited": "The snare is baited. Small herbivores may smell it and approach.",
+  "message.prehistoric_survival.snare.already_baited": "This snare already has bait.",
+  "message.prehistoric_survival.snare.caught": "The snare caught %s! You have a few seconds to harvest it.",
+  "message.prehistoric_survival.snare.caught_baited": "The baited snare caught %s! You have 12 seconds to harvest it."
   "message.prehistoric_survival.snare.already_baited": "This snare already has bait.",
   "message.prehistoric_survival.snare.caught": "The snare caught %s! You have a few seconds to harvest it.",
   "message.prehistoric_survival.snare.caught_baited": "The baited snare caught %s! You have 12 seconds to harvest it."
