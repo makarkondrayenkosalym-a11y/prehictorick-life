@@ -231,7 +231,7 @@
   "message.prehistoric_survival.snare.cooldown": "The snare is resetting. Give it a moment.",
   "block.prehistoric_survival.bear_trap": "Iron Bear Trap",
   "item.prehistoric_survival.bear_trap": "Iron Bear Trap",
-  "tooltip.prehistoric_survival.block.bear_trap": "A heavy reusable trap. It triggers on dangerous large wildlife, deals damage and slows the prey. Resets after 5 seconds.",
+  "tooltip.prehistoric_survival.block.bear_trap": "A heavy reusable trap. It triggers on dangerous large wildlife, deals damage and slows the prey. Resets after 5 seconds. Use a stone pickaxe or better to dismantle it and recover the trap.",
   "message.prehistoric_survival.bear_trap.triggered": "The trap snapped shut on %s! The animal is wounded and slowed.",
   "message.prehistoric_survival.snare.meat_baited": "The snare is baited with meat. Small land predators may smell it and approach.",
   "message.prehistoric_survival.snare.caught_meat": "The meat bait lured %s! The snare will hold it for about 7 seconds."
