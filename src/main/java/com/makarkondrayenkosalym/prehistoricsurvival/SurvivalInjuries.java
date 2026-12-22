@@ -34,15 +34,13 @@ public final class SurvivalInjuries {
 
     public static boolean treat(ServerPlayer player, boolean sprain) {
         CompoundTag values = data(player);
-        String key = sprain ? SPRAIN_TICKS : BLEEDING_TICKS;
-        if (values.getLong(key) <= 0L) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    sprain ? "Шина сейчас не нужна." : "Кровотечения нет.")
-                    .withStyle(ChatFormatting.GRAY), true);
-            return false;
-        }
         if (sprain) {
-            values.putLong(key, 0L);
+            if (values.getLong(SPRAIN_TICKS) <= 0L) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "Шина сейчас не нужна.").withStyle(ChatFormatting.GRAY), true);
+                return false;
+            }
+            values.putLong(SPRAIN_TICKS, 0L);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "Нога зафиксирована шиной.").withStyle(ChatFormatting.GREEN), true);
             return true;
