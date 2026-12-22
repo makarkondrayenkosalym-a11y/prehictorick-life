@@ -199,7 +199,7 @@
   "tooltip.prehistoric_survival.block.bedroll": "Это настоящая кровать 2×1 блока. Размещай на ровной площадке и нажимай ПКМ ночью. Позволяет спать рядом с монстрами, не задаёт точку возрождения.",
   "tooltip.prehistoric_survival.block.sawhorse": "Положи бревно на пилораму, затем закрепи ручную пилу. Нажми ПКМ пустой рукой, чтобы получить 4 доски. Shift+ПКМ — снять пилу или бревно.",
   "tooltip.prehistoric_survival.block.rain_collector": "Оставь под открытым небом во время дождя. Каждые 2 минуты собирает заряд воды; ПКМ с пустой флягой, вместимость — 3 заряда.",
-  "tooltip.prehistoric_survival.block.scarecrow": "Отпугивает мелких хищников в радиусе 10 блоков. Крупных хищников пугало не остановит.",
+  "tooltip.prehistoric_survival.block.scarecrow": "Отпугивает мелких и некоторых средних хищников, включая Utahraptor и Ceratosaurus, в радиусе 10 блоков. Тираннозавров и других гигантов не остановит.",
   "message.prehistoric_survival.sleep.bedroll_broken": "Одна часть спальника отсутствует. Поставь обе части заново.",
   "message.prehistoric_survival.sleep.bedroll_occupied": "В спальнике уже кто-то спит.",
   "message.prehistoric_survival.sawhorse.need_saw": "Сначала закрепи ручную пилу на пилораме.",
