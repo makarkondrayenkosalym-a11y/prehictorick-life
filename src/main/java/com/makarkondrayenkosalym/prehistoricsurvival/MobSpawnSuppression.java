@@ -2,6 +2,7 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.eventbus.api.Event;
@@ -25,7 +26,9 @@ public final class MobSpawnSuppression {
 
         // Some creature packs register their spiders under their own namespaces.
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
-        return id != null && id.getPath().contains("spider");
+        return type.getCategory() == MobCategory.MONSTER
+                && id != null
+                && id.getPath().contains("spider");
     }
 
     /**
