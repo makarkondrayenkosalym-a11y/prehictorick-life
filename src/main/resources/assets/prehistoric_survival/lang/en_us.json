@@ -163,7 +163,7 @@
   "message.prehistoric_survival.campfire.needs_fuel": "The campfire has gone cold. Add fuel first, then relight it with flint.",
   "message.prehistoric_survival.campfire.relit": "The spark caught — the campfire is burning again!",
   "message.prehistoric_survival.wetness.warning": "Your clothes are soaked. Wet clothes cool you faster and slow stamina recovery. Dry off by a fire or under a roof near a drying rack.",
-  "itemGroup.prehistoric_survival.items": "Prehistoric Survival",
+  "itemGroup.prehistoric_survival.items": "Tools and Items",
   "item.prehistoric_survival.tinder_bundle": "Tinder Bundle",
   "tooltip.prehistoric_survival.tinder_bundle": "A tightly bound bundle of dry grass and bark. Adds 2 minutes of campfire fuel.",
   "message.prehistoric_survival.drying_rack.inserted": "Placed %s pieces on the rack. Occupied slots: %s/6.",
@@ -364,5 +364,13 @@
   "advancements.prehistoric_survival.discovery_flyer.title": "Eyes on the Sky",
   "advancements.prehistoric_survival.discovery_flyer.description": "Record a prehistoric flying creature for the first time.",
   "advancements.prehistoric_survival.discovery_herbivore.title": "Gentle Giants",
-  "advancements.prehistoric_survival.discovery_herbivore.description": "Study your first herd-dwelling or herbivorous creature."
+  "advancements.prehistoric_survival.discovery_herbivore.description": "Study your first herd-dwelling or herbivorous creature.",
+  "itemGroup.prehistoric_survival.meat": "Meat and Provisions",
+  "itemGroup.prehistoric_survival.blocks": "Blocks and Structures",
+  "block.prehistoric_survival.fletching_rack": "Arrow Fletching Rack",
+  "item.prehistoric_survival.fletching_rack": "Arrow Fletching Rack",
+  "tooltip.prehistoric_survival.block.fletching_rack": "Right-click with a flint/stone hatchet, field knife or machete. 1 flint shard + 2 dry branches + 1 feather makes 4 arrows. The tool wears down.",
+  "message.prehistoric_survival.fletching.need_tool": "A cutting tool is required: flint/stone hatchet, field knife or machete.",
+  "message.prehistoric_survival.fletching.need_materials": "Required: 1 flint shard, 2 dry branches and 1 feather.",
+  "message.prehistoric_survival.fletching.crafted": "Finished: crafted 4 arrows."
 }

@@ -208,15 +208,18 @@ public final class PrimitiveForaging {
         ITEMS.register(modBus);
     }
 
+    /** Loose primitive materials, tools and manuals for the Items creative tab. */
     public static List<RegistryObject<Item>> itemsForCreativeTab() {
-        return List.of(
-                FLINT_PEBBLE, DRY_BRANCH, FLINT_SHARD, FLINT_HATCHET, FLINT_PICKAXE,
+        return List.of(FLINT_PEBBLE, DRY_BRANCH, FLINT_SHARD, FLINT_HATCHET, FLINT_PICKAXE,
                 TREE_BARK, BARK_CORD, ROUGH_STONE, STONE_AXE_HEAD, STONE_PICKAXE_HEAD,
                 STONE_TOOL_HEAD, STONE_HATCHET, STONE_PICKAXE, STONEWORKING_MANUAL,
-                COAL_FRAGMENT, FLINT_SPARK, TINDER_BUNDLE, FIRE_DRILL, HAND_SAW,
-                CAMPFIRE_BASE_ITEM, DRYING_RACK_ITEM, BEDROLL_ITEM, SAWHORSE_ITEM,
-                RAIN_COLLECTOR_ITEM, SCARECROW_ITEM, BONE_SPIKES_ITEM
-        );
+                COAL_FRAGMENT, FLINT_SPARK, TINDER_BUNDLE, FIRE_DRILL, HAND_SAW);
+    }
+
+    /** Functional camp constructions for the Blocks creative tab. */
+    public static List<RegistryObject<Item>> blockItemsForCreativeTab() {
+        return List.of(CAMPFIRE_BASE_ITEM, DRYING_RACK_ITEM, BEDROLL_ITEM, SAWHORSE_ITEM,
+                RAIN_COLLECTOR_ITEM, SCARECROW_ITEM, BONE_SPIKES_ITEM);
     }
 
     @SubscribeEvent

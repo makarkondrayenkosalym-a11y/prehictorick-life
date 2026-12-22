@@ -10,6 +10,14 @@ A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, h
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
 
+## 1.15.0 — Camp crafting, three creative tabs and timber textures
+
+- Kept the bedroll's coordinated 16×16 pixel-art canvas, leather and pillow texture set from 1.14.3.
+- Reworked palisade and gate textures with matching timber grain, log end-grain, rope binding and reinforced dark boards. Updated both wall halves and open/closed gate models to use the matching texture maps.
+- Split the creative inventory into three clear tabs: Items, Meat and Provisions, and Blocks and Structures. Block items, loose equipment and food are separated; primitive and camp-expansion registries now provide separate block/item lists.
+- Added a functional Arrow Fletching Rack. With a flint/stone hatchet, field knife or machete, use 1 flint shard, 2 dry branches and 1 feather to craft 4 arrows; the cutting tool loses durability.
+- Added the station's model, blockstate, item model, loot table, recipe and Russian/English descriptions.
+
 ## 1.14.3 — Bedroll texture overhaul
 
 - Replaced all four 16×16 bedroll block texture maps with a coordinated pixel-art set: worn olive sleeping cloth, tan woven canvas, dark brown leather edging/straps, and a light padded pillow.

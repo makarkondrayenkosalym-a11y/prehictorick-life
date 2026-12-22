@@ -81,6 +81,8 @@ public final class CampExpansion {
             BLOCKS.register("hunting_blind", HuntingBlindBlock::new);
     public static final RegistryObject<Block> WATCHTOWER =
             BLOCKS.register("watchtower", WatchtowerBlock::new);
+    public static final RegistryObject<Block> FLETCHING_RACK =
+            BLOCKS.register("fletching_rack", FletchingRackBlock::new);
 
     public static final RegistryObject<Item> TANNING_RACK_ITEM = blockItem("tanning_rack", TANNING_RACK);
     public static final RegistryObject<Item> WATER_CISTERN_ITEM = blockItem("water_cistern", WATER_CISTERN);
@@ -93,6 +95,7 @@ public final class CampExpansion {
     public static final RegistryObject<Item> FIELD_CLINIC_ITEM = blockItem("field_clinic", FIELD_CLINIC);
     public static final RegistryObject<Item> HUNTING_BLIND_ITEM = blockItem("hunting_blind", HUNTING_BLIND);
     public static final RegistryObject<Item> WATCHTOWER_ITEM = blockItem("watchtower", WATCHTOWER);
+    public static final RegistryObject<Item> FLETCHING_RACK_ITEM = blockItem("fletching_rack", FLETCHING_RACK);
 
     public static final RegistryObject<Item> TANNED_HIDE =
             ITEMS.register("tanned_hide", () -> new Item(new Item.Properties()));
@@ -128,14 +131,22 @@ public final class CampExpansion {
         ITEMS.register(modBus);
     }
 
+    /** Non-block supplies and equipment for the Items creative tab. */
     public static List<RegistryObject<Item>> itemsForCreativeTab() {
-        return List.of(
-                TANNING_RACK_ITEM, WATER_CISTERN_ITEM, ALARM_POST_ITEM, SPIKED_BARRICADE_ITEM,
-                REINFORCED_PALISADE_ITEM, REINFORCED_GATE_ITEM, BONE_WORKBENCH_ITEM, FIELD_CLINIC_ITEM,
-                HUNTING_BLIND_ITEM, WATCHTOWER_ITEM, TANNED_HIDE, BONE_ARMOR_PLATE, REINFORCED_ROPE,
-                FIELD_POULTICE, HUNTER_HORN, FIELD_REPAIR_KIT, SIGNAL_FLARE, FILTER_CARTRIDGE,
-                TRAIL_RATIONS, STEEL_SPEAR
-        );
+        return List.of(TANNED_HIDE, BONE_ARMOR_PLATE, REINFORCED_ROPE,
+                FIELD_POULTICE, HUNTER_HORN, FIELD_REPAIR_KIT, SIGNAL_FLARE,
+                FILTER_CARTRIDGE, STEEL_SPEAR);
+    }
+
+    /** Camp building blocks are deliberately listed separately from loose items. */
+    public static List<RegistryObject<Item>> blockItemsForCreativeTab() {
+        return List.of(TANNING_RACK_ITEM, WATER_CISTERN_ITEM, ALARM_POST_ITEM, SPIKED_BARRICADE_ITEM,
+                REINFORCED_PALISADE_ITEM, REINFORCED_GATE_ITEM, BONE_WORKBENCH_ITEM,
+                FIELD_CLINIC_ITEM, HUNTING_BLIND_ITEM, WATCHTOWER_ITEM, FLETCHING_RACK_ITEM);
+    }
+
+    public static List<RegistryObject<Item>> foodForCreativeTab() {
+        return List.of(TRAIL_RATIONS);
     }
 
     private static void giveOrDrop(Player player, ItemStack stack) {
@@ -169,6 +180,63 @@ public final class CampExpansion {
     private static JournalData.Species species(Mob mob) {
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         return key == null ? null : JournalData.species(key.toString());
+    }
+
+    /**
+     * A compact field station for making primitive arrows. One flint shard, two dry
+     * branches and a feather become four arrows; a cutting tool is required and worn.
+     */
+    public static final class FletchingRackBlock extends Block {
+        public FletchingRackBlock() {
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                    .strength(2.1F, 3.2F).sound(SoundType.WOOD).noOcclusion());
+        }
+
+        @Override
+        public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                     InteractionHand hand, BlockHitResult hit) {
+            ItemStack tool = player.getItemInHand(hand);
+            if (level.isClientSide) return InteractionResult.sidedSuccess(true);
+
+            boolean hasCuttingTool = tool.is(PrimitiveForaging.FLINT_HATCHET.get())
+                    || tool.is(PrimitiveForaging.STONE_HATCHET.get())
+                    || tool.is(PrehistoricSurvival.FIELD_KNIFE.get())
+                    || tool.is(PrehistoricSurvival.MACHETE.get());
+            if (!hasCuttingTool) {
+                player.displayClientMessage(Component.translatable(
+                        "message.prehistoric_survival.fletching.need_tool").withStyle(ChatFormatting.GOLD), true);
+                return InteractionResult.CONSUME;
+            }
+
+            boolean creative = player.getAbilities().instabuild;
+            if (!creative && (count(player, PrimitiveForaging.FLINT_SHARD.get()) < 1
+                    || count(player, PrimitiveForaging.DRY_BRANCH.get()) < 2
+                    || count(player, Items.FEATHER) < 1)) {
+                player.displayClientMessage(Component.translatable(
+                        "message.prehistoric_survival.fletching.need_materials").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.CONSUME;
+            }
+
+            if (!creative) {
+                consume(player, PrimitiveForaging.FLINT_SHARD.get(), 1);
+                consume(player, PrimitiveForaging.DRY_BRANCH.get(), 2);
+                consume(player, Items.FEATHER, 1);
+                if (tool.isDamageableItem()) {
+                    tool.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
+                }
+            }
+
+            giveOrDrop(player, new ItemStack(Items.ARROW, 4));
+            level.playSound(null, pos, SoundEvents.ARROW_SHOOT, SoundSource.BLOCKS, 0.65F, 0.9F);
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.CRIT,
+                        pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D,
+                        5, 0.18D, 0.08D, 0.18D, 0.02D);
+            }
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.fletching.crafted").withStyle(ChatFormatting.GREEN), true);
+            return InteractionResult.CONSUME;
+        }
     }
 
     /** Turns a vanilla leather drop into a durable crafting hide at a dedicated camp station. */

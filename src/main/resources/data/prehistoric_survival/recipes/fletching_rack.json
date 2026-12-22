@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "D D",
+    "bDb",
+    "PPP"
+  ],
+  "key": {
+    "D": {
+      "item": "prehistoric_survival:dry_branch"
+    },
+    "b": {
+      "item": "prehistoric_survival:bark_cord"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:fletching_rack",
+    "count": 1
+  }
+}

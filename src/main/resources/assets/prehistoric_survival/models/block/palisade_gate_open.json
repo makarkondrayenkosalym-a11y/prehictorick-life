@@ -4,8 +4,8 @@
   "textures": {
     "particle": "prehistoric_survival:block/palisade_wood",
     "wood": "prehistoric_survival:block/palisade_wood",
-    "end": "minecraft:block/spruce_log_top",
-    "rope": "minecraft:block/stripped_spruce_log"
+    "end": "prehistoric_survival:block/palisade_end",
+    "rope": "prehistoric_survival:block/palisade_rope"
   },
   "elements": [
     {

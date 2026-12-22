@@ -163,7 +163,7 @@
   "message.prehistoric_survival.campfire.needs_fuel": "Костёр остыл. Сначала добавь топливо, затем разожги его кремнём.",
   "message.prehistoric_survival.campfire.relit": "Искра поймала трут — костёр снова горит!",
   "message.prehistoric_survival.wetness.warning": "Одежда промокла. Мокрая одежда быстрее охлаждает тело и мешает восстановлению сил. Сушись у костра или под крышей на сушилке.",
-  "itemGroup.prehistoric_survival.items": "Доисторическое выживание",
+  "itemGroup.prehistoric_survival.items": "Предметы и инструменты",
   "item.prehistoric_survival.tinder_bundle": "Пучок трута",
   "tooltip.prehistoric_survival.tinder_bundle": "Плотно связанная сухая трава и кора. Даёт костру 2 минуты топлива.",
   "message.prehistoric_survival.drying_rack.inserted": "На сушилку помещено кусков: %s. Занято мест: %s/6.",
@@ -364,5 +364,13 @@
   "advancements.prehistoric_survival.discovery_flyer.title": "Наблюдатель небес",
   "advancements.prehistoric_survival.discovery_flyer.description": "Впервые занеси в журнал летающее доисторическое существо.",
   "advancements.prehistoric_survival.discovery_herbivore.title": "Зелёные гиганты",
-  "advancements.prehistoric_survival.discovery_herbivore.description": "Изучи первого стадного или травоядного обитателя."
+  "advancements.prehistoric_survival.discovery_herbivore.description": "Изучи первого стадного или травоядного обитателя.",
+  "itemGroup.prehistoric_survival.meat": "Мясо и провизия",
+  "itemGroup.prehistoric_survival.blocks": "Блоки и постройки",
+  "block.prehistoric_survival.fletching_rack": "Стойка для изготовления стрел",
+  "item.prehistoric_survival.fletching_rack": "Стойка для изготовления стрел",
+  "tooltip.prehistoric_survival.block.fletching_rack": "ПКМ с кремневым топориком, каменным топориком, ножом или мачете. 1 осколок кремня + 2 сухие ветки + 1 перо дают 4 стрелы. Инструмент изнашивается.",
+  "message.prehistoric_survival.fletching.need_tool": "Для работы нужна режущая кромка: кремневый/каменный топорик, полевой нож или мачете.",
+  "message.prehistoric_survival.fletching.need_materials": "Нужны: 1 осколок кремня, 2 сухие ветки и 1 перо.",
+  "message.prehistoric_survival.fletching.crafted": "Готово: изготовлено 4 стрелы."
 }

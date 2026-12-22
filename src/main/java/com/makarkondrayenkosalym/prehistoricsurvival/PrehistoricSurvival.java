@@ -281,6 +281,7 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> EXPEDITION_RATION = ITEMS.register("expedition_ration",
             () -> new MeatFoodItem(8, 0.82F, true, 720_000L, false));
 
+    /** Survival equipment, tools and loose crafting materials. */
     public static final RegistryObject<CreativeModeTab> SURVIVAL_ITEMS_TAB =
             CREATIVE_TABS.register("survival_items", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.prehistoric_survival.items"))
@@ -292,11 +293,6 @@ public final class PrehistoricSurvival {
                         output.accept(SPLINT.get());
                         output.accept(HERBAL_MEDICINE.get());
                         output.accept(FIELD_KNIFE.get());
-                        output.accept(IRONWORKING_STATION.get());
-                        output.accept(STONE_SMOKEHOUSE.get());
-                        output.accept(FIELD_GUIDE_BOARD.get());
-                        output.accept(PALISADE_WALL.get());
-                        output.accept(PALISADE_GATE.get());
                         output.accept(SHARPENED_STAKE.get());
                         output.accept(IRON_SHEET.get());
                         output.accept(STONE_HAMMER.get());
@@ -305,28 +301,50 @@ public final class PrehistoricSurvival {
                         output.accept(REINFORCED_SPEAR.get());
                         output.accept(MACHETE.get());
                         output.accept(FIELD_SPEAR.get());
-                        output.accept(HUNTING_SNARE.get());
-                        output.accept(BEAR_TRAP.get());
                         output.accept(FORAGE_BAIT.get());
-                        output.accept(WILD_NEST.get());
                         output.accept(HUNT_TROPHY.get());
-                        output.accept(CampCacheRegistry.CAMP_CACHE_ITEM.get());
+                        for (RegistryObject<Item> item : PrimitiveForaging.itemsForCreativeTab()) output.accept(item.get());
+                        for (RegistryObject<Item> item : CampExpansion.itemsForCreativeTab()) output.accept(item.get());
+                    }).build());
+
+    /** Raw and preserved meat, trail food and plant provisions. */
+    public static final RegistryObject<CreativeModeTab> SURVIVAL_MEAT_TAB =
+            CREATIVE_TABS.register("survival_meat", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.prehistoric_survival.meat"))
+                    .icon(() -> new ItemStack(DRIED_MEAT.get()))
+                    .displayItems((parameters, output) -> {
                         output.accept(RAW_GAME_MEAT.get());
+                        output.accept(SMALL_GAME_MEAT.get());
                         output.accept(LARGE_GAME_MEAT.get());
                         output.accept(DRIED_MEAT.get());
+                        output.accept(SMALL_DRIED_MEAT.get());
                         output.accept(LARGE_DRIED_MEAT.get());
                         output.accept(DRIED_APPLE.get());
                         output.accept(DRIED_CARROT.get());
                         output.accept(DRIED_POTATO.get());
                         output.accept(EXPEDITION_RATION.get());
-                        for (RegistryObject<Item> item : PrimitiveForaging.itemsForCreativeTab()) {
-                            output.accept(item.get());
-                        }
-                        for (RegistryObject<Item> item : MeatRegistry.itemsForCreativeTab()) {
-                            output.accept(item.get());
-                        }
-                    })
-                    .build());
+                        for (RegistryObject<Item> item : CampExpansion.foodForCreativeTab()) output.accept(item.get());
+                        for (RegistryObject<Item> item : MeatRegistry.itemsForCreativeTab()) output.accept(item.get());
+                    }).build());
+
+    /** All placeable camp equipment, defenses, workstations and storage. */
+    public static final RegistryObject<CreativeModeTab> SURVIVAL_BLOCKS_TAB =
+            CREATIVE_TABS.register("survival_blocks", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.prehistoric_survival.blocks"))
+                    .icon(() -> new ItemStack(CampExpansion.FLETCHING_RACK_ITEM.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(IRONWORKING_STATION.get());
+                        output.accept(STONE_SMOKEHOUSE.get());
+                        output.accept(FIELD_GUIDE_BOARD.get());
+                        output.accept(PALISADE_WALL.get());
+                        output.accept(PALISADE_GATE.get());
+                        output.accept(HUNTING_SNARE.get());
+                        output.accept(BEAR_TRAP.get());
+                        output.accept(WILD_NEST.get());
+                        output.accept(CampCacheRegistry.CAMP_CACHE_ITEM.get());
+                        for (RegistryObject<Item> item : PrimitiveForaging.blockItemsForCreativeTab()) output.accept(item.get());
+                        for (RegistryObject<Item> item : CampExpansion.blockItemsForCreativeTab()) output.accept(item.get());
+                    }).build());
 
     static {
         CONFIG_BUILDER.push("wetlands");
