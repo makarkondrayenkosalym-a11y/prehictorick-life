@@ -3,12 +3,22 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.69  
+**Development snapshot:** 1.10.70  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.10.70 — Full-playthrough progression, guide board and camp fortifications
+
+- Added the Field Guide Board: place it in a camp and right-click to open the synced Field Journal.
+- Added a defensive Palisade Wall and a manually operated Palisade Gate for building a secure camp perimeter.
+- Added Sharpened Stakes as an intermediate crafting material and Expedition Rations as a late-game preserved meal.
+- Reworked the guide into nine clear stages, from first flint tools and fire to hunting permits, medicine, camp defence, ironworking and long expeditions.
+- Added 15 story advancements with small pop-culture nods, each connected to a real inventory milestone.
+
+**Validation boundary:** Forge 47.2.0 / Java 17 compilation, advancement and recipe parsing, model / blockstate validation and packaged PNG checks. In-game placement, gate collision, board interaction and achievement toasts still need playtesting.
 
 ## 1.10.69 — Field spear attack pacing
 

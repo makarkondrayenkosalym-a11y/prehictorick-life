@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "BSB",
+    "B B"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "B": {
+      "item": "prehistoric_survival:dry_branch"
+    },
+    "S": {
+      "item": "prehistoric_survival:bark_cord"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:field_guide_board",
+    "count": 1
+  }
+}

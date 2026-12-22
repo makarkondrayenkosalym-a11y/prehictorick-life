@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "prehistoric_survival:bandage"
+    },
+    "title": {
+      "translate": "advancements.prehistoric_survival.field_medic.title"
+    },
+    "description": {
+      "translate": "advancements.prehistoric_survival.field_medic.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "prehistoric_survival:bandage"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "prehistoric_survival:story/first_hunt"
+}

@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "prehistoric_survival:field_spear"
+    },
+    "title": {
+      "translate": "advancements.prehistoric_survival.final_frontier.title"
+    },
+    "description": {
+      "translate": "advancements.prehistoric_survival.final_frontier.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "prehistoric_survival:field_spear"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "prehistoric_survival:story/iron_age"
+}

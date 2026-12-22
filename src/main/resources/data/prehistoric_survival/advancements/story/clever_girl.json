@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "prehistoric_survival:bear_trap"
+    },
+    "title": {
+      "translate": "advancements.prehistoric_survival.clever_girl.title"
+    },
+    "description": {
+      "translate": "advancements.prehistoric_survival.clever_girl.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "prehistoric_survival:bear_trap"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "prehistoric_survival:story/first_hunt"
+}

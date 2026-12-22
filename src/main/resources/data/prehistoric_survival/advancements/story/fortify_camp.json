@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "prehistoric_survival:palisade_wall"
+    },
+    "title": {
+      "translate": "advancements.prehistoric_survival.fortify_camp.title"
+    },
+    "description": {
+      "translate": "advancements.prehistoric_survival.fortify_camp.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "prehistoric_survival:palisade_wall"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "prehistoric_survival:story/field_guide"
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "prehistoric_survival:block/field_guide_board"
+    },
+    "facing=east": {
+      "model": "prehistoric_survival:block/field_guide_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "prehistoric_survival:block/field_guide_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "prehistoric_survival:block/field_guide_board",
+      "y": 270
+    }
+  }
+}

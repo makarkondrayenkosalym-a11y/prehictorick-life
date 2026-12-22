@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "SCS",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "prehistoric_survival:sharpened_stake"
+    },
+    "C": {
+      "item": "prehistoric_survival:bark_cord"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:palisade_wall",
+    "count": 2
+  }
+}

@@ -209,10 +209,25 @@ public final class PrehistoricSurvival {
             BLOCKS.register("ironworking_station", IronworkingStationBlock::new);
     public static final RegistryObject<Block> STONE_SMOKEHOUSE_BLOCK =
             BLOCKS.register("stone_smokehouse", StoneSmokehouseBlock::new);
+    public static final RegistryObject<Block> FIELD_GUIDE_BOARD_BLOCK =
+            BLOCKS.register("field_guide_board", FieldGuideBoardBlock::new);
+    public static final RegistryObject<Block> PALISADE_WALL_BLOCK =
+            BLOCKS.register("palisade_wall", PalisadeWallBlock::new);
+    public static final RegistryObject<Block> PALISADE_GATE_BLOCK =
+            BLOCKS.register("palisade_gate", PalisadeGateBlock::new);
     public static final RegistryObject<Item> STONE_SMOKEHOUSE =
             ITEMS.register("stone_smokehouse",
                     () -> new CampEquipmentBlockItem(STONE_SMOKEHOUSE_BLOCK.get(),
                             "tooltip.prehistoric_survival.stone_smokehouse"));
+    public static final RegistryObject<Item> FIELD_GUIDE_BOARD =
+            ITEMS.register("field_guide_board", () -> new CampEquipmentBlockItem(
+                    FIELD_GUIDE_BOARD_BLOCK.get(), "tooltip.prehistoric_survival.field_guide_board"));
+    public static final RegistryObject<Item> PALISADE_WALL =
+            ITEMS.register("palisade_wall", () -> new BlockItem(PALISADE_WALL_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PALISADE_GATE =
+            ITEMS.register("palisade_gate", () -> new BlockItem(PALISADE_GATE_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SHARPENED_STAKE =
+            ITEMS.register("sharpened_stake", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> IRONWORKING_STATION =
             ITEMS.register("ironworking_station", () -> new BlockItem(IRONWORKING_STATION_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> IRON_SHEET =
@@ -263,6 +278,8 @@ public final class PrehistoricSurvival {
             () -> new PlantFoodItem(4, 0.40F, 360_000L));
     public static final RegistryObject<Item> DRIED_POTATO = ITEMS.register("dried_potato",
             () -> new PlantFoodItem(3, 0.30F, 360_000L));
+    public static final RegistryObject<Item> EXPEDITION_RATION = ITEMS.register("expedition_ration",
+            () -> new MeatFoodItem(8, 0.82F, true, 720_000L, false));
 
     public static final RegistryObject<CreativeModeTab> SURVIVAL_ITEMS_TAB =
             CREATIVE_TABS.register("survival_items", () -> CreativeModeTab.builder()
@@ -277,6 +294,10 @@ public final class PrehistoricSurvival {
                         output.accept(FIELD_KNIFE.get());
                         output.accept(IRONWORKING_STATION.get());
                         output.accept(STONE_SMOKEHOUSE.get());
+                        output.accept(FIELD_GUIDE_BOARD.get());
+                        output.accept(PALISADE_WALL.get());
+                        output.accept(PALISADE_GATE.get());
+                        output.accept(SHARPENED_STAKE.get());
                         output.accept(IRON_SHEET.get());
                         output.accept(STONE_HAMMER.get());
                         output.accept(CLUB.get());
@@ -297,6 +318,7 @@ public final class PrehistoricSurvival {
                         output.accept(DRIED_APPLE.get());
                         output.accept(DRIED_CARROT.get());
                         output.accept(DRIED_POTATO.get());
+                        output.accept(EXPEDITION_RATION.get());
                         for (RegistryObject<Item> item : PrimitiveForaging.itemsForCreativeTab()) {
                             output.accept(item.get());
                         }
