@@ -41,13 +41,30 @@ public final class SurvivalInjuries {
                     .withStyle(ChatFormatting.GRAY), true);
             return false;
         }
-        values.putLong(key, 0L);
-        if (!sprain) {
+        if (sprain) {
+            values.putLong(key, 0L);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Нога зафиксирована шиной.").withStyle(ChatFormatting.GREEN), true);
+            return true;
+        }
+
+        boolean stoppedBleeding = values.getLong(BLEEDING_TICKS) > 0L;
+        if (stoppedBleeding) {
+            values.putLong(BLEEDING_TICKS, 0L);
             values.putLong(BLEEDING_PULSE, 0L);
             values.putLong(UNTREATED_TICKS, 0L);
         }
+        float missingHealth = player.getMaxHealth() - player.getHealth();
+        if (!stoppedBleeding && missingHealth < 0.5F) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Нет кровотечения и ран, требующих перевязки.").withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
+        float healing = stoppedBleeding ? 2.0F : 4.0F;
+        player.heal(Math.min(healing, Math.max(0.0F, missingHealth)));
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                sprain ? "Нога зафиксирована шиной." : "Кровотечение остановлено бинтом.")
+                stoppedBleeding ? "Кровотечение остановлено. Бинт восстановил здоровье."
+                        : "Вы перевязали рану и восстановили здоровье.")
                 .withStyle(ChatFormatting.GREEN), true);
         return true;
     }
