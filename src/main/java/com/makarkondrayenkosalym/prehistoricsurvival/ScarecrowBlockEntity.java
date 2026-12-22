@@ -11,7 +11,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
-/** Periodically scares small prehistoric hunters away from players near the camp. */
+/** Periodically scares small hunters and selected medium predators away from players near the camp. */
 public final class ScarecrowBlockEntity extends BlockEntity {
     public static final int RADIUS = 10;
     private static final int RETARGET_DELAY = 100;
@@ -28,7 +28,7 @@ public final class ScarecrowBlockEntity extends BlockEntity {
         long now = level.getGameTime();
 
         for (Mob mob : nearby) {
-            if (!ScarecrowProtection.isSmallPredator(mob)) continue;
+            if (!ScarecrowProtection.isWardPredator(mob)) continue;
             if (!(mob.getTarget() instanceof Player target) || !target.isAlive()) continue;
             if (mob.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D)
                     > RADIUS * RADIUS) continue;
