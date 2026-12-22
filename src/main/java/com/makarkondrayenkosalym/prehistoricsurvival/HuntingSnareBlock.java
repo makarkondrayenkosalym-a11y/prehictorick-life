@@ -27,16 +27,17 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Primitive floor snare. Plant bait lets it hold a slightly larger herbivore for longer. */
 public final class HuntingSnareBlock extends Block {
     public static final BooleanProperty BAITED = BooleanProperty.create("baited");
+    public static final BooleanProperty ARMED = BooleanProperty.create("armed");
     private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 2.0D, 14.0D);
 
     public HuntingSnareBlock() {
         super(Properties.copy(Blocks.OAK_PLANKS).noOcclusion().strength(0.25F));
-        registerDefaultState(defaultBlockState().setValue(BAITED, false));
+        registerDefaultState(defaultBlockState().setValue(BAITED, false).setValue(ARMED, true));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BAITED);
+        builder.add(BAITED, ARMED);
     }
 
     @Override
@@ -44,6 +45,13 @@ public final class HuntingSnareBlock extends Block {
                                  InteractionHand hand, BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
         if (!held.is(PrehistoricSurvival.FORAGE_BAIT.get())) return InteractionResult.PASS;
+        if (!state.getValue(ARMED)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.translatable(
+                        "message.prehistoric_survival.snare.cooldown"), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (state.getValue(BAITED)) {
             if (!level.isClientSide) {
                 player.displayClientMessage(Component.translatable(
@@ -78,7 +86,12 @@ public final class HuntingSnareBlock extends Block {
      */
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(BAITED) || !level.hasChunkAt(pos)) return;
+        if (!level.hasChunkAt(pos)) return;
+        if (!state.getValue(ARMED)) {
+            level.setBlock(pos, state.setValue(ARMED, true), 3);
+            return;
+        }
+        if (!state.getValue(BAITED)) return;
 
         Mob prey = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(9.0D),
                         mob -> HuntingProgression.isSuitableSnarePrey(mob, true)
@@ -96,7 +109,7 @@ public final class HuntingSnareBlock extends Block {
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!level.isClientSide && entity instanceof Mob mob) {
+        if (!level.isClientSide && state.getValue(ARMED) && entity instanceof Mob mob) {
             HuntingProgression.tryTriggerSnare(mob, pos, state.getValue(BAITED));
         }
         super.entityInside(state, level, pos, entity);
