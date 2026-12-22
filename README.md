@@ -3,12 +3,24 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.13.0  
+**Development snapshot:** 1.14.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.14.0 — Expanded expedition camp and late-game field equipment
+
+- Added ten functional camp blocks: a hide-tanning station, rainwater cistern, predator alarm, spike barricade, reinforced palisade and gate, bone workbench, field clinic, hunting blind and watchtower.
+- The cistern gathers rainwater over time and refills an empty waterskin; the alarm and watchtower reveal nearby catalogued wildlife, while the blind briefly masks a crouching hunter.
+- The spike barricade damages dangerous catalogued wildlife, while the reinforced wall and gate provide a tougher camp perimeter.
+- Added ten late-game items and materials: tanned hide, bone armour plate, reinforced rope, field poultice, hunter horn, field repair kit, signal flare, filter cartridge, trail rations and a steel spear.
+- The horn is deliberately risky: it can drive off lesser hunters but draws apex predators toward the caller. The repair kit and filter cartridge restore existing equipment instead of replacing its progression.
+
+**Design note:** new stations extend the current camp-cache, drying-rack, rain-collector, smokehouse and ironworking systems rather than duplicating them. The hide and bone components create a further crafting tier without adding a separate currency or an oversized armour set.
+
+**Validation boundary:** Forge 47.2.0 / Java 17 compilation and resource parsing are checked by CI. Rain collection, threat marking, blind concealment, gate collision and item repair still need a live in-game test.
 
 ## 1.13.0 — Camp-cache freshness handoff fix
 
