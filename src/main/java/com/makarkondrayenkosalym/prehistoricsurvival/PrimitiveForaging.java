@@ -45,7 +45,8 @@ public final class PrimitiveForaging {
 
     private static final Tier FLINT_AXE_TIER = new Tier() {
         @Override public int getUses() { return 72; }
-        @Override public float getSpeed() { return 0.45F; }
+        // Still primitive, but reliable enough to make the first hours playable.
+        @Override public float getSpeed() { return 0.85F; }
         @Override public float getAttackDamageBonus() { return 0.0F; }
         @Override public int getLevel() { return 0; }
         @Override public int getEnchantmentValue() { return 4; }
@@ -55,7 +56,8 @@ public final class PrimitiveForaging {
     private static final Tier FLINT_PICK_TIER = new Tier() {
         @Override public int getUses() { return 84; }
         // Deliberately slower than a wooden pickaxe: primitive stoneworking is laborious.
-        @Override public float getSpeed() { return 0.28F; }
+        // Below wood-tier efficiency, but no longer an unreasonable grind.
+        @Override public float getSpeed() { return 0.72F; }
         @Override public float getAttackDamageBonus() { return 0.0F; }
         @Override public int getLevel() { return 0; }
         @Override public int getEnchantmentValue() { return 3; }
@@ -78,16 +80,16 @@ public final class PrimitiveForaging {
 
     /** A short, weak and very slow first-stage axe. The crafting remainder preserves it when knapping. */
     public static final RegistryObject<Item> FLINT_HATCHET =
-            ITEMS.register("flint_hatchet", () -> new AxeItem(FLINT_AXE_TIER, 1.0F, -3.8F,
-                    new Item.Properties().durability(72)) {
+            ITEMS.register("flint_hatchet", () -> new AxeItem(FLINT_AXE_TIER, 1.0F, -3.55F,
+                    new Item.Properties().durability(96)) {
                 @Override public boolean hasCraftingRemainingItem() { return true; }
                 @Override public ItemStack getCraftingRemainingItem(ItemStack stack) { return stack.copy(); }
             });
 
     /** Primitive pickaxe: it can work natural stone, but does so slowly. */
     public static final RegistryObject<Item> FLINT_PICKAXE =
-            ITEMS.register("flint_pickaxe", () -> new PickaxeItem(FLINT_PICK_TIER, 0, -3.6F,
-                    new Item.Properties().durability(84)) {
+            ITEMS.register("flint_pickaxe", () -> new PickaxeItem(FLINT_PICK_TIER, 0, -3.35F,
+                    new Item.Properties().durability(108)) {
                 @Override public boolean hasCraftingRemainingItem() { return true; }
                 @Override public ItemStack getCraftingRemainingItem(ItemStack stack) { return stack.copy(); }
             });
@@ -192,6 +194,12 @@ public final class PrimitiveForaging {
             BLOCK_ENTITIES.register("scarecrow", () ->
                     BlockEntityType.Builder.of(ScarecrowBlockEntity::new, SCARECROW.get()).build(null));
 
+    /** Defensive camp stakes that injure dangerous catalogued wildlife, never players. */
+    public static final RegistryObject<Block> BONE_SPIKES =
+            BLOCKS.register("bone_spikes", BoneSpikesBlock::new);
+    public static final RegistryObject<Item> BONE_SPIKES_ITEM =
+            ITEMS.register("bone_spikes", () -> new BlockItem(BONE_SPIKES.get(), new Item.Properties()));
+
     private PrimitiveForaging() {}
 
     public static void register(IEventBus modBus) {
@@ -207,7 +215,7 @@ public final class PrimitiveForaging {
                 STONE_TOOL_HEAD, STONE_HATCHET, STONE_PICKAXE, STONEWORKING_MANUAL,
                 COAL_FRAGMENT, FLINT_SPARK, TINDER_BUNDLE, FIRE_DRILL, HAND_SAW,
                 CAMPFIRE_BASE_ITEM, DRYING_RACK_ITEM, BEDROLL_ITEM, SAWHORSE_ITEM,
-                RAIN_COLLECTOR_ITEM, SCARECROW_ITEM
+                RAIN_COLLECTOR_ITEM, SCARECROW_ITEM, BONE_SPIKES_ITEM
         );
     }
 
