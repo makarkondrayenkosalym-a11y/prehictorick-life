@@ -1405,11 +1405,13 @@ public final class PrehistoricSurvival {
 
                 if (level.getBlockEntity(pos) != null || isClosedBarrier(state)) continue;
 
-                // The overflow may only cover exposed riverbanks with firm ground below.
-                // This prevents floating water, underground cave filling and water inside buildings.
+                // Water can rise one block above the exposed river channel, then spread
+                // over adjacent low banks. Never fill caves, roofs or enclosed interiors.
                 BlockState groundBelow = level.getBlockState(pos.below());
-                if (!level.canSeeSky(pos)
-                        || !groundBelow.isFaceSturdy(level, pos.below(), Direction.UP)) continue;
+                boolean supportedBank = groundBelow.isFaceSturdy(level, pos.below(), Direction.UP);
+                boolean aboveRiver = groundBelow.getFluidState().is(FluidTags.WATER)
+                        && groundBelow.getFluidState().isSource();
+                if (!level.canSeeSky(pos) || (!supportedBank && !aboveRiver)) continue;
 
                 BlockState floodedState = null;
                 if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
@@ -1429,7 +1431,22 @@ public final class PrehistoricSurvival {
                     floodedState = Blocks.WATER.defaultBlockState();
                 }
 
-                if (floodedState == null) continue;
+                if (floodedState == null) {
+                    // A solid, exposed riverbank block is not itself replaced. Queue its
+                    // surface cell one block higher so the next flood-front pass can cover it.
+                    if (!state.isAir() && state.getFluidState().isEmpty()
+                            && state.isFaceSturdy(level, pos, Direction.UP)
+                            && level.getBlockEntity(pos) == null) {
+                        BlockPos surface = pos.above();
+                        if (isInsideFloodBounds(zone, surface)
+                                && level.hasChunkAt(surface)
+                                && level.getBlockState(surface).isAir()) {
+                            long surfacePacked = surface.asLong();
+                            if (zone.visited.add(surfacePacked)) zone.pending.addLast(surfacePacked);
+                        }
+                    }
+                    continue;
+                }
                 if (zone.changedBlocks.size() >= FLOOD_MAX_BLOCKS.get()
                         || totalJournaledBlocks(data) >= FLOOD_MAX_TOTAL_BLOCKS.get()) {
                     zone.pending.clear();

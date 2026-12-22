@@ -3,12 +3,18 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.16.0  
+**Development snapshot:** 1.16.1  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.16.1 — Riverbank overflow propagation fix
+
+- Improved the one-block river overflow front: it can now rise over the river surface and queue exposed top cells above adjacent low bank blocks, then spread across those surfaces.
+- Kept the strict river-biome source selection, sky visibility, sturdy-bank checks, 14-block reach and one-block height limit.
+- This is a follow-up to 1.16.0; it does not change smokehouse recipes, block models or camp workstations.
 
 ## 1.16.0 — Bedroll, camp block fixes and river overflow
 
