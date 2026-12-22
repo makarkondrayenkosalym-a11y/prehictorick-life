@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -267,8 +268,12 @@ public final class WildlifeTracking {
                 followRange.setBaseValue(Math.max(followRange.getBaseValue(), desiredFollowRange));
             }
 
-            // Keep native attack goals; only add target acquisition to catalogued predators.
-            if (SHORELINE_SPECIES.contains(id)) {
+            // Unusual Prehistory's Megalania has unreliable native player pursuit; add a direct chase.
+            if ("unusualprehistory:megalania".equals(id)) {
+                if (followRange != null) followRange.setBaseValue(Math.max(followRange.getBaseValue(), 48.0D));
+                mob.targetSelector.addGoal(1, new PersistentPlayerTargetGoal(mob, 5));
+                mob.goalSelector.addGoal(1, new MeleeAttackGoal(mob, 1.18D, false));
+            } else if (SHORELINE_SPECIES.contains(id)) {
                 mob.targetSelector.addGoal(3, new ShorelinePlayerTargetGoal(mob));
             } else {
                 mob.targetSelector.addGoal(3, new PersistentPlayerTargetGoal(mob));
@@ -593,25 +598,28 @@ public final class WildlifeTracking {
                 : age < RECENT_TRACK_TICKS ? "свежие" : "старые";
         long minutesAgo = Math.max(1L, age / 1_200L);
 
-        StringBuilder report = new StringBuilder()
-                .append("Следы: ").append(speciesName(track.speciesId))
-                .append("  |  Возраст: ").append(ageText).append(" (около ")
-                .append(minutesAgo).append(" мин.)")
-                .append("  |  Размер: ").append(track.sizeTier <= 2 ? "маленький"
-                        : track.sizeTier == 3 ? "средний" : "крупный")
-                .append("  |  Направление: ").append(DIRECTIONS[Math.floorMod(track.direction, 8)])
-                .append("  |  Отпечаток: ").append(sizeName(track.bodyWidth))
-                .append("  |  Поверхность: ").append(surfaceName(track.surface))
-                .append(" — ").append(surfaceQuality(track.surface));
+        String size = track.sizeTier <= 2 ? "маленький"
+                : track.sizeTier == 3 ? "средний" : "крупный";
+        // Use normal chat (not the single-line action bar) and split the report.
+        event.getEntity().displayClientMessage(Component.literal(
+                "След: " + speciesName(track.speciesId) + " • " + ageText
+                        + " (около " + minutesAgo + " мин.) • размер: " + size), false);
+        event.getEntity().displayClientMessage(Component.literal(
+                "Направление: " + DIRECTIONS[Math.floorMod(track.direction, 8)]
+                        + " • отпечаток: " + sizeName(track.bodyWidth)), false);
+        event.getEntity().displayClientMessage(Component.literal(
+                "Поверхность: " + surfaceName(track.surface) + " — "
+                        + surfaceQuality(track.surface)), false);
         int trailCount = data.trailCount(track.ownerId, track.position, level.getGameTime(), 28.0D);
-        if (trailCount > 1) report.append("  |  Цепочка: ").append(trailCount).append(" следов");
-        if (track.blood) report.append("  |  Кровь: животное ранено");
+        if (trailCount > 1) event.getEntity().displayClientMessage(
+                Component.literal("Цепочка следов: " + trailCount), false);
+        if (track.blood) event.getEntity().displayClientMessage(
+                Component.literal("Кровь: животное ранено."), false);
         Territory territory = data.territoryById(track.ownerId.toString());
         if (territory != null && territory.contains(event.getPos())) {
-            report.append("  |  ВНИМАНИЕ: территория хищника, радиус около ")
-                    .append(territory.radius).append(" блоков");
+            event.getEntity().displayClientMessage(Component.literal(
+                    "ВНИМАНИЕ: территория хищника, радиус около " + territory.radius + " блоков."), false);
         }
-        event.getEntity().displayClientMessage(Component.literal(report.toString()), true);
 
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
@@ -745,7 +753,11 @@ public final class WildlifeTracking {
         private int unseenTicks;
 
         private PersistentPlayerTargetGoal(Mob predator) {
-            super(predator, Player.class, 10, true, false,
+            this(predator, 10);
+        }
+
+        private PersistentPlayerTargetGoal(Mob predator, int targetChance) {
+            super(predator, Player.class, targetChance, true, false,
                     entity -> entity instanceof Player target
                             && !target.isCreative() && !target.isSpectator());
             this.predator = predator;

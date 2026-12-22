@@ -1,4 +1,8 @@
 {
+  "block.prehistoric_survival.stone_smokehouse": "Stone Smokehouse",
+  "tooltip.prehistoric_survival.stone_smokehouse": "An upgraded camp smoker. Uses all existing smoking recipes.",
+  "message.prehistoric_survival.water.rainwater": "Rainwater: restores 42 hydration per drink.",
+  "message.prehistoric_survival.water.surface": "Natural water: restores 23 hydration per drink.",
   "item.prehistoric_survival.water_filter": "Charcoal Water Filter",
   "item.prehistoric_survival.field_knife": "Field Knife",
   "item.prehistoric_survival.raw_game_meat": "Medium Game Meat",

@@ -207,6 +207,12 @@ public final class PrehistoricSurvival {
             BLOCKS.register("wild_nest", WildNestBlock::new);
     public static final RegistryObject<Block> IRONWORKING_STATION_BLOCK =
             BLOCKS.register("ironworking_station", IronworkingStationBlock::new);
+    public static final RegistryObject<Block> STONE_SMOKEHOUSE_BLOCK =
+            BLOCKS.register("stone_smokehouse", StoneSmokehouseBlock::new);
+    public static final RegistryObject<Item> STONE_SMOKEHOUSE =
+            ITEMS.register("stone_smokehouse",
+                    () -> new CampEquipmentBlockItem(STONE_SMOKEHOUSE_BLOCK.get(),
+                            "tooltip.prehistoric_survival.stone_smokehouse"));
     public static final RegistryObject<Item> IRONWORKING_STATION =
             ITEMS.register("ironworking_station", () -> new BlockItem(IRONWORKING_STATION_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> IRON_SHEET =
@@ -224,8 +230,8 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> LARGE_GAME_MEAT = ITEMS.register("large_game_meat",
             () -> new RawGameMeatItem(8, 0.78F));
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
-            () -> new ReachSpearItem(Tiers.STONE, 2, -2.7F, new Item.Properties().durability(180),
-                    0.75D, "bone_spear"));
+            () -> new ReachSpearItem(Tiers.STONE, 2, -2.35F, new Item.Properties().durability(180),
+                    0.65D, "bone_spear"));
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
     public static final RegistryObject<Item> BANDAGE = ITEMS.register("bandage", () -> new TreatmentItem(false));
     public static final RegistryObject<Item> HERBAL_MEDICINE = ITEMS.register("herbal_medicine", HerbalMedicineItem::new);
@@ -236,8 +242,8 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> LARGE_DRIED_MEAT = ITEMS.register("large_dried_meat",
             () -> new SmokedMeatItem(9, 0.92F));
     public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
-            () -> new ReachSpearItem(Tiers.IRON, 4, -2.65F, new Item.Properties().durability(650),
-                    1.15D, "reinforced_spear"));
+            () -> new ReachSpearItem(Tiers.IRON, 2, -2.30F, new Item.Properties().durability(650),
+                    1.00D, "reinforced_spear"));
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
     public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare",
             () -> new BlockItem(HUNTING_SNARE_BLOCK.get(), new Item.Properties()));
@@ -249,8 +255,8 @@ public final class PrehistoricSurvival {
             () -> new SwordItem(Tiers.WOOD, 3, -2.45F, new Item.Properties().durability(300)));
     public static final RegistryObject<Item> MACHETE = ITEMS.register("machete", MacheteItem::new);
     public static final RegistryObject<Item> FIELD_SPEAR = ITEMS.register("field_spear",
-            () -> new ReachSpearItem(Tiers.IRON, 5, -2.90F, new Item.Properties().durability(1_000),
-                    1.40D, "field_spear"));
+            () -> new ReachSpearItem(Tiers.IRON, 2, -2.15F, new Item.Properties().durability(1_000),
+                    1.15D, "field_spear"));
     public static final RegistryObject<Item> DRIED_APPLE = ITEMS.register("dried_apple",
             () -> new PlantFoodItem(5, 0.45F, 360_000L));
     public static final RegistryObject<Item> DRIED_CARROT = ITEMS.register("dried_carrot",
@@ -270,6 +276,7 @@ public final class PrehistoricSurvival {
                         output.accept(HERBAL_MEDICINE.get());
                         output.accept(FIELD_KNIFE.get());
                         output.accept(IRONWORKING_STATION.get());
+                        output.accept(STONE_SMOKEHOUSE.get());
                         output.accept(IRON_SHEET.get());
                         output.accept(STONE_HAMMER.get());
                         output.accept(CLUB.get());

@@ -2,14 +2,13 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -21,7 +20,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** Primitive camp stakes that injure dangerous catalogued wildlife, never players or ordinary passive animals. */
+/** Defensive bone stakes hurt players and dangerous wildlife crossing them. */
 public final class BoneSpikesBlock extends Block {
     private static final String NEXT_HIT = "prehistoric_survival_bone_spikes_next_hit";
     private static final VoxelShape SHAPE = Shapes.or(
@@ -48,25 +47,35 @@ public final class BoneSpikesBlock extends Block {
     }
 
     @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        damageCrossingEntity(level, pos, entity);
+        super.stepOn(level, pos, state, entity);
+    }
+
+    @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!level.isClientSide && entity instanceof Mob mob && mob.isAlive() && mob.onGround()) {
+        damageCrossingEntity(level, pos, entity);
+        super.entityInside(state, level, pos, entity);
+    }
+
+    private void damageCrossingEntity(Level level, BlockPos pos, Entity entity) {
+        if (level.isClientSide || !entity.isAlive() || !entity.onGround()) return;
+        boolean player = entity instanceof Player;
+        boolean dangerousWildlife = false;
+        if (entity instanceof Mob mob) {
             ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
             JournalData.Species species = id == null ? null : JournalData.species(id.toString());
-            if (species != null && species.threat() >= 3) {
-                long now = level.getGameTime();
-                if (mob.getPersistentData().getLong(NEXT_HIT) <= now) {
-                    mob.getPersistentData().putLong(NEXT_HIT, now + 20L);
-                    if (mob.hurt(level.damageSources().generic(), 2.5F)) {
-                        mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 35, 0));
-                        level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.7F, 0.65F);
-                        if (level instanceof ServerLevel serverLevel) {
-                            serverLevel.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.15D, mob.getZ(),
-                                    4, 0.18D, 0.05D, 0.18D, 0.02D);
-                        }
-                    }
-                }
-            }
+            dangerousWildlife = species != null && species.threat() >= 3;
         }
-        super.entityInside(state, level, pos, entity);
+        if (!player && !dangerousWildlife) return;
+        long now = level.getGameTime();
+        if (entity.getPersistentData().getLong(NEXT_HIT) > now) return;
+        entity.getPersistentData().putLong(NEXT_HIT, now + 20L);
+        if (!entity.hurt(level.damageSources().generic(), player ? 1.0F : 2.5F)) return;
+        level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.7F, 0.65F);
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.CRIT, entity.getX(), entity.getY() + 0.15D, entity.getZ(),
+                    4, 0.18D, 0.05D, 0.18D, 0.02D);
+        }
     }
 }

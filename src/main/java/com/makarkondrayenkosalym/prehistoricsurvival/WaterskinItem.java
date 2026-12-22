@@ -19,6 +19,7 @@ import java.util.List;
 public final class WaterskinItem extends Item {
     private static final String WATER_UNITS = "WaterUnits";
     private static final String WATER_CLEAN = "WaterClean";
+    private static final String WATER_RAIN = "Rainwater";
     private static final int CAPACITY = 3;
 
     public WaterskinItem() {
@@ -33,10 +34,23 @@ public final class WaterskinItem extends Item {
         refill(stack, true);
     }
 
+    /** Natural surface water; clean rivers hydrate less than rainwater. */
     public static void refill(ItemStack stack, boolean clean) {
         CompoundTag tag = stack.getOrCreateTag();
         tag.putInt(WATER_UNITS, CAPACITY);
         tag.putBoolean(WATER_CLEAN, clean);
+        tag.remove(WATER_RAIN);
+    }
+
+    public static void refillRainwater(ItemStack stack) {
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putInt(WATER_UNITS, CAPACITY);
+        tag.putBoolean(WATER_CLEAN, true);
+        tag.putBoolean(WATER_RAIN, true);
+    }
+
+    public static boolean isRainwater(ItemStack stack) {
+        return stack.hasTag() && stack.getTag().getBoolean(WATER_RAIN);
     }
 
     public static boolean isWaterClean(ItemStack stack) {
@@ -81,7 +95,8 @@ public final class WaterskinItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer player && !level.isClientSide) {
             boolean clean = isWaterClean(stack);
-            SurvivalNeeds.restoreHydration(player, clean ? 35.0D : 16.0D);
+            boolean rainwater = isRainwater(stack);
+            SurvivalNeeds.restoreHydration(player, rainwater ? 42.0D : clean ? 23.0D : 12.0D);
             setWaterUnits(stack, waterUnits(stack) - 1);
             if (!clean) {
                 SurvivalIllnesses.exposeToDirtyWater(player);
@@ -93,7 +108,10 @@ public final class WaterskinItem extends Item {
                         "Осталось чистой воды во фляге: " + waterUnits(stack) + "/3")
                         .withStyle(ChatFormatting.AQUA), true);
             }
-            if (waterUnits(stack) == 0) stack.getOrCreateTag().remove(WATER_CLEAN);
+            if (waterUnits(stack) == 0) {
+                stack.getOrCreateTag().remove(WATER_CLEAN);
+                stack.getOrCreateTag().remove(WATER_RAIN);
+            }
         }
         return stack;
     }
@@ -113,8 +131,13 @@ public final class WaterskinItem extends Item {
             tooltip.add(Component.literal("Фильтр во второй руке очистит болотную воду.")
                     .withStyle(ChatFormatting.DARK_GRAY));
         } else {
-            tooltip.add(Component.literal(isWaterClean(stack) ? "Качество: чистая" : "Качество: загрязнённая")
+            String quality = !isWaterClean(stack) ? "Качество: загрязнённая"
+                    : isRainwater(stack) ? "Качество: дождевая, чистая"
+                    : "Качество: природная, чистая";
+            tooltip.add(Component.literal(quality)
                     .withStyle(isWaterClean(stack) ? ChatFormatting.GREEN : ChatFormatting.RED));
+            if (isRainwater(stack)) tooltip.add(Component.literal(
+                    "Дождевая вода лучше утоляет жажду.").withStyle(ChatFormatting.AQUA));
             if (!isWaterClean(stack)) {
                 tooltip.add(Component.literal("Грязная вода слабее утоляет жажду и может вызвать недомогание.")
                         .withStyle(ChatFormatting.RED));

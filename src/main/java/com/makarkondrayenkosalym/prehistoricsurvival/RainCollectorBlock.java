@@ -107,7 +107,7 @@ public final class RainCollectorBlock extends BaseEntityBlock {
             int stored = collector.removeAllWater();
             for (int i = 0; i < stored; i++) {
                 ItemStack flask = new ItemStack(PrehistoricSurvival.WATERSKIN.get());
-                WaterskinItem.refill(flask, true);
+                WaterskinItem.refillRainwater(flask);
                 net.minecraft.world.Containers.dropItemStack(level,
                         pos.getX(), pos.getY(), pos.getZ(), flask);
             }

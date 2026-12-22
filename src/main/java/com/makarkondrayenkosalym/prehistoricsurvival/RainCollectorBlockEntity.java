@@ -41,7 +41,7 @@ public final class RainCollectorBlockEntity extends BlockEntity {
         if (water <= 0 || !(stack.getItem() instanceof WaterskinItem)
                 || WaterskinItem.waterUnits(stack) > 0) return false;
         water--;
-        WaterskinItem.refill(stack, true);
+        WaterskinItem.refillRainwater(stack);
         notifyUpdate();
         return true;
     }

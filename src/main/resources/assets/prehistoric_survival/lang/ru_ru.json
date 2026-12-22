@@ -1,4 +1,8 @@
 {
+  "block.prehistoric_survival.stone_smokehouse": "Каменная коптильня",
+  "tooltip.prehistoric_survival.stone_smokehouse": "Улучшенная коптильня лагеря. Использует все рецепты копчения.",
+  "message.prehistoric_survival.water.rainwater": "Дождевая вода: 42 единицы восстановления жажды за глоток.",
+  "message.prehistoric_survival.water.surface": "Природная вода: 23 единицы восстановления жажды за глоток.",
   "item.prehistoric_survival.water_filter": "Угольный фильтр для воды",
   "item.prehistoric_survival.field_knife": "Охотничий нож",
   "item.prehistoric_survival.raw_game_meat": "Мясо средней добычи",

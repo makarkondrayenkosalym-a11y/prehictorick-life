@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "prehistoric_survival:block/bedroll"
+    "facing=north,part=foot": {
+      "model": "prehistoric_survival:block/bedroll_foot"
     },
-    "facing=east": {
-      "model": "prehistoric_survival:block/bedroll",
+    "facing=east,part=foot": {
+      "model": "prehistoric_survival:block/bedroll_foot",
       "y": 90
     },
-    "facing=south": {
-      "model": "prehistoric_survival:block/bedroll",
+    "facing=south,part=foot": {
+      "model": "prehistoric_survival:block/bedroll_foot",
       "y": 180
     },
-    "facing=west": {
-      "model": "prehistoric_survival:block/bedroll",
+    "facing=west,part=foot": {
+      "model": "prehistoric_survival:block/bedroll_foot",
+      "y": 270
+    },
+    "facing=north,part=head": {
+      "model": "prehistoric_survival:block/bedroll_head"
+    },
+    "facing=east,part=head": {
+      "model": "prehistoric_survival:block/bedroll_head",
+      "y": 90
+    },
+    "facing=south,part=head": {
+      "model": "prehistoric_survival:block/bedroll_head",
+      "y": 180
+    },
+    "facing=west,part=head": {
+      "model": "prehistoric_survival:block/bedroll_head",
       "y": 270
     }
   }
