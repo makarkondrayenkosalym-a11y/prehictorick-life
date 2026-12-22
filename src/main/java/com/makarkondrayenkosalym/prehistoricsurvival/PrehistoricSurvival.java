@@ -214,7 +214,8 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> LARGE_GAME_MEAT = ITEMS.register("large_game_meat",
             () -> new RawGameMeatItem(8, 0.78F));
     public static final RegistryObject<Item> BONE_SPEAR = ITEMS.register("bone_spear",
-            () -> new SwordItem(Tiers.STONE, 2, -2.7F, new Item.Properties()));
+            () -> new ReachSpearItem(Tiers.STONE, 2, -2.7F, new Item.Properties().durability(180),
+                    0.75D, "bone_spear"));
     public static final RegistryObject<Item> WATERSKIN = ITEMS.register("waterskin", WaterskinItem::new);
     public static final RegistryObject<Item> BANDAGE = ITEMS.register("bandage", () -> new TreatmentItem(false));
     public static final RegistryObject<Item> HERBAL_MEDICINE = ITEMS.register("herbal_medicine", HerbalMedicineItem::new);
@@ -225,7 +226,8 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> LARGE_DRIED_MEAT = ITEMS.register("large_dried_meat",
             () -> new SmokedMeatItem(9, 0.92F));
     public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
-            () -> new SwordItem(Tiers.IRON, 3, -2.7F, new Item.Properties()));
+            () -> new ReachSpearItem(Tiers.IRON, 3, -2.7F, new Item.Properties().durability(420),
+                    1.00D, "reinforced_spear"));
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
     public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare",
             () -> new BlockItem(HUNTING_SNARE_BLOCK.get(), new Item.Properties()));
@@ -235,7 +237,8 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> MACHETE = ITEMS.register("machete",
             () -> new SwordItem(Tiers.STONE, 3, -1.90F, new Item.Properties().durability(500)));
     public static final RegistryObject<Item> FIELD_SPEAR = ITEMS.register("field_spear",
-            () -> new SwordItem(Tiers.IRON, 3, -3.10F, new Item.Properties().durability(650)));
+            () -> new ReachSpearItem(Tiers.IRON, 3, -3.10F, new Item.Properties().durability(650),
+                    1.15D, "field_spear"));
     public static final RegistryObject<Item> DRIED_APPLE = ITEMS.register("dried_apple",
             () -> new PlantFoodItem(5, 0.45F, 360_000L));
     public static final RegistryObject<Item> DRIED_CARROT = ITEMS.register("dried_carrot",
@@ -676,6 +679,9 @@ public final class PrehistoricSurvival {
                     recordMovementNoise(player);
                     RiverAmbushManager.tick(player);
                 }
+                if (player.tickCount % 200 == 0) {
+                    recordRawMeatScent(player);
+                }
                 return;
             }
             if (!(event.getEntity() instanceof Mob mob) || mob.tickCount % 20 != 0) return;
@@ -706,6 +712,36 @@ public final class PrehistoricSurvival {
             if (horizontalSpeedSqr < 0.0025D) return;
             createPlayerNoise(player, "prehistoric_survival_movement_noise", 80L,
                     30, 56, 90, 190, 1, 2);
+        }
+
+        /**
+         * Raw, un-smoked meat leaves a scent trail. Nearby tracked predators can investigate
+         * the player's last position, with a stronger signal at night. Smoked meat is safe.
+         * This runs every ten seconds and adds only a short-lived point to the existing
+         * bounded noise system; it never spawns or force-loads entities/chunks.
+         */
+        private static void recordRawMeatScent(Player player) {
+            if (!(player.level() instanceof ServerLevel level)
+                    || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
+            int rawUnits = 0;
+            for (ItemStack stack : player.getInventory().items) {
+                if (!stack.isEmpty() && stack.getItem() instanceof MeatFoodItem meat && !meat.isSmoked()) {
+                    rawUnits += stack.getCount();
+                }
+            }
+            ItemStack offhand = player.getOffhandItem();
+            if (!offhand.isEmpty() && offhand.getItem() instanceof MeatFoodItem meat && !meat.isSmoked()) {
+                rawUnits += offhand.getCount();
+            }
+            if (rawUnits <= 0) return;
+
+            int intensity = Math.min(4, (rawUnits + 1) / 2);
+            long time = Math.floorMod(level.getDayTime(), 24000L);
+            boolean night = time >= 13000L && time < 23000L;
+            int radius = night ? 34 + intensity * 8 : 20 + intensity * 6;
+            int duration = night ? 500 : 280;
+            int investigators = night ? 3 : 1;
+            NoiseStore.add(level, player.position(), radius, duration, investigators);
         }
 
         private static void createPlayerNoise(Player player, String cooldownKey, long cooldown,
