@@ -1,7 +1,3 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "minecraft:item/stick"
-  },
-  "overrides": []
+  "parent": "prehistoric_survival:block/stone_hammer"
 }
