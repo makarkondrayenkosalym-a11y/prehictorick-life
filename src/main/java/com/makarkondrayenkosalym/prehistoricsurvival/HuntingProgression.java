@@ -189,16 +189,23 @@ public final class HuntingProgression {
         tryTriggerSnare(mob, position, false);
     }
 
-    public static void tryTriggerSnare(Mob mob, BlockPos position, boolean baited) {
-        if (!(mob.level() instanceof ServerLevel level) || !mob.isAlive() || mob.isNoAi()
-                || mob.isPassenger() || !mob.onGround()) return;
+    public static boolean isSuitableSnarePrey(Mob mob, boolean baited) {
+        if (!mob.isAlive() || mob.isNoAi() || mob.isPassenger() || !mob.onGround()) return false;
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
         int maxThreat = baited ? 3 : 2;
         float maxWidth = baited ? 1.50F : 1.25F;
         float maxHeight = baited ? 1.85F : 1.55F;
-        if (species == null || species.threat() > maxThreat || !species.group().contains("Травоядное")
-                || mob.getBbWidth() > maxWidth || mob.getBbHeight() > maxHeight) return;
+        return species != null && species.threat() <= maxThreat
+                && species.group().contains("Травоядное")
+                && mob.getBbWidth() <= maxWidth && mob.getBbHeight() <= maxHeight;
+    }
+
+    public static void tryTriggerSnare(Mob mob, BlockPos position, boolean baited) {
+        if (!(mob.level() instanceof ServerLevel level) || !isSuitableSnarePrey(mob, baited)) return;
+        var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
+        JournalData.Species species = key == null ? null : JournalData.species(key.toString());
+        if (species == null) return;
 
         CompoundTag data = mob.getPersistentData();
         if (data.getLong(SNARED_UNTIL) > level.getGameTime()) return;
