@@ -3,13 +3,14 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** Blocks vanilla and hostile modded spider spawns, while retaining the existing creeper filter. */
+/** Blocks only natural and chunk-generation spawns of vanilla and hostile modded spiders. */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class MobSpawnSuppression {
     private MobSpawnSuppression() {}
@@ -27,16 +28,21 @@ public final class MobSpawnSuppression {
                 && id.getPath().contains("spider");
     }
 
+    private static boolean isNaturalSpawn(MobSpawnType spawnType) {
+        return spawnType == MobSpawnType.NATURAL
+                || spawnType == MobSpawnType.CHUNK_GENERATION;
+    }
+
     @SubscribeEvent
     public static void onSpawnPlacement(MobSpawnEvent.SpawnPlacementCheck event) {
-        if (isSuppressed(event.getEntityType())) {
+        if (isNaturalSpawn(event.getSpawnType()) && isSuppressed(event.getEntityType())) {
             event.setResult(Event.Result.DENY);
         }
     }
 
     @SubscribeEvent
     public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
-        if (isSuppressed(event.getEntity().getType())) {
+        if (isNaturalSpawn(event.getSpawnType()) && isSuppressed(event.getEntity().getType())) {
             event.setSpawnCancelled(true);
         }
     }
