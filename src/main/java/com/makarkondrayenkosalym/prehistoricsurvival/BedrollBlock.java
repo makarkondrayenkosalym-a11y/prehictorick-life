@@ -13,11 +13,11 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -32,8 +32,10 @@ public final class BedrollBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D);
 
     public BedrollBlock() {
-        super(Properties.copy(Blocks.BROWN_BED).strength(0.35F, 0.5F)
-                .sound(SoundType.WOOL).noOcclusion());
+        super(BlockBehaviour.Properties.of()
+                .strength(0.35F, 0.5F)
+                .sound(SoundType.WOOL)
+                .noOcclusion());
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
