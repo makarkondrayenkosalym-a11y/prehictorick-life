@@ -3,12 +3,20 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.12.0  
+**Development snapshot:** 1.13.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.13.0 — Camp-cache freshness handoff fix
+
+- Fixed food returning from the Camp Cache: elapsed time since its last cache update is now charged at the stored-food rate (0.25×), before the storage marker is removed.
+- Freshness tooltips and persisted spoilage age now agree at the exact moment food leaves storage; food no longer receives an accidental full-rate catch-up interval.
+- Ordinary carried food remains at the normal spoilage rate, and the cache's four-times-slower preservation remains unchanged.
+
+**Validation boundary:** source-level transition logic and CI compilation / packaging; moving food in and out of the Camp Cache in a live world still needs playtesting.
 
 ## 1.12.0 — Independent infection tracking and medical reliability
 
