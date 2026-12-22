@@ -44,7 +44,7 @@ public final class PrimitiveForaging {
     private static final int MAX_TREE_LOGS = 48;
 
     private static final Tier FLINT_AXE_TIER = new Tier() {
-        @Override public int getUses() { return 72; }
+        @Override public int getUses() { return 22; }
         // Still primitive, but reliable enough to make the first hours playable.
         @Override public float getSpeed() { return 0.85F; }
         @Override public float getAttackDamageBonus() { return 0.0F; }
@@ -54,7 +54,7 @@ public final class PrimitiveForaging {
     };
 
     private static final Tier FLINT_PICK_TIER = new Tier() {
-        @Override public int getUses() { return 84; }
+        @Override public int getUses() { return 26; }
         // Deliberately slower than a wooden pickaxe: primitive stoneworking is laborious.
         // Below wood-tier efficiency, but no longer an unreasonable grind.
         @Override public float getSpeed() { return 0.72F; }
@@ -81,7 +81,7 @@ public final class PrimitiveForaging {
     /** A short, weak and very slow first-stage axe. The crafting remainder preserves it when knapping. */
     public static final RegistryObject<Item> FLINT_HATCHET =
             ITEMS.register("flint_hatchet", () -> new AxeItem(FLINT_AXE_TIER, 1.0F, -3.55F,
-                    new Item.Properties().durability(96)) {
+                    new Item.Properties().durability(22)) {
                 @Override public boolean hasCraftingRemainingItem() { return true; }
                 @Override public ItemStack getCraftingRemainingItem(ItemStack stack) { return stack.copy(); }
             });
@@ -89,7 +89,7 @@ public final class PrimitiveForaging {
     /** Primitive pickaxe: it can work natural stone, but does so slowly. */
     public static final RegistryObject<Item> FLINT_PICKAXE =
             ITEMS.register("flint_pickaxe", () -> new PickaxeItem(FLINT_PICK_TIER, 0, -3.35F,
-                    new Item.Properties().durability(108)) {
+                    new Item.Properties().durability(26)) {
                 @Override public boolean hasCraftingRemainingItem() { return true; }
                 @Override public ItemStack getCraftingRemainingItem(ItemStack stack) { return stack.copy(); }
             });
