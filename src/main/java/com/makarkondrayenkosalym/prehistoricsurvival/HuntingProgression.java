@@ -58,9 +58,9 @@ public final class HuntingProgression {
 
     public static Permit permitFor(int threat) {
         if (threat <= 4) return new Permit(0, 0, 0, 0, false, "Мелкая добыча");
-        if (threat <= 6) return new Permit(200, 5, 3, 3, false, "Крупная добыча");
-        if (threat <= 8) return new Permit(550, 10, 8, 6, true, "Опасная крупная добыча");
-        return new Permit(1_000, 15, 12, 10, true, "Верховный хищник");
+        if (threat <= 6) return new Permit(300, 6, 4, 4, false, "Крупная добыча");
+        if (threat <= 8) return new Permit(850, 12, 10, 8, true, "Опасная крупная добыча");
+        return new Permit(1_500, 18, 15, 12, true, "Верховный хищник");
     }
 
     public static boolean hasPermit(ServerPlayer player, JournalData.Species species) {

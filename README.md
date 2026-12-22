@@ -3,12 +3,26 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.10.70  
+**Development snapshot:** 1.11.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.11.0 — Brutal survival and predator pressure
+
+- Increased the survival pressure across hydration, stamina, temperature exposure, food spoilage, bleeding and untreated infections.
+- Raised the chance and duration of injuries; a wound left untreated can become infected sooner, while bandages, splints and herbal medicine remain the intended counterplay.
+- Shortened food freshness windows and accelerated spoilage, making drying, smoking, clean storage and carrying only essential provisions much more important.
+- Increased nocturnal hunt response odds, group size and the local predator cap; reduced the response cooldown and made mid/high-threat predators less improbable.
+- Predator melee attacks now scale with catalogued threat, while pack coordination can alert one additional same-species hunter.
+- River ambushes detect swimmers from farther away; tracking skills still widen warning distance.
+- Extended blood-trail persistence and made recent tracks remain useful for longer.
+- Increased hunting permit requirements so large and apex prey demand more research, track reading and previous hunts.
+- Added a final stage to the in-game guide explaining the hardcore survival priorities.
+
+**Balance note:** this is a deliberately punishing default ruleset, not a literal multiplier on every number. Existing config toggles still control whether the underlying survival systems are enabled. Runtime playtesting is required to tune the feel of predator damage and survival drain.
 
 ## 1.10.70 — Full-playthrough progression, guide board and camp fortifications
 
