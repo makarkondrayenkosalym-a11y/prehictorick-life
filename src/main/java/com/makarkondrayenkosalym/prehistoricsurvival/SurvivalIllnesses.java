@@ -178,9 +178,24 @@ public final class SurvivalIllnesses {
     public static void onClone(PlayerEvent.Clone event) {
         if (!(event.getOriginal() instanceof ServerPlayer original)
                 || !(event.getEntity() instanceof ServerPlayer replacement)) return;
+
         CompoundTag oldData = original.getPersistentData();
+        CompoundTag newData = replacement.getPersistentData();
+
+        if (event.isWasDeath()) {
+            // Infections are temporary survival setbacks, not permanent character data.
+            // A death creates a clean survivor; only a dimension clone keeps the timers.
+            oldData.remove(ROOT);
+            newData.remove(ROOT);
+            replacement.removeEffect(MobEffects.CONFUSION);
+            replacement.removeEffect(MobEffects.HUNGER);
+            replacement.removeEffect(MobEffects.WEAKNESS);
+            replacement.removeEffect(MobEffects.POISON);
+            return;
+        }
+
         if (oldData.contains(ROOT, Tag.TAG_COMPOUND)) {
-            replacement.getPersistentData().put(ROOT, oldData.getCompound(ROOT).copy());
+            newData.put(ROOT, oldData.getCompound(ROOT).copy());
         }
     }
 }

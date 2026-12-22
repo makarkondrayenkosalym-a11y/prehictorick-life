@@ -154,9 +154,21 @@ public final class SurvivalInjuries {
     public static void onClone(PlayerEvent.Clone event) {
         if (!(event.getOriginal() instanceof ServerPlayer original)
                 || !(event.getEntity() instanceof ServerPlayer replacement)) return;
+
         CompoundTag oldData = original.getPersistentData();
+        CompoundTag newData = replacement.getPersistentData();
+
+        if (event.isWasDeath()) {
+            // Bleeding and sprains belong to the old body and must not survive respawn.
+            oldData.remove(ROOT);
+            newData.remove(ROOT);
+            replacement.removeEffect(MobEffects.WEAKNESS);
+            replacement.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            return;
+        }
+
         if (oldData.contains(ROOT, Tag.TAG_COMPOUND)) {
-            replacement.getPersistentData().put(ROOT, oldData.getCompound(ROOT).copy());
+            newData.put(ROOT, oldData.getCompound(ROOT).copy());
         }
     }
 }

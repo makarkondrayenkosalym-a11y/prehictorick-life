@@ -3,12 +3,20 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.14.0  
+**Development snapshot:** 1.14.1  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.14.1 — Clean respawn and unwanted brute spawn suppression
+
+- Fixed infection persistence on death: wound infection and food-borne illness timers are cleared when a player dies, and their symptom effects are removed from the replacement player. Illness is still preserved during non-death clones such as returning from the End.
+- Fixed physical injury persistence on death: bleeding, untreated-wound counters, sprains and their weakness / slowness effects no longer follow the player into a new body. Dimension transfers continue to preserve those timers.
+- Disabled automatic Overworld / structure spawning for Lycanites Mobs Troll and Lobber, plus registry IDs named Bulwark/Bullark Brute or Lobber. Spawn eggs, commands and spawners remain usable; unrelated mobs are unchanged.
+
+**Validation boundary:** Forge compilation and resource packaging are checked by CI. In-game verification still needs to confirm death / respawn clears illness and injuries, End return preserves them, and no new Troll / Lobber / Bulwark spawns appear in a freshly explored area.
 
 ## 1.14.0 — Expanded expedition camp and late-game field equipment
 
@@ -42,9 +50,9 @@ See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation
 - Both infections can coexist; thirst pressure uses the stronger active illness modifier instead of stacking two extreme multipliers.
 - Herbal medicine clears both active infection tracks in one deliberate treatment.
 - Existing single-illness player data is migrated automatically into the new fields on first access; no manual reset is needed.
-- Expired illness data is removed only after both timers reach zero; clone/death persistence remains intact.
+- Expired illness data is removed only after both timers reach zero; temporary infections are cleared on death and retained across non-death dimension clones.
 
-**Validation boundary:** Java/Forge compilation and packaged resources are checked in CI. A real-world test should verify simultaneous illness, herbal treatment, death/respawn persistence and legacy-world migration.
+**Validation boundary:** Java/Forge compilation and packaged resources are checked in CI. A real-world test should verify simultaneous illness, herbal treatment, clean death/respawn, End-return persistence and legacy-world migration.
 
 ## 1.11.0 — Brutal survival and predator pressure
 
