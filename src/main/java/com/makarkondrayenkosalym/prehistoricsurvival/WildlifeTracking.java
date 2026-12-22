@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -272,7 +273,9 @@ public final class WildlifeTracking {
             if ("unusualprehistory:megalania".equals(id)) {
                 if (followRange != null) followRange.setBaseValue(Math.max(followRange.getBaseValue(), 48.0D));
                 mob.targetSelector.addGoal(1, new PersistentPlayerTargetGoal(mob, 5));
-                mob.goalSelector.addGoal(1, new MeleeAttackGoal(mob, 1.18D, false));
+                if (mob instanceof PathfinderMob pathfinderMob) {
+                    pathfinderMob.goalSelector.addGoal(1, new MeleeAttackGoal(pathfinderMob, 1.18D, false));
+                }
             } else if (SHORELINE_SPECIES.contains(id)) {
                 mob.targetSelector.addGoal(3, new ShorelinePlayerTargetGoal(mob));
             } else {
