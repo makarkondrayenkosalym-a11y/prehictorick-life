@@ -199,7 +199,7 @@
   "tooltip.prehistoric_survival.block.bedroll": "A real 2×1 bed. Place on a flat surface and right-click at night. Works even near monsters and does not set a respawn point.",
   "tooltip.prehistoric_survival.block.sawhorse": "Load a log, mount the hand saw, then empty-hand right-click to make 4 planks. Shift + right-click removes the saw or log.",
   "tooltip.prehistoric_survival.block.rain_collector": "Leave exposed during rain. Collects one flask charge every 2 minutes; right-click with an empty waterskin. Capacity: 3 charges.",
-  "tooltip.prehistoric_survival.block.scarecrow": "Scares small predators within 10 blocks. It cannot stop large predators.",
+  "tooltip.prehistoric_survival.block.scarecrow": "Scares small and selected medium predators, including Utahraptor and Ceratosaurus, within 10 blocks. It cannot stop tyrannosaurs or other giants.",
   "message.prehistoric_survival.sleep.bedroll_broken": "One half of the bedroll is missing. Place both halves again.",
   "message.prehistoric_survival.sleep.bedroll_occupied": "Someone is already sleeping in this bedroll.",
   "message.prehistoric_survival.sawhorse.need_saw": "Mount a hand saw on the sawhorse first.",
