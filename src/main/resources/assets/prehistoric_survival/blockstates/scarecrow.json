@@ -1,7 +1,8 @@
 {
   "variants": {
-    "": {
-      "model": "prehistoric_survival:block/scarecrow"
-    }
+    "facing=north": { "model": "prehistoric_survival:block/scarecrow" },
+    "facing=east": { "model": "prehistoric_survival:block/scarecrow", "y": 90 },
+    "facing=south": { "model": "prehistoric_survival:block/scarecrow", "y": 180 },
+    "facing=west": { "model": "prehistoric_survival:block/scarecrow", "y": 270 }
   }
 }
