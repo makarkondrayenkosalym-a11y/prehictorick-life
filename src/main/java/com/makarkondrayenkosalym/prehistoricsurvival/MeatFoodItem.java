@@ -121,6 +121,8 @@ public class MeatFoodItem extends Item {
         } else {
             tooltip.add(Component.translatable("tooltip.prehistoric_survival.raw")
                     .withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.raw_scent")
+                    .withStyle(ChatFormatting.RED));
         }
         if (freshness <= 25) {
             tooltip.add(Component.translatable("tooltip.prehistoric_survival.spoiled_warning")
