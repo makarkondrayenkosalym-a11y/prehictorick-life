@@ -234,19 +234,18 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> LARGE_DRIED_MEAT = ITEMS.register("large_dried_meat",
             () -> new SmokedMeatItem(9, 0.92F));
     public static final RegistryObject<Item> REINFORCED_SPEAR = ITEMS.register("reinforced_spear",
-            () -> new ReachSpearItem(Tiers.IRON, 3, -2.7F, new Item.Properties().durability(420),
-                    1.00D, "reinforced_spear"));
+            () -> new ReachSpearItem(Tiers.IRON, 4, -2.65F, new Item.Properties().durability(650),
+                    1.15D, "reinforced_spear"));
     public static final RegistryObject<Item> HUNT_TROPHY = ITEMS.register("hunt_trophy", HuntTrophyItem::new);
     public static final RegistryObject<Item> HUNTING_SNARE = ITEMS.register("hunting_snare",
             () -> new BlockItem(HUNTING_SNARE_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> FORAGE_BAIT = ITEMS.register("forage_bait", ForageBaitItem::new);
     public static final RegistryObject<Item> CLUB = ITEMS.register("club",
             () -> new SwordItem(Tiers.WOOD, 3, -2.45F, new Item.Properties().durability(300)));
-    public static final RegistryObject<Item> MACHETE = ITEMS.register("machete",
-            () -> new SwordItem(Tiers.STONE, 5, -1.85F, new Item.Properties().durability(600)));
+    public static final RegistryObject<Item> MACHETE = ITEMS.register("machete", MacheteItem::new);
     public static final RegistryObject<Item> FIELD_SPEAR = ITEMS.register("field_spear",
-            () -> new ReachSpearItem(Tiers.IRON, 4, -2.85F, new Item.Properties().durability(800),
-                    1.30D, "field_spear"));
+            () -> new ReachSpearItem(Tiers.IRON, 5, -2.90F, new Item.Properties().durability(1_000),
+                    1.40D, "field_spear"));
     public static final RegistryObject<Item> DRIED_APPLE = ITEMS.register("dried_apple",
             () -> new PlantFoodItem(5, 0.45F, 360_000L));
     public static final RegistryObject<Item> DRIED_CARROT = ITEMS.register("dried_carrot",
