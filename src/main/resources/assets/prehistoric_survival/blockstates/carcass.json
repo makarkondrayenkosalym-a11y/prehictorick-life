@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "size=1,stage=0": {
+      "model": "prehistoric_survival:block/carcass_small_fresh"
+    },
+    "size=1,stage=1": {
+      "model": "prehistoric_survival:block/carcass_small_skinned"
+    },
+    "size=1,stage=2": {
+      "model": "prehistoric_survival:block/carcass_small_bones"
+    },
+    "size=2,stage=0": {
+      "model": "prehistoric_survival:block/carcass_medium_fresh"
+    },
+    "size=2,stage=1": {
+      "model": "prehistoric_survival:block/carcass_medium_skinned"
+    },
+    "size=2,stage=2": {
+      "model": "prehistoric_survival:block/carcass_medium_bones"
+    },
+    "size=3,stage=0": {
+      "model": "prehistoric_survival:block/carcass_large_fresh"
+    },
+    "size=3,stage=1": {
+      "model": "prehistoric_survival:block/carcass_large_skinned"
+    },
+    "size=3,stage=2": {
+      "model": "prehistoric_survival:block/carcass_large_bones"
+    }
+  }
+}
