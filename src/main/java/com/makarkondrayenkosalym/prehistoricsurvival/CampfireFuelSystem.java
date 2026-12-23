@@ -70,10 +70,10 @@ public final class CampfireFuelSystem extends SavedData {
     }
 
     private static long fuelValue(ItemStack stack) {
-        if (stack.is(PrimitiveForaging.TINDER_BUNDLE.get())) return 2_400L; // 2 minutes
+        if (stack.is(PrimitiveForaging.TINDER_BUNDLE.get())) return 4_800L; // 4 minutes
         if (stack.is(PrimitiveForaging.DRY_BRANCH.get())) return 1_200L; // 1 minute
         if (stack.is(Items.STICK)) return 400L; // 20 seconds
-        if (stack.is(PrimitiveForaging.COAL_FRAGMENT.get())) return 600L; // 30 seconds
+        if (stack.is(PrimitiveForaging.COAL_FRAGMENT.get())) return 2_400L; // 2 minutes
         if (stack.is(Items.CHARCOAL)) return 7_200L; // 6 minutes
         if (stack.is(Items.COAL)) return 9_600L; // 8 minutes
         if (stack.is(ItemTags.LOGS)) return 4_800L; // 4 minutes
@@ -187,8 +187,9 @@ public final class CampfireFuelSystem extends SavedData {
             return;
         }
 
+        boolean spark = held.is(PrimitiveForaging.FLINT_SPARK.get());
         if (state.getValue(CampfireBlock.LIT)
-                || !(held.is(PrimitiveForaging.FLINT_SHARD.get()) || held.is(Items.FLINT))) return;
+                || !(held.is(PrimitiveForaging.FLINT_SHARD.get()) || held.is(Items.FLINT) || spark)) return;
 
         CampfireFuelSystem data = data(level);
         FuelEntry fuel = data.fires.get(pos.asLong());
@@ -201,7 +202,8 @@ public final class CampfireFuelSystem extends SavedData {
         }
 
         if (!player.getAbilities().instabuild) held.shrink(1);
-        if (level.random.nextFloat() < 0.20F) {
+        float relightChance = spark ? 0.65F : 0.20F;
+        if (level.random.nextFloat() < relightChance) {
             level.setBlock(pos, state.setValue(CampfireBlock.LIT, true), 3);
             fuel.lastTick = level.getGameTime();
             data.setDirty();

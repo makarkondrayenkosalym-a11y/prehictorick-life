@@ -376,6 +376,10 @@ public final class JournalData {
         if (hunts >= 1) completeQuest(player, data, "first_hunt", "Первый трофей", 35);
         if (hunts >= 5) completeQuest(player, data, "seasoned_hunter", "Опытный охотник", 90);
         if (hunts >= 12) completeQuest(player, data, "veteran_hunter", "Ветеран охоты", 180);
+        if (hunts >= 24) completeQuest(player, data, "master_hunter", "Мастер охоты", 500);
+        if (hunts >= 50) completeQuest(player, data, "legendary_hunter", "Легендарный охотник", 500);
+        if (discoveries >= 20) completeQuest(player, data, "world_explorer", "Исследователь древнего мира", 500);
+        if (tracks >= 25) completeQuest(player, data, "master_tracker", "Мастер следопыт", 500);
         if (tracks >= 3) completeQuest(player, data, "three_tracks", "Следопыт", 40);
         if (survival >= QUEST_SURVIVAL_TICKS) completeQuest(player, data, "one_day", "Первые сутки в дикой природе", 50);
     }
@@ -560,9 +564,6 @@ public final class JournalData {
         Species species = id == null ? null : species(id.toString());
         if (species == null) return;
 
-        if (species.threat() > 4 && !HuntingProgression.hasPermit(player, species)) {
-            return;
-        }
         CompoundTag data = data(player);
         data.putInt("Hunts", data.getInt("Hunts") + 1);
         int reward = 8 + species.threat() * 2;
@@ -586,6 +587,19 @@ public final class JournalData {
         if (event.getEntity() instanceof ServerPlayer player) {
             ExpeditionData.deliverPendingRewards(player);
         }
+    }
+
+    /** First successful carcass dressing rewards a second path into hunting progression. */
+    public static void registerButchery(ServerPlayer player, int threat) {
+        if (player == null || player.isCreative() || player.isSpectator()) return;
+        CompoundTag journal = data(player);
+        int boundedThreat = Math.max(0, Math.min(10, threat));
+        int skillReward = 10 + boundedThreat * 5;
+        int globalReward = 8 + boundedThreat * 2;
+        addExperience(journal, globalReward, skillReward, "HuntingExperience");
+        player.sendSystemMessage(Component.literal("Аккуратная разделка: +" + skillReward
+                + " опыта охотника и +" + globalReward + " общего опыта."));
+        updateQuests(player, journal);
     }
 
     public static void grantExpeditionExperience(ServerPlayer player, int amount) {

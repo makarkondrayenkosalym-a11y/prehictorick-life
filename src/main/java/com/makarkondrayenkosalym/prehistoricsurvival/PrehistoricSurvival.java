@@ -282,7 +282,7 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> DRIED_POTATO = ITEMS.register("dried_potato",
             () -> new PlantFoodItem(3, 0.30F, 360_000L));
     public static final RegistryObject<Item> EXPEDITION_RATION = ITEMS.register("expedition_ration",
-            () -> new MeatFoodItem(8, 0.82F, true, 720_000L, false));
+            ExpeditionRationItem::new);
 
     /** Survival equipment, tools and loose crafting materials. */
     public static final RegistryObject<CreativeModeTab> SURVIVAL_ITEMS_TAB =
@@ -492,9 +492,9 @@ public final class PrehistoricSurvival {
         FOOD_SPOILAGE_ENABLED = CONFIG_BUILDER.comment("Enable freshness loss for raw and smoked meat carried in player inventories; the camp cache preserves stored meat.")
                 .define("foodSpoilageEnabled", true);
         FOOD_SPOILAGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("foodSpoilageMultiplier", 1.0D, 0.25D, 4.0D);
-        HUNTING_PROGRESSION_ENABLED = CONFIG_BUILDER.comment("Require research, previous hunts and suitable weapons before hunting dangerous catalogued species.")
+        HUNTING_PROGRESSION_ENABLED = CONFIG_BUILDER.comment("Scale combat against dangerous catalogued prey by hunting experience; carcasses remain harvestable at every level.")
                 .define("huntingProgressionEnabled", true);
-        UNPREPARED_HUNT_DAMAGE = CONFIG_BUILDER.defineInRange("unpreparedSelfDefenceDamageMultiplier", 0.30D, 0.05D, 1.0D);
+        UNPREPARED_HUNT_DAMAGE = CONFIG_BUILDER.defineInRange("unpreparedSelfDefenceDamageMultiplier", 0.50D, 0.05D, 1.0D);
         CONFIG_BUILDER.pop();
 
         CONFIG_BUILDER.push("herd_ecology");

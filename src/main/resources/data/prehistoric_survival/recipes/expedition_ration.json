@@ -1,26 +1,26 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "A M",
-    "M C",
-    " P "
+    " M ",
+    "APC",
+    "   "
   ],
   "key": {
-    "A": {
-      "item": "prehistoric_survival:dried_apple"
-    },
     "M": {
       "item": "prehistoric_survival:dried_meat"
     },
-    "C": {
-      "item": "prehistoric_survival:dried_carrot"
+    "A": {
+      "item": "prehistoric_survival:dried_apple"
     },
     "P": {
       "item": "prehistoric_survival:dried_potato"
+    },
+    "C": {
+      "item": "prehistoric_survival:dried_carrot"
     }
   },
   "result": {
     "item": "prehistoric_survival:expedition_ration",
-    "count": 2
+    "count": 3
   }
 }

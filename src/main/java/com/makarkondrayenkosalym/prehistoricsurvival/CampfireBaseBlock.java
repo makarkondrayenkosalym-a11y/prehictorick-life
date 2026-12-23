@@ -80,9 +80,11 @@ public final class CampfireBaseBlock extends Block {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         ItemStack flint = player.getItemInHand(hand);
-        boolean isFlint = flint.is(PrimitiveForaging.FLINT_SHARD.get()) || flint.is(Items.FLINT);
+        boolean isSpark = flint.is(PrimitiveForaging.FLINT_SPARK.get());
+        boolean isTinder = flint.is(PrimitiveForaging.TINDER_BUNDLE.get());
+        boolean isFlint = flint.is(PrimitiveForaging.FLINT_SHARD.get()) || flint.is(Items.FLINT) || isSpark;
         boolean isFireDrill = flint.getItem() instanceof FireDrillItem;
-        if (!isFlint && !isFireDrill) {
+        if (!isFlint && !isFireDrill && !isTinder) {
             // Let Minecraft try the offhand before showing the empty-hand hint.
             if (flint.isEmpty() && player.getOffhandItem().isEmpty()) {
                 if (!level.isClientSide) {
@@ -105,7 +107,7 @@ public final class CampfireBaseBlock extends Block {
             }
         }
 
-        float ignitionChance = isFireDrill ? 0.35F : 0.20F;
+        float ignitionChance = isFireDrill ? 0.35F : isSpark ? 0.70F : isTinder ? 0.55F : 0.20F;
         boolean ignited = level.getRandom().nextFloat() < ignitionChance;
         if (ignited) {
             BlockState burningCampfire = Blocks.CAMPFIRE.defaultBlockState()

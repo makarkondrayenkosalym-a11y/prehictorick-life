@@ -58,9 +58,9 @@ public final class HuntingProgression {
 
     public static Permit permitFor(int threat) {
         if (threat <= 4) return new Permit(0, 0, 0, 0, false, "Мелкая добыча");
-        if (threat <= 6) return new Permit(300, 6, 4, 4, false, "Крупная добыча");
-        if (threat <= 8) return new Permit(850, 12, 10, 8, true, "Опасная крупная добыча");
-        return new Permit(1_500, 18, 15, 12, true, "Верховный хищник");
+        if (threat <= 6) return new Permit(250, 0, 0, 0, false, "Крупная добыча");
+        if (threat <= 8) return new Permit(700, 0, 0, 0, false, "Опасная крупная добыча");
+        return new Permit(1_200, 0, 0, 0, false, "Верховный хищник");
     }
 
     /**
@@ -76,65 +76,33 @@ public final class HuntingProgression {
         return !reinforcedRequired && weapon.is(PrehistoricSurvival.BONE_SPEAR.get());
     }
 
+    /** Hunting rank is a soft combat threshold, never a hard block on butchery. */
+    public static double readiness(ServerPlayer player, JournalData.Species species) {
+        if (!PrehistoricSurvival.isHuntingProgressionEnabled() || species.threat() <= 4) return 1.0D;
+        int targetXp = Math.max(1, permitFor(species.threat()).requiredHuntingXp());
+        int currentXp = Math.max(0, player.getPersistentData().getCompound(JOURNAL_ROOT)
+                .getInt("HuntingExperience"));
+        return Math.max(0.0D, Math.min(1.0D, currentXp / (double) targetXp));
+    }
+
+    public static double outgoingDamageMultiplier(ServerPlayer player, JournalData.Species species) {
+        if (!PrehistoricSurvival.isHuntingProgressionEnabled() || species.threat() <= 4) return 1.0D;
+        double starter = PrehistoricSurvival.getUnpreparedHuntDamage();
+        return starter + (1.0D - starter) * readiness(player, species);
+    }
+
     public static boolean hasPermit(ServerPlayer player, JournalData.Species species) {
-        if (!PrehistoricSurvival.isHuntingProgressionEnabled()) return true;
-        Permit permit = permitFor(species.threat());
-        if (permit.requiredHuntingXp() == 0) return true;
-
-        CompoundTag journal = player.getPersistentData().getCompound(JOURNAL_ROOT);
-        int huntingXp = journal.getInt("HuntingExperience");
-        int discoveries = journal.getInt("Discoveries");
-        int tracks = journal.getInt("TracksInspected");
-        int hunts = journal.getInt("Hunts");
-
-        if (huntingXp < permit.requiredHuntingXp()
-                || discoveries < permit.requiredDiscoveries()
-                || tracks < permit.requiredTracks()
-                || hunts < permit.requiredHunts()) return false;
-
-        return hasRequiredHuntingWeapon(player.getMainHandItem(), permit.reinforcedWeapon());
+        return readiness(player, species) >= 1.0D;
     }
 
     private static String missingRequirements(ServerPlayer player, JournalData.Species species) {
         Permit permit = permitFor(species.threat());
-        CompoundTag journal = player.getPersistentData().getCompound(JOURNAL_ROOT);
-        StringBuilder text = new StringBuilder("Допуск: ").append(permit.tierName()).append(". Не хватает: ");
-        boolean missing = false;
-
-        int xp = journal.getInt("HuntingExperience");
-        int discoveries = journal.getInt("Discoveries");
-        int tracks = journal.getInt("TracksInspected");
-        int hunts = journal.getInt("Hunts");
-
-        if (xp < permit.requiredHuntingXp()) {
-            text.append("опыт охотника ").append(xp).append("/").append(permit.requiredHuntingXp());
-            missing = true;
-        }
-        if (discoveries < permit.requiredDiscoveries()) {
-            if (missing) text.append("; ");
-            text.append("открытые виды ").append(discoveries).append("/").append(permit.requiredDiscoveries());
-            missing = true;
-        }
-        if (tracks < permit.requiredTracks()) {
-            if (missing) text.append("; ");
-            text.append("следы ").append(tracks).append("/").append(permit.requiredTracks());
-            missing = true;
-        }
-        if (hunts < permit.requiredHunts()) {
-            if (missing) text.append("; ");
-            text.append("предыдущие охоты ").append(hunts).append("/").append(permit.requiredHunts());
-            missing = true;
-        }
-
-        boolean correctWeapon = hasRequiredHuntingWeapon(
-                player.getMainHandItem(), permit.reinforcedWeapon());
-        if (!correctWeapon) {
-            if (missing) text.append("; ");
-            text.append(permit.reinforcedWeapon() ? "усиленное или стальное копьё" : "костяное, усиленное или стальное копьё");
-            missing = true;
-        }
-        if (!missing) text.append("условия выполнены — проверьте оружие в основной руке");
-        return text.toString();
+        int xp = player.getPersistentData().getCompound(JOURNAL_ROOT).getInt("HuntingExperience");
+        double ready = readiness(player, species);
+        String weapon = species.threat() >= 8 ? " Рекомендуется усиленное или стальное копьё." : "";
+        return String.format(java.util.Locale.ROOT,
+                "%s: охотничий опыт %d/%d — готовность %.0f%%. Урон и риск пока невыгодны.%s",
+                permit.tierName(), xp, permit.requiredHuntingXp(), ready * 100.0D, weapon);
     }
 
     @SubscribeEvent
@@ -147,29 +115,31 @@ public final class HuntingProgression {
 
         var key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         JournalData.Species species = key == null ? null : JournalData.species(key.toString());
-        if (species == null || species.threat() <= 4 || hasPermit(player, species)) return;
+        if (species == null || species.threat() <= 4) return;
 
-        // A player can still defend themselves, but cannot go on an unprepared hunt.
-        boolean selfDefence = mob.getTarget() == player || mob.getLastHurtByMob() == player;
-        if (selfDefence) {
-            event.setAmount(Math.max(0.1F, event.getAmount()
-                    * (float) PrehistoricSurvival.getUnpreparedHuntDamage()));
-        } else {
-            event.setCanceled(true);
-        }
+        double ready = readiness(player, species);
+        event.setAmount(Math.max(0.1F, event.getAmount()
+                * (float) outgoingDamageMultiplier(player, species)));
 
         long now = player.level().getGameTime();
         long nextMessage = player.getPersistentData().getLong(NEXT_GATE_MESSAGE);
-        if (now >= nextMessage) {
-            player.getPersistentData().putLong(NEXT_GATE_MESSAGE, now + 100L);
+        if (ready < 1.0D && now >= nextMessage) {
+            player.getPersistentData().putLong(NEXT_GATE_MESSAGE, now + 200L);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    missingRequirements(player, species)).withStyle(ChatFormatting.RED), true);
-            if (selfDefence) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "Это самооборона: урон снижен, пока вы не готовы к охоте.")
-                        .withStyle(ChatFormatting.YELLOW), true);
-            }
+                    missingRequirements(player, species)).withStyle(ChatFormatting.YELLOW), true);
         }
+    }
+
+    /** Unprepared players take slightly more damage from dangerous prey until their rank catches up. */
+    @SubscribeEvent
+    public static void softenUnpreparedPlayer(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()
+                || !(event.getSource().getEntity() instanceof Mob attacker)) return;
+        var key = ForgeRegistries.ENTITY_TYPES.getKey(attacker.getType());
+        JournalData.Species species = key == null ? null : JournalData.species(key.toString());
+        if (species == null || species.threat() <= 4) return;
+        double progress = readiness(player, species);
+        event.setAmount(event.getAmount() * (float) (1.0D + 0.15D * (1.0D - progress)));
     }
 
     @SubscribeEvent
