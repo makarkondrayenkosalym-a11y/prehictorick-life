@@ -485,7 +485,7 @@
   "item.prehistoric_survival.ancient_specimen": "Археологический образец",
   "item.prehistoric_survival.field_trowel": "Полевой мастерок",
   "tooltip.prehistoric_survival.fossil_fragment": "Фрагмент древней кости. Собери четыре фрагмента, янтарь и бумагу, чтобы восстановить экспонат на костяном верстаке.",
-  "tooltip.prehistoric_survival.fossil_tooth": "Редкая находка из пластов ископаемых. Хорошо сохраняется в коллекции.",
+  "tooltip.prehistoric_survival.fossil_tooth": "Редкий зуб из пласта ископаемых. Нужен для восстановления музейного образца на костяном верстаке.",
   "tooltip.prehistoric_survival.amber": "Застывшая смола древних деревьев. Используется для консервации и восстановления образцов.",
   "tooltip.prehistoric_survival.ancient_resin": "Редкая смола из древних слоёв. Ценный материал для исследовательского лагеря.",
   "tooltip.prehistoric_survival.ancient_specimen": "Восстановленный музейный образец. Подтверждает, что ты умеешь не только добывать, но и сохранять находки.",
@@ -497,7 +497,7 @@
   "message.prehistoric_survival.archaeology.specimen_xp": "Восстановлен музейный образец: +%s опыта исследований.",
   "message.prehistoric_survival.ruin.discovered": "Ты прочитал древнюю надпись. Место занесено в журнал: +65 общего опыта и +80 опыта исследований.",
   "message.prehistoric_survival.ruin.already_read": "Эту надпись ты уже изучал. Новых сведений не найдено.",
-  "message.prehistoric_survival.bone_bench.specimen_recipe": "Для образца нужны 4 фрагмента окаменелости, 1 янтарь и 1 бумага.",
+  "message.prehistoric_survival.bone_bench.specimen_recipe": "Для образца нужны 4 фрагмента окаменелости, 1 окаменевший зуб, 1 янтарь и 1 бумага.",
   "message.prehistoric_survival.bone_bench.specimen_finished": "Образец восстановлен и добавлен в музейный архив!",
   "message.prehistoric_survival.archaeology.no_space": "В инвентаре нет места для находок."
 }

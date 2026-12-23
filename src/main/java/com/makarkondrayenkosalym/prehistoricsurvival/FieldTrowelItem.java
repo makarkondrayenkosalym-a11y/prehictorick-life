@@ -69,7 +69,7 @@ public final class FieldTrowelItem extends Item {
         }
         level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS,
                 0.75F, 0.9F + random.nextFloat() * 0.2F);
-        JournalData.registerFossilExcavation(serverPlayer, fragments > 0 ? fragments : 1, rareFind);
+        JournalData.registerFossilExcavation(serverPlayer, fragments, rareFind);
         return InteractionResult.CONSUME;
     }
 }

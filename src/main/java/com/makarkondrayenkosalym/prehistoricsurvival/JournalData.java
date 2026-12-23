@@ -601,12 +601,14 @@ public final class JournalData {
     public static void registerFossilExcavation(ServerPlayer player, int recoveredPieces, boolean rareFind) {
         if (player == null || player.isCreative() || player.isSpectator()) return;
         CompoundTag journal = data(player);
-        int pieces = Math.max(1, Math.min(8, recoveredPieces));
-        journal.putInt("FossilFinds", journal.getInt("FossilFinds") + pieces);
-        int globalReward = 10 + pieces * 3 + (rareFind ? 15 : 0);
-        int researchReward = 12 + pieces * 4 + (rareFind ? 20 : 0);
+        int pieces = Math.max(0, Math.min(8, recoveredPieces));
+        if (pieces > 0) {
+            journal.putInt("FossilFinds", journal.getInt("FossilFinds") + pieces);
+            ExpeditionData.recordFossilExcavation(player, pieces);
+        }
+        int globalReward = 5 + pieces * 3 + (rareFind ? 10 : 0);
+        int researchReward = 8 + pieces * 4 + (rareFind ? 15 : 0);
         addExperience(journal, globalReward, researchReward, "ResearchExperience");
-        ExpeditionData.recordFossilExcavation(player, pieces);
         player.sendSystemMessage(Component.translatable(
                 "message.prehistoric_survival.archaeology.fossil_xp",
                 pieces, globalReward, researchReward));

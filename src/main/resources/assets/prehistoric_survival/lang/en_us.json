@@ -485,7 +485,7 @@
   "item.prehistoric_survival.ancient_specimen": "Restored Specimen",
   "item.prehistoric_survival.field_trowel": "Field Trowel",
   "tooltip.prehistoric_survival.fossil_fragment": "A fragment of ancient bone. Combine four fragments, amber and paper at the bone workbench to restore an exhibit.",
-  "tooltip.prehistoric_survival.fossil_tooth": "A rare find from fossil beds, well preserved for a collection.",
+  "tooltip.prehistoric_survival.fossil_tooth": "A rare tooth from a fossil bed. Required to restore a museum specimen at the bone workbench.",
   "tooltip.prehistoric_survival.amber": "Hardened resin from ancient trees. Used to conserve and restore specimens.",
   "tooltip.prehistoric_survival.ancient_resin": "Rare resin from ancient strata. A valuable material for a research camp.",
   "tooltip.prehistoric_survival.ancient_specimen": "A restored museum specimen. Proof that you can preserve discoveries, not only dig them up.",
@@ -497,7 +497,7 @@
   "message.prehistoric_survival.archaeology.specimen_xp": "Museum specimen restored: +%s research XP.",
   "message.prehistoric_survival.ruin.discovered": "You deciphered an ancient inscription. Site added to your journal: +65 total XP and +80 research XP.",
   "message.prehistoric_survival.ruin.already_read": "You have already studied this inscription. No new information was found.",
-  "message.prehistoric_survival.bone_bench.specimen_recipe": "A specimen needs 4 fossil fragments, 1 amber and 1 paper.",
+  "message.prehistoric_survival.bone_bench.specimen_recipe": "A specimen needs 4 fossil fragments, 1 fossilized tooth, 1 amber and 1 paper.",
   "message.prehistoric_survival.bone_bench.specimen_finished": "The specimen has been restored and added to the museum archive!",
   "message.prehistoric_survival.archaeology.no_space": "Your inventory has no room for the finds."
 }

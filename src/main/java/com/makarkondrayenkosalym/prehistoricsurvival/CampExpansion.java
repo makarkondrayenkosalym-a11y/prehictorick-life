@@ -601,15 +601,17 @@ public final class CampExpansion {
                 if (level.isClientSide) return InteractionResult.SUCCESS;
                 if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.CONSUME;
                 int fragments = count(player, ArchaeologyExpansion.FOSSIL_FRAGMENT.get());
+                int teeth = count(player, ArchaeologyExpansion.FOSSIL_TOOTH.get());
                 int amber = count(player, ArchaeologyExpansion.AMBER.get());
                 int paper = count(player, Items.PAPER);
-                if (fragments < 4 || amber < 1 || paper < 1) {
+                if (fragments < 4 || teeth < 1 || amber < 1 || paper < 1) {
                     player.displayClientMessage(Component.translatable(
                             "message.prehistoric_survival.bone_bench.specimen_recipe"), true);
                     return InteractionResult.CONSUME;
                 }
                 if (!player.getAbilities().instabuild) {
                     consume(player, ArchaeologyExpansion.FOSSIL_FRAGMENT.get(), 4);
+                    consume(player, ArchaeologyExpansion.FOSSIL_TOOTH.get(), 1);
                     consume(player, ArchaeologyExpansion.AMBER.get(), 1);
                     consume(player, Items.PAPER, 1);
                 }
