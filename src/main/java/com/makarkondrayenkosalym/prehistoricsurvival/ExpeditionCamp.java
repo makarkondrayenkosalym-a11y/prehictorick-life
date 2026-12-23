@@ -142,8 +142,15 @@ public final class ExpeditionCamp {
                 ? "message.prehistoric_survival.camp_raid.watchtower"
                 : alarmPost ? "message.prehistoric_survival.camp_raid.alarm"
                 : "message.prehistoric_survival.camp_raid.warning";
-        player.displayClientMessage(Component.translatable(key, groupSize, threat)
-                .withStyle(net.minecraft.ChatFormatting.DARK_RED), true);
+        Component alert = Component.translatable(key, groupSize, threat)
+                .withStyle(net.minecraft.ChatFormatting.DARK_RED);
+        double alertRange = 48.0D * 48.0D;
+        for (ServerPlayer nearby : level.players()) {
+            if (nearby.distanceToSqr(core.position().getX() + 0.5D,
+                    core.position().getY() + 0.5D, core.position().getZ() + 0.5D) <= alertRange) {
+                nearby.displayClientMessage(alert, true);
+            }
+        }
         return true;
     }
 
