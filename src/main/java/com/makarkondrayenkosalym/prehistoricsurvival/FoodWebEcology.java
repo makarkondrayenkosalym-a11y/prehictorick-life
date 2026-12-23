@@ -137,7 +137,7 @@ public final class FoodWebEcology {
 
         Carcass carcass = new Carcass(mob.getUUID(), species.id(), position,
                 level.getGameTime(), meat, bodyTier, species.threat(), juvenile,
-                hide, bones, sinew, physical, !juvenile && species.threat() >= 8);
+                hide, bones, sinew, physical, !juvenile && species.threat() >= 8, aquatic);
         if (physical) {
             int size = sizeForTier(bodyTier);
             BlockState blockState = CampExpansion.CARCASS.get().defaultBlockState()
@@ -506,8 +506,8 @@ public final class FoodWebEcology {
                 boolean empty = carcass.meatRemaining <= 0 && carcass.hideRemaining <= 0
                         && carcass.boneRemaining <= 0 && carcass.sinewRemaining <= 0;
                 if (expired || empty) {
-                    removeBlock(level, carcass);
                     carcasses.remove(i);
+                    removeBlock(level, carcass);
                     changed = true;
                 } else if (decaySteps > 0L) {
                     updateBlockVisual(level, carcass);
@@ -552,7 +552,8 @@ public final class FoodWebEcology {
 
         private Carcass(UUID id, String speciesId, BlockPos position, long createdAt,
                         int meat, int bodyTier, int threat, boolean juvenile,
-                        int hide, int bones, int sinew, boolean physical, boolean primeCutPending) {
+                        int hide, int bones, int sinew, boolean physical, boolean primeCutPending,
+                        boolean aquatic) {
             this.id = id;
             this.speciesId = speciesId;
             this.position = position.immutable();
@@ -568,7 +569,7 @@ public final class FoodWebEcology {
             this.sinewRemaining = Math.max(0, Math.min(8, sinew));
             this.physical = physical;
             this.primeCutPending = primeCutPending;
-            this.aquatic = !physical && false;
+            this.aquatic = aquatic;
         }
 
         private CompoundTag save() {
@@ -602,14 +603,12 @@ public final class FoodWebEcology {
                     tag.getBoolean("Juvenile"),
                     tag.getInt("HideRemaining"), tag.getInt("BoneRemaining"),
                     tag.getInt("SinewRemaining"), tag.getBoolean("Physical"),
-                    tag.getBoolean("PrimeCutPending"));
+                    tag.getBoolean("PrimeCutPending"), tag.getBoolean("Aquatic"));
             carcass.remaining = tag.contains("MeatRemaining", Tag.TAG_INT)
                     ? Math.max(0, tag.getInt("MeatRemaining")) : oldRemaining;
             carcass.lastDecayAt = tag.contains("LastDecayAt", Tag.TAG_LONG)
                     ? tag.getLong("LastDecayAt") : carcass.createdAt;
-            // Aquatic legacy records have no physical block and remain scavengable in water.
-            // Retain the old medium flag for compatibility with existing worlds.
-            carcass.aquatic = tag.getBoolean("Aquatic");
+            // Legacy records retain their original land/water classification.
             return carcass;
         }
     }
