@@ -779,3 +779,22 @@ The following sequence is the product direction. A milestone is complete only af
 - Existing hunting permits, species-specific meat, smoking, food freshness, trophies and native creature AI remain authoritative.
 - Unsafe / unsupported death positions retain the existing immediate-drop harvesting path.
 - No extra corpse entities, chunk forcing, global scans or unbounded per-tick searches are introduced.
+
+
+## 1.18.0 — Living Camp
+
+- [x] Add a craftable Expedition Hearth with three persistent upgrade tiers and inventory-cost progression.
+- [x] Report local workstations, storage and defenses when inspecting the camp core.
+- [x] Apply balanced tier-based recovery bonuses while resting at a comfortable camp; retain existing hydration / stamina / temperature systems.
+- [x] Add two Camp Cache insulation upgrades (25% -> 18% -> 12% spoilage rate), persist cache tier, and preserve the old rate up to the exact upgrade moment.
+- [x] Connect successful noise-triggered night-hunt spawns near upgraded hearths to camp-raid warnings; alarm posts ring and watchtowers provide the strongest warning.
+- [x] Extend scarecrow protection radius by two blocks per hearth tier; retain threat filtering and spiked-barricade damage.
+- [x] Add original 16x16 pixel textures, four block model tiers, blockstate, item model, crafting recipe and RU / EN text.
+- [ ] Playtest each hearth cost tier and persistence after break / pickup / replace; verify cache ageing at 25 / 18 / 12% across save / reload and after extraction.
+- [ ] Test station and defense detection with all existing camp blocks, scarecrow radius tiers, alarm sound range and watchtower messages in multiplayer.
+- [ ] Observe multiple night hunts near a tiered camp and confirm the warning remains rate-limited without suppressing ordinary hunts elsewhere.
+
+### Design guardrails
+- Existing camps without a hearth keep their former comfort behavior. The new core adds progression but does not make old shelters invalid.
+- Camp raids use the existing bounded night-hunt response. No extra forced-spawn loop, global entity scan or chunk loading is introduced.
+- Existing Camp Cache items and NBT remain compatible; old caches load as insulation tier 0.
