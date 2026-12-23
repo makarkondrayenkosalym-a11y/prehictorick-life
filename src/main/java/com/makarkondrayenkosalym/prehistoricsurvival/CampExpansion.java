@@ -596,7 +596,35 @@ public final class CampExpansion {
         @Override
         public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                      InteractionHand hand, BlockHitResult hit) {
-            if (!player.getItemInHand(hand).isEmpty()) return InteractionResult.PASS;
+            ItemStack held = player.getItemInHand(hand);
+            if (held.is(ArchaeologyExpansion.FOSSIL_FRAGMENT.get())) {
+                if (level.isClientSide) return InteractionResult.SUCCESS;
+                if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.CONSUME;
+                int fragments = count(player, ArchaeologyExpansion.FOSSIL_FRAGMENT.get());
+                int teeth = count(player, ArchaeologyExpansion.FOSSIL_TOOTH.get());
+                int amber = count(player, ArchaeologyExpansion.AMBER.get());
+                int resin = count(player, ArchaeologyExpansion.ANCIENT_RESIN.get());
+                int paper = count(player, Items.PAPER);
+                if (fragments < 4 || teeth < 1 || amber < 1 || resin < 1 || paper < 1) {
+                    player.displayClientMessage(Component.translatable(
+                            "message.prehistoric_survival.bone_bench.specimen_recipe"), true);
+                    return InteractionResult.CONSUME;
+                }
+                if (!player.getAbilities().instabuild) {
+                    consume(player, ArchaeologyExpansion.FOSSIL_FRAGMENT.get(), 4);
+                    consume(player, ArchaeologyExpansion.FOSSIL_TOOTH.get(), 1);
+                    consume(player, ArchaeologyExpansion.AMBER.get(), 1);
+                    consume(player, ArchaeologyExpansion.ANCIENT_RESIN.get(), 1);
+                    consume(player, Items.PAPER, 1);
+                }
+                giveOrDrop(player, new ItemStack(ArchaeologyExpansion.ANCIENT_SPECIMEN.get()));
+                JournalData.registerSpecimenRestored(serverPlayer);
+                level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 1.3F);
+                player.displayClientMessage(Component.translatable(
+                        "message.prehistoric_survival.bone_bench.specimen_finished"), true);
+                return InteractionResult.CONSUME;
+            }
+            if (!held.isEmpty()) return InteractionResult.PASS;
             if (level.isClientSide) return InteractionResult.SUCCESS;
             int upgradeTier = CampBlockUpgrades.level(level, pos);
             int requiredBones = upgradeTier == 1 ? 2 : 3;

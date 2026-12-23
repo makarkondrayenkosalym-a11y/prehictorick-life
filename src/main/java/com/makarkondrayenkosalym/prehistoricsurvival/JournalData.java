@@ -369,6 +369,9 @@ public final class JournalData {
         int discoveries = data.getInt("Discoveries");
         int hunts = data.getInt("Hunts");
         int tracks = data.getInt("TracksInspected");
+        int fossils = data.getInt("FossilFinds");
+        int ruins = data.getList("DiscoveredRuins", Tag.TAG_STRING).size();
+        int specimens = data.getInt("SpecimensRestored");
         long survival = data.getLong("SurvivalTicks");
 
         if (discoveries >= 1) completeQuest(player, data, "first_observation", "Первое наблюдение", 25);
@@ -380,6 +383,11 @@ public final class JournalData {
         if (hunts >= 50) completeQuest(player, data, "legendary_hunter", "Легендарный охотник", 500);
         if (discoveries >= 20) completeQuest(player, data, "world_explorer", "Исследователь древнего мира", 500);
         if (tracks >= 25) completeQuest(player, data, "master_tracker", "Мастер следопыт", 500);
+        if (fossils >= 10) completeQuest(player, data, "fossil_collector", "Собиратель окаменелостей", 250);
+        if (fossils >= 30) completeQuest(player, data, "fossil_expert", "Знаток древних костей", 500);
+        if (ruins >= 1) completeQuest(player, data, "first_ruin", "Забытые руины", 200);
+        if (ruins >= 3) completeQuest(player, data, "ruin_explorer", "Исследователь руин", 500);
+        if (specimens >= 3) completeQuest(player, data, "paleontologist", "Палеонтолог", 500);
         if (tracks >= 3) completeQuest(player, data, "three_tracks", "Следопыт", 40);
         if (survival >= QUEST_SURVIVAL_TICKS) completeQuest(player, data, "one_day", "Первые сутки в дикой природе", 50);
     }
@@ -589,6 +597,69 @@ public final class JournalData {
         }
     }
 
+    /** Reward a careful excavation while keeping fossil hunting separate from species discovery. */
+    public static void registerFossilExcavation(ServerPlayer player, int recoveredPieces, boolean rareFind) {
+        if (player == null || player.isCreative() || player.isSpectator()) return;
+        CompoundTag journal = data(player);
+        int pieces = Math.max(0, Math.min(8, recoveredPieces));
+        if (pieces > 0) {
+            journal.putInt("FossilFinds", journal.getInt("FossilFinds") + pieces);
+            ExpeditionData.recordFossilExcavation(player, pieces);
+        }
+        int globalReward = 5 + pieces * 3 + (rareFind ? 10 : 0);
+        int researchReward = 8 + pieces * 4 + (rareFind ? 15 : 0);
+        addExperience(journal, globalReward, researchReward, "ResearchExperience");
+        player.sendSystemMessage(Component.translatable(
+                "message.prehistoric_survival.archaeology.fossil_xp",
+                pieces, globalReward, researchReward));
+        updateQuests(player, journal);
+    }
+
+    /** Amber seams are rare research finds, not fossil fragments. */
+    public static void registerAmberExcavation(ServerPlayer player, int bonusFossilFragments) {
+        if (player == null || player.isCreative() || player.isSpectator()) return;
+        CompoundTag journal = data(player);
+        int pieces = Math.max(0, Math.min(1, bonusFossilFragments));
+        if (pieces > 0) {
+            journal.putInt("FossilFinds", journal.getInt("FossilFinds") + pieces);
+            ExpeditionData.recordFossilExcavation(player, pieces);
+        }
+        int globalReward = 18 + pieces * 3;
+        int researchReward = 24 + pieces * 4;
+        addExperience(journal, globalReward, researchReward, "ResearchExperience");
+        player.sendSystemMessage(Component.translatable(
+                "message.prehistoric_survival.archaeology.amber_xp",
+                globalReward, researchReward));
+        updateQuests(player, journal);
+    }
+
+    /** Register a generated ruin once for each player, independent of server-wide site counts. */
+    public static boolean registerRuinDiscovery(ServerPlayer player, String siteId) {
+        if (player == null || player.isCreative() || player.isSpectator()) return false;
+        CompoundTag journal = data(player);
+        ListTag ruins = journal.getList("DiscoveredRuins", Tag.TAG_STRING);
+        for (int i = 0; i < ruins.size(); i++) {
+            if (ruins.getString(i).equals(siteId)) return false;
+        }
+        ruins.add(StringTag.valueOf(siteId));
+        journal.put("DiscoveredRuins", ruins);
+        addExperience(journal, 65, 80, "ResearchExperience");
+        ExpeditionData.recordRuinDiscovery(player, siteId);
+        updateQuests(player, journal);
+        return true;
+    }
+
+    public static void registerSpecimenRestored(ServerPlayer player) {
+        if (player == null || player.isCreative() || player.isSpectator()) return;
+        CompoundTag journal = data(player);
+        journal.putInt("SpecimensRestored", journal.getInt("SpecimensRestored") + 1);
+        addExperience(journal, 75, 90, "ResearchExperience");
+        ExpeditionData.recordSpecimenRestored(player);
+        updateQuests(player, journal);
+        player.sendSystemMessage(Component.translatable(
+                "message.prehistoric_survival.archaeology.specimen_xp", 75));
+    }
+
     /** First successful carcass dressing rewards a second path into hunting progression. */
     public static void registerButchery(ServerPlayer player, int threat) {
         if (player == null || player.isCreative() || player.isSpectator()) return;
@@ -639,6 +710,9 @@ public final class JournalData {
                 trackEvidence,
                 completed,
                 expedition,
+                data.getInt("FossilFinds"),
+                data.getList("DiscoveredRuins", Tag.TAG_STRING).size(),
+                data.getInt("SpecimensRestored"),
                 needs.hydration(),
                 needs.stamina(),
                 needs.temperature()
@@ -659,8 +733,9 @@ public final class JournalData {
                            int researchLevel, int trackingLevel, int huntingLevel, int survivalLevel,
                            int researchXpProgress, int trackingXpProgress, int huntingXpProgress,
                            int survivalXpProgress, List<String> discoveredIds, List<String> trackEvidenceIds,
-                           List<String> completedQuests, ExpeditionData.Snapshot expedition, int hydration, int stamina,
-                           int bodyTemperature) {
+                           List<String> completedQuests, ExpeditionData.Snapshot expedition,
+                           int fossilFinds, int ruinDiscoveries, int specimensRestored,
+                           int hydration, int stamina, int bodyTemperature) {
         public Snapshot {
             discoveredIds = List.copyOf(discoveredIds);
             trackEvidenceIds = List.copyOf(trackEvidenceIds);

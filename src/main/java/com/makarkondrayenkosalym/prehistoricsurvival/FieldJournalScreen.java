@@ -92,7 +92,12 @@ public final class FieldJournalScreen extends Screen {
             "Укус крупного хищника очень опасен: бинтуй кровотечение сразу. Долгая рана может воспалиться.",
             "Болото и джунгли опасны не только зверями: не пей сырую воду и очищай её до наполнения фляги.",
             "Ночью шум привлекает охотников. Не руби и не строй без нужды, закрывай лагерь палисадом и оставляй путь отхода.",
-            "В воде хищник быстрее замечает плывущего игрока. Пересекай реку в узком месте и заранее осматривай берега."
+            "В воде хищник быстрее замечает плывущего игрока. Пересекай реку в узком месте и заранее осматривай берега.",
+            "11. АРХЕОЛОГИЯ",
+            "Сделай полевой мастерок из кремнёвого осколка, сухой ветки и коры. ПКМ по пласту ископаемых даёт фрагменты и редкие зубы.",
+            "Пласты ископаемых ищи под землёй на разных глубинах; янтарные жилы встречаются реже и обычно глубже.",
+            "На поверхности иногда появляются древние руины. ПКМ по надписи заносит место в личный и общий журнал экспедиции.",
+            "На костяном верстаке восстанови образец: 4 фрагмента ископаемых + 1 янтарь + 1 бумага. Это цель для палеонтолога."
     };
 
     public FieldJournalScreen(JournalData.Snapshot snapshot) {
@@ -553,40 +558,51 @@ public final class FieldJournalScreen extends Screen {
 
     private void renderQuests(GuiGraphics graphics, int left, int top) {
         QuestView[] quests = {
-                new QuestView("first_observation", "Первое наблюдение",
-                        "Заметь любое животное из бестиария.", snapshot.discoveries(), 1, 25),
-                new QuestView("five_species", "Каталог исследователя",
-                        "Открой пять разных видов.", snapshot.discoveries(), 5, 60),
-                new QuestView("first_hunt", "Первый трофей",
-                        "Добудь одно животное из каталога.", snapshot.hunts(), 1, 35),
-                new QuestView("seasoned_hunter", "Опытный охотник",
-                        "Заверши пять успешных охот.", snapshot.hunts(), 5, 90),
-                new QuestView("veteran_hunter", "Ветеран охоты",
-                        "Заверши двенадцать успешных охот.", snapshot.hunts(), 12, 180),
-                new QuestView("three_tracks", "Следопыт",
-                        "Исследуй три отпечатка следов.", snapshot.tracksInspected(), 3, 40),
-                new QuestView("one_day", "Первые сутки в дикой природе",
-                        "Проведи один игровой день в мире.", (int) Math.min(24_000L, snapshot.survivalTicks()),
-                        24_000, 50)
+                new QuestView("first_observation", "Первое наблюдение", "Заметь животное.",
+                        snapshot.discoveries(), 1, 25),
+                new QuestView("five_species", "Каталог исследователя", "Открой пять видов.",
+                        snapshot.discoveries(), 5, 60),
+                new QuestView("first_hunt", "Первый трофей", "Добудь одно животное.",
+                        snapshot.hunts(), 1, 35),
+                new QuestView("seasoned_hunter", "Опытный охотник", "Заверши пять охот.",
+                        snapshot.hunts(), 5, 90),
+                new QuestView("veteran_hunter", "Ветеран охоты", "Заверши двенадцать охот.",
+                        snapshot.hunts(), 12, 180),
+                new QuestView("master_hunter", "Мастер охоты", "Заверши двадцать четыре охоты.",
+                        snapshot.hunts(), 24, 500),
+                new QuestView("legendary_hunter", "Легендарный охотник", "Заверши пятьдесят охот.",
+                        snapshot.hunts(), 50, 500),
+                new QuestView("fossil_collector", "Собиратель окаменелостей", "Найди десять фрагментов.",
+                        snapshot.fossilFinds(), 10, 250),
+                new QuestView("fossil_expert", "Знаток древних костей", "Найди тридцать фрагментов.",
+                        snapshot.fossilFinds(), 30, 500),
+                new QuestView("first_ruin", "Забытые руины", "Прочитай древнюю надпись.",
+                        snapshot.ruinDiscoveries(), 1, 200),
+                new QuestView("ruin_explorer", "Исследователь руин", "Исследуй три разные руины.",
+                        snapshot.ruinDiscoveries(), 3, 500),
+                new QuestView("paleontologist", "Палеонтолог", "Восстанови три музейных образца.",
+                        snapshot.specimensRestored(), 3, 500),
+                new QuestView("three_tracks", "Следопыт", "Исследуй три отпечатка следов.",
+                        snapshot.tracksInspected(), 3, 40),
+                new QuestView("master_tracker", "Мастер следопыт", "Исследуй двадцать пять следов.",
+                        snapshot.tracksInspected(), 25, 500),
+                new QuestView("one_day", "Первые сутки в дикой природе", "Проведи один игровой день.",
+                        (int) Math.min(24_000L, snapshot.survivalTicks()), 24_000, 50)
         };
 
         graphics.drawString(font, "Задания выполняются автоматически. Прогресс общий для каждого игрока.",
                 left + 14, top + 80, 0xFF624E36, false);
         for (int i = 0; i < quests.length; i++) {
             QuestView quest = quests[i];
-            int y = top + 97 + i * 21;
+            int y = top + 97 + i * 11;
             boolean done = snapshot.completedQuests().contains(quest.id());
             int progress = Math.min(quest.current(), quest.goal());
-            graphics.fill(left + 12, y - 3, left + panelWidth() - 18, y + 18,
+            graphics.fill(left + 12, y - 1, left + panelWidth() - 18, y + 10,
                     done ? 0x4D6F8F56 : 0x337B6546);
-            graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
-                            + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
+            String line = (done ? "✓ " : "• ") + quest.title()
+                    + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта";
+            graphics.drawString(font, trim(line, Math.max(24, (panelWidth() - 36) / 6)),
                     left + 16, y, done ? 0xFF365B35 : 0xFF49321F, false);
-            int questBarWidth = panelWidth() - 54;
-            graphics.fill(left + 18, y + 12, left + 18 + questBarWidth, y + 16, 0xFF303A34);
-            int width = (int) (questBarWidth * Math.min(1.0D, (double) progress / quest.goal()));
-            if (width > 0) graphics.fill(left + 18, y + 12, left + 18 + width, y + 16,
-                    done ? 0xFF79AA70 : 0xFFB69A62);
         }
     }
 
@@ -601,7 +617,7 @@ public final class FieldJournalScreen extends Screen {
                 snapshot.huntingXpProgress(), "Каждые 3 уровня дают +1 единицу добычи.");
         drawSkill(graphics, left + 18, top + 193, "Выживальщик", snapshot.survivalLevel(),
                 snapshot.survivalXpProgress(), "Каждый уровень после первого снижает расход воды и сил.");
-        graphics.drawString(font, "Допуск: крупная добыча — охотник ур.3 + костяное; опасная — ур.6 + усиленное; апекс — ур.11.",
+        graphics.drawString(font, "Охотничий опыт усиливает урон по опасной добыче; туши можно разделывать с самого начала.",
                 left + 18, top + 228, 0xFF806744, false);
     }
 
@@ -627,8 +643,18 @@ public final class FieldJournalScreen extends Screen {
                 left + 14, top + 94, 0xFF49321F, false);
         graphics.drawString(font, "Участников экспедиции: " + expedition.participants(),
                 left + 14, top + 107, 0xFF806744, false);
+        graphics.drawString(font, "Финал: 30 видов • 20 охот • 10 руин • 100 фрагментов • 10 образцов",
+                left + 14, top + 119, 0xFF806744, false);
 
+        int archiveSteps = (expedition.discoveries() >= 30 ? 1 : 0)
+                + (expedition.hunts() >= 20 ? 1 : 0)
+                + (expedition.ruinDiscoveries() >= 10 ? 1 : 0)
+                + (expedition.fossilFinds() >= 100 ? 1 : 0)
+                + (expedition.specimensRestored() >= 10 ? 1 : 0);
         TeamQuestView[] quests = {
+                new TeamQuestView("lost_world_archive", "Архив затерянного мира",
+                        archiveSteps, 5, 1_500,
+                        "30 видов • 20 охот • 10 руин • 100 фрагментов • 10 образцов"),
                 new TeamQuestView("team_discovery", "Общая разведка",
                         expedition.discoveries(), 10, 45, "Открыть 10 разных видов всей группой"),
                 new TeamQuestView("team_hunting", "Совместная охота",
@@ -640,24 +666,26 @@ public final class FieldJournalScreen extends Screen {
                         "Набрать пять игровых дней суммарно всеми участниками"),
                 new TeamQuestView("team_camp", "Обустроенный лагерь",
                         (int) Math.min(12_000L, expedition.campRestTicks()), 12_000, 70,
-                        "Провести 10 минут спокойного отдыха в подготовленных лагерях")
+                        "Провести 10 минут спокойного отдыха в подготовленных лагерях"),
+                new TeamQuestView("team_fossils", "Коллективные раскопки",
+                        expedition.fossilFinds(), 30, 110, "Найти 30 фрагментов ископаемых"),
+                new TeamQuestView("team_ruins", "Следы древней цивилизации",
+                        expedition.ruinDiscoveries(), 3, 150, "Исследовать 3 разные руины"),
+                new TeamQuestView("team_specimens", "Архив образцов",
+                        expedition.specimensRestored(), 5, 125, "Восстановить 5 музейных образцов")
         };
 
         for (int i = 0; i < quests.length; i++) {
             TeamQuestView quest = quests[i];
-            int y = top + 126 + i * 28;
+            int y = top + 133 + i * 15;
             boolean done = expedition.completedQuests().contains(quest.id());
             int progress = Math.min(quest.current(), quest.goal());
-            graphics.fill(left + 12, y - 3, left + panelWidth() - 18, y + 18,
+            graphics.fill(left + 12, y - 1, left + panelWidth() - 18, y + 12,
                     done ? 0x4D6F8F56 : 0x337B6546);
-            graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
-                            + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
+            String line = (done ? "✓ " : "• ") + quest.title()
+                    + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " XP";
+            graphics.drawString(font, trim(line, Math.max(26, (panelWidth() - 36) / 6)),
                     left + 16, y, done ? 0xFF365B35 : 0xFF49321F, false);
-            graphics.drawString(font, quest.description(), left + 24, y + 11, 0xFF665139, false);
-            graphics.fill(left + 24, y + 17, left + panelWidth() - 22, y + 20, 0xFF303A34);
-            int width = (int) ((panelWidth() - 46) * Math.min(1.0D, (double) progress / quest.goal()));
-            if (width > 0) graphics.fill(left + 24, y + 17, left + 24 + width, y + 20,
-                    done ? 0xFF79AA70 : 0xFFB69A62);
         }
     }
 
