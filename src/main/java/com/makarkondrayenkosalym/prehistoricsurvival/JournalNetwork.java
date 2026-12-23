@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative sync for the field journal and survival HUD. */
 public final class JournalNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PrehistoricSurvival.MOD_ID, "journal"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -165,10 +165,12 @@ public final class JournalNetwork {
             buffer.writeVarInt(expedition.fossilFinds());
             buffer.writeVarInt(expedition.ruinDiscoveries());
             buffer.writeVarInt(expedition.specimensRestored());
+            buffer.writeVarInt(expedition.biomeSurveys());
             writeStrings(buffer, expedition.completedQuests());
             buffer.writeVarInt(value.fossilFinds());
             buffer.writeVarInt(value.ruinDiscoveries());
             buffer.writeVarInt(value.specimensRestored());
+            buffer.writeVarInt(value.biomeSurveys());
             buffer.writeVarInt(value.hydration());
             buffer.writeVarInt(value.stamina());
             buffer.writeVarInt(value.bodyTemperature());
@@ -185,9 +187,11 @@ public final class JournalNetwork {
                     new ExpeditionData.Snapshot(
                             buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                             buffer.readLong(), buffer.readLong(), buffer.readVarInt(),
-                            buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), readStrings(buffer)),
+                            buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                            buffer.readVarInt(), readStrings(buffer)),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
+                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                    buffer.readVarInt());
             return new JournalSync(value);
         }
 

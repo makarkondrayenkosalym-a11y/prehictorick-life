@@ -372,6 +372,7 @@ public final class JournalData {
         int fossils = data.getInt("FossilFinds");
         int ruins = data.getList("DiscoveredRuins", Tag.TAG_STRING).size();
         int specimens = data.getInt("SpecimensRestored");
+        int biomeSurveys = data.getList("SurveyedBiomes", Tag.TAG_STRING).size();
         long survival = data.getLong("SurvivalTicks");
 
         if (discoveries >= 1) completeQuest(player, data, "first_observation", "Первое наблюдение", 25);
@@ -388,6 +389,8 @@ public final class JournalData {
         if (ruins >= 1) completeQuest(player, data, "first_ruin", "Забытые руины", 200);
         if (ruins >= 3) completeQuest(player, data, "ruin_explorer", "Исследователь руин", 500);
         if (specimens >= 3) completeQuest(player, data, "paleontologist", "Палеонтолог", 500);
+        if (biomeSurveys >= 5) completeQuest(player, data, "survey_five", "Первые маршруты", 120);
+        if (biomeSurveys >= 10) completeQuest(player, data, "survey_ten", "Картограф затерянного мира", 350);
         if (tracks >= 3) completeQuest(player, data, "three_tracks", "Следопыт", 40);
         if (survival >= QUEST_SURVIVAL_TICKS) completeQuest(player, data, "one_day", "Первые сутки в дикой природе", 50);
     }
@@ -649,6 +652,23 @@ public final class JournalData {
         return true;
     }
 
+    /** Records a newly surveyed biome once per player and feeds the shared expedition map. */
+    public static boolean registerBiomeSurvey(ServerPlayer player, String biomeId) {
+        if (player == null || player.isCreative() || player.isSpectator()
+                || biomeId == null || biomeId.isBlank()) return false;
+        CompoundTag journal = data(player);
+        ListTag surveyed = journal.getList("SurveyedBiomes", Tag.TAG_STRING);
+        if (contains(surveyed, biomeId)) return false;
+
+        surveyed.add(StringTag.valueOf(biomeId));
+        journal.put("SurveyedBiomes", surveyed);
+        int count = surveyed.size();
+        addExperience(journal, count == 1 ? 35 : 18, count == 1 ? 45 : 24, "ResearchExperience");
+        ExpeditionData.recordBiomeSurvey(player, biomeId);
+        updateQuests(player, journal);
+        return true;
+    }
+
     public static void registerSpecimenRestored(ServerPlayer player) {
         if (player == null || player.isCreative() || player.isSpectator()) return;
         CompoundTag journal = data(player);
@@ -713,6 +733,7 @@ public final class JournalData {
                 data.getInt("FossilFinds"),
                 data.getList("DiscoveredRuins", Tag.TAG_STRING).size(),
                 data.getInt("SpecimensRestored"),
+                data.getList("SurveyedBiomes", Tag.TAG_STRING).size(),
                 needs.hydration(),
                 needs.stamina(),
                 needs.temperature()
@@ -735,7 +756,7 @@ public final class JournalData {
                            int survivalXpProgress, List<String> discoveredIds, List<String> trackEvidenceIds,
                            List<String> completedQuests, ExpeditionData.Snapshot expedition,
                            int fossilFinds, int ruinDiscoveries, int specimensRestored,
-                           int hydration, int stamina, int bodyTemperature) {
+                           int biomeSurveys, int hydration, int stamina, int bodyTemperature) {
         public Snapshot {
             discoveredIds = List.copyOf(discoveredIds);
             trackEvidenceIds = List.copyOf(trackEvidenceIds);

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BFB",
+    " C "
+  ],
+  "key": {
+    "B": {"item": "prehistoric_survival:dry_branch"},
+    "F": {"item": "minecraft:feather"},
+    "C": {"item": "prehistoric_survival:bark_cord"}
+  },
+  "result": {
+    "item": "prehistoric_survival:survey_stake",
+    "count": 2
+  }
+}

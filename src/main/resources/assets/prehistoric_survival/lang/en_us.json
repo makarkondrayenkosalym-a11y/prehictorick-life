@@ -500,5 +500,9 @@
   "message.prehistoric_survival.bone_bench.specimen_recipe": "A specimen needs 4 fossil fragments, 1 fossilized tooth, 1 amber, 1 ancient resin and 1 paper.",
   "message.prehistoric_survival.bone_bench.specimen_finished": "The specimen has been restored and added to the museum archive!",
   "message.prehistoric_survival.archaeology.no_space": "Your inventory has no room for the finds.",
-  "message.prehistoric_survival.archaeology.amber_xp": "Ancient amber seam found: +%s total XP and +%s research XP."
+  "message.prehistoric_survival.archaeology.amber_xp": "Ancient amber seam found: +%s total XP and +%s research XP.",
+  "block.prehistoric_survival.survey_stake": "Field Survey Stake",
+  "tooltip.prehistoric_survival.block.survey_stake": "A small field flag for surveying a new biome. Right-click it to record the biome once in your personal and shared expedition journals.",
+  "message.prehistoric_survival.survey.complete": "Biome surveyed: %s. A new entry was added to the expedition map.",
+  "message.prehistoric_survival.survey.already": "This biome is already recorded in your journal."
 }
