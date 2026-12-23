@@ -383,5 +383,6 @@
   "message.prehistoric_survival.butchery.meat": "Harvested raw meat: %s portions. Freshness reflects time since the animal died.",
   "message.prehistoric_survival.butchery.hide": "Harvested hides: %s.",
   "message.prehistoric_survival.butchery.bones": "Harvested bones: %s, sinews: %s.",
-  "message.prehistoric_survival.butchery.prime_cut": "A rare prime cut was found!"
+  "message.prehistoric_survival.butchery.prime_cut": "A rare prime cut was found!",
+  "message.prehistoric_survival.butchery.permit": "Earn the required hunting permit for this threat tier before harvesting this carcass."
 }
