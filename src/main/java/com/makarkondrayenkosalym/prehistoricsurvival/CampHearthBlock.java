@@ -3,7 +3,6 @@ package com.makarkondrayenkosalym.prehistoricsurvival;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -25,7 +24,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.List;
 
 /**
  * Persistent camp progression anchor. Its blockstate stores the upgrade tier,
@@ -74,8 +72,10 @@ public final class CampHearthBlock extends Block {
             upgrade(level, pos, state, player);
         } else {
             int radius = 4 + tier * 3;
+            ExpeditionCamp.CampState camp = ExpeditionCamp.scan(level, pos);
             player.displayClientMessage(Component.translatable(
-                    "message.prehistoric_survival.camp_hearth.status", tier, radius)
+                    "message.prehistoric_survival.camp_hearth.status", tier, radius,
+                    camp.workstations(), camp.defenses(), camp.storageCount())
                     .withStyle(net.minecraft.ChatFormatting.GOLD), true);
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.camp_hearth.hint"), true);
@@ -136,12 +136,13 @@ public final class CampHearthBlock extends Block {
                 .withStyle(net.minecraft.ChatFormatting.GREEN), true);
     }
 
-    private static String costDescription(int tier) {
-        return switch (tier) {
-            case 0 -> "12 булыжника, 8 палок, 4 кожи";
-            case 1 -> "8 костей, 4 выделанные кожи, 4 железных самородка";
-            default -> "12 каменных кирпичей, 8 выделанных кож, 8 нитей, 4 железных слитка";
+    private static Component costDescription(int tier) {
+        String key = switch (tier) {
+            case 0 -> "message.prehistoric_survival.camp_hearth.cost.level_1";
+            case 1 -> "message.prehistoric_survival.camp_hearth.cost.level_2";
+            default -> "message.prehistoric_survival.camp_hearth.cost.level_3";
         };
+        return Component.translatable(key);
     }
 
     private static int count(Player player, Item item) {
