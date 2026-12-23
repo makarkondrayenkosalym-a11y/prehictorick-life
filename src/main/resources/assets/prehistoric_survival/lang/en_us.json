@@ -372,5 +372,16 @@
   "tooltip.prehistoric_survival.block.fletching_rack": "Right-click with a flint/stone hatchet, field knife or machete: 1 flint shard + 2 dry branches + 1 feather makes 4 arrows. The tool wears down.",
   "message.prehistoric_survival.fletching.need_tool": "A cutting tool is required: flint/stone hatchet, field knife or machete.",
   "message.prehistoric_survival.fletching.need_materials": "Required: 1 flint shard, 2 dry branches and 1 feather.",
-  "message.prehistoric_survival.fletching.crafted": "Finished: crafted 4 arrows."
+  "message.prehistoric_survival.fletching.crafted": "Finished: crafted 4 arrows.",
+  "block.prehistoric_survival.carcass": "Animal Carcass",
+  "item.prehistoric_survival.animal_sinew": "Animal Sinew",
+  "tooltip.prehistoric_survival.animal_sinew": "A tough natural fibre. Three sinews can be twisted into two strings.",
+  "message.prehistoric_survival.butchery.use_knife": "Use a Field Knife to butcher these remains.",
+  "message.prehistoric_survival.butchery.need_knife": "A Field Knife must be in the hand you use.",
+  "message.prehistoric_survival.butchery.empty": "There is nothing left to butcher here.",
+  "message.prehistoric_survival.butchery.rotten": "These remains have decayed too far to harvest.",
+  "message.prehistoric_survival.butchery.meat": "Harvested raw meat: %s portions. Freshness reflects time since the animal died.",
+  "message.prehistoric_survival.butchery.hide": "Harvested hides: %s.",
+  "message.prehistoric_survival.butchery.bones": "Harvested bones: %s, sinews: %s.",
+  "message.prehistoric_survival.butchery.prime_cut": "A rare prime cut was found!"
 }
