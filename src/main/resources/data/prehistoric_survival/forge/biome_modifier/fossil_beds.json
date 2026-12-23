@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "prehistoric_survival:fossil_beds",
+  "step": "underground_ores"
+}

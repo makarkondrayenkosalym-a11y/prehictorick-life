@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "prehistoric_survival:block/ancient_ruin_marker"
+  }
+}

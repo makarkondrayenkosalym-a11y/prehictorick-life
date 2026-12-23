@@ -1,8 +1,7 @@
 {
   "replace": false,
   "values": [
-    "prehistoric_survival:bear_trap",
-    "prehistoric_survival:reinforced_palisade",
-    "prehistoric_survival:reinforced_gate"
+    "prehistoric_survival:fossil_bed",
+    "prehistoric_survival:amber_ore"
   ]
 }
