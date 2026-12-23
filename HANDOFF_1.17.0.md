@@ -15,7 +15,7 @@
 - Each completed stage consumes one Field Knife durability. The carcass changes appearance after each stage and disappears after every harvestable part is collected.
 - Meat harvested from older remains carries the carcass's elapsed age into FoodPreservation, so the freshness clock is not reset when a player cuts it.
 - Scavengers and player butchery use the same persistent carcass meat reserve. Feeding reduces the remaining meat that can later be harvested.
-- Existing species-specific meats, smoked forms, freshness effects, hunt permits, trophy drops, and native creature AI remain in place.
+- Existing species-specific meats, smoked forms, freshness effects, trophy drops and native creature AI remain in place. The same threat-tier hunting permit is checked before a player can butcher a carcass they personally killed; wildlife-killed carcasses remain available as scavenged resources.
 - Added matching RU / EN names and instructions, 3 carcass sizes × 3 butchery-stage block models, and original 16×16 pixel textures for hide, flesh, bones and sinew.
 - Added a recipe: 3 Animal Sinew -> 2 String.
 
