@@ -13,8 +13,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.Comparator;
-
 /** Bounded, loaded-chunk-only camp scans and raid warnings for prepared outposts. */
 public final class ExpeditionCamp {
     private static final String NEXT_RAID_ALERT = "prehistoric_survival_next_camp_raid_alert";
