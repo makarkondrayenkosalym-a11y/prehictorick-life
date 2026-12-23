@@ -127,7 +127,14 @@ public final class FoodPreservation {
 
     /** Mark a perishable stack as being inside camp storage. */
     public static void markCampStored(ItemStack stack) {
-        if (isPerishable(stack)) stack.getOrCreateTag().putDouble(STORED_FOOD_RATE, STORED_FOOD_AGE_RATE);
+        markCampStored(stack, STORED_FOOD_AGE_RATE);
+    }
+
+    /** Mark a perishable stack with the insulation rate of its current camp cache. */
+    public static void markCampStored(ItemStack stack, double storageRate) {
+        if (!isPerishable(stack)) return;
+        double rate = Math.max(0.05D, Math.min(1.0D, storageRate));
+        stack.getOrCreateTag().putDouble(STORED_FOOD_RATE, rate);
     }
 
     /** Remove the storage modifier when a stack returns to a normal inventory. */
@@ -138,6 +145,10 @@ public final class FoodPreservation {
 
     /** Age at carried-food speed up to the moment the stack enters the camp cache. */
     public static void enterCampStorage(ItemStack stack, long now) {
+        enterCampStorage(stack, now, STORED_FOOD_AGE_RATE);
+    }
+
+    public static void enterCampStorage(ItemStack stack, long now, double storageRate) {
         if (!isPerishable(stack)) return;
         if (!PrehistoricSurvival.isFoodSpoilageEnabled()) {
             stampIfMissing(stack, now);
@@ -146,19 +157,24 @@ public final class FoodPreservation {
             advanceStack(stack, now, Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
                     * HARDCORE_SPOILAGE_MULTIPLIER);
         }
-        markCampStored(stack);
+        markCampStored(stack, storageRate);
     }
 
     /** Camp cache preservation: stored provisions age at one quarter of carried-food speed. */
     public static ItemStack advanceStoredStack(ItemStack stack, long now) {
+        return advanceStoredStack(stack, now, STORED_FOOD_AGE_RATE);
+    }
+
+    public static ItemStack advanceStoredStack(ItemStack stack, long now, double storageRate) {
         if (!isPerishable(stack)) return stack;
-        markCampStored(stack);
+        double boundedRate = Math.max(0.05D, Math.min(1.0D, storageRate));
+        markCampStored(stack, boundedRate);
         if (!PrehistoricSurvival.isFoodSpoilageEnabled()) {
             refreshTimestamp(stack, now);
             return stack;
         }
         double rate = Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
-                * HARDCORE_SPOILAGE_MULTIPLIER * STORED_FOOD_AGE_RATE;
+                * HARDCORE_SPOILAGE_MULTIPLIER * boundedRate;
         advanceStack(stack, now, rate);
         return stack;
     }
