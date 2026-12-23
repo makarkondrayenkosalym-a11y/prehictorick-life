@@ -402,5 +402,19 @@
   "message.prehistoric_survival.camp_cache.upgraded": "Утепление тайника улучшено: уровень %s. Еда портится на %s%% от обычной скорости.",
   "message.prehistoric_survival.camp_raid.warning": "Хищники идут к лагерю! Замечено: %s, уровень угрозы: %s.",
   "message.prehistoric_survival.camp_raid.alarm": "Сигнальный пост поднял тревогу! К лагерю идут %s хищника, уровень угрозы: %s.",
-  "message.prehistoric_survival.camp_raid.watchtower": "Дозорная башня заметила нападение! К лагерю идут %s хищника, уровень угрозы: %s."
+  "message.prehistoric_survival.camp_raid.watchtower": "Дозорная башня заметила нападение! К лагерю идут %s хищника, уровень угрозы: %s.",
+  "item.prehistoric_survival.fur_hood": "Меховой капюшон",
+  "item.prehistoric_survival.fur_coat": "Меховая куртка",
+  "item.prehistoric_survival.fur_leggings": "Меховые штаны",
+  "item.prehistoric_survival.fur_boots": "Меховые сапоги",
+  "item.prehistoric_survival.antiseptic_dressing": "Антисептическая повязка",
+  "tooltip.prehistoric_survival.fur_hood": "Согревает голову. Мокрый мех хуже удерживает тепло.",
+  "tooltip.prehistoric_survival.fur_coat": "Тёплая куртка из выделанной шкуры и меха.",
+  "tooltip.prehistoric_survival.fur_leggings": "Сохраняют тепло ног в холодных биомах.",
+  "tooltip.prehistoric_survival.fur_boots": "Утеплённые сапоги для долгих переходов.",
+  "tooltip.prehistoric_survival.antiseptic_dressing": "Останавливает кровотечение и лечит инфекцию раны, не затрагивая пищевое отравление.",
+  "tooltip.prehistoric_survival.antiseptic_dressing.use": "Удерживай ПКМ, чтобы наложить повязку.",
+  "message.prehistoric_survival.heat.warning": "Тебя мучает жара. Уйди в тень, найди прохладное место и выпей чистой воды.",
+  "message.prehistoric_survival.antiseptic_dressing.not_needed": "Нет кровотечения или инфекции раны, требующих антисептической повязки.",
+  "message.prehistoric_survival.illness.wound_treated": "Антисептик снял воспаление раны. Симптомы постепенно проходят."
 }
