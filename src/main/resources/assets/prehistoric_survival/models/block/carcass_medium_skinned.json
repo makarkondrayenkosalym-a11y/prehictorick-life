@@ -1,0 +1,108 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "prehistoric_survival:block/carcass_hide",
+    "hide": "prehistoric_survival:block/carcass_hide",
+    "flesh": "prehistoric_survival:block/carcass_flesh",
+    "bone": "prehistoric_survival:block/carcass_bone"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        2,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hide"
+        },
+        "up": {
+          "texture": "#hide"
+        },
+        "north": {
+          "texture": "#hide"
+        },
+        "south": {
+          "texture": "#hide"
+        },
+        "west": {
+          "texture": "#hide"
+        },
+        "east": {
+          "texture": "#hide"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        3
+      ],
+      "to": [
+        14,
+        3,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hide"
+        },
+        "up": {
+          "texture": "#hide"
+        },
+        "north": {
+          "texture": "#hide"
+        },
+        "south": {
+          "texture": "#hide"
+        },
+        "west": {
+          "texture": "#hide"
+        },
+        "east": {
+          "texture": "#hide"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        5
+      ],
+      "to": [
+        13,
+        4,
+        7
+      ],
+      "faces": {
+        "down": {
+          "texture": "#bone"
+        },
+        "up": {
+          "texture": "#bone"
+        },
+        "north": {
+          "texture": "#bone"
+        },
+        "south": {
+          "texture": "#bone"
+        },
+        "west": {
+          "texture": "#bone"
+        },
+        "east": {
+          "texture": "#bone"
+        }
+      }
+    }
+  ]
+}

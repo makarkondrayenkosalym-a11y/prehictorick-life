@@ -83,6 +83,9 @@ public final class CampExpansion {
             BLOCKS.register("watchtower", WatchtowerBlock::new);
     public static final RegistryObject<Block> FLETCHING_RACK =
             BLOCKS.register("fletching_rack", FletchingRackBlock::new);
+    /** Temporary, player-harvestable remains. It has no BlockItem and is never placed by players. */
+    public static final RegistryObject<Block> CARCASS =
+            BLOCKS.register("carcass", CarcassBlock::new);
 
     public static final RegistryObject<Item> TANNING_RACK_ITEM = blockItem("tanning_rack", TANNING_RACK);
     public static final RegistryObject<Item> WATER_CISTERN_ITEM = blockItem("water_cistern", WATER_CISTERN);
@@ -99,6 +102,8 @@ public final class CampExpansion {
 
     public static final RegistryObject<Item> TANNED_HIDE =
             ITEMS.register("tanned_hide", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ANIMAL_SINEW =
+            ITEMS.register("animal_sinew", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BONE_ARMOR_PLATE =
             ITEMS.register("bone_armor_plate", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> REINFORCED_ROPE =
@@ -133,7 +138,7 @@ public final class CampExpansion {
 
     /** Non-block supplies and equipment for the Items creative tab. */
     public static List<RegistryObject<Item>> itemsForCreativeTab() {
-        return List.of(TANNED_HIDE, BONE_ARMOR_PLATE, REINFORCED_ROPE,
+        return List.of(TANNED_HIDE, ANIMAL_SINEW, BONE_ARMOR_PLATE, REINFORCED_ROPE,
                 FIELD_POULTICE, HUNTER_HORN, FIELD_REPAIR_KIT, SIGNAL_FLARE,
                 FILTER_CARTRIDGE, STEEL_SPEAR);
     }

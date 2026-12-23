@@ -372,5 +372,17 @@
   "tooltip.prehistoric_survival.block.fletching_rack": "ПКМ с кремневым/каменным топориком, ножом или мачете: 1 осколок кремня + 2 сухие ветки + 1 перо дают 4 стрелы. Инструмент изнашивается.",
   "message.prehistoric_survival.fletching.need_tool": "Для работы нужна режущая кромка: кремневый/каменный топорик, полевой нож или мачете.",
   "message.prehistoric_survival.fletching.need_materials": "Нужны: 1 осколок кремня, 2 сухие ветки и 1 перо.",
-  "message.prehistoric_survival.fletching.crafted": "Готово: изготовлено 4 стрелы."
+  "message.prehistoric_survival.fletching.crafted": "Готово: изготовлено 4 стрелы.",
+  "block.prehistoric_survival.carcass": "Останки животного",
+  "item.prehistoric_survival.animal_sinew": "Жила животного",
+  "tooltip.prehistoric_survival.animal_sinew": "Прочный природный материал. Три жилы можно скрутить в две нити.",
+  "message.prehistoric_survival.butchery.use_knife": "Используй полевой нож, чтобы разделать останки.",
+  "message.prehistoric_survival.butchery.need_knife": "Для разделки нужен полевой нож в выбранной руке.",
+  "message.prehistoric_survival.butchery.empty": "Здесь больше нечего разделывать.",
+  "message.prehistoric_survival.butchery.rotten": "Останки слишком сильно разложились.",
+  "message.prehistoric_survival.butchery.meat": "Получено сырого мяса: %s порц. Свежесть зависит от времени после гибели животного.",
+  "message.prehistoric_survival.butchery.hide": "Получено шкур: %s.",
+  "message.prehistoric_survival.butchery.bones": "Получено костей: %s, жил: %s.",
+  "message.prehistoric_survival.butchery.prime_cut": "Найден редкий отборный кусок мяса!",
+  "message.prehistoric_survival.butchery.permit": "Сначала получи допуск к охоте на этот уровень угрозы: без него добычу разделывать нельзя."
 }

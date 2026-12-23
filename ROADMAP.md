@@ -761,3 +761,21 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Verify gathering, recipes, durability and log-breaking with empty hand, vanilla axe, sword, flint hatchet and stone hatchet.
 - [ ] Verify patch density in forests, plains, taiga, savanna, jungle and wetland biomes; measure TPS in multiplayer.
 - [ ] Confirm existing chunks are unchanged and newly generated chunks receive the resource patches.
+
+
+## 1.17.0 — Field butchery and physical carcasses
+
+- [x] Reuse the existing body-size profile and carcass SavedData rather than creating a second corpse / ecology system.
+- [x] Add a low-profile visible carcass marker for eligible grounded land animals; never replace non-air terrain, plants, liquids or player structures.
+- [x] Route safe land carcass kills away from instant meat / hide / bone drops so the same resources are not duplicated.
+- [x] Add three-stage Field Knife interaction: meat, hide, then bones and sinew.
+- [x] Keep scavengers and player butchery on the same diminishing meat pool; predators cannot eat the meat and leave the full player yield untouched.
+- [x] Preserve carcass age on newly collected meat so freshness and food quality do not reset at harvest.
+- [x] Add original carcass hide / flesh / bone pixel textures, separate size / stage models, and animal sinew crafting.
+- [ ] Playtest small / medium / large species, juveniles, safe placement, underwater / flying fallback, carcass saving / decay, scavenger competition, and multiplayer.
+- [ ] Inspect the final carcass models in-game and tune their height / readability if needed.
+
+### Design guardrails
+- Existing hunting permits, species-specific meat, smoking, food freshness, trophies and native creature AI remain authoritative.
+- Unsafe / unsupported death positions retain the existing immediate-drop harvesting path.
+- No extra corpse entities, chunk forcing, global scans or unbounded per-tick searches are introduced.
