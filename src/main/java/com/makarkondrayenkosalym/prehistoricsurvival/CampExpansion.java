@@ -246,7 +246,8 @@ public final class CampExpansion {
                 }
             }
 
-            giveOrDrop(player, new ItemStack(Items.ARROW, 4));
+            int arrowOutput = 4 + CampBlockUpgrades.level(level, pos);
+            giveOrDrop(player, new ItemStack(Items.ARROW, arrowOutput));
             level.playSound(null, pos, SoundEvents.ARROW_SHOOT, SoundSource.BLOCKS, 0.65F, 0.9F);
             if (level instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.CRIT,
@@ -295,16 +296,25 @@ public final class CampExpansion {
                 return held.isEmpty() ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
             }
             if (level.isClientSide) return InteractionResult.SUCCESS;
+            int upgradeTier = CampBlockUpgrades.level(level, pos);
+            boolean needsSinew = upgradeTier >= 2;
             if (!player.getAbilities().instabuild && count(player, PrimitiveForaging.BARK_CORD.get()) < 1) {
                 player.displayClientMessage(Component.translatable(
                         "message.prehistoric_survival.tanning.need_cord"), true);
                 return InteractionResult.CONSUME;
             }
+            if (needsSinew && !player.getAbilities().instabuild
+                    && count(player, ANIMAL_SINEW.get()) < 1) {
+                player.displayClientMessage(Component.translatable(
+                        "message.prehistoric_survival.tanning.need_sinew"), true);
+                return InteractionResult.CONSUME;
+            }
             if (!player.getAbilities().instabuild) {
                 held.shrink(1);
                 consume(player, PrimitiveForaging.BARK_CORD.get(), 1);
+                if (needsSinew) consume(player, ANIMAL_SINEW.get(), 1);
             }
-            giveOrDrop(player, new ItemStack(TANNED_HIDE.get()));
+            giveOrDrop(player, new ItemStack(TANNED_HIDE.get(), 1 + upgradeTier));
             level.playSound(null, pos, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 0.8F, 0.9F);
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.tanning.finished"), true);
@@ -340,7 +350,8 @@ public final class CampExpansion {
                 level.playSound(null, pos, SoundEvents.BUCKET_FILL,
                         SoundSource.BLOCKS, 0.18F, 0.95F + random.nextFloat() * 0.1F);
             }
-            if (level.getBlockState(pos).is(this)) level.scheduleTick(pos, this, 1_200);
+            if (level.getBlockState(pos).is(this)) level.scheduleTick(pos, this,
+                    CampBlockUpgrades.cisternInterval(level, pos));
         }
 
         @Override
@@ -405,15 +416,18 @@ public final class CampExpansion {
                                      InteractionHand hand, BlockHitResult hit) {
             if (level.isClientSide) return InteractionResult.SUCCESS;
             long now = level.getGameTime();
+            int upgradeTier = CampBlockUpgrades.level(level, pos);
+            long alarmCooldown = Math.max(40L, 100L - upgradeTier * 20L);
             if (player.getPersistentData().getLong(COOLDOWN) > now) {
                 player.displayClientMessage(Component.translatable(
                         "message.prehistoric_survival.alarm.cooldown"), true);
                 return InteractionResult.CONSUME;
             }
-            player.getPersistentData().putLong(COOLDOWN, now + 100L);
+            player.getPersistentData().putLong(COOLDOWN, now + alarmCooldown);
             level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.35F, 0.85F);
             int marked = 0;
-            AABB area = new AABB(pos).inflate(32.0D, 12.0D, 32.0D);
+            AABB area = new AABB(pos).inflate(32.0D + upgradeTier * 8.0D,
+                    12.0D, 32.0D + upgradeTier * 8.0D);
             for (Mob mob : level.getEntitiesOfClass(Mob.class, area, Mob::isAlive)) {
                 JournalData.Species entry = species(mob);
                 if (entry == null || entry.threat() < 2) continue;
@@ -446,7 +460,9 @@ public final class CampExpansion {
             if (entry != null && entry.threat() >= 3
                     && mob.getPersistentData().getLong(NEXT_HIT) <= now) {
                 mob.getPersistentData().putLong(NEXT_HIT, now + 30L);
-                mob.hurt(level.damageSources().generic(), entry.threat() >= 8 ? 1.0F : 2.5F);
+                int barricadeTier = CampBlockUpgrades.level(level, pos);
+                mob.hurt(level.damageSources().generic(), entry.threat() >= 8
+                        ? 1.0F + barricadeTier * 0.5F : 2.5F + barricadeTier * 0.75F);
                 mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 0, true, false));
                 level.playSound(null, pos, SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 0.55F, 0.8F);
             }
@@ -582,16 +598,19 @@ public final class CampExpansion {
                                      InteractionHand hand, BlockHitResult hit) {
             if (!player.getItemInHand(hand).isEmpty()) return InteractionResult.PASS;
             if (level.isClientSide) return InteractionResult.SUCCESS;
-            if (count(player, Items.BONE) < 3 || count(player, Items.LEATHER) < 1) {
+            int upgradeTier = CampBlockUpgrades.level(level, pos);
+            int requiredBones = upgradeTier == 1 ? 2 : 3;
+            if (count(player, Items.BONE) < requiredBones || count(player, Items.LEATHER) < 1) {
                 player.displayClientMessage(Component.translatable(
                         "message.prehistoric_survival.bone_bench.recipe"), true);
                 return InteractionResult.CONSUME;
             }
             if (!player.getAbilities().instabuild) {
-                consume(player, Items.BONE, 3);
+                consume(player, Items.BONE, requiredBones);
                 consume(player, Items.LEATHER, 1);
             }
-            giveOrDrop(player, new ItemStack(BONE_ARMOR_PLATE.get()));
+            int plateOutput = upgradeTier >= 2 ? 2 : 1;
+            giveOrDrop(player, new ItemStack(BONE_ARMOR_PLATE.get(), plateOutput));
             level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.7F, 1.15F);
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.bone_bench.finished"), true);
@@ -616,18 +635,19 @@ public final class CampExpansion {
                         ? InteractionResult.SUCCESS : InteractionResult.PASS;
             }
             if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
+            int clinicTier = CampBlockUpgrades.level(level, pos);
             boolean treated = false;
             if (held.is(FIELD_POULTICE.get())) {
                 if (SurvivalIllnesses.hasIllness(serverPlayer)) {
                     treated = SurvivalIllnesses.treat(serverPlayer);
                 } else {
-                    treated = SurvivalInjuries.treat(serverPlayer, false)
-                            || SurvivalInjuries.treat(serverPlayer, true);
+                    treated = SurvivalInjuries.treat(serverPlayer, false, clinicTier)
+                            || SurvivalInjuries.treat(serverPlayer, true, clinicTier);
                 }
             } else if (held.is(PrehistoricSurvival.BANDAGE.get())) {
-                treated = SurvivalInjuries.treat(serverPlayer, false);
+                treated = SurvivalInjuries.treat(serverPlayer, false, clinicTier);
             } else if (held.is(PrehistoricSurvival.SPLINT.get())) {
-                treated = SurvivalInjuries.treat(serverPlayer, true);
+                treated = SurvivalInjuries.treat(serverPlayer, true, clinicTier);
             } else {
                 player.displayClientMessage(Component.translatable(
                         "message.prehistoric_survival.clinic.use_supplies"), true);
@@ -709,18 +729,22 @@ public final class CampExpansion {
                                      InteractionHand hand, BlockHitResult hit) {
             if (level.isClientSide) return InteractionResult.SUCCESS;
             long now = level.getGameTime();
+            int upgradeTier = CampBlockUpgrades.level(level, pos);
             if (player.getPersistentData().getLong(COOLDOWN) > now) {
                 player.displayClientMessage(Component.translatable(
                         "message.prehistoric_survival.watchtower.cooldown"), true);
                 return InteractionResult.CONSUME;
             }
-            player.getPersistentData().putLong(COOLDOWN, now + 1_200L);
+            player.getPersistentData().putLong(COOLDOWN,
+                    now + Math.max(400L, 1_200L - upgradeTier * 200L));
             int marked = 0;
-            AABB area = new AABB(pos).inflate(48.0D, 20.0D, 48.0D);
+            AABB area = new AABB(pos).inflate(48.0D + upgradeTier * 12.0D,
+                    20.0D + upgradeTier * 4.0D, 48.0D + upgradeTier * 12.0D);
             for (Mob mob : level.getEntitiesOfClass(Mob.class, area, Mob::isAlive)) {
                 JournalData.Species entry = species(mob);
                 if (entry == null) continue;
-                mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 120, 0, true, false));
+                mob.addEffect(new MobEffectInstance(MobEffects.GLOWING,
+                        120 + upgradeTier * 40, 0, true, false));
                 marked++;
             }
             level.playSound(null, pos, SoundEvents.SPYGLASS_USE, SoundSource.BLOCKS, 0.75F, 0.95F);

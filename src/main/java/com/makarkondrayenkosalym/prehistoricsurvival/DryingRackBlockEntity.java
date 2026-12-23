@@ -33,8 +33,7 @@ public final class DryingRackBlockEntity extends BlockEntity {
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
             ItemStack raw = rack.items.get(slot);
             if (raw.isEmpty()) continue;
-            int required = DryingRackBlock.isClothing(raw)
-                    ? CLOTHING_DRYING_TICKS : FOOD_DRYING_TICKS;
+            int required = rack.requiredTime(raw);
             if (rack.progress[slot] >= required) continue;
 
             rack.progress[slot] = Math.min(required, rack.progress[slot] + 20);
@@ -53,6 +52,11 @@ public final class DryingRackBlockEntity extends BlockEntity {
         }
         if (changed) rack.setChanged();
         if (visualChanged) rack.notifyUpdate();
+    }
+
+    private int requiredTime(ItemStack stack) {
+        int base = DryingRackBlock.isClothing(stack) ? CLOTHING_DRYING_TICKS : FOOD_DRYING_TICKS;
+        return level == null ? base : CampBlockUpgrades.processingTicks(level, worldPosition, base);
     }
 
     public int addFood(ItemStack input, int maximum, boolean creative) {
@@ -94,8 +98,7 @@ public final class DryingRackBlockEntity extends BlockEntity {
         for (int slot = 0; slot < SLOT_COUNT && result.size() < maximum; slot++) {
             ItemStack stored = items.get(slot);
             if (stored.isEmpty()) continue;
-            int required = DryingRackBlock.isClothing(stored)
-                    ? CLOTHING_DRYING_TICKS : FOOD_DRYING_TICKS;
+            int required = requiredTime(stored);
             if (progress[slot] < required) continue;
             result.add(stored.copy());
             items.set(slot, ItemStack.EMPTY);

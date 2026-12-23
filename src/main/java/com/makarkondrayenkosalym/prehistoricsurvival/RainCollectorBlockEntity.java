@@ -25,8 +25,9 @@ public final class RainCollectorBlockEntity extends BlockEntity {
         if (collector.water >= CAPACITY) return;
         if (level.isRainingAt(pos.above()) && level.canSeeSky(pos.above())) {
             collector.rainTicks += 20;
-            if (collector.rainTicks >= TICKS_PER_CHARGE) {
-                collector.rainTicks -= TICKS_PER_CHARGE;
+            int requiredTicks = CampBlockUpgrades.processingTicks(level, pos, TICKS_PER_CHARGE);
+            if (collector.rainTicks >= requiredTicks) {
+                collector.rainTicks -= requiredTicks;
                 collector.water = Math.min(CAPACITY, collector.water + 1);
                 collector.notifyUpdate();
             } else if (level.getGameTime() % 200L == 0L) {
