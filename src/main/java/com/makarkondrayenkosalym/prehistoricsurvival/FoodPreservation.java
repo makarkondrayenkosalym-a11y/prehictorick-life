@@ -111,6 +111,19 @@ public final class FoodPreservation {
         stack.getOrCreateTag().putLong(ITEM_LAST_TIME, now);
     }
 
+    /** Give newly butchered meat the age of the carcass it came from. */
+    public static void setInitialAge(ItemStack stack, long elapsedTicks, long now) {
+        if (!isPerishable(stack) || now <= 0L) return;
+        long elapsed = Math.max(0L, Math.min(MAX_CATCH_UP, elapsedTicks));
+        double rate = Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
+                * HARDCORE_SPOILAGE_MULTIPLIER;
+        long age = Math.max(0L, Math.round(elapsed * rate));
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putLong(AGE, Math.min(lifetimeFor(stack), age));
+        tag.putLong(ITEM_LAST_TIME, now);
+        tag.remove(STORED_FOOD_RATE);
+    }
+
     /** Mark a perishable stack as being inside camp storage. */
     public static void markCampStored(ItemStack stack) {
         if (isPerishable(stack)) stack.getOrCreateTag().putDouble(STORED_FOOD_RATE, STORED_FOOD_AGE_RATE);
