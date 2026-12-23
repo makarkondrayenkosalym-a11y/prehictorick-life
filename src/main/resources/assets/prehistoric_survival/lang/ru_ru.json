@@ -499,5 +499,6 @@
   "message.prehistoric_survival.ruin.already_read": "Эту надпись ты уже изучал. Новых сведений не найдено.",
   "message.prehistoric_survival.bone_bench.specimen_recipe": "Для образца нужны 4 фрагмента окаменелости, 1 окаменевший зуб, 1 янтарь и 1 бумага.",
   "message.prehistoric_survival.bone_bench.specimen_finished": "Образец восстановлен и добавлен в музейный архив!",
-  "message.prehistoric_survival.archaeology.no_space": "В инвентаре нет места для находок."
+  "message.prehistoric_survival.archaeology.no_space": "В инвентаре нет места для находок.",
+  "message.prehistoric_survival.archaeology.amber_xp": "Найдена древняя янтарная жила: +%s общего опыта и +%s опыта исследований."
 }

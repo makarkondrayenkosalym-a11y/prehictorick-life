@@ -53,9 +53,9 @@ public final class FieldTrowelItem extends Item {
             }
         } else {
             Block.popResource(level, pos, new ItemStack(ArchaeologyExpansion.AMBER.get(), 1 + random.nextInt(2)));
-            if (random.nextFloat() < 0.30F) {
-                fragments = 1;
-                Block.popResource(level, pos, new ItemStack(ArchaeologyExpansion.FOSSIL_FRAGMENT.get()));
+            if (random.nextFloat() < 0.30F) fragments = 1;
+            if (random.nextFloat() < 0.12F) {
+                Block.popResource(level, pos, new ItemStack(ArchaeologyExpansion.ANCIENT_RESIN.get()));
             }
             rareFind = true;
         }
@@ -69,7 +69,8 @@ public final class FieldTrowelItem extends Item {
         }
         level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS,
                 0.75F, 0.9F + random.nextFloat() * 0.2F);
-        JournalData.registerFossilExcavation(serverPlayer, fragments, rareFind);
+        if (fossil) JournalData.registerFossilExcavation(serverPlayer, fragments, rareFind);
+        else JournalData.registerAmberExcavation(serverPlayer, fragments);
         return InteractionResult.CONSUME;
     }
 }

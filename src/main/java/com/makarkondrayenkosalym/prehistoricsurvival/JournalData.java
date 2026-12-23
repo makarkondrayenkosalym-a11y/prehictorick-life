@@ -615,6 +615,24 @@ public final class JournalData {
         updateQuests(player, journal);
     }
 
+    /** Amber seams are rare research finds, not fossil fragments. */
+    public static void registerAmberExcavation(ServerPlayer player, int bonusFossilFragments) {
+        if (player == null || player.isCreative() || player.isSpectator()) return;
+        CompoundTag journal = data(player);
+        int pieces = Math.max(0, Math.min(1, bonusFossilFragments));
+        if (pieces > 0) {
+            journal.putInt("FossilFinds", journal.getInt("FossilFinds") + pieces);
+            ExpeditionData.recordFossilExcavation(player, pieces);
+        }
+        int globalReward = 18 + pieces * 3;
+        int researchReward = 24 + pieces * 4;
+        addExperience(journal, globalReward, researchReward, "ResearchExperience");
+        player.sendSystemMessage(Component.translatable(
+                "message.prehistoric_survival.archaeology.amber_xp",
+                globalReward, researchReward));
+        updateQuests(player, journal);
+    }
+
     /** Register a generated ruin once for each player, independent of server-wide site counts. */
     public static boolean registerRuinDiscovery(ServerPlayer player, String siteId) {
         if (player == null || player.isCreative() || player.isSpectator()) return false;
