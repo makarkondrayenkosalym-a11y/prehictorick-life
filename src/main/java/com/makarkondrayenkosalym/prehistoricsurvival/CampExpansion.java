@@ -86,6 +86,8 @@ public final class CampExpansion {
     /** Temporary, player-harvestable remains. It has no BlockItem and is never placed by players. */
     public static final RegistryObject<Block> CARCASS =
             BLOCKS.register("carcass", CarcassBlock::new);
+    public static final RegistryObject<Block> CAMP_HEARTH =
+            BLOCKS.register("camp_hearth", CampHearthBlock::new);
 
     public static final RegistryObject<Item> TANNING_RACK_ITEM = blockItem("tanning_rack", TANNING_RACK);
     public static final RegistryObject<Item> WATER_CISTERN_ITEM = blockItem("water_cistern", WATER_CISTERN);
@@ -99,6 +101,7 @@ public final class CampExpansion {
     public static final RegistryObject<Item> HUNTING_BLIND_ITEM = blockItem("hunting_blind", HUNTING_BLIND);
     public static final RegistryObject<Item> WATCHTOWER_ITEM = blockItem("watchtower", WATCHTOWER);
     public static final RegistryObject<Item> FLETCHING_RACK_ITEM = blockItem("fletching_rack", FLETCHING_RACK);
+    public static final RegistryObject<Item> CAMP_HEARTH_ITEM = blockItem("camp_hearth", CAMP_HEARTH);
 
     public static final RegistryObject<Item> TANNED_HIDE =
             ITEMS.register("tanned_hide", () -> new Item(new Item.Properties()));
@@ -147,7 +150,8 @@ public final class CampExpansion {
     public static List<RegistryObject<Item>> blockItemsForCreativeTab() {
         return List.of(TANNING_RACK_ITEM, WATER_CISTERN_ITEM, ALARM_POST_ITEM, SPIKED_BARRICADE_ITEM,
                 REINFORCED_PALISADE_ITEM, REINFORCED_GATE_ITEM, BONE_WORKBENCH_ITEM,
-                FIELD_CLINIC_ITEM, HUNTING_BLIND_ITEM, WATCHTOWER_ITEM, FLETCHING_RACK_ITEM);
+                FIELD_CLINIC_ITEM, HUNTING_BLIND_ITEM, WATCHTOWER_ITEM, FLETCHING_RACK_ITEM,
+                CAMP_HEARTH_ITEM);
     }
 
     public static List<RegistryObject<Item>> foodForCreativeTab() {
