@@ -40,6 +40,10 @@ public final class SurvivalNeeds {
     private static final String CAMP_COMFORT = "CampComfort";
     private static final String NEAR_HEAT_SOURCE = "NearHeatSource";
     private static final String NEAR_DRYING_RACK = "NearDryingRack";
+    private static final String CAMP_LEVEL = "CampLevel";
+    private static final String CAMP_WORKSTATIONS = "CampWorkstations";
+    private static final String CAMP_DEFENSES = "CampDefenses";
+    private static final String CAMP_STORAGE = "CampStorage";
     private static final String COLD_EXPOSURE_TICKS = "ColdExposureTicks";
     private static final String COLD_WARNING_SENT = "ColdWarningSent";
     private static final double HARDCORE_NEED_PRESSURE = 1.50D;
@@ -158,7 +162,9 @@ public final class SurvivalNeeds {
         loss *= 1.0D - survivalEfficiency;
         // A prepared camp is a real recovery point, not just a temperature marker.
         if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
-            loss *= 0.82D;
+            int campLevel = Math.max(0, values.getInt(CAMP_LEVEL));
+            loss *= 0.82D * (1.0D - campLevel * 0.035D);
+            if (values.getInt(CAMP_WORKSTATIONS) >= 2) loss *= 0.97D;
         }
         double next = clamp(values.getDouble(HYDRATION) - loss, 0.0D, 100.0D);
         values.putDouble(HYDRATION, next);
@@ -189,7 +195,10 @@ public final class SurvivalNeeds {
             stamina += 0.20D;
         }
         if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
-            stamina += 0.30D;
+            stamina += 0.30D + Math.max(0, values.getInt(CAMP_LEVEL)) * 0.08D;
+            if (values.getInt(CAMP_WORKSTATIONS) >= 3 && values.getInt(CAMP_DEFENSES) > 0) {
+                stamina += 0.05D;
+            }
         }
         stamina = clamp(stamina, 0.0D, 100.0D);
         values.putDouble(STAMINA, stamina);
@@ -233,7 +242,10 @@ public final class SurvivalNeeds {
         } else if (values.getBoolean(NEAR_HEAT_SOURCE)) {
             target += (50.0D - target) * 0.12D + 1.0D;
         }
-        if (values.getBoolean(CAMP_COMFORT)) target += (50.0D - target) * 0.16D;
+        if (values.getBoolean(CAMP_COMFORT)) {
+            target += (50.0D - target) * 0.16D;
+            target += Math.max(0, values.getInt(CAMP_LEVEL)) * 1.25D;
+        }
 
         int leather = countLeatherArmour(player);
         if (target < 50.0D) target += (50.0D - target) * 0.12D * leather;
@@ -304,6 +316,10 @@ public final class SurvivalNeeds {
         values.putBoolean(NEAR_HEAT_SOURCE, camp.nearFire() || hasNearbyHeatSource(player));
         values.putBoolean(NEAR_DRYING_RACK, camp.nearDryingRack());
         values.putBoolean(CAMP_COMFORT, camp.comfortable());
+        values.putInt(CAMP_LEVEL, camp.campLevel());
+        values.putInt(CAMP_WORKSTATIONS, camp.workstations());
+        values.putInt(CAMP_DEFENSES, camp.defenses());
+        values.putInt(CAMP_STORAGE, camp.storageCount());
         if (!wasComfortable && camp.comfortable()) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "Лагерь обустроен: укрытие и костёр помогают восстановиться и согреться.")
