@@ -798,3 +798,21 @@ The following sequence is the product direction. A milestone is complete only af
 - Existing camps without a hearth keep their former comfort behavior. The new core adds progression but does not make old shelters invalid.
 - Camp raids use the existing bounded night-hunt response. No extra forced-spawn loop, global entity scan or chunk loading is introduced.
 - Existing Camp Cache items and NBT remain compatible; old caches load as insulation tier 0.
+
+
+## 1.19.0 — Survival Overhaul
+
+- [x] Add a four-piece repairable Fur Clothing set with crafting recipes, item icons and two armour-layer textures.
+- [x] Integrate dry / wet fur insulation into the existing server-authoritative body-temperature calculation; keep leather insulation intact.
+- [x] Add persistent Heat Exposure with gradual warning, additional hydration pressure and non-lethal early consequences; cool down in water, rain and cooler conditions.
+- [x] Add an Antiseptic Dressing crafted from a Bandage and Field Poultice.
+- [x] Add targeted wound-infection treatment so the dressing does not erase an independent stomach infection.
+- [x] Preserve existing player NBT and older injury / illness timers.
+- [ ] Playtest fur armour visuals, repair, durability, and warmth across frozen, temperate, rainy and hot biomes.
+- [ ] Verify hot-weather exposure cadence, recovery in water / rain / shade, hydration balance and config-off behavior.
+- [ ] Verify antiseptic dressing with bleeding only, wound infection only, both together, stomach illness only, and multiplayer.
+
+### Design guardrails
+- Fur clothing offers insulation, not full immunity to temperature or weather.
+- Heat exposure is gradual and recoverable; no instant biome-entry damage or random heat injury.
+- Wound treatment is selective and must not silently clear unrelated infection timers.
