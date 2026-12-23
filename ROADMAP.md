@@ -816,3 +816,15 @@ The following sequence is the product direction. A milestone is complete only af
 - Fur clothing offers insulation, not full immunity to temperature or weather.
 - Heat exposure is gradual and recoverable; no instant biome-entry damage or random heat injury.
 - Wound treatment is selective and must not silently clear unrelated infection timers.
+
+
+## 1.19.1 — Bedroll and accessible hearth fix
+
+- [x] Override BedBlock's special animated render shape so the custom bedroll foot/head JSON models render normally.
+- [x] Use a dedicated rolled-bedroll item icon and generated item model for inventory and both hands.
+- [x] Replace all four block maps with new 16x16 pixel textures for quilt, canvas, leather and pillow.
+- [x] Replace the unreachable vanilla campfire ingredient in the hearth recipe with the mod's obtainable primitive campfire base.
+- [x] Show shelter, fire, comfort and drying rack state in the hearth status display.
+- [ ] Test the sleeping mat in all four orientations, its two parts, night / storm sleep and both hand views.
+- [ ] Test hearth recipe in recipe book / JEI and craft from primitive campfire base materials.
+- [ ] Verify camp hearth status with open/covered shelters, lit/unlit fires, drying rack and all upgrade levels.
