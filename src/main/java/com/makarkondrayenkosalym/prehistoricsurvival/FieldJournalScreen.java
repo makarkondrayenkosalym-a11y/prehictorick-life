@@ -769,14 +769,22 @@ public final class FieldJournalScreen extends Screen {
                     left + panelWidth() / 2, top + 180, 0xFF806744);
         } else {
             int start = biomePage * 8;
+            int cardWidth = (panelWidth() - 38) / 2;
             for (int i = 0; i < 8 && start + i < biomes.size(); i++) {
                 String id = biomes.get(start + i);
-                int y = top + 132 + i * 17;
-                graphics.fill(left + 14, y - 2, left + panelWidth() - 14, y + 13,
+                int column = i / 4;
+                int row = i % 4;
+                int x = left + 14 + column * (cardWidth + 10);
+                int y = top + 135 + row * 28;
+                graphics.fill(x, y - 3, x + cardWidth, y + 23,
                         i % 2 == 0 ? 0x337B6546 : 0x227B6546);
-                String line = (start + i + 1) + ". " + biomeDisplayName(id) + "  [" + id + "]";
-                graphics.drawString(font, trim(line, Math.max(24, (panelWidth() - 42) / 6)),
-                        left + 19, y, 0xFF49321F, false);
+                graphics.drawString(font,
+                        trim((start + i + 1) + ". " + biomeDisplayName(id),
+                                Math.max(18, (cardWidth - 10) / 6)),
+                        x + 5, y, 0xFF49321F, false);
+                graphics.drawString(font,
+                        trim(id, Math.max(18, (cardWidth - 10) / 6)),
+                        x + 5, y + 11, 0xFF806744, false);
             }
         }
         graphics.drawString(font, "Страница " + (biomePage + 1) + "/" + biomePageCount(),
