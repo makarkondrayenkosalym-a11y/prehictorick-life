@@ -171,6 +171,8 @@ public final class FoodWebEcology {
     public static void preventManualCarcassBreaking(BlockEvent.BreakEvent event) {
         if (!event.getState().is(CampExpansion.CARCASS.get())) return;
         if (event.getPlayer().isCreative() || event.getPlayer().isSpectator()) return;
+        if (!(event.getPlayer().level() instanceof ServerLevel level)
+                || data(level).at(event.getPos()) == null) return;
         event.setCanceled(true);
         event.getPlayer().displayClientMessage(Component.translatable(
                 "message.prehistoric_survival.butchery.use_knife").withStyle(ChatFormatting.GOLD), true);
@@ -205,6 +207,10 @@ public final class FoodWebEcology {
         CarcassData store = data(serverLevel);
         Carcass carcass = store.at(position);
         if (carcass == null || !carcass.physical) {
+            // A carcass can expire while its chunk is unloaded; clear that orphaned visual on interaction.
+            if (serverLevel.getBlockState(position).is(CampExpansion.CARCASS.get())) {
+                serverLevel.removeBlock(position, false);
+            }
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.butchery.empty").withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.CONSUME;
