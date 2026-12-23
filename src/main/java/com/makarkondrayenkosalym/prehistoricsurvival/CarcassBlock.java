@@ -32,7 +32,7 @@ public final class CarcassBlock extends Block {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_BROWN)
                 .strength(0.35F)
-                .sound(SoundType.MUD)
+                .sound(SoundType.WOOL)
                 .noOcclusion()
                 .noCollission());
         registerDefaultState(defaultBlockState().setValue(SIZE, 1).setValue(STAGE, 0));
