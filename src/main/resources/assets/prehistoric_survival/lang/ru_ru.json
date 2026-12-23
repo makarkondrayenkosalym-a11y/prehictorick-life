@@ -388,7 +388,7 @@
   "block.prehistoric_survival.camp_hearth": "Походной очаг",
   "item.prehistoric_survival.camp_hearth": "Походной очаг",
   "tooltip.prehistoric_survival.block.camp_hearth": "Центр экспедиционного лагеря. ПКМ — состояние лагеря. Shift+ПКМ — улучшить за материалы. Уровни усиливают отдых и защиту.",
-  "message.prehistoric_survival.camp_hearth.status": "Уровень лагеря: %s • радиус защиты: %s блоков • мастерские: %s • оборона: %s • хранилища: %s",
+  "message.prehistoric_survival.camp_hearth.status": "Лагерь — уровень %s • радиус защиты %s • мастерские %s • оборона %s • хранилища %s • укрытие: %s • огонь: %s • отдых: %s • сушилка: %s",
   "message.prehistoric_survival.camp_hearth.hint": "Shift+ПКМ — улучшить очаг. Улучшения усиливают восстановление и радиус пугала.",
   "message.prehistoric_survival.camp_hearth.max": "Походной очаг уже достиг максимального уровня.",
   "message.prehistoric_survival.camp_hearth.materials": "Не хватает материалов: %s.",
@@ -416,5 +416,13 @@
   "tooltip.prehistoric_survival.antiseptic_dressing.use": "Удерживай ПКМ, чтобы наложить повязку.",
   "message.prehistoric_survival.heat.warning": "Тебя мучает жара. Уйди в тень, найди прохладное место и выпей чистой воды.",
   "message.prehistoric_survival.antiseptic_dressing.not_needed": "Нет кровотечения или инфекции раны, требующих антисептической повязки.",
-  "message.prehistoric_survival.illness.wound_treated": "Антисептик снял воспаление раны. Симптомы постепенно проходят."
+  "message.prehistoric_survival.illness.wound_treated": "Антисептик снял воспаление раны. Симптомы постепенно проходят.",
+  "message.prehistoric_survival.camp_hearth.roofed": "есть",
+  "message.prehistoric_survival.camp_hearth.open": "нет",
+  "message.prehistoric_survival.camp_hearth.fire_lit": "горит",
+  "message.prehistoric_survival.camp_hearth.fire_out": "не горит",
+  "message.prehistoric_survival.camp_hearth.rest_ready": "комфортно",
+  "message.prehistoric_survival.camp_hearth.rest_poor": "не готов",
+  "message.prehistoric_survival.camp_hearth.drying_yes": "рядом",
+  "message.prehistoric_survival.camp_hearth.drying_no": "нет"
 }
