@@ -116,8 +116,10 @@ public final class SurvivalInjuries {
 
     @SubscribeEvent
     public static void onPlayerTick(LivingEvent.LivingTickEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        // Correct a stuck swimming/crawl pose every tick; the slower injury simulation remains once per second.
         recoverStuckCrawl(player);
+        if (player.tickCount % 20 != 0) return;
         CompoundTag values = data(player);
 
         if (!PrehistoricSurvival.isInjuriesEnabled() || !player.isAlive()
