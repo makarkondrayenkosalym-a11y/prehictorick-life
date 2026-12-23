@@ -66,7 +66,8 @@ public final class ExpeditionCamp {
                 anchor = true;
                 storageCount++;
             }
-            if (state.getBlock() instanceof BedBlock) anchor = true;
+            if (state.getBlock() instanceof BedBlock
+                    || state.is(CampExpansion.CAMP_HEARTH.get())) anchor = true;
 
             if (state.is(CampExpansion.ALARM_POST.get())
                     || state.is(CampExpansion.SPIKED_BARRICADE.get())
