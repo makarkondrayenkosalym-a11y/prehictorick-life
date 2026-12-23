@@ -640,12 +640,18 @@ public final class FieldJournalScreen extends Screen {
                         "Набрать пять игровых дней суммарно всеми участниками"),
                 new TeamQuestView("team_camp", "Обустроенный лагерь",
                         (int) Math.min(12_000L, expedition.campRestTicks()), 12_000, 70,
-                        "Провести 10 минут спокойного отдыха в подготовленных лагерях")
+                        "Провести 10 минут спокойного отдыха в подготовленных лагерях"),
+                new TeamQuestView("team_fossils", "Коллективные раскопки",
+                        expedition.fossilFinds(), 30, 110, "Найти 30 фрагментов ископаемых"),
+                new TeamQuestView("team_ruins", "Следы древней цивилизации",
+                        expedition.ruinDiscoveries(), 3, 150, "Исследовать 3 разные руины"),
+                new TeamQuestView("team_specimens", "Архив образцов",
+                        expedition.specimensRestored(), 5, 125, "Восстановить 5 музейных образцов")
         };
 
         for (int i = 0; i < quests.length; i++) {
             TeamQuestView quest = quests[i];
-            int y = top + 126 + i * 28;
+            int y = top + 126 + i * 20;
             boolean done = expedition.completedQuests().contains(quest.id());
             int progress = Math.min(quest.current(), quest.goal());
             graphics.fill(left + 12, y - 3, left + panelWidth() - 18, y + 18,
