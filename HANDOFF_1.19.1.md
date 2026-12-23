@@ -18,12 +18,12 @@
 - Crouch + right-click upgrade flow and material costs are unchanged.
 
 ## Build and packaged-JAR validation
-- GitHub Actions push run 51363704017: success.
+- GitHub Actions push run 51363704017: success; PR validation run 51364300464: success.
 - JAR: prehistoric_survival-1.19.1.jar, 985,672 bytes.
 - 494 JSON resources parse; 151 PNG resources decode successfully.
 - Verified the packaged JAR contains the bedroll blockstate, all referenced head/foot/item models, four block texture maps, rolled item texture, BedrollBlock class, hearth recipe and campfire-base recipe.
 - Hearth recipe centre ingredient is prehistoric_survival:campfire_base.
-- JAR SHA-256: df531971845b8e2456cd2a6b0ca25b316c4e787543cdfba133971f0bcc7aa8d7.
+- JAR SHA-256: b399e6fd363c45e4709344a2b96be4df12fe7bc23e935a83532145818554201c.
 - Draft PR #28: https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/pull/28.
 
 ## Runtime validation still required
