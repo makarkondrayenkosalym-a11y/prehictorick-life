@@ -16,6 +16,8 @@ public final class ScarecrowBlockEntity extends BlockEntity {
     public static final int RADIUS = 10;
     private static final int RETARGET_DELAY = 100;
     private static final String REPEL_UNTIL = "prehistoric_survival_scarecrow_repel_until";
+    private int cachedCampLevel = -1;
+    private long nextCampTierScan;
 
     public ScarecrowBlockEntity(BlockPos pos, BlockState state) {
         super(PrimitiveForaging.SCARECROW_BLOCK_ENTITY.get(), pos, state);
@@ -23,11 +25,14 @@ public final class ScarecrowBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, ScarecrowBlockEntity scarecrow) {
         if (level.isClientSide || level.getGameTime() % 20L != 0L) return;
-        int campLevel = ExpeditionCamp.nearbyCoreLevel(level, pos, 8);
-        int effectiveRadius = RADIUS + Math.max(0, campLevel) * 2;
+        long now = level.getGameTime();
+        if (now >= scarecrow.nextCampTierScan) {
+            scarecrow.cachedCampLevel = ExpeditionCamp.nearbyCoreLevel(level, pos, 8);
+            scarecrow.nextCampTierScan = now + 100L;
+        }
+        int effectiveRadius = RADIUS + Math.max(0, scarecrow.cachedCampLevel) * 2;
         AABB ward = new AABB(pos).inflate(effectiveRadius, 4.0D, effectiveRadius);
         List<Mob> nearby = level.getEntitiesOfClass(Mob.class, ward, Mob::isAlive);
-        long now = level.getGameTime();
 
         for (Mob mob : nearby) {
             if (!ScarecrowProtection.isWardPredator(mob)) continue;
