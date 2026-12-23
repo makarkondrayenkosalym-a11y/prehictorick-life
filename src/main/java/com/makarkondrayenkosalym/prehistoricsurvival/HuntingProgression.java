@@ -63,6 +63,19 @@ public final class HuntingProgression {
         return new Permit(1_500, 18, 15, 12, true, "Верховный хищник");
     }
 
+    /**
+     * The steel spear is the top-tier weapon, so it must satisfy both the ordinary
+     * and reinforced hunt permits just like the reinforced / field spear.
+     */
+    private static boolean hasRequiredHuntingWeapon(ItemStack weapon, boolean reinforcedRequired) {
+        if (weapon.is(CampExpansion.STEEL_SPEAR.get())
+                || weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get())
+                || weapon.is(PrehistoricSurvival.FIELD_SPEAR.get())) {
+            return true;
+        }
+        return !reinforcedRequired && weapon.is(PrehistoricSurvival.BONE_SPEAR.get());
+    }
+
     public static boolean hasPermit(ServerPlayer player, JournalData.Species species) {
         if (!PrehistoricSurvival.isHuntingProgressionEnabled()) return true;
         Permit permit = permitFor(species.threat());
@@ -79,14 +92,7 @@ public final class HuntingProgression {
                 || tracks < permit.requiredTracks()
                 || hunts < permit.requiredHunts()) return false;
 
-        ItemStack weapon = player.getMainHandItem();
-        if (permit.reinforcedWeapon()) {
-            return weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get())
-                    || weapon.is(PrehistoricSurvival.FIELD_SPEAR.get());
-        }
-        return weapon.is(PrehistoricSurvival.BONE_SPEAR.get())
-                || weapon.is(PrehistoricSurvival.REINFORCED_SPEAR.get())
-                || weapon.is(PrehistoricSurvival.FIELD_SPEAR.get());
+        return hasRequiredHuntingWeapon(player.getMainHandItem(), permit.reinforcedWeapon());
     }
 
     private static String missingRequirements(ServerPlayer player, JournalData.Species species) {
@@ -120,15 +126,11 @@ public final class HuntingProgression {
             missing = true;
         }
 
-        boolean correctWeapon = permit.reinforcedWeapon()
-                ? player.getMainHandItem().is(PrehistoricSurvival.REINFORCED_SPEAR.get())
-                    || player.getMainHandItem().is(PrehistoricSurvival.FIELD_SPEAR.get())
-                : player.getMainHandItem().is(PrehistoricSurvival.BONE_SPEAR.get())
-                    || player.getMainHandItem().is(PrehistoricSurvival.REINFORCED_SPEAR.get())
-                    || player.getMainHandItem().is(PrehistoricSurvival.FIELD_SPEAR.get());
+        boolean correctWeapon = hasRequiredHuntingWeapon(
+                player.getMainHandItem(), permit.reinforcedWeapon());
         if (!correctWeapon) {
             if (missing) text.append("; ");
-            text.append(permit.reinforcedWeapon() ? "усиленное копьё" : "костяное копьё");
+            text.append(permit.reinforcedWeapon() ? "усиленное или стальное копьё" : "костяное, усиленное или стальное копьё");
             missing = true;
         }
         if (!missing) text.append("условия выполнены — проверьте оружие в основной руке");
