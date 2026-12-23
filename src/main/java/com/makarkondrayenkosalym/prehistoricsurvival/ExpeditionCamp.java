@@ -22,8 +22,10 @@ public final class ExpeditionCamp {
     private ExpeditionCamp() {}
 
     public static CampState scan(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        BlockPos center = player.blockPosition();
+        return scan(player.serverLevel(), player.blockPosition());
+    }
+
+    public static CampState scan(Level level, BlockPos center) {
         boolean roofed = !level.canSeeSky(center);
         boolean nearFire = false;
         boolean nearDryingRack = false;
