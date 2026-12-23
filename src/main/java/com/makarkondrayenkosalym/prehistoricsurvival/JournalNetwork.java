@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative sync for the field journal and survival HUD. */
 public final class JournalNetwork {
-    private static final String PROTOCOL = "6";
+    private static final String PROTOCOL = "7";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PrehistoricSurvival.MOD_ID, "journal"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -171,6 +171,7 @@ public final class JournalNetwork {
             buffer.writeVarInt(value.ruinDiscoveries());
             buffer.writeVarInt(value.specimensRestored());
             buffer.writeVarInt(value.biomeSurveys());
+            writeStrings(buffer, value.surveyedBiomes());
             buffer.writeVarInt(value.hydration());
             buffer.writeVarInt(value.stamina());
             buffer.writeVarInt(value.bodyTemperature());
@@ -190,8 +191,8 @@ public final class JournalNetwork {
                             buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                             buffer.readVarInt(), readStrings(buffer)),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                    buffer.readVarInt());
+                    buffer.readVarInt(), readStrings(buffer),
+                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
             return new JournalSync(value);
         }
 
@@ -204,8 +205,9 @@ public final class JournalNetwork {
     }
 
     private static void writeStrings(FriendlyByteBuf buffer, List<String> values) {
-        buffer.writeVarInt(values.size());
-        for (String value : values) buffer.writeUtf(value, 128);
+        int size = Math.min(256, values.size());
+        buffer.writeVarInt(size);
+        for (int i = 0; i < size; i++) buffer.writeUtf(values.get(i), 128);
     }
 
     private static List<String> readStrings(FriendlyByteBuf buffer) {
