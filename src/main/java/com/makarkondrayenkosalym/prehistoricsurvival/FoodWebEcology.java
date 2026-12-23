@@ -102,9 +102,8 @@ public final class FoodWebEcology {
         int bodyTier = FieldHarvesting.bodyTierFor(mob, species);
         boolean juvenile = mob instanceof AgeableMob ageable && ageable.isBaby();
         String group = species.group().toLowerCase(java.util.Locale.ROOT);
-        boolean aquatic = mob.isInWaterOrBubble()
-                || group.contains("рыб") || group.contains("водн")
-                || MeatRegistry.isInsectSpecies(species.id());
+        boolean aquatic = mob.isInWaterOrBubble() || group.contains("рыб");
+        boolean insect = MeatRegistry.isInsectSpecies(species.id());
         int biomass = WildlifeBodyProfile.carcassUnits(mob);
 
         int hide = bodyTier >= 3
@@ -123,7 +122,7 @@ public final class FoodWebEcology {
         }
 
         // Only place a remnant where it will not replace terrain, plants, water or a structure.
-        boolean physical = !aquatic && mob.onGround()
+        boolean physical = !aquatic && !insect && mob.onGround()
                 && level.getBlockState(position).isAir()
                 && level.getFluidState(position).isEmpty()
                 && level.getBlockState(position.below())
