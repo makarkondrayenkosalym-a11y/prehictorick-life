@@ -41,6 +41,10 @@ public final class FieldHarvesting {
         if (species == null && !insectEntity) return;
         if (species != null && species.threat() > 4
                 && !HuntingProgression.hasPermit(hunter, species)) return;
+        // Grounded land carcasses are now harvested in stages with a Field Knife.
+        // Fish, insects, airborne deaths and unsafe terrain retain their old instant-drop path.
+        if (species != null && mob.level() instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && FoodWebEcology.hasPhysicalCarcass(serverLevel, mob.getUUID())) return;
 
         RandomSource random = mob.getRandom();
         int huntingLevel = JournalData.skillLevel(hunter, "HuntingExperience");
@@ -59,23 +63,9 @@ public final class FieldHarvesting {
             return;
         }
 
-        int bodyTier = Math.max(1, Math.min(5, (species.threat() + 1) / 2));
+        int bodyTier = bodyTierFor(mob, species);
         String group = species.group().toLowerCase(java.util.Locale.ROOT);
         boolean juvenile = mob instanceof AgeableMob ageable && ageable.isBaby();
-
-        if (group.contains("мелкий")
-                || species.id().equals("prehistoricfauna:dryosaurus")
-                || species.id().equals("prehistoricfauna:protoceratops")
-                || species.id().equals("prehistoricfauna:psittacosaurus")) {
-            bodyTier = Math.max(1, bodyTier - 1);
-        }
-        if (group.contains("крупное") || group.contains("крупный")
-                || group.contains("стадо") || species.id().equals("alexsmobs:bison")) {
-            bodyTier = Math.min(5, bodyTier + 1);
-        }
-
-        // Retain the current ecosystem's physical-size profiling for meat yield.
-        bodyTier = Math.max(bodyTier, WildlifeBodyProfile.sizeTier(mob));
         if (group.contains("рыба")) {
             int fishCount = 1 + random.nextInt(2) + skillYieldBonus + (cleanHarvest ? 1 : 0);
             addDrop(event, mob, new ItemStack(Items.COD, fishCount));
@@ -143,6 +133,23 @@ public final class FieldHarvesting {
                         4, 0.22D, 0.18D, 0.22D, 0.04D);
             }
         }
+    }
+
+    /** Shared physical body tier used by instant fallback harvesting and field carcasses. */
+    public static int bodyTierFor(Mob mob, JournalData.Species species) {
+        int bodyTier = Math.max(1, Math.min(5, (species.threat() + 1) / 2));
+        String group = species.group().toLowerCase(java.util.Locale.ROOT);
+        if (group.contains("мелкий")
+                || species.id().equals("prehistoricfauna:dryosaurus")
+                || species.id().equals("prehistoricfauna:protoceratops")
+                || species.id().equals("prehistoricfauna:psittacosaurus")) {
+            bodyTier = Math.max(1, bodyTier - 1);
+        }
+        if (group.contains("крупное") || group.contains("крупный")
+                || group.contains("стадо") || species.id().equals("alexsmobs:bison")) {
+            bodyTier = Math.min(5, bodyTier + 1);
+        }
+        return Math.max(bodyTier, WildlifeBodyProfile.sizeTier(mob));
     }
 
     private static void damageKnifeIfUsed(ServerPlayer hunter, boolean cleanHarvest) {
