@@ -72,7 +72,7 @@ public final class CampCacheBlockEntity extends RandomizableContainerBlockEntity
 
             if (!PrehistoricSurvival.isFoodSpoilageEnabled()) {
                 FoodPreservation.refreshTimestamp(stack, now);
-                FoodPreservation.markCampStored(stack);
+                FoodPreservation.markCampStored(stack, storageRate());
                 changed = true;
                 continue;
             }
