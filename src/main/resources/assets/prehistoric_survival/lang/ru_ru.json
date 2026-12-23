@@ -383,5 +383,6 @@
   "message.prehistoric_survival.butchery.meat": "Получено сырого мяса: %s порц. Свежесть зависит от времени после гибели животного.",
   "message.prehistoric_survival.butchery.hide": "Получено шкур: %s.",
   "message.prehistoric_survival.butchery.bones": "Получено костей: %s, жил: %s.",
-  "message.prehistoric_survival.butchery.prime_cut": "Найден редкий отборный кусок мяса!"
+  "message.prehistoric_survival.butchery.prime_cut": "Найден редкий отборный кусок мяса!",
+  "message.prehistoric_survival.butchery.permit": "Сначала получи допуск к охоте на этот уровень угрозы: без него добычу разделывать нельзя."
 }
