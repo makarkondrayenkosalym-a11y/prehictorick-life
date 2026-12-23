@@ -42,10 +42,11 @@ public final class ExpeditionCamp {
             if (!level.hasChunkAt(pos)) continue;
             BlockState state = level.getBlockState(pos);
 
-            if (state.getBlock() instanceof CampfireBlock
+            if (level instanceof ServerLevel serverLevel
+                    && state.getBlock() instanceof CampfireBlock
                     && state.hasProperty(CampfireBlock.LIT)
                     && state.getValue(CampfireBlock.LIT)
-                    && CampfireFuelSystem.isBurning(level, pos, state)) {
+                    && CampfireFuelSystem.isBurning(serverLevel, pos, state)) {
                 nearFire = true;
             }
             if (state.is(PrimitiveForaging.DRYING_RACK.get())) {
