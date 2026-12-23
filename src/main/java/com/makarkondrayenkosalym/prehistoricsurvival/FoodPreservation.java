@@ -114,7 +114,8 @@ public final class FoodPreservation {
     /** Give newly butchered meat the age of the carcass it came from. */
     public static void setInitialAge(ItemStack stack, long elapsedTicks, long now) {
         if (!isPerishable(stack) || now <= 0L) return;
-        long elapsed = Math.max(0L, Math.min(MAX_CATCH_UP, elapsedTicks));
+        long elapsed = PrehistoricSurvival.isFoodSpoilageEnabled()
+                ? Math.max(0L, Math.min(MAX_CATCH_UP, elapsedTicks)) : 0L;
         double rate = Math.max(0.0D, PrehistoricSurvival.getFoodSpoilageMultiplier())
                 * HARDCORE_SPOILAGE_MULTIPLIER;
         long age = Math.max(0L, Math.round(elapsed * rate));
