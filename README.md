@@ -3,12 +3,23 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.17.0  
+**Development snapshot:** 1.18.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.18.0 — Living Camp
+
+- Added a craftable Expedition Hearth with three persistent upgrade tiers. Right-click inspects the camp; crouch + right-click upgrades it using gathered stone, hides, bones, iron and string.
+- Camp status counts nearby workstations, defenses and storage. Existing tanning, fletching, bone-working, clinic, drying and saw-horse stations contribute to a prepared camp instead of being isolated props.
+- A comfortable upgraded camp gives measured recovery bonuses to hydration, stamina and warmth. Higher hearth tiers also extend scarecrow protection.
+- Camp Cache now has two insulation upgrades: 25% normal spoilage speed, then 18%, then 12%. The cache finishes ageing at its previous rate before an upgrade and stores the new rate on each food stack.
+- Noise-triggered night hunters near an upgraded hearth are treated as a camp raid. Alarm posts ring and watchtowers give an early warning; existing scarecrows and spiked barricades remain the defensive tools.
+- All new scans are bounded to local, already-loaded chunks. No chunk forcing or new mob category is used.
+
+**Validation boundary:** CI verifies compilation and packaged resources. In-game verification is still required for upgrade recipes / inventory consumption, save-and-reload of hearth and cache tiers, station detection, scarecrow range and full-modpack camp raids.
 
 ## 1.17.0 — Field butchery and physical carcasses
 
