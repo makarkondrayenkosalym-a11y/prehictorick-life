@@ -32,7 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class CampHearthBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 3);
 
-    private static final VoxelShape SHAPE = Shapes.or(
+    private static final VoxelShape BASE_SHAPE = Shapes.or(
             Block.box(2, 0, 2, 14, 3, 14),
             Block.box(4, 3, 4, 12, 6, 12),
             Block.box(6, 6, 6, 10, 9, 10),
@@ -41,6 +41,13 @@ public final class CampHearthBlock extends Block {
             Block.box(3, 2, 11, 5, 5, 13),
             Block.box(11, 2, 11, 13, 5, 13)
     );
+    private static final VoxelShape LEVEL_ONE_SHAPE = Shapes.or(BASE_SHAPE,
+            Block.box(3, 5, 3, 5, 10, 5), Block.box(11, 5, 3, 13, 10, 5),
+            Block.box(3, 5, 11, 5, 10, 13), Block.box(11, 5, 11, 13, 10, 13));
+    private static final VoxelShape LEVEL_TWO_SHAPE = Shapes.or(LEVEL_ONE_SHAPE,
+            Block.box(2, 6, 2, 14, 7, 3), Block.box(2, 6, 13, 14, 7, 14));
+    private static final VoxelShape LEVEL_THREE_SHAPE = Shapes.or(LEVEL_TWO_SHAPE,
+            Block.box(7, 5, 7, 9, 14, 9), Block.box(5, 14, 7, 11, 16, 9));
 
     public CampHearthBlock() {
         super(BlockBehaviour.Properties.of()
@@ -60,7 +67,12 @@ public final class CampHearthBlock extends Block {
     @Override
     public VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
                                BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return switch (state.getValue(LEVEL)) {
+            case 1 -> LEVEL_ONE_SHAPE;
+            case 2 -> LEVEL_TWO_SHAPE;
+            case 3 -> LEVEL_THREE_SHAPE;
+            default -> BASE_SHAPE;
+        };
     }
 
     @Override
