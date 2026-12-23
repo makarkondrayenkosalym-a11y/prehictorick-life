@@ -12,23 +12,28 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Prevents unwanted automatic spawns without disabling spawn eggs, commands or spawners.
- * The spider/creeper rule stays limited to ordinary natural population.
+ * Spiders remain part of the world, but only a small fraction of natural spawn attempts survive.
  * Selected stone-throwing brute mobs are excluded from all normal world-spawn routes.
  */
 @Mod.EventBusSubscriber(modid = PrehistoricSurvival.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class MobSpawnSuppression {
+    private static final int SPIDER_SPAWN_CHANCE_DENOMINATOR = 10;
+
     private MobSpawnSuppression() {}
 
     private static boolean isSuppressed(EntityType<?> type) {
-        if (type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER || type == EntityType.CREEPER) {
-            return true;
-        }
+        // Creepers are intentionally excluded from ordinary natural population.
+        return type == EntityType.CREEPER;
+    }
 
-        // Some creature packs register their spiders under their own namespaces.
+    private static boolean isRareSpider(EntityType<?> type) {
+        if (type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER) return true;
+
+        // Also cover spiders registered by creature packs under their own namespaces.
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
         return type.getCategory() == MobCategory.MONSTER
                 && id != null
-                && id.getPath().contains("spider");
+                && id.getPath().toLowerCase(java.util.Locale.ROOT).contains("spider");
     }
 
     /**
@@ -78,11 +83,23 @@ public final class MobSpawnSuppression {
     @SubscribeEvent
     public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
         MobSpawnType spawnType = event.getSpawnType();
-        if (isNaturalSpawn(spawnType) && isSuppressed(event.getEntity().getType())) {
+        if (!isNaturalSpawn(spawnType)) return;
+
+        EntityType<?> type = event.getEntity().getType();
+        if (isSuppressed(type)) {
             event.setSpawnCancelled(true);
             return;
         }
-        if (isAutomaticBruteSpawn(spawnType) && isExcludedBrute(event.getEntity().getType())) {
+
+        // Do not deny spider spawn placement outright: allow roughly one in ten
+        // natural attempts so spiders remain rare rather than disappearing entirely.
+        if (isRareSpider(type)
+                && event.getEntity().getRandom().nextInt(SPIDER_SPAWN_CHANCE_DENOMINATOR) != 0) {
+            event.setSpawnCancelled(true);
+            return;
+        }
+
+        if (isAutomaticBruteSpawn(spawnType) && isExcludedBrute(type)) {
             event.setSpawnCancelled(true);
         }
     }
