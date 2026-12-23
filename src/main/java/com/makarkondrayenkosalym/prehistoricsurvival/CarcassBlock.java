@@ -24,8 +24,8 @@ public final class CarcassBlock extends Block {
     /** 0 = fresh meat, 1 = skinned hide, 2 = bones and sinew. */
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 2);
 
-    private static final VoxelShape SMALL = Block.box(3, 0, 3, 13, 4, 13);
-    private static final VoxelShape MEDIUM = Block.box(1, 0, 2, 15, 5, 14);
+    private static final VoxelShape SMALL = Block.box(3, 0, 3, 13, 5, 13);
+    private static final VoxelShape MEDIUM = Block.box(1, 0, 2, 15, 6, 14);
     private static final VoxelShape LARGE = Block.box(0, 0, 1, 16, 7, 15);
 
     public CarcassBlock() {
