@@ -391,6 +391,8 @@ public final class JournalData {
         if (specimens >= 3) completeQuest(player, data, "paleontologist", "Палеонтолог", 500);
         if (biomeSurveys >= 5) completeQuest(player, data, "survey_five", "Первые маршруты", 120);
         if (biomeSurveys >= 10) completeQuest(player, data, "survey_ten", "Картограф затерянного мира", 350);
+        if (biomeSurveys >= 15) completeQuest(player, data, "survey_fifteen", "Полевой картограф", 500);
+        if (biomeSurveys >= 25) completeQuest(player, data, "survey_twentyfive", "Мастер картографии", 900);
         if (tracks >= 3) completeQuest(player, data, "three_tracks", "Следопыт", 40);
         if (survival >= QUEST_SURVIVAL_TICKS) completeQuest(player, data, "one_day", "Первые сутки в дикой природе", 50);
     }
@@ -705,6 +707,7 @@ public final class JournalData {
         CompoundTag data = data(player);
         List<String> discovered = strings(data.getList("Discovered", Tag.TAG_STRING));
         List<String> trackEvidence = strings(data.getList("TrackEvidence", Tag.TAG_STRING));
+        List<String> surveyedBiomes = strings(data.getList("SurveyedBiomes", Tag.TAG_STRING));
         List<String> completed = strings(data.getList("CompletedQuests", Tag.TAG_STRING));
         ExpeditionData.Snapshot expedition = ExpeditionData.snapshot(player);
         SurvivalNeeds.Stats needs = SurvivalNeeds.snapshot(player);
@@ -734,6 +737,7 @@ public final class JournalData {
                 data.getList("DiscoveredRuins", Tag.TAG_STRING).size(),
                 data.getInt("SpecimensRestored"),
                 data.getList("SurveyedBiomes", Tag.TAG_STRING).size(),
+                surveyedBiomes,
                 needs.hydration(),
                 needs.stamina(),
                 needs.temperature()
@@ -756,11 +760,13 @@ public final class JournalData {
                            int survivalXpProgress, List<String> discoveredIds, List<String> trackEvidenceIds,
                            List<String> completedQuests, ExpeditionData.Snapshot expedition,
                            int fossilFinds, int ruinDiscoveries, int specimensRestored,
-                           int biomeSurveys, int hydration, int stamina, int bodyTemperature) {
+                           int biomeSurveys, List<String> surveyedBiomes,
+                           int hydration, int stamina, int bodyTemperature) {
         public Snapshot {
             discoveredIds = List.copyOf(discoveredIds);
             trackEvidenceIds = List.copyOf(trackEvidenceIds);
             completedQuests = List.copyOf(completedQuests);
+            surveyedBiomes = List.copyOf(surveyedBiomes);
         }
     }
 }
