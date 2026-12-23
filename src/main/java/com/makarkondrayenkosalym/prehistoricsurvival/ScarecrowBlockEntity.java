@@ -23,7 +23,9 @@ public final class ScarecrowBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, ScarecrowBlockEntity scarecrow) {
         if (level.isClientSide || level.getGameTime() % 20L != 0L) return;
-        AABB ward = new AABB(pos).inflate(RADIUS, 4.0D, RADIUS);
+        int campLevel = ExpeditionCamp.nearbyCoreLevel(level, pos, 8);
+        int effectiveRadius = RADIUS + Math.max(0, campLevel) * 2;
+        AABB ward = new AABB(pos).inflate(effectiveRadius, 4.0D, effectiveRadius);
         List<Mob> nearby = level.getEntitiesOfClass(Mob.class, ward, Mob::isAlive);
         long now = level.getGameTime();
 
@@ -35,8 +37,8 @@ public final class ScarecrowBlockEntity extends BlockEntity {
             double wardZ = pos.getZ() + 0.5D;
             // A scarecrow protects a nearby player, not every player the predator
             // happens to be targeting from somewhere else in the surrounding area.
-            if (mob.distanceToSqr(wardX, wardY, wardZ) > RADIUS * RADIUS
-                    || target.distanceToSqr(wardX, wardY, wardZ) > RADIUS * RADIUS) continue;
+            if (mob.distanceToSqr(wardX, wardY, wardZ) > effectiveRadius * effectiveRadius
+                    || target.distanceToSqr(wardX, wardY, wardZ) > effectiveRadius * effectiveRadius) continue;
 
             mob.setTarget(null);
             mob.getNavigation().stop();
