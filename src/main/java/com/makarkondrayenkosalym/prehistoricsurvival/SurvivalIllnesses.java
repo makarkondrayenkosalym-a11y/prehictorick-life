@@ -67,6 +67,29 @@ public final class SurvivalIllnesses {
                 || values.getLong(WOUND_REMAINING) > 0L;
     }
 
+    public static boolean hasWoundInfection(ServerPlayer player) {
+        return data(player).getLong(WOUND_REMAINING) > 0L;
+    }
+
+    /** Targeted antiseptic care clears only the wound infection, preserving stomach illness. */
+    public static boolean treatWound(ServerPlayer player) {
+        CompoundTag values = data(player);
+        if (values.getLong(WOUND_REMAINING) <= 0L) return false;
+        values.putLong(WOUND_REMAINING, 0L);
+        values.putLong(NEXT_WOUND_SYMPTOM, 0L);
+        if (values.getLong(STOMACH_REMAINING) <= 0L) {
+            player.removeEffect(MobEffects.POISON);
+            player.removeEffect(MobEffects.WEAKNESS);
+        }
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                "message.prehistoric_survival.illness.wound_treated")
+                .withStyle(ChatFormatting.GREEN), true);
+        if (values.getLong(STOMACH_REMAINING) <= 0L) {
+            player.getPersistentData().remove(ROOT);
+        }
+        return true;
+    }
+
     public static void exposeToDirtyWater(ServerPlayer player) {
         if (player.getRandom().nextFloat() < 0.45F) {
             inflict(player, STOMACH, 5400L);
