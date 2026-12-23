@@ -83,20 +83,21 @@ public final class MobSpawnSuppression {
     @SubscribeEvent
     public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
         MobSpawnType spawnType = event.getSpawnType();
-        if (!isNaturalSpawn(spawnType)) return;
-
         EntityType<?> type = event.getEntity().getType();
-        if (isSuppressed(type)) {
-            event.setSpawnCancelled(true);
-            return;
-        }
 
-        // Do not deny spider spawn placement outright: allow roughly one in ten
-        // natural attempts so spiders remain rare rather than disappearing entirely.
-        if (isRareSpider(type)
-                && event.getEntity().getRandom().nextInt(SPIDER_SPAWN_CHANCE_DENOMINATOR) != 0) {
-            event.setSpawnCancelled(true);
-            return;
+        if (isNaturalSpawn(spawnType)) {
+            if (isSuppressed(type)) {
+                event.setSpawnCancelled(true);
+                return;
+            }
+
+            // Do not deny spider spawn placement outright: allow roughly one in ten
+            // natural attempts so spiders remain rare rather than disappearing entirely.
+            if (isRareSpider(type)
+                    && event.getEntity().getRandom().nextInt(SPIDER_SPAWN_CHANCE_DENOMINATOR) != 0) {
+                event.setSpawnCancelled(true);
+                return;
+            }
         }
 
         if (isAutomaticBruteSpawn(spawnType) && isExcludedBrute(type)) {
