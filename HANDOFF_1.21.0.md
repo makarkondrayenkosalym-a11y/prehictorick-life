@@ -5,7 +5,7 @@ Branch: `feature/1.21.0-lost-world-expeditions`
 Target: Minecraft 1.20.1 · Forge 47.2.0 · Java 17
 
 ## New archaeology systems
-- Fossil beds in underground stone/deepslate strata; amber seams are rarer and deeper.
+- Fossil beds in underground stone/deepslate strata; trowel recovery yields 2–4 fragments and may reveal a fossil tooth or ancient resin. Amber seams are rarer/deeper; they yield amber, with a chance of ancient resin and a bonus fossil fragment.
 - Field Trowel: carefully excavates fossil beds and amber seams, with durability cost and research experience.
 - Fossil fragments, fossilized teeth, amber and ancient resin with independent item art.
 - Rare surface ruins with broken stone walls, an inscription marker and a loot chest.
@@ -13,6 +13,7 @@ Target: Minecraft 1.20.1 · Forge 47.2.0 · Java 17
 - Bone Workbench: restores a museum specimen from 4 fossil fragments, amber and paper.
 - Personal archaeology achievements: 10/30 finds, first/third ruins, restored specimens.
 - Shared server expedition goals: 30 fossil pieces, 3 distinct ruins and 5 restored specimens.
+- Final shared campaign objective — Lost World Archive: 30 species, 20 hunts, 10 ruins, 100 fossil pieces and 10 restored specimens; rewards each registered server participant with 1,500 XP.
 - Field journal now displays shared archaeology progress and its guide has an archaeology chapter.
 
 ## 1.20.0 base
