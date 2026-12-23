@@ -3,12 +3,19 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.16.1  
+**Development snapshot:** 1.16.2  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.16.2 — Rare spider population
+
+- Natural spider and cave-spider attempts now have a 1-in-10 chance to complete, including compatible modded monster types whose registry path contains "spider".
+- Spawn eggs, commands and spawners are unaffected.
+- Creeper suppression and the existing automatic-spawn exclusions for selected brute mobs remain intact.
+- The steel bear trap is confirmed in both the pickaxe-mining and stone-tool tags, so it can be mined with the appropriate tool.
 
 ## 1.16.1 — Riverbank overflow propagation fix
 
