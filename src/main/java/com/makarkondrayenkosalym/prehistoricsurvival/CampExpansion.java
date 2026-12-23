@@ -114,10 +114,10 @@ public final class CampExpansion {
     public static final RegistryObject<Item> FILTER_CARTRIDGE =
             ITEMS.register("filter_cartridge", FilterCartridgeItem::new);
     public static final RegistryObject<Item> TRAIL_RATIONS =
-            ITEMS.register("trail_rations", () -> new MeatFoodItem(10, 0.90F, true, 1_200_000L, false));
+            ITEMS.register("trail_rations", () -> new MeatFoodItem(11, 1.00F, true, 1_800_000L, true));
     public static final RegistryObject<Item> STEEL_SPEAR =
-            ITEMS.register("steel_spear", () -> new ReachSpearItem(Tiers.DIAMOND, 4, -2.45F,
-                    new Item.Properties().durability(1_100), 1.30D, "steel_spear"));
+            ITEMS.register("steel_spear", () -> new ReachSpearItem(Tiers.DIAMOND, 5, -2.35F,
+                    new Item.Properties().durability(1_500), 1.35D, "steel_spear"));
 
     private CampExpansion() {}
 
