@@ -23,12 +23,15 @@ public final class ExpeditionData extends SavedData {
     private static final long CAMP_REST_GOAL_TICKS = 12_000L;
 
     private final ListTag discoveredSpecies = new ListTag();
+    private final ListTag discoveredRuins = new ListTag();
     private final ListTag completedQuests = new ListTag();
     private final ListTag participants = new ListTag();
     private final CompoundTag pendingRewards = new CompoundTag();
 
     private int hunts;
     private int trackInspections;
+    private int fossilFinds;
+    private int specimensRestored;
     private long playerTicks;
     private long campRestTicks;
 
@@ -38,6 +41,7 @@ public final class ExpeditionData extends SavedData {
     private static ExpeditionData load(CompoundTag tag) {
         ExpeditionData data = new ExpeditionData();
         copyStringList(tag, "DiscoveredSpecies", data.discoveredSpecies);
+        copyStringList(tag, "DiscoveredRuins", data.discoveredRuins);
         copyStringList(tag, "CompletedQuests", data.completedQuests);
         copyStringList(tag, "Participants", data.participants);
         if (tag.contains("PendingRewards", Tag.TAG_COMPOUND)) {
@@ -45,6 +49,8 @@ public final class ExpeditionData extends SavedData {
         }
         data.hunts = Math.max(0, tag.getInt("Hunts"));
         data.trackInspections = Math.max(0, tag.getInt("TrackInspections"));
+        data.fossilFinds = Math.max(0, tag.getInt("FossilFinds"));
+        data.specimensRestored = Math.max(0, tag.getInt("SpecimensRestored"));
         data.playerTicks = Math.max(0L, tag.getLong("PlayerTicks"));
         data.campRestTicks = Math.max(0L, tag.getLong("CampRestTicks"));
         return data;
@@ -105,6 +111,34 @@ public final class ExpeditionData extends SavedData {
         data.updateObjectives(player);
     }
 
+    /** Counts recovered fossil pieces across the whole server expedition. */
+    public static void recordFossilExcavation(ServerPlayer player, int recoveredPieces) {
+        if (recoveredPieces <= 0) return;
+        ExpeditionData data = get(player);
+        data.registerParticipant(player);
+        data.fossilFinds += recoveredPieces;
+        data.setDirty();
+        data.updateObjectives(player);
+    }
+
+    /** A ruin is counted once globally by its dimension and generated marker position. */
+    public static void recordRuinDiscovery(ServerPlayer player, String siteId) {
+        ExpeditionData data = get(player);
+        data.registerParticipant(player);
+        if (contains(data.discoveredRuins, siteId)) return;
+        data.discoveredRuins.add(StringTag.valueOf(siteId));
+        data.setDirty();
+        data.updateObjectives(player);
+    }
+
+    public static void recordSpecimenRestored(ServerPlayer player) {
+        ExpeditionData data = get(player);
+        data.registerParticipant(player);
+        data.specimensRestored++;
+        data.setDirty();
+        data.updateObjectives(player);
+    }
+
     public static void recordSurvival(ServerPlayer player, long ticks) {
         if (ticks <= 0L || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
         ExpeditionData data = get(player);
@@ -140,6 +174,9 @@ public final class ExpeditionData extends SavedData {
                 playerTicks >= FIVE_PLAYER_DAYS, 75);
         completeObjective(contributor, "team_camp",
                 campRestTicks >= CAMP_REST_GOAL_TICKS, 70);
+        completeObjective(contributor, "team_fossils", fossilFinds >= 30, 110);
+        completeObjective(contributor, "team_ruins", discoveredRuins.size() >= 3, 150);
+        completeObjective(contributor, "team_specimens", specimensRestored >= 5, 125);
     }
 
     private void completeObjective(ServerPlayer trigger, String id, boolean condition, int reward) {
@@ -177,6 +214,9 @@ public final class ExpeditionData extends SavedData {
                 data.playerTicks,
                 data.campRestTicks,
                 data.participants.size(),
+                data.fossilFinds,
+                data.discoveredRuins.size(),
+                data.specimensRestored,
                 strings(data.completedQuests)
         );
     }
@@ -190,11 +230,14 @@ public final class ExpeditionData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag) {
         tag.put("DiscoveredSpecies", discoveredSpecies.copy());
+        tag.put("DiscoveredRuins", discoveredRuins.copy());
         tag.put("CompletedQuests", completedQuests.copy());
         tag.put("Participants", participants.copy());
         tag.put("PendingRewards", pendingRewards.copy());
         tag.putInt("Hunts", hunts);
         tag.putInt("TrackInspections", trackInspections);
+        tag.putInt("FossilFinds", fossilFinds);
+        tag.putInt("SpecimensRestored", specimensRestored);
         tag.putLong("PlayerTicks", playerTicks);
         tag.putLong("CampRestTicks", campRestTicks);
         return tag;
@@ -202,7 +245,8 @@ public final class ExpeditionData extends SavedData {
 
     public record Snapshot(int discoveries, int hunts, int trackInspections,
                            long playerTicks, long campRestTicks,
-                           int participants, List<String> completedQuests) {
+                           int participants, int fossilFinds, int ruinDiscoveries,
+                           int specimensRestored, List<String> completedQuests) {
         public Snapshot {
             completedQuests = List.copyOf(completedQuests);
         }
