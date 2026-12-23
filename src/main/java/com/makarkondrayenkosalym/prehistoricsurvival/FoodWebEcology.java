@@ -225,7 +225,7 @@ public final class FoodWebEcology {
                     "message.prehistoric_survival.butchery.empty").withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.CONSUME;
         }
-        if (!carcass.butcheryRewardPaid) {
+        if (!carcass.butcheryRewardPaid && !serverPlayer.isCreative() && !serverPlayer.isSpectator()) {
             JournalData.registerButchery(serverPlayer, carcass.threat);
             carcass.butcheryRewardPaid = true;
             store.setDirty();

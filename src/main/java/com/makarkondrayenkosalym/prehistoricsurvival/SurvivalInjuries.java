@@ -72,7 +72,7 @@ public final class SurvivalInjuries {
                     "Нет кровотечения и ран, требующих перевязки.").withStyle(ChatFormatting.GRAY), true);
             return false;
         }
-        float healing = (stoppedBleeding ? 2.0F : 4.0F) + Math.max(0, Math.min(2, clinicBonus));
+        float healing = (stoppedBleeding ? 2.0F : 4.0F) + Math.max(0, Math.min(2, clinicBonus)) * 2.0F;
         player.heal(Math.min(healing, Math.max(0.0F, missingHealth)));
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                 stoppedBleeding ? "Кровотечение остановлено. Бинт восстановил здоровье."

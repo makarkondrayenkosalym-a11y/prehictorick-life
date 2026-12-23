@@ -106,7 +106,10 @@ public final class CampHearthBlock extends Block {
                     "message.prehistoric_survival.camp_hearth.current_benefits",
                     radius, String.format(java.util.Locale.ROOT, "%.1f", thirstReduction),
                     String.format(java.util.Locale.ROOT, "%.2f", 0.30D + tier * 0.08D),
-                    String.format(java.util.Locale.ROOT, "%.2f", tier * 1.25D))
+                    String.format(java.util.Locale.ROOT, "%.2f", tier * 1.25D),
+                    Component.translatable(camp.comfortable()
+                            ? "message.prehistoric_survival.camp_hearth.active"
+                            : "message.prehistoric_survival.camp_hearth.inactive"))
                     .withStyle(net.minecraft.ChatFormatting.AQUA), false);
             if (tier < 3) {
                 int nextTier = tier + 1;

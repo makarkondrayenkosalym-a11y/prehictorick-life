@@ -59,8 +59,8 @@ public final class HuntingProgression {
     public static Permit permitFor(int threat) {
         if (threat <= 4) return new Permit(0, 0, 0, 0, false, "Мелкая добыча");
         if (threat <= 6) return new Permit(250, 0, 0, 0, false, "Крупная добыча");
-        if (threat <= 8) return new Permit(700, 0, 0, 0, false, "Опасная крупная добыча");
-        return new Permit(1_200, 0, 0, 0, false, "Верховный хищник");
+        if (threat <= 8) return new Permit(1_000, 0, 0, 0, false, "Опасная крупная добыча");
+        return new Permit(1_400, 0, 0, 0, false, "Верховный хищник");
     }
 
     /**
