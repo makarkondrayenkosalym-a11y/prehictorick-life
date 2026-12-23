@@ -243,8 +243,9 @@ public final class FoodWebEcology {
             carcass.remaining = carcass.meatRemaining;
             if (carcass.primeCutPending) {
                 if (serverPlayer.getRandom().nextInt(100) < 11) {
-                    giveOrDrop(serverPlayer, serverLevel, position,
-                            new ItemStack(MeatRegistry.PRIME_DELICACY.get()));
+                    ItemStack primeCut = new ItemStack(MeatRegistry.PRIME_DELICACY.get());
+                    FoodPreservation.setInitialAge(primeCut, now - carcass.createdAt, foodClockNow);
+                    giveOrDrop(serverPlayer, serverLevel, position, primeCut);
                     player.displayClientMessage(Component.translatable(
                             "message.prehistoric_survival.butchery.prime_cut").withStyle(ChatFormatting.LIGHT_PURPLE), true);
                 }
