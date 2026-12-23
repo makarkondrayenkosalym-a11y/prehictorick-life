@@ -643,6 +643,8 @@ public final class FieldJournalScreen extends Screen {
                 left + 14, top + 94, 0xFF49321F, false);
         graphics.drawString(font, "Участников экспедиции: " + expedition.participants(),
                 left + 14, top + 107, 0xFF806744, false);
+        graphics.drawString(font, "Финал: 30 видов • 20 охот • 10 руин • 100 фрагментов • 10 образцов",
+                left + 14, top + 119, 0xFF806744, false);
 
         int archiveSteps = (expedition.discoveries() >= 30 ? 1 : 0)
                 + (expedition.hunts() >= 20 ? 1 : 0)
@@ -675,19 +677,15 @@ public final class FieldJournalScreen extends Screen {
 
         for (int i = 0; i < quests.length; i++) {
             TeamQuestView quest = quests[i];
-            int y = top + 126 + i * 20;
+            int y = top + 133 + i * 15;
             boolean done = expedition.completedQuests().contains(quest.id());
             int progress = Math.min(quest.current(), quest.goal());
-            graphics.fill(left + 12, y - 3, left + panelWidth() - 18, y + 18,
+            graphics.fill(left + 12, y - 1, left + panelWidth() - 18, y + 12,
                     done ? 0x4D6F8F56 : 0x337B6546);
-            graphics.drawString(font, (done ? "✓ " : "• ") + quest.title()
-                            + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта",
+            String line = (done ? "✓ " : "• ") + quest.title()
+                    + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " XP";
+            graphics.drawString(font, trim(line, Math.max(26, (panelWidth() - 36) / 6)),
                     left + 16, y, done ? 0xFF365B35 : 0xFF49321F, false);
-            graphics.drawString(font, quest.description(), left + 24, y + 11, 0xFF665139, false);
-            graphics.fill(left + 24, y + 17, left + panelWidth() - 22, y + 20, 0xFF303A34);
-            int width = (int) ((panelWidth() - 46) * Math.min(1.0D, (double) progress / quest.goal()));
-            if (width > 0) graphics.fill(left + 24, y + 17, left + 24 + width, y + 20,
-                    done ? 0xFF79AA70 : 0xFFB69A62);
         }
     }
 
