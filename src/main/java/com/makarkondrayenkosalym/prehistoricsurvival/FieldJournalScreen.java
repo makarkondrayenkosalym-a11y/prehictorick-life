@@ -7,6 +7,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -27,6 +29,7 @@ public final class FieldJournalScreen extends Screen {
     private Tab tab = Tab.BESTIARY;
     private int speciesPage;
     private int guidePage;
+    private int biomePage;
     private Button previousPageButton;
     private Button nextPageButton;
     private Button[] tabButtons = new Button[0];
@@ -36,7 +39,7 @@ public final class FieldJournalScreen extends Screen {
     private long detailOpenedAt;
 
     private enum Tab {
-        BESTIARY, QUESTS, SKILLS, EXPEDITION, SURVIVAL, GUIDE
+        BESTIARY, QUESTS, SKILLS, EXPEDITION, SURVIVAL, GUIDE, BIOMES
     }
 
     private static final int GUIDE_LINES_PER_PAGE = 5;
@@ -117,10 +120,10 @@ public final class FieldJournalScreen extends Screen {
         int tabY = top + 34;
 
         String[] labels = panelWidth < 440
-                ? new String[]{"Виды", "Задачи", "Навыки", "Эксп.", "Нужды", "Инфо"}
+                ? new String[]{"Виды", "Зад.", "Нав.", "Эксп.", "Нуж.", "Инфо", "Биом"}
                 : panelWidth < 540
-                ? new String[]{"Виды", "Задания", "Навыки", "Эксп.", "Нужды", "Справка"}
-                : new String[]{"Виды", "Задания", "Навыки", "Экспедиция", "Выживание", "Справка"};
+                ? new String[]{"Виды", "Задания", "Навыки", "Эксп.", "Нужды", "Справка", "Биомы"}
+                : new String[]{"Виды", "Задания", "Навыки", "Экспедиция", "Выживание", "Справка", "Биомы"};
         tabButtons = new Button[Tab.values().length];
         int tabGap = 5;
         int tabWidth = (panelWidth - 32 - tabGap * (tabButtons.length - 1)) / tabButtons.length;
@@ -147,11 +150,13 @@ public final class FieldJournalScreen extends Screen {
 
         previousPageButton = addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
             if (tab == Tab.GUIDE) guidePage = Math.max(0, guidePage - 1);
+            else if (tab == Tab.BIOMES) biomePage = Math.max(0, biomePage - 1);
             else speciesPage = Math.max(0, speciesPage - 1);
             updatePageButtonVisibility();
         }).bounds(left + 14, top + panelHeight - 27, 24, 18).build());
         nextPageButton = addRenderableWidget(Button.builder(Component.literal("▶"), b -> {
             if (tab == Tab.GUIDE) guidePage = Math.min(guidePageCount() - 1, guidePage + 1);
+            else if (tab == Tab.BIOMES) biomePage = Math.min(biomePageCount() - 1, biomePage + 1);
             else {
                 int pages = Math.max(1, (filteredSpecies().size() + 7) / 8);
                 speciesPage = Math.min(pages - 1, speciesPage + 1);
@@ -167,6 +172,7 @@ public final class FieldJournalScreen extends Screen {
         tab = next;
         speciesPage = 0;
         guidePage = 0;
+        biomePage = 0;
         selectedSpecies = null;
         previewEntity = null;
         updatePageButtonVisibility();
@@ -236,12 +242,15 @@ public final class FieldJournalScreen extends Screen {
     private void updatePageButtonVisibility() {
         boolean bestiaryVisible = tab == Tab.BESTIARY && selectedSpecies == null;
         boolean guideVisible = tab == Tab.GUIDE;
-        boolean visible = bestiaryVisible || guideVisible;
+        boolean biomeMapVisible = tab == Tab.BIOMES;
+        boolean visible = bestiaryVisible || guideVisible || biomeMapVisible;
         int pages = guideVisible ? guidePageCount()
+                : biomeMapVisible ? biomePageCount()
                 : Math.max(1, (filteredSpecies().size() + 7) / 8);
         if (guideVisible) guidePage = Math.max(0, Math.min(guidePage, pages - 1));
+        else if (biomeMapVisible) biomePage = Math.max(0, Math.min(biomePage, pages - 1));
         else speciesPage = Math.max(0, Math.min(speciesPage, pages - 1));
-        int currentPage = guideVisible ? guidePage : speciesPage;
+        int currentPage = guideVisible ? guidePage : biomeMapVisible ? biomePage : speciesPage;
         if (previousPageButton != null) {
             previousPageButton.visible = visible;
             previousPageButton.active = visible && currentPage > 0;
@@ -316,7 +325,8 @@ public final class FieldJournalScreen extends Screen {
                 left + 19, top + 12, 0xFF49321F, false);
 
         int tabGap = 5;
-        int tabWidth = (panelWidth - 32 - tabGap * 5) / 6;
+        int tabCount = Tab.values().length;
+        int tabWidth = (panelWidth - 32 - tabGap * (tabCount - 1)) / tabCount;
         int activeIndex = tab.ordinal();
         int activeX = left + 16 + activeIndex * (tabWidth + tabGap);
         graphics.fill(activeX, top + 33, activeX + tabWidth, top + 55, 0xFF52674B);
@@ -341,6 +351,7 @@ public final class FieldJournalScreen extends Screen {
             case EXPEDITION -> renderExpedition(graphics, left, top);
             case SURVIVAL -> renderSurvival(graphics, left, top);
             case GUIDE -> renderGuide(graphics, left, top);
+            case BIOMES -> renderBiomeMap(graphics, left, top);
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -594,22 +605,31 @@ public final class FieldJournalScreen extends Screen {
                 new QuestView("survey_five", "Первые маршруты", "Отметь пять разных биомов.",
                         snapshot.biomeSurveys(), 5, 120),
                 new QuestView("survey_ten", "Картограф затерянного мира", "Отметь десять разных биомов.",
-                        snapshot.biomeSurveys(), 10, 350)
+                        snapshot.biomeSurveys(), 10, 350),
+                new QuestView("survey_fifteen", "Полевой картограф", "Отметь пятнадцать разных биомов.",
+                        snapshot.biomeSurveys(), 15, 500),
+                new QuestView("survey_twentyfive", "Мастер картографии", "Отметь двадцать пять разных биомов.",
+                        snapshot.biomeSurveys(), 25, 900)
         };
 
         graphics.drawString(font, "Задания выполняются автоматически. Прогресс общий для каждого игрока.",
                 left + 14, top + 80, 0xFF624E36, false);
+        int perColumn = (quests.length + 1) / 2;
+        int cardWidth = (panelWidth() - 34) / 2;
         for (int i = 0; i < quests.length; i++) {
             QuestView quest = quests[i];
-            int y = top + 97 + i * 11;
+            int column = i / perColumn;
+            int row = i % perColumn;
+            int x = left + 12 + column * (cardWidth + 10);
+            int y = top + 100 + row * 16;
             boolean done = snapshot.completedQuests().contains(quest.id());
             int progress = Math.min(quest.current(), quest.goal());
-            graphics.fill(left + 12, y - 1, left + panelWidth() - 18, y + 10,
+            graphics.fill(x, y - 1, x + cardWidth, y + 13,
                     done ? 0x4D6F8F56 : 0x337B6546);
             String line = (done ? "✓ " : "• ") + quest.title()
-                    + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " опыта";
-            graphics.drawString(font, trim(line, Math.max(24, (panelWidth() - 36) / 6)),
-                    left + 16, y, done ? 0xFF365B35 : 0xFF49321F, false);
+                    + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " XP";
+            graphics.drawString(font, trim(line, Math.max(18, (cardWidth - 10) / 6)),
+                    x + 4, y, done ? 0xFF365B35 : 0xFF49321F, false);
         }
     }
 
@@ -697,6 +717,70 @@ public final class FieldJournalScreen extends Screen {
             graphics.drawString(font, trim(line, Math.max(26, (panelWidth() - 36) / 6)),
                     left + 16, y, done ? 0xFF365B35 : 0xFF49321F, false);
         }
+    }
+
+    private int biomePageCount() {
+        return Math.max(1, (snapshot.surveyedBiomes().size() + 7) / 8);
+    }
+
+    private List<String> sortedSurveyedBiomes() {
+        List<String> values = new ArrayList<>(snapshot.surveyedBiomes());
+        values.sort(Comparator.comparing(FieldJournalScreen::biomeDisplayName, String.CASE_INSENSITIVE_ORDER));
+        return values;
+    }
+
+    private static String biomeDisplayName(String biomeId) {
+        ResourceLocation location = ResourceLocation.tryParse(biomeId);
+        if (location == null) return biomeId;
+        String key = "biome." + location.getNamespace() + "." + location.getPath();
+        String translated = I18n.get(key);
+        if (!translated.equals(key)) return translated;
+        String fallback = location.getPath().replace('_', ' ').replace('/', ' ').trim();
+        if (fallback.isEmpty()) return biomeId;
+        return fallback.substring(0, 1).toUpperCase(Locale.ROOT) + fallback.substring(1);
+    }
+
+    private void renderBiomeMap(GuiGraphics graphics, int left, int top) {
+        List<String> biomes = sortedSurveyedBiomes();
+        int count = snapshot.biomeSurveys();
+        graphics.drawString(font, "АТЛАС ИЗУЧЕННЫХ БИОМОВ",
+                left + 16, top + 80, 0xFF49321F, false);
+        graphics.drawString(font, "Отмечено уникальных биомов: " + count,
+                left + 16, top + 94, 0xFF624E36, false);
+
+        int barX = left + 16;
+        int barY = top + 105;
+        int barWidth = panelWidth() - 32;
+        graphics.fill(barX, barY, barX + barWidth, barY + 5, 0xFF8C795C);
+        int barFill = barWidth * Math.max(0, Math.min(25, count)) / 25;
+        if (barFill > 0) graphics.fill(barX, barY, barX + barFill, barY + 5, 0xFF65885A);
+
+        String nextMilestone = count < 5 ? "5 биомов — 120 XP"
+                : count < 10 ? "10 биомов — 350 XP"
+                : count < 15 ? "15 биомов — 500 XP"
+                : count < 25 ? "25 биомов — 900 XP" : "Все личные цели картографии выполнены";
+        graphics.drawString(font, trim("Следующая награда: " + nextMilestone,
+                Math.max(24, (panelWidth() - 36) / 6)), left + 16, top + 115, 0xFF806744, false);
+
+        if (biomes.isEmpty()) {
+            graphics.fill(left + 22, top + 145, left + panelWidth() - 22, top + 207, 0xFFD9C9A6);
+            graphics.drawCenteredString(font, "Атлас пока пуст", left + panelWidth() / 2, top + 162, 0xFF49321F);
+            graphics.drawCenteredString(font, "Поставь полевой маркер в новом биоме и нажми ПКМ.",
+                    left + panelWidth() / 2, top + 180, 0xFF806744);
+        } else {
+            int start = biomePage * 8;
+            for (int i = 0; i < 8 && start + i < biomes.size(); i++) {
+                String id = biomes.get(start + i);
+                int y = top + 132 + i * 17;
+                graphics.fill(left + 14, y - 2, left + panelWidth() - 14, y + 13,
+                        i % 2 == 0 ? 0x337B6546 : 0x227B6546);
+                String line = (start + i + 1) + ". " + biomeDisplayName(id) + "  [" + id + "]";
+                graphics.drawString(font, trim(line, Math.max(24, (panelWidth() - 42) / 6)),
+                        left + 19, y, 0xFF49321F, false);
+            }
+        }
+        graphics.drawString(font, "Страница " + (biomePage + 1) + "/" + biomePageCount(),
+                left + 82, top + panelHeight() - 22, 0xFF5C452C, false);
     }
 
     private void renderSurvival(GuiGraphics graphics, int left, int top) {
