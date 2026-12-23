@@ -106,6 +106,16 @@ public final class FoodWebEcology {
         boolean insect = MeatRegistry.isInsectSpecies(species.id());
         int biomass = WildlifeBodyProfile.carcassUnits(mob);
 
+        ServerPlayer killer = HuntingProgression.responsiblePlayer(event.getSource());
+        int huntingLevel = killer == null ? 1 : JournalData.skillLevel(killer, "HuntingExperience");
+        int skillYieldBonus = Math.min(3, Math.max(0, (huntingLevel - 1) / 3));
+        boolean cleanKill = killer != null
+                && killer.getMainHandItem().is(PrehistoricSurvival.FIELD_KNIFE.get());
+        int rolledMeat = juvenile
+                ? Math.max(1, (bodyTier + mob.getRandom().nextInt(2)) / 2)
+                : bodyTier + mob.getRandom().nextInt(2) + skillYieldBonus;
+        if (cleanKill) rolledMeat++;
+
         int hide = bodyTier >= 3
                 ? 1 + (bodyTier - 2) / 2 + mob.getRandom().nextInt(2)
                 : (mob.getRandom().nextInt(100) < 40 ? 1 : 0);
@@ -120,6 +130,10 @@ public final class FoodWebEcology {
             bones = Math.max(0, bones - 1);
             sinew = Math.max(0, sinew - 1);
         }
+        if (cleanKill && bodyTier >= 2) hide++;
+
+        // Keep the old physical-biomass reserve, but never lower the player's old skill-scaled meat yield.
+        int meat = Math.max(1, Math.min(10, Math.max(biomass, rolledMeat)));
 
         // Only place a remnant where it will not replace terrain, plants, water or a structure.
         boolean physical = !aquatic && !insect && mob.onGround()
@@ -127,14 +141,12 @@ public final class FoodWebEcology {
                 && level.getFluidState(position).isEmpty()
                 && level.getBlockState(position.below())
                     .isFaceSturdy(level, position.below(), Direction.UP);
-        int meat = Math.max(1, Math.min(10, Math.max(biomass, bodyTier)));
         if (!physical) {
             hide = 0;
             bones = 0;
             sinew = 0;
         }
 
-        ServerPlayer killer = HuntingProgression.responsiblePlayer(event.getSource());
         boolean harvestAllowed = species.threat() <= 4
                 || (killer != null && !killer.isCreative() && !killer.isSpectator()
                     && HuntingProgression.hasPermit(killer, species));
