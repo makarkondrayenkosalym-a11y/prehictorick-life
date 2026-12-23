@@ -60,11 +60,35 @@ mixin {
     config "${mod_id}.mixins.json"
 }
 
+
+def generatedPixelTextureDir = layout.buildDirectory.dir('generated/pixelTextures')
+sourceSets.main.resources.srcDir(generatedPixelTextureDir)
+
+tasks.register('generatePixelTextures') {
+    def manifestFile = file('src/texturedata/texture_manifest.json')
+    inputs.file(manifestFile)
+    outputs.dir(generatedPixelTextureDir)
+    doLast {
+        def manifest = new groovy.json.JsonSlurper().parse(manifestFile)
+        def outputRoot = generatedPixelTextureDir.get().asFile
+        manifest.each { relativePath, encoded ->
+            def output = new File(outputRoot, relativePath.toString())
+            output.parentFile.mkdirs()
+            output.bytes = java.util.Base64.getDecoder().decode(encoded.toString())
+        }
+    }
+}
+
+tasks.named('processResources').configure {
+    dependsOn('generatePixelTextures')
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
 processResources {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     def replaceProperties = [
             minecraft_version: minecraft_version,
             minecraft_version_range: minecraft_version_range,
