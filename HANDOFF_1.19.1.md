@@ -23,7 +23,7 @@
 - 494 JSON resources parse; 151 PNG resources decode successfully.
 - Verified the packaged JAR contains the bedroll blockstate, all referenced head/foot/item models, four block texture maps, rolled item texture, BedrollBlock class, hearth recipe and campfire-base recipe.
 - Hearth recipe centre ingredient is prehistoric_survival:campfire_base.
-- JAR SHA-256: b399e6fd363c45e4709344a2b96be4df12fe7bc23e935a83532145818554201c.
+- The checksum for the exact downloadable JAR is recorded in the validation section of PR #28.
 - Draft PR #28: https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/pull/28.
 
 ## Runtime validation still required
