@@ -125,7 +125,7 @@ public final class SawhorseBlock extends BaseEntityBlock {
 
         station.takeLog();
         station.damageSaw(player);
-        giveOrDrop(player, new ItemStack(planks, 4));
+        giveOrDrop(player, new ItemStack(planks, 4 + CampBlockUpgrades.level(level, pos)));
         player.displayClientMessage(Component.translatable(
                 "message.prehistoric_survival.sawhorse.cut"), true);
         level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.85F, 0.8F);

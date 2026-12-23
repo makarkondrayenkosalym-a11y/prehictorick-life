@@ -30,7 +30,8 @@ public final class ScarecrowBlockEntity extends BlockEntity {
             scarecrow.cachedCampLevel = ExpeditionCamp.nearbyCoreLevel(level, pos, 8);
             scarecrow.nextCampTierScan = now + 100L;
         }
-        int effectiveRadius = RADIUS + Math.max(0, scarecrow.cachedCampLevel) * 2;
+        int effectiveRadius = RADIUS + Math.max(0, scarecrow.cachedCampLevel) * 2
+                + CampBlockUpgrades.level(level, pos) * 2;
         AABB ward = new AABB(pos).inflate(effectiveRadius, 4.0D, effectiveRadius);
         List<Mob> nearby = level.getEntitiesOfClass(Mob.class, ward, Mob::isAlive);
 

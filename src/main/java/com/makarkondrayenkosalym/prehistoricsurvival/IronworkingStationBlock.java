@@ -47,7 +47,8 @@ public final class IronworkingStationBlock extends Block {
             ingot.shrink(1);
             hammer.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(InteractionHand.OFF_HAND));
         }
-        ItemStack sheets = new ItemStack(PrehistoricSurvival.IRON_SHEET.get(), 2);
+        int sheetOutput = 2 + CampBlockUpgrades.level(level, pos);
+        ItemStack sheets = new ItemStack(PrehistoricSurvival.IRON_SHEET.get(), sheetOutput);
         if (!player.getInventory().add(sheets)) player.drop(sheets, false);
         level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 0.85F);
         level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));

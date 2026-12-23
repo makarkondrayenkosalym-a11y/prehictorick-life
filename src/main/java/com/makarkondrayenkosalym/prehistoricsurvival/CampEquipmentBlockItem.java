@@ -23,5 +23,18 @@ public final class CampEquipmentBlockItem extends BlockItem {
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.translatable(instructionKey).withStyle(ChatFormatting.GRAY));
+        if (CampBlockUpgrades.isUpgradeable(getBlock())) {
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.block_upgrade_hint")
+                    .withStyle(ChatFormatting.GOLD));
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.block_upgrade_cost_stone")
+                    .withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.block_upgrade_cost_reinforced")
+                    .withStyle(ChatFormatting.GRAY));
+            String path = CampBlockUpgrades.path(getBlock());
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.block_upgrade_effect."
+                    + path + ".1").withStyle(ChatFormatting.AQUA));
+            tooltip.add(Component.translatable("tooltip.prehistoric_survival.block_upgrade_effect."
+                    + path + ".2").withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
     }
 }

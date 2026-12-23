@@ -100,9 +100,35 @@ public final class CampHearthBlock extends Block {
                     Component.translatable(camp.nearDryingRack()
                             ? "message.prehistoric_survival.camp_hearth.drying_yes"
                             : "message.prehistoric_survival.camp_hearth.drying_no"))
-                    .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                    .withStyle(net.minecraft.ChatFormatting.GOLD), false);
+            double thirstReduction = 100.0D * (1.0D - 0.82D * (1.0D - tier * 0.035D));
             player.displayClientMessage(Component.translatable(
-                    "message.prehistoric_survival.camp_hearth.hint"), true);
+                    "message.prehistoric_survival.camp_hearth.current_benefits",
+                    radius, String.format(java.util.Locale.ROOT, "%.1f", thirstReduction),
+                    String.format(java.util.Locale.ROOT, "%.2f", 0.30D + tier * 0.08D),
+                    String.format(java.util.Locale.ROOT, "%.2f", tier * 1.25D),
+                    Component.translatable(camp.comfortable()
+                            ? "message.prehistoric_survival.camp_hearth.active"
+                            : "message.prehistoric_survival.camp_hearth.inactive"))
+                    .withStyle(net.minecraft.ChatFormatting.AQUA), false);
+            if (tier < 3) {
+                int nextTier = tier + 1;
+                double nextThirstReduction = 100.0D * (1.0D - 0.82D * (1.0D - nextTier * 0.035D));
+                player.displayClientMessage(Component.translatable(
+                        "message.prehistoric_survival.camp_hearth.next_benefits",
+                        nextTier, 10 + nextTier * 2,
+                        String.format(java.util.Locale.ROOT, "%.1f", nextThirstReduction),
+                        String.format(java.util.Locale.ROOT, "%.2f", 0.30D + nextTier * 0.08D),
+                        String.format(java.util.Locale.ROOT, "%.2f", nextTier * 1.25D),
+                        costDescription(tier))
+                        .withStyle(net.minecraft.ChatFormatting.YELLOW), false);
+            } else {
+                player.displayClientMessage(Component.translatable(
+                        "message.prehistoric_survival.camp_hearth.max")
+                        .withStyle(net.minecraft.ChatFormatting.GREEN), false);
+            }
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.camp_hearth.hint"), false);
         }
         return InteractionResult.CONSUME;
     }

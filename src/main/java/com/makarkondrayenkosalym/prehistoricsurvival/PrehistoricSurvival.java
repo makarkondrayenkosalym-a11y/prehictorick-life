@@ -223,13 +223,16 @@ public final class PrehistoricSurvival {
             ITEMS.register("field_guide_board", () -> new CampEquipmentBlockItem(
                     FIELD_GUIDE_BOARD_BLOCK.get(), "tooltip.prehistoric_survival.field_guide_board"));
     public static final RegistryObject<Item> PALISADE_WALL =
-            ITEMS.register("palisade_wall", () -> new BlockItem(PALISADE_WALL_BLOCK.get(), new Item.Properties()));
+            ITEMS.register("palisade_wall", () -> new CampEquipmentBlockItem(PALISADE_WALL_BLOCK.get(),
+                    "tooltip.prehistoric_survival.palisade_wall"));
     public static final RegistryObject<Item> PALISADE_GATE =
-            ITEMS.register("palisade_gate", () -> new BlockItem(PALISADE_GATE_BLOCK.get(), new Item.Properties()));
+            ITEMS.register("palisade_gate", () -> new CampEquipmentBlockItem(PALISADE_GATE_BLOCK.get(),
+                    "tooltip.prehistoric_survival.palisade_gate"));
     public static final RegistryObject<Item> SHARPENED_STAKE =
             ITEMS.register("sharpened_stake", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> IRONWORKING_STATION =
-            ITEMS.register("ironworking_station", () -> new BlockItem(IRONWORKING_STATION_BLOCK.get(), new Item.Properties()));
+            ITEMS.register("ironworking_station", () -> new CampEquipmentBlockItem(IRONWORKING_STATION_BLOCK.get(),
+                    "tooltip.prehistoric_survival.ironworking_station"));
     public static final RegistryObject<Item> IRON_SHEET =
             ITEMS.register("iron_sheet", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> STONE_HAMMER =
@@ -279,7 +282,7 @@ public final class PrehistoricSurvival {
     public static final RegistryObject<Item> DRIED_POTATO = ITEMS.register("dried_potato",
             () -> new PlantFoodItem(3, 0.30F, 360_000L));
     public static final RegistryObject<Item> EXPEDITION_RATION = ITEMS.register("expedition_ration",
-            () -> new MeatFoodItem(8, 0.82F, true, 720_000L, false));
+            ExpeditionRationItem::new);
 
     /** Survival equipment, tools and loose crafting materials. */
     public static final RegistryObject<CreativeModeTab> SURVIVAL_ITEMS_TAB =
@@ -489,9 +492,9 @@ public final class PrehistoricSurvival {
         FOOD_SPOILAGE_ENABLED = CONFIG_BUILDER.comment("Enable freshness loss for raw and smoked meat carried in player inventories; the camp cache preserves stored meat.")
                 .define("foodSpoilageEnabled", true);
         FOOD_SPOILAGE_MULTIPLIER = CONFIG_BUILDER.defineInRange("foodSpoilageMultiplier", 1.0D, 0.25D, 4.0D);
-        HUNTING_PROGRESSION_ENABLED = CONFIG_BUILDER.comment("Require research, previous hunts and suitable weapons before hunting dangerous catalogued species.")
+        HUNTING_PROGRESSION_ENABLED = CONFIG_BUILDER.comment("Scale combat against dangerous catalogued prey by hunting experience; carcasses remain harvestable at every level.")
                 .define("huntingProgressionEnabled", true);
-        UNPREPARED_HUNT_DAMAGE = CONFIG_BUILDER.defineInRange("unpreparedSelfDefenceDamageMultiplier", 0.30D, 0.05D, 1.0D);
+        UNPREPARED_HUNT_DAMAGE = CONFIG_BUILDER.defineInRange("unpreparedSelfDefenceDamageMultiplier", 0.50D, 0.05D, 1.0D);
         CONFIG_BUILDER.pop();
 
         CONFIG_BUILDER.push("herd_ecology");

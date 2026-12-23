@@ -4,6 +4,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,6 +43,10 @@ public final class SurvivalInjuries {
     }
 
     public static boolean treat(ServerPlayer player, boolean sprain) {
+        return treat(player, sprain, 0);
+    }
+
+    public static boolean treat(ServerPlayer player, boolean sprain, int clinicBonus) {
         CompoundTag values = data(player);
         if (sprain) {
             if (values.getLong(SPRAIN_TICKS) <= 0L) {
@@ -66,7 +72,7 @@ public final class SurvivalInjuries {
                     "Нет кровотечения и ран, требующих перевязки.").withStyle(ChatFormatting.GRAY), true);
             return false;
         }
-        float healing = stoppedBleeding ? 2.0F : 4.0F;
+        float healing = (stoppedBleeding ? 2.0F : 4.0F) + Math.max(0, Math.min(2, clinicBonus)) * 2.0F;
         player.heal(Math.min(healing, Math.max(0.0F, missingHealth)));
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                 stoppedBleeding ? "Кровотечение остановлено. Бинт восстановил здоровье."
@@ -110,7 +116,10 @@ public final class SurvivalInjuries {
 
     @SubscribeEvent
     public static void onPlayerTick(LivingEvent.LivingTickEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        // Correct a stuck swimming/crawl pose every tick; the slower injury simulation remains once per second.
+        recoverStuckCrawl(player);
+        if (player.tickCount % 20 != 0) return;
         CompoundTag values = data(player);
 
         if (!PrehistoricSurvival.isInjuriesEnabled() || !player.isAlive()
@@ -156,6 +165,18 @@ public final class SurvivalInjuries {
                     net.minecraft.network.chat.Component.literal("Растяжение прошло. Вы снова можете нормально двигаться.")
                             .withStyle(ChatFormatting.GREEN), true);
         }
+    }
+
+    /**
+     * Swimming is Minecraft's crawl pose too. A knockback into a low opening can
+     * leave a player crawling after leaving it; restore standing only when the full
+     * standing hitbox fits, so this never forces a player out of a genuine tunnel.
+     */
+    private static void recoverStuckCrawl(ServerPlayer player) {
+        if (player.getPose() != Pose.SWIMMING || player.isInWaterOrBubble()
+                || player.isFallFlying() || player.isPassenger()) return;
+        AABB standingSpace = player.getBoundingBox().expandTowards(0.0D, 1.2D, 0.0D);
+        if (player.level().noCollision(player, standingSpace)) player.setPose(Pose.STANDING);
     }
 
     @SubscribeEvent

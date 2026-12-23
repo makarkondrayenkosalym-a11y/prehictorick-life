@@ -147,9 +147,8 @@ public final class FoodWebEcology {
             sinew = 0;
         }
 
-        boolean harvestAllowed = species.threat() <= 4
-                || (killer != null && !killer.isCreative() && !killer.isSpectator()
-                    && HuntingProgression.hasPermit(killer, species));
+        // Every carcass can be dressed; rank affects combat and trophy eligibility only.
+        boolean harvestAllowed = true;
         Carcass carcass = new Carcass(mob.getUUID(), species.id(), position,
                 level.getGameTime(), meat, bodyTier, species.threat(), juvenile,
                 hide, bones, sinew, physical, !juvenile && species.threat() >= 8,
@@ -226,10 +225,10 @@ public final class FoodWebEcology {
                     "message.prehistoric_survival.butchery.empty").withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.CONSUME;
         }
-        if (!carcass.harvestAllowed) {
-            player.displayClientMessage(Component.translatable(
-                    "message.prehistoric_survival.butchery.permit").withStyle(ChatFormatting.RED), true);
-            return InteractionResult.CONSUME;
+        if (!carcass.butcheryRewardPaid && !serverPlayer.isCreative() && !serverPlayer.isSpectator()) {
+            JournalData.registerButchery(serverPlayer, carcass.threat);
+            carcass.butcheryRewardPaid = true;
+            store.setDirty();
         }
 
         long now = serverLevel.getGameTime();
@@ -579,6 +578,7 @@ public final class FoodWebEcology {
         private int sinewRemaining;
         private boolean physical;
         private boolean primeCutPending;
+        private boolean butcheryRewardPaid;
         private final boolean aquatic;
         private final boolean harvestAllowed;
 
@@ -622,6 +622,7 @@ public final class FoodWebEcology {
             tag.putInt("SinewRemaining", sinewRemaining);
             tag.putBoolean("Physical", physical);
             tag.putBoolean("PrimeCutPending", primeCutPending);
+            tag.putBoolean("ButcheryRewardPaid", butcheryRewardPaid);
             tag.putBoolean("Aquatic", aquatic);
             tag.putBoolean("HarvestAllowed", harvestAllowed);
             return tag;
@@ -641,6 +642,7 @@ public final class FoodWebEcology {
                     !tag.contains("HarvestAllowed", Tag.TAG_BYTE) || tag.getBoolean("HarvestAllowed"));
             carcass.remaining = tag.contains("MeatRemaining", Tag.TAG_INT)
                     ? Math.max(0, tag.getInt("MeatRemaining")) : oldRemaining;
+            carcass.butcheryRewardPaid = tag.getBoolean("ButcheryRewardPaid");
             carcass.lastDecayAt = tag.contains("LastDecayAt", Tag.TAG_LONG)
                     ? tag.getLong("LastDecayAt") : carcass.createdAt;
             // Legacy records retain their original land/water classification.

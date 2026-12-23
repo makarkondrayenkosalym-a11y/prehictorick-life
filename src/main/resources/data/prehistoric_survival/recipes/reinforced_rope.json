@@ -1,15 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "B B",
     "BSB",
-    " B "
+    " C "
   ],
   "key": {
     "B": {
       "item": "prehistoric_survival:bark_cord"
     },
     "S": {
+      "item": "prehistoric_survival:animal_sinew"
+    },
+    "C": {
       "item": "minecraft:string"
     }
   },
