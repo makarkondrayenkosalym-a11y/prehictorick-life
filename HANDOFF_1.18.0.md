@@ -3,6 +3,7 @@
 - Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
 - Version: 1.18.0.
 - Branch: `feature/1.18.0-living-camp`, stacked on `feature/1.17.0-field-butchery`. `main` remains unchanged.
+- Latest validated source commit: `71f46b01daa6188f0ae5b750a57410d8e7e2f69d`.
 
 ## Implemented
 
@@ -36,6 +37,15 @@
 - Test Camp Cache ageing at 25 / 18 / 12% over time, including taking food out after an upgrade and save / reload.
 - Test station and defense counts, scarecrow radii 10 / 12 / 14 / 16, alarm-post sound, watchtower warning, and night-hunt raids in multiplayer.
 - Confirm old no-hearth camps retain their former comfort behavior.
+
+## Build and packaged-JAR validation
+- GitHub Actions push build #1246 / run `51359432725`: **success**.
+- Artifact: `prehistoric-survival-1.18.0` (ID `17674505766`).
+- Packaged JAR: `prehistoric_survival-1.18.0.jar` (969,427 bytes).
+- All 484 JSON resources parse; all 144 PNG resources decode successfully.
+- Verified the packaged JAR contains CampHearthBlock, ExpeditionCamp, CampCacheBlockEntity, four hearth level models, blockstate, recipe, loot table, and both corrected hearth-wood / fletching-rack textures.
+- JAR SHA-256: `c62fbf96d9a94b978291a31dd67323241003f64783f26912c32d30a4159827ce`.
+- Runtime playtesting has not yet been performed; use the in-game test checklist above.
 
 ## Guardrails
 - Local scans remain bounded and loaded-chunk-only; no chunk forcing was added.
