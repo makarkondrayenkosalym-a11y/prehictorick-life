@@ -136,8 +136,9 @@ public final class FoodWebEcology {
         }
 
         ServerPlayer killer = HuntingProgression.responsiblePlayer(event.getSource());
-        boolean harvestAllowed = killer == null || species.threat() <= 4
-                || HuntingProgression.hasPermit(killer, species);
+        boolean harvestAllowed = species.threat() <= 4
+                || (killer != null && !killer.isCreative() && !killer.isSpectator()
+                    && HuntingProgression.hasPermit(killer, species));
         Carcass carcass = new Carcass(mob.getUUID(), species.id(), position,
                 level.getGameTime(), meat, bodyTier, species.threat(), juvenile,
                 hide, bones, sinew, physical, !juvenile && species.threat() >= 8,
