@@ -3,12 +3,25 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.16.6  
+**Development snapshot:** 1.16.7  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.16.7 — Steel spear hunt-permit correction
+
+- The reinforced hunt permit now accepts the steel spear as a valid top-tier weapon, matching its late-game recipe and strongest-spear role.
+- The ordinary hunt permit also accepts the steel spear. The same shared weapon check drives the actual damage gate and its missing-requirement message, so the journal cannot say the player is unprepared while holding the steel spear.
+- No changes to permit XP, research, tracks, hunt counts, damage multipliers, loot or difficulty.
+
+## Optional combat visual modpack companion
+
+- **Visceral: Ragdoll & Gore** is an optional pack-side addition, not a required Prehistoric Survival dependency.
+- Its author lists Forge 1.20.1 and Forge 47.3.10 or newer, and describes automatic detection for modded mobs and weapons.
+- Keep the mod installed separately in the modpack; this addon does not bundle its JAR or add a hard dependency.
+- Check the in-game Visceral Mobs / Weapons screen (default K) with the exact installed mod list. Automatic detection does not guarantee every optional creature or custom weapon is classified exactly as intended.
 
 ## 1.16.6 — Bedroll and camp equipment visual repair
 
