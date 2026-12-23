@@ -228,7 +228,9 @@ public final class FoodWebEcology {
             int amount = Math.min(carcass.meatRemaining, perCut);
             ItemStack meat = RawGameMeatItem.create(amount, true, carcass.bodyTier,
                     carcass.speciesId, carcass.juvenile, carcass.threat);
-            FoodPreservation.setInitialAge(meat, now - carcass.createdAt, now);
+            // FoodPreservation uses the Overworld clock for carried inventory, even in other dimensions.
+            long foodClockNow = serverLevel.getServer().overworld().getGameTime();
+            FoodPreservation.setInitialAge(meat, now - carcass.createdAt, foodClockNow);
             giveOrDrop(serverPlayer, serverLevel, position, meat);
 
             carcass.meatRemaining -= amount;
