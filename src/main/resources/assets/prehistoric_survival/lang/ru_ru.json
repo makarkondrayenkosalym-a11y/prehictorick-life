@@ -244,7 +244,7 @@
   "item.prehistoric_survival.palisade_gate": "Палисадные ворота",
   "item.prehistoric_survival.sharpened_stake": "Заострённый кол",
   "item.prehistoric_survival.expedition_ration": "Экспедиционный паёк",
-  "tooltip.prehistoric_survival.expedition_ration": "Сытный запас: 12 голода и 12 воды. Даёт короткий бонус к движению и восстановлению; со временем портится.",
+  "tooltip.prehistoric_survival.expedition_ration": "Сытный запас: 12 голода, 12 воды и 20 выносливости. Со временем портится.",
   "message.prehistoric_survival.field_guide_board.opening": "Открываем полевой журнал...",
   "advancements.prehistoric_survival.first_steps.title": "Каменный век зовёт",
   "advancements.prehistoric_survival.first_steps.description": "Сделай первый кремнёвый топор. Начало большой цивилизации — почти как у Флинстоунов.",
@@ -471,6 +471,6 @@
   "tooltip.prehistoric_survival.palisade_gate": "Ворота лагеря. Улучшения дают защиту рядом с укреплёнными воротами.",
   "tooltip.prehistoric_survival.ironworking_station": "Кузнечный верстак. Улучшения повышают выход железных пластин.",
   "message.prehistoric_survival.tanning.need_sinew": "Для третьей выделанной кожи нужна 1 жила животного.",
-  "tooltip.prehistoric_survival.expedition_ration_effect": "При употреблении восстанавливает 12 единиц воды и ненадолго ускоряет движение и восстановление.",
+  "tooltip.prehistoric_survival.expedition_ration_effect": "При употреблении восстанавливает 12 воды и 20 выносливости; скорость передвижения повышена на 8 секунд.",
   "message.prehistoric_survival.fletching.done_count": "Изготовлено стрел: %s."
 }

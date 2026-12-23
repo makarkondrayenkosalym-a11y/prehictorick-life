@@ -244,7 +244,7 @@
   "item.prehistoric_survival.palisade_gate": "Palisade Gate",
   "item.prehistoric_survival.sharpened_stake": "Sharpened Stake",
   "item.prehistoric_survival.expedition_ration": "Expedition Ration",
-  "tooltip.prehistoric_survival.expedition_ration": "A filling field meal: 12 hunger and 12 hydration. Grants a short movement/recovery boost and eventually spoils.",
+  "tooltip.prehistoric_survival.expedition_ration": "A filling field meal: 12 hunger, 12 hydration and 20 stamina. Eventually spoils.",
   "message.prehistoric_survival.field_guide_board.opening": "Opening the Field Journal...",
   "advancements.prehistoric_survival.first_steps.title": "The Stone Age Calls",
   "advancements.prehistoric_survival.first_steps.description": "Craft your first flint hatchet. Every great civilisation starts small.",
@@ -471,6 +471,6 @@
   "tooltip.prehistoric_survival.palisade_gate": "Camp gate. Upgrades grant protection while standing near the reinforced gate.",
   "tooltip.prehistoric_survival.ironworking_station": "Ironworking bench. Upgrades increase iron sheet output.",
   "message.prehistoric_survival.tanning.need_sinew": "One animal sinew is needed for the third tanned hide.",
-  "tooltip.prehistoric_survival.expedition_ration_effect": "Restores 12 hydration and briefly boosts movement and recovery when eaten.",
+  "tooltip.prehistoric_survival.expedition_ration_effect": "Restores 12 hydration and 20 stamina; grants Speed for 8 seconds when eaten.",
   "message.prehistoric_survival.fletching.done_count": "Crafted arrows: %s."
 }

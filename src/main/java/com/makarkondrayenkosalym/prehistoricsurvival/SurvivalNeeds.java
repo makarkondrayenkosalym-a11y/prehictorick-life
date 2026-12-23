@@ -111,6 +111,14 @@ public final class SurvivalNeeds {
                 .withStyle(ChatFormatting.AQUA), true);
     }
 
+    /** Restore stamina from preserved expedition food without bypassing the normal 0-100 cap. */
+    public static void restoreStamina(ServerPlayer player, double amount) {
+        CompoundTag values = data(player);
+        values.putDouble(STAMINA, clamp(values.getDouble(STAMINA) + amount, 0.0D, 100.0D));
+        Stats stats = snapshot(player);
+        JournalNetwork.sendNeeds(player, stats.hydration(), stats.stamina(), stats.temperature());
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 10 != 0) return;
