@@ -32,6 +32,14 @@ public final class SurvivalInjuries {
         return persistent.getCompound(ROOT);
     }
 
+    public static boolean hasBleeding(ServerPlayer player) {
+        return data(player).getLong(BLEEDING_TICKS) > 0L;
+    }
+
+    public static boolean hasSprain(ServerPlayer player) {
+        return data(player).getLong(SPRAIN_TICKS) > 0L;
+    }
+
     public static boolean treat(ServerPlayer player, boolean sprain) {
         CompoundTag values = data(player);
         if (sprain) {
