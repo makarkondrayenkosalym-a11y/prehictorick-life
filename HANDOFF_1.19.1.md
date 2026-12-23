@@ -17,13 +17,21 @@
 - Right-clicking the hearth now reports level, defense radius, workstation count, defense count, storage count, roof, lit fire, rest readiness and nearby drying rack.
 - Crouch + right-click upgrade flow and material costs are unchanged.
 
-## Validation required
-- CI build and packaged JAR resource inspection.
-- Check `assets/prehistoric_survival/textures/block/bedroll*.png`, `textures/item/bedroll.png`, bedroll blockstate and head/foot/item models inside the packaged JAR.
+## Build and packaged-JAR validation
+- GitHub Actions push run 51363704017: success.
+- JAR: prehistoric_survival-1.19.1.jar, 985,672 bytes.
+- 494 JSON resources parse; 151 PNG resources decode successfully.
+- Verified the packaged JAR contains the bedroll blockstate, all referenced head/foot/item models, four block texture maps, rolled item texture, BedrollBlock class, hearth recipe and campfire-base recipe.
+- Hearth recipe centre ingredient is prehistoric_survival:campfire_base.
+- JAR SHA-256: df531971845b8e2456cd2a6b0ca25b316c4e787543cdfba133971f0bcc7aa8d7.
+- Draft PR #28: https://github.com/makarkondrayenkosalym-a11y/prehictorick-life/pull/28.
+
+## Runtime validation still required
+- Check assets/prehistoric_survival/textures/block/bedroll*.png, textures/item/bedroll.png, bedroll blockstate and head/foot/item models inside the packaged JAR: complete and valid.
 - Confirm all bedroll texture PNGs decode and every model texture reference resolves.
 - In-game test both placed parts in all four facings, night / thunder sleep, waking, item in GUI and both hands.
 - Test hearth recipe in recipe book / JEI using the obtainable campfire base, then test camp status with and without shelter, burning fire, drying rack and at every tier.
-- No claim of live gameplay verification until tested in the modpack.
+- No claim of live gameplay verification: the JAR has not yet been launched in the complete modpack.
 
 ## Guardrails
 - No changes to `main`.
