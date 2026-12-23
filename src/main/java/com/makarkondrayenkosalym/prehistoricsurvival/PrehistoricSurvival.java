@@ -349,6 +349,7 @@ public final class PrehistoricSurvival {
                         for (RegistryObject<Item> item : PrimitiveForaging.blockItemsForCreativeTab()) output.accept(item.get());
                         for (RegistryObject<Item> item : CampExpansion.blockItemsForCreativeTab()) output.accept(item.get());
                         for (RegistryObject<Item> item : ArchaeologyExpansion.blocksForCreativeTab()) output.accept(item.get());
+                        for (RegistryObject<Item> item : SurveyStakeExpansion.blockItemsForCreativeTab()) output.accept(item.get());
                     }).build());
 
     static {
@@ -674,6 +675,7 @@ public final class PrehistoricSurvival {
         PrimitiveForaging.register(modBus);
         CampExpansion.register(modBus);
         ArchaeologyExpansion.register(modBus);
+        SurveyStakeExpansion.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         CREATIVE_TABS.register(modBus);

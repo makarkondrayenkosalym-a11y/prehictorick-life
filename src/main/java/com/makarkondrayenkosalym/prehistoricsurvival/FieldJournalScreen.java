@@ -97,7 +97,10 @@ public final class FieldJournalScreen extends Screen {
             "Сделай полевой мастерок из кремнёвого осколка, сухой ветки и коры. ПКМ по пласту ископаемых даёт фрагменты и редкие зубы.",
             "Пласты ископаемых ищи под землёй на разных глубинах; янтарные жилы встречаются реже и обычно глубже.",
             "На поверхности иногда появляются древние руины. ПКМ по надписи заносит место в личный и общий журнал экспедиции.",
-            "На костяном верстаке восстанови образец: 4 фрагмента ископаемых + 1 янтарь + 1 бумага. Это цель для палеонтолога."
+            "На костяном верстаке восстанови образец: 4 фрагмента ископаемых + 1 янтарь + 1 бумага. Это цель для палеонтолога.",
+            "12. ПОЛЕВАЯ КАРТОГРАФИЯ",
+            "Создай полевой маркер из сухих веток, пера и верёвки из коры. ПКМ по установленному маркеру один раз отмечает текущий биом.",
+            "Общий журнал считает уникальные биомы всего сервера; для финала Архива Затерянного мира нужно отметить 15 разных биомов."
     };
 
     public FieldJournalScreen(JournalData.Snapshot snapshot) {
@@ -587,7 +590,11 @@ public final class FieldJournalScreen extends Screen {
                 new QuestView("master_tracker", "Мастер следопыт", "Исследуй двадцать пять следов.",
                         snapshot.tracksInspected(), 25, 500),
                 new QuestView("one_day", "Первые сутки в дикой природе", "Проведи один игровой день.",
-                        (int) Math.min(24_000L, snapshot.survivalTicks()), 24_000, 50)
+                        (int) Math.min(24_000L, snapshot.survivalTicks()), 24_000, 50),
+                new QuestView("survey_five", "Первые маршруты", "Отметь пять разных биомов.",
+                        snapshot.biomeSurveys(), 5, 120),
+                new QuestView("survey_ten", "Картограф затерянного мира", "Отметь десять разных биомов.",
+                        snapshot.biomeSurveys(), 10, 350)
         };
 
         graphics.drawString(font, "Задания выполняются автоматически. Прогресс общий для каждого игрока.",
@@ -643,18 +650,19 @@ public final class FieldJournalScreen extends Screen {
                 left + 14, top + 94, 0xFF49321F, false);
         graphics.drawString(font, "Участников экспедиции: " + expedition.participants(),
                 left + 14, top + 107, 0xFF806744, false);
-        graphics.drawString(font, "Финал: 30 видов • 20 охот • 10 руин • 100 фрагментов • 10 образцов",
+        graphics.drawString(font, "Финал: 30 видов • 20 охот • 15 биомов • 10 руин • 100 фрагментов • 10 образцов",
                 left + 14, top + 119, 0xFF806744, false);
 
         int archiveSteps = (expedition.discoveries() >= 30 ? 1 : 0)
                 + (expedition.hunts() >= 20 ? 1 : 0)
+                + (expedition.biomeSurveys() >= 15 ? 1 : 0)
                 + (expedition.ruinDiscoveries() >= 10 ? 1 : 0)
                 + (expedition.fossilFinds() >= 100 ? 1 : 0)
                 + (expedition.specimensRestored() >= 10 ? 1 : 0);
         TeamQuestView[] quests = {
                 new TeamQuestView("lost_world_archive", "Архив затерянного мира",
-                        archiveSteps, 5, 1_500,
-                        "30 видов • 20 охот • 10 руин • 100 фрагментов • 10 образцов"),
+                        archiveSteps, 6, 1_500,
+                        "30 видов • 20 охот • 15 биомов • 10 руин • 100 фрагментов • 10 образцов"),
                 new TeamQuestView("team_discovery", "Общая разведка",
                         expedition.discoveries(), 10, 45, "Открыть 10 разных видов всей группой"),
                 new TeamQuestView("team_hunting", "Совместная охота",
@@ -672,7 +680,9 @@ public final class FieldJournalScreen extends Screen {
                 new TeamQuestView("team_ruins", "Следы древней цивилизации",
                         expedition.ruinDiscoveries(), 3, 150, "Исследовать 3 разные руины"),
                 new TeamQuestView("team_specimens", "Архив образцов",
-                        expedition.specimensRestored(), 5, 125, "Восстановить 5 музейных образцов")
+                        expedition.specimensRestored(), 5, 125, "Восстановить 5 музейных образцов"),
+                new TeamQuestView("team_biomes", "Карта экспедиции",
+                        expedition.biomeSurveys(), 5, 95, "Отметить 5 разных биомов полевыми маркерами")
         };
 
         for (int i = 0; i < quests.length; i++) {

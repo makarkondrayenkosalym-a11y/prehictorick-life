@@ -24,6 +24,7 @@ public final class ExpeditionData extends SavedData {
 
     private final ListTag discoveredSpecies = new ListTag();
     private final ListTag discoveredRuins = new ListTag();
+    private final ListTag surveyedBiomes = new ListTag();
     private final ListTag completedQuests = new ListTag();
     private final ListTag participants = new ListTag();
     private final CompoundTag pendingRewards = new CompoundTag();
@@ -42,6 +43,7 @@ public final class ExpeditionData extends SavedData {
         ExpeditionData data = new ExpeditionData();
         copyStringList(tag, "DiscoveredSpecies", data.discoveredSpecies);
         copyStringList(tag, "DiscoveredRuins", data.discoveredRuins);
+        copyStringList(tag, "SurveyedBiomes", data.surveyedBiomes);
         copyStringList(tag, "CompletedQuests", data.completedQuests);
         copyStringList(tag, "Participants", data.participants);
         if (tag.contains("PendingRewards", Tag.TAG_COMPOUND)) {
@@ -131,6 +133,17 @@ public final class ExpeditionData extends SavedData {
         data.updateObjectives(player);
     }
 
+    /** Adds a biome to the shared survey map only once across the whole server. */
+    public static void recordBiomeSurvey(ServerPlayer player, String biomeId) {
+        if (biomeId == null || biomeId.isBlank()) return;
+        ExpeditionData data = get(player);
+        data.registerParticipant(player);
+        if (contains(data.surveyedBiomes, biomeId)) return;
+        data.surveyedBiomes.add(StringTag.valueOf(biomeId));
+        data.setDirty();
+        data.updateObjectives(player);
+    }
+
     public static void recordSpecimenRestored(ServerPlayer player) {
         ExpeditionData data = get(player);
         data.registerParticipant(player);
@@ -177,8 +190,10 @@ public final class ExpeditionData extends SavedData {
         completeObjective(contributor, "team_fossils", fossilFinds >= 30, 110);
         completeObjective(contributor, "team_ruins", discoveredRuins.size() >= 3, 150);
         completeObjective(contributor, "team_specimens", specimensRestored >= 5, 125);
+        completeObjective(contributor, "team_biomes", surveyedBiomes.size() >= 5, 95);
         boolean lostWorldArchive = discoveredSpecies.size() >= 30 && hunts >= 20
-                && discoveredRuins.size() >= 10 && fossilFinds >= 100 && specimensRestored >= 10;
+                && surveyedBiomes.size() >= 15 && discoveredRuins.size() >= 10
+                && fossilFinds >= 100 && specimensRestored >= 10;
         completeObjective(contributor, "lost_world_archive", lostWorldArchive, 1_500);
     }
 
@@ -220,6 +235,7 @@ public final class ExpeditionData extends SavedData {
                 data.fossilFinds,
                 data.discoveredRuins.size(),
                 data.specimensRestored,
+                data.surveyedBiomes.size(),
                 strings(data.completedQuests)
         );
     }
@@ -234,6 +250,7 @@ public final class ExpeditionData extends SavedData {
     public CompoundTag save(CompoundTag tag) {
         tag.put("DiscoveredSpecies", discoveredSpecies.copy());
         tag.put("DiscoveredRuins", discoveredRuins.copy());
+        tag.put("SurveyedBiomes", surveyedBiomes.copy());
         tag.put("CompletedQuests", completedQuests.copy());
         tag.put("Participants", participants.copy());
         tag.put("PendingRewards", pendingRewards.copy());
@@ -249,7 +266,7 @@ public final class ExpeditionData extends SavedData {
     public record Snapshot(int discoveries, int hunts, int trackInspections,
                            long playerTicks, long campRestTicks,
                            int participants, int fossilFinds, int ruinDiscoveries,
-                           int specimensRestored, List<String> completedQuests) {
+                           int specimensRestored, int biomeSurveys, List<String> completedQuests) {
         public Snapshot {
             completedQuests = List.copyOf(completedQuests);
         }

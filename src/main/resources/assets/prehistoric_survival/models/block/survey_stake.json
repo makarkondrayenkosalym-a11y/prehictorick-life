@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/spruce_log",
+    "wood": "minecraft:block/spruce_log",
+    "top": "minecraft:block/spruce_log_top",
+    "cloth": "minecraft:block/orange_wool"
+  },
+  "elements": [
+    {
+      "from": [6, 0, 6],
+      "to": [10, 16, 10],
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#top"},
+        "down": {"texture": "#top"}
+      }
+    },
+    {
+      "from": [9, 10, 7],
+      "to": [15, 14, 9],
+      "faces": {
+        "north": {"texture": "#cloth"},
+        "south": {"texture": "#cloth"},
+        "east": {"texture": "#cloth"},
+        "west": {"texture": "#cloth"},
+        "up": {"texture": "#cloth"},
+        "down": {"texture": "#cloth"}
+      }
+    }
+  ]
+}

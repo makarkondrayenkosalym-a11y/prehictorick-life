@@ -500,5 +500,9 @@
   "message.prehistoric_survival.bone_bench.specimen_recipe": "Для образца нужны 4 фрагмента, 1 окаменевший зуб, 1 янтарь, 1 древняя смола и 1 бумага.",
   "message.prehistoric_survival.bone_bench.specimen_finished": "Образец восстановлен и добавлен в музейный архив!",
   "message.prehistoric_survival.archaeology.no_space": "В инвентаре нет места для находок.",
-  "message.prehistoric_survival.archaeology.amber_xp": "Найдена древняя янтарная жила: +%s общего опыта и +%s опыта исследований."
+  "message.prehistoric_survival.archaeology.amber_xp": "Найдена древняя янтарная жила: +%s общего опыта и +%s опыта исследований.",
+  "block.prehistoric_survival.survey_stake": "Полевой маркер",
+  "tooltip.prehistoric_survival.block.survey_stake": "Небольшой флажок для отметки нового биома. ПКМ по маркеру записывает биом в личный и общий журнал один раз.",
+  "message.prehistoric_survival.survey.complete": "Биом отмечен: %s. Новая запись добавлена в карту экспедиции.",
+  "message.prehistoric_survival.survey.already": "Этот биом уже отмечен в твоём журнале."
 }
