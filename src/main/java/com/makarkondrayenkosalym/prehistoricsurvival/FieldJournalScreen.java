@@ -644,7 +644,15 @@ public final class FieldJournalScreen extends Screen {
         graphics.drawString(font, "Участников экспедиции: " + expedition.participants(),
                 left + 14, top + 107, 0xFF806744, false);
 
+        int archiveSteps = (expedition.discoveries() >= 30 ? 1 : 0)
+                + (expedition.hunts() >= 20 ? 1 : 0)
+                + (expedition.ruinDiscoveries() >= 10 ? 1 : 0)
+                + (expedition.fossilFinds() >= 100 ? 1 : 0)
+                + (expedition.specimensRestored() >= 10 ? 1 : 0);
         TeamQuestView[] quests = {
+                new TeamQuestView("lost_world_archive", "Архив затерянного мира",
+                        archiveSteps, 5, 1_500,
+                        "30 видов • 20 охот • 10 руин • 100 фрагментов • 10 образцов"),
                 new TeamQuestView("team_discovery", "Общая разведка",
                         expedition.discoveries(), 10, 45, "Открыть 10 разных видов всей группой"),
                 new TeamQuestView("team_hunting", "Совместная охота",

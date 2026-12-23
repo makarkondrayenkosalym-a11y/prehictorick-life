@@ -177,6 +177,9 @@ public final class ExpeditionData extends SavedData {
         completeObjective(contributor, "team_fossils", fossilFinds >= 30, 110);
         completeObjective(contributor, "team_ruins", discoveredRuins.size() >= 3, 150);
         completeObjective(contributor, "team_specimens", specimensRestored >= 5, 125);
+        boolean lostWorldArchive = discoveredSpecies.size() >= 30 && hunts >= 20
+                && discoveredRuins.size() >= 10 && fossilFinds >= 100 && specimensRestored >= 10;
+        completeObjective(contributor, "lost_world_archive", lostWorldArchive, 1_500);
     }
 
     private void completeObjective(ServerPlayer trigger, String id, boolean condition, int reward) {
