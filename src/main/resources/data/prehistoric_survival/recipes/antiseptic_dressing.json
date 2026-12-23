@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "prehistoric_survival:bandage"
+    },
+    {
+      "item": "prehistoric_survival:field_poultice"
+    }
+  ],
+  "result": {
+    "item": "prehistoric_survival:antiseptic_dressing"
+  }
+}

@@ -46,6 +46,8 @@ public final class SurvivalNeeds {
     private static final String CAMP_STORAGE = "CampStorage";
     private static final String COLD_EXPOSURE_TICKS = "ColdExposureTicks";
     private static final String COLD_WARNING_SENT = "ColdWarningSent";
+    private static final String HEAT_EXPOSURE_TICKS = "HeatExposureTicks";
+    private static final String HEAT_WARNING_SENT = "HeatWarningSent";
     private static final double HARDCORE_NEED_PRESSURE = 1.50D;
 
     private SurvivalNeeds() {}
@@ -123,6 +125,8 @@ public final class SurvivalNeeds {
             values.putDouble(CARRY_LOAD, 0.0D);
             values.putInt(COLD_EXPOSURE_TICKS, 0);
             values.putBoolean(COLD_WARNING_SENT, false);
+            values.putInt(HEAT_EXPOSURE_TICKS, 0);
+            values.putBoolean(HEAT_WARNING_SENT, false);
             if (player.tickCount % 40 == 0) sendSnapshot(player, values);
             return;
         }
@@ -133,6 +137,7 @@ public final class SurvivalNeeds {
         updateStamina(player, values);
         updateTemperature(player, values);
         updateColdExposure(player, values);
+        updateHeatExposure(player, values);
 
         if (player.tickCount % 20 == 0) {
             if (values.getBoolean(CAMP_COMFORT) && player.onGround() && !player.isSprinting()) {
@@ -157,6 +162,10 @@ public final class SurvivalNeeds {
         loss *= HARDCORE_NEED_PRESSURE;
         loss *= ClimateEcology.thirstMultiplier(player);
         loss *= SurvivalIllnesses.thirstMultiplier(player);
+        int heatExposure = Math.max(0, values.getInt(HEAT_EXPOSURE_TICKS));
+        if (heatExposure > 0) {
+            loss *= 1.0D + Math.min(0.28D, heatExposure / 9_000.0D * 0.28D);
+        }
         double survivalEfficiency = Math.min(0.18D,
                 Math.max(0, JournalData.skillLevel(player, "SurvivalExperience") - 1) * 0.02D);
         loss *= 1.0D - survivalEfficiency;
@@ -248,8 +257,15 @@ public final class SurvivalNeeds {
         }
 
         int leather = countLeatherArmour(player);
-        if (target < 50.0D) target += (50.0D - target) * 0.12D * leather;
-        else if (target > 50.0D) target -= (target - 50.0D) * 0.08D * leather;
+        int fur = countFurArmour(player);
+        double furInsulation = values.getDouble(WETNESS) >= 70.0D ? 0.105D : 0.18D;
+        if (target < 50.0D) {
+            target += (50.0D - target) * 0.12D * leather;
+            target += (50.0D - target) * furInsulation * fur;
+        } else if (target > 50.0D) {
+            target -= (target - 50.0D) * 0.08D * leather;
+            target -= (target - 50.0D) * (values.getDouble(WETNESS) >= 70.0D ? 0.025D : 0.045D) * fur;
+        }
         return clamp(target, 5.0D, 95.0D);
     }
 
@@ -259,6 +275,15 @@ public final class SurvivalNeeds {
         if (player.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE)) count++;
         if (player.getItemBySlot(EquipmentSlot.LEGS).is(Items.LEATHER_LEGGINGS)) count++;
         if (player.getItemBySlot(EquipmentSlot.FEET).is(Items.LEATHER_BOOTS)) count++;
+        return count;
+    }
+
+    private static int countFurArmour(ServerPlayer player) {
+        int count = 0;
+        if (player.getItemBySlot(EquipmentSlot.HEAD).is(CampExpansion.FUR_HOOD.get())) count++;
+        if (player.getItemBySlot(EquipmentSlot.CHEST).is(CampExpansion.FUR_COAT.get())) count++;
+        if (player.getItemBySlot(EquipmentSlot.LEGS).is(CampExpansion.FUR_LEGGINGS.get())) count++;
+        if (player.getItemBySlot(EquipmentSlot.FEET).is(CampExpansion.FUR_BOOTS.get())) count++;
         return count;
     }
 
@@ -296,6 +321,13 @@ public final class SurvivalNeeds {
             }
             if (temperature <= 20.0D || temperature >= 82.0D)
                 player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
+            int heatExposure = Math.max(0, values.getInt(HEAT_EXPOSURE_TICKS));
+            if (heatExposure >= 3_600) {
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false));
+            }
+            if (heatExposure >= 7_200) {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
+            }
             if (temperature <= 10.0D || temperature >= 92.0D)
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
             if ((temperature <= 7.0D || temperature >= 93.0D) && player.tickCount % 200 == 0) {
@@ -364,6 +396,38 @@ public final class SurvivalNeeds {
                     "message.prehistoric_survival.cold.warning").withStyle(ChatFormatting.AQUA), true);
         }
         if (exposure == 0) values.putBoolean(COLD_WARNING_SENT, false);
+    }
+
+    /** Tracks heat exhaustion in prolonged hot, exposed conditions without instant damage. */
+    private static void updateHeatExposure(ServerPlayer player, CompoundTag values) {
+        if (!PrehistoricSurvival.isBodyTemperatureEnabled()) {
+            values.putInt(HEAT_EXPOSURE_TICKS, 0);
+            values.putBoolean(HEAT_WARNING_SENT, false);
+            return;
+        }
+
+        double ambient = ambientTemperature(player, values);
+        int exposure = Math.max(0, values.getInt(HEAT_EXPOSURE_TICKS));
+        if (player.isInWaterOrBubble() || player.level().isRainingAt(player.blockPosition())
+                || ambient <= 66.0D) {
+            exposure = Math.max(0, exposure - 24);
+        } else if (ambient >= 72.0D) {
+            int gain = ambient >= 86.0D ? 15 : 9;
+            if (values.getDouble(HYDRATION) <= 35.0D) gain += 4;
+            if (values.getBoolean(ROOFED_SHELTER)) gain = Math.max(3, gain - 3);
+            if (values.getBoolean(NEAR_HEAT_SOURCE)) gain += 2;
+            exposure = Math.min(18_000, exposure + gain);
+        } else {
+            exposure = Math.max(0, exposure - 10);
+        }
+        values.putInt(HEAT_EXPOSURE_TICKS, exposure);
+
+        if (exposure >= 2_400 && !values.getBoolean(HEAT_WARNING_SENT)) {
+            values.putBoolean(HEAT_WARNING_SENT, true);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.prehistoric_survival.heat.warning").withStyle(ChatFormatting.GOLD), true);
+        }
+        if (exposure == 0) values.putBoolean(HEAT_WARNING_SENT, false);
     }
 
     private static boolean hasNearbyHeatSource(ServerPlayer player) {

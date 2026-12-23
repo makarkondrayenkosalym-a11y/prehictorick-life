@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "H H",
+    "W W"
+  ],
+  "key": {
+    "H": {
+      "item": "prehistoric_survival:tanned_hide"
+    },
+    "W": {
+      "item": "minecraft:white_wool"
+    }
+  },
+  "result": {
+    "item": "prehistoric_survival:fur_boots"
+  }
+}

@@ -3,12 +3,32 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.18.0  
+**Development snapshot:** 1.19.1  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.19.1 — Bedroll rendering and accessible camp progression
+
+- Fixed the bedroll's render path: the block no longer uses BedBlock's animated entity renderer, which bypassed the custom blockstate JSON models. The two-block foot/head models now render through the normal block model pipeline.
+- Rebuilt the bedroll's four block textures as original 16x16 pixel art: quilted field-green top, woven canvas underside, stitched brown leather edging and a pale pillow.
+- Replaced the inventory/hand bedroll model with a dedicated generated-item model and rolled sleeping-mat icon. This no longer inherits the multi-part placed block model.
+- Fixed the Expedition Hearth recipe: its centre ingredient is now the obtainable `prehistoric_survival:campfire_base`, not the inaccessible vanilla campfire item. The campfire base has its own primitive crafting recipe.
+- Expanded the hearth's right-click status readout: camp tier, defense radius, workstation count, defenses, storage, roof, lit fire, rest readiness and nearby drying rack.
+- Kept the bedroll as a two-block low-profile sleeping mat; sleep rules and the no-respawn-point behavior are unchanged.
+
+**Validation boundary:** CI and packaged-JAR checks must confirm the new textures, item model, recipe and block render override are included. In-game verification is still required for all bedroll orientations, sleeping, item-in-hand display, and hearth recipe discovery / status display.
+## 1.19.0 — Survival Overhaul
+
+- Added a four-piece Fur Clothing set (hood, coat, leggings and boots) with dedicated armour models, pixel-art item icons, repairability using Tanned Hide and recipes using hide, wool and animal sinew.
+- Fur gear contributes to body-temperature insulation. Dry fur has a stronger cold-weather effect; saturated clothing loses part of its insulation. Fur offers only modest heat protection, so wearing it in hot biomes is not an all-purpose solution.
+- Added gradual Heat Exposure alongside the existing cold exposure. Prolonged hot, exposed conditions warn the player, increase hydration consumption and eventually cause weakness / slower movement. Water, rain and cooler areas help recovery; it does not inflict sudden damage on entering a hot biome.
+- Added Antiseptic Dressing, crafted from a Bandage and Field Poultice. It is a slow-use medical item that stops bleeding and treats wound infection while preserving a separate stomach infection timer.
+- Existing bandage, splint, herbal medicine, water filter, camp cache and climate systems remain compatible. Older player NBT defaults new heat exposure to zero; existing injuries / infections retain their saved timers.
+
+**Validation boundary:** CI verifies compilation and packaged resources. In-game verification is still required for armour slot visuals / durability / repair, temperature balance in wet and dry climates, heat exposure recovery, and targeted infection treatment.
 
 ## 1.18.0 — Living Camp
 

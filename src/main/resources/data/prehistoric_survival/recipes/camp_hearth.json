@@ -10,7 +10,7 @@
       "item": "minecraft:cobblestone"
     },
     "F": {
-      "item": "minecraft:campfire"
+      "item": "prehistoric_survival:campfire_base"
     }
   },
   "result": {

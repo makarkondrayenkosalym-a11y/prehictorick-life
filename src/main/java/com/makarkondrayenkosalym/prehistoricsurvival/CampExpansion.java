@@ -117,6 +117,16 @@ public final class CampExpansion {
             ITEMS.register("hunter_horn", HunterHornItem::new);
     public static final RegistryObject<Item> FIELD_REPAIR_KIT =
             ITEMS.register("field_repair_kit", FieldRepairKitItem::new);
+    public static final RegistryObject<Item> ANTISEPTIC_DRESSING =
+            ITEMS.register("antiseptic_dressing", AntisepticDressingItem::new);
+    public static final RegistryObject<Item> FUR_HOOD =
+            ITEMS.register("fur_hood", () -> new FurArmorItem(net.minecraft.world.item.ArmorItem.Type.HELMET));
+    public static final RegistryObject<Item> FUR_COAT =
+            ITEMS.register("fur_coat", () -> new FurArmorItem(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE));
+    public static final RegistryObject<Item> FUR_LEGGINGS =
+            ITEMS.register("fur_leggings", () -> new FurArmorItem(net.minecraft.world.item.ArmorItem.Type.LEGGINGS));
+    public static final RegistryObject<Item> FUR_BOOTS =
+            ITEMS.register("fur_boots", () -> new FurArmorItem(net.minecraft.world.item.ArmorItem.Type.BOOTS));
     public static final RegistryObject<Item> SIGNAL_FLARE =
             ITEMS.register("signal_flare", SignalFlareItem::new);
     public static final RegistryObject<Item> FILTER_CARTRIDGE =
@@ -142,8 +152,9 @@ public final class CampExpansion {
     /** Non-block supplies and equipment for the Items creative tab. */
     public static List<RegistryObject<Item>> itemsForCreativeTab() {
         return List.of(TANNED_HIDE, ANIMAL_SINEW, BONE_ARMOR_PLATE, REINFORCED_ROPE,
-                FIELD_POULTICE, HUNTER_HORN, FIELD_REPAIR_KIT, SIGNAL_FLARE,
-                FILTER_CARTRIDGE, STEEL_SPEAR);
+                FIELD_POULTICE, HUNTER_HORN, FIELD_REPAIR_KIT, ANTISEPTIC_DRESSING,
+                FUR_HOOD, FUR_COAT, FUR_LEGGINGS, FUR_BOOTS,
+                SIGNAL_FLARE, FILTER_CARTRIDGE, STEEL_SPEAR);
     }
 
     /** Camp building blocks are deliberately listed separately from loose items. */

@@ -87,7 +87,19 @@ public final class CampHearthBlock extends Block {
             ExpeditionCamp.CampState camp = ExpeditionCamp.scan(level, pos);
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.camp_hearth.status", tier, radius,
-                    camp.workstations(), camp.defenses(), camp.storageCount())
+                    camp.workstations(), camp.defenses(), camp.storageCount(),
+                    Component.translatable(camp.roofed()
+                            ? "message.prehistoric_survival.camp_hearth.roofed"
+                            : "message.prehistoric_survival.camp_hearth.open"),
+                    Component.translatable(camp.nearFire()
+                            ? "message.prehistoric_survival.camp_hearth.fire_lit"
+                            : "message.prehistoric_survival.camp_hearth.fire_out"),
+                    Component.translatable(camp.comfortable()
+                            ? "message.prehistoric_survival.camp_hearth.rest_ready"
+                            : "message.prehistoric_survival.camp_hearth.rest_poor"),
+                    Component.translatable(camp.nearDryingRack()
+                            ? "message.prehistoric_survival.camp_hearth.drying_yes"
+                            : "message.prehistoric_survival.camp_hearth.drying_no"))
                     .withStyle(net.minecraft.ChatFormatting.GOLD), true);
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.camp_hearth.hint"), true);
