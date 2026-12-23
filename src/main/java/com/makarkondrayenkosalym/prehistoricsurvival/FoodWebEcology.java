@@ -135,9 +135,13 @@ public final class FoodWebEcology {
             sinew = 0;
         }
 
+        ServerPlayer killer = HuntingProgression.responsiblePlayer(event.getSource());
+        boolean harvestAllowed = killer == null || species.threat() <= 4
+                || HuntingProgression.hasPermit(killer, species);
         Carcass carcass = new Carcass(mob.getUUID(), species.id(), position,
                 level.getGameTime(), meat, bodyTier, species.threat(), juvenile,
-                hide, bones, sinew, physical, !juvenile && species.threat() >= 8, aquatic);
+                hide, bones, sinew, physical, !juvenile && species.threat() >= 8,
+                aquatic, harvestAllowed);
         if (physical) {
             int size = sizeForTier(bodyTier);
             BlockState blockState = CampExpansion.CARCASS.get().defaultBlockState()
@@ -202,6 +206,11 @@ public final class FoodWebEcology {
         if (carcass == null || !carcass.physical) {
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.butchery.empty").withStyle(ChatFormatting.GRAY), true);
+            return InteractionResult.CONSUME;
+        }
+        if (!carcass.harvestAllowed) {
+            player.displayClientMessage(Component.translatable(
+                    "message.prehistoric_survival.butchery.permit").withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
 
@@ -465,12 +474,13 @@ public final class FoodWebEcology {
             if (carcass == null || carcass.meatRemaining <= 0) return false;
             carcass.meatRemaining--;
             carcass.remaining = carcass.meatRemaining;
-            if (carcass.meatRemaining <= 0 && !carcass.physical) {
-                carcasses.remove(carcass);
+            if (carcass.meatRemaining <= 0 && carcass.hideRemaining <= 0
+                    && carcass.boneRemaining <= 0 && carcass.sinewRemaining <= 0) {
+                remove(level, carcass);
             } else {
                 updateBlockVisual(level, carcass);
+                setDirty();
             }
-            setDirty();
             return true;
         }
 
@@ -549,11 +559,12 @@ public final class FoodWebEcology {
         private boolean physical;
         private boolean primeCutPending;
         private final boolean aquatic;
+        private final boolean harvestAllowed;
 
         private Carcass(UUID id, String speciesId, BlockPos position, long createdAt,
                         int meat, int bodyTier, int threat, boolean juvenile,
                         int hide, int bones, int sinew, boolean physical, boolean primeCutPending,
-                        boolean aquatic) {
+                        boolean aquatic, boolean harvestAllowed) {
             this.id = id;
             this.speciesId = speciesId;
             this.position = position.immutable();
@@ -570,6 +581,7 @@ public final class FoodWebEcology {
             this.physical = physical;
             this.primeCutPending = primeCutPending;
             this.aquatic = aquatic;
+            this.harvestAllowed = harvestAllowed;
         }
 
         private CompoundTag save() {
@@ -590,6 +602,7 @@ public final class FoodWebEcology {
             tag.putBoolean("Physical", physical);
             tag.putBoolean("PrimeCutPending", primeCutPending);
             tag.putBoolean("Aquatic", aquatic);
+            tag.putBoolean("HarvestAllowed", harvestAllowed);
             return tag;
         }
 
@@ -603,7 +616,8 @@ public final class FoodWebEcology {
                     tag.getBoolean("Juvenile"),
                     tag.getInt("HideRemaining"), tag.getInt("BoneRemaining"),
                     tag.getInt("SinewRemaining"), tag.getBoolean("Physical"),
-                    tag.getBoolean("PrimeCutPending"), tag.getBoolean("Aquatic"));
+                    tag.getBoolean("PrimeCutPending"), tag.getBoolean("Aquatic"),
+                    !tag.contains("HarvestAllowed", Tag.TAG_BYTE) || tag.getBoolean("HarvestAllowed"));
             carcass.remaining = tag.contains("MeatRemaining", Tag.TAG_INT)
                     ? Math.max(0, tag.getInt("MeatRemaining")) : oldRemaining;
             carcass.lastDecayAt = tag.contains("LastDecayAt", Tag.TAG_LONG)
