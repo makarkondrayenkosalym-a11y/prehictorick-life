@@ -3,12 +3,20 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.16.5  
+**Development snapshot:** 1.16.6  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.16.6 — Bedroll and camp equipment visual repair
+
+- Explicitly mapped every bedroll facing, occupied state and head/foot half. This removes the unmatched blockstate combinations that could leave the placed sleeping mat without a model.
+- Replaced the corrupt pillow texture and refreshed the matching bedroll fabric, canvas and leather pixel-art maps.
+- Refreshed alarm-post and spiked-barricade textures; added tapered stake ends and a separate cut-tip texture.
+- Added explicit item display transforms for the alarm post and spiked barricade so their 3D models remain legible in GUI and both hands.
+- A build-time texture manifest generates the PNG assets into Gradle's resource output, ensuring the updated maps are included in the packaged JAR.
 
 ## 1.16.5 — Steel spear and field-ration pass
 
