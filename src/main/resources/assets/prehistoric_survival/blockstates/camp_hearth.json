@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "prehistoric_survival:block/camp_hearth_level0"
+    },
+    "level=1": {
+      "model": "prehistoric_survival:block/camp_hearth_level1"
+    },
+    "level=2": {
+      "model": "prehistoric_survival:block/camp_hearth_level2"
+    },
+    "level=3": {
+      "model": "prehistoric_survival:block/camp_hearth_level3"
+    }
+  }
+}

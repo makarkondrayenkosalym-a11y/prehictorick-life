@@ -214,17 +214,20 @@ public final class NightHuntManager {
 
         if (spawned > 0) {
             data.putLong(NEXT_HUNT, now + PrehistoricSurvival.getNightHuntCooldownTicks());
-            int tracking = JournalData.skillLevel(player, "TrackingExperience");
-            if (tracking >= 4) {
-                player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal(
-                                "Ты замечаешь свежие следы. Хищники идут на шум.")
-                                .withStyle(ChatFormatting.GOLD), true);
-            } else {
-                player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal(
-                                "В темноте раздаётся ответный рёв. Кто-то услышал тебя.")
-                                .withStyle(ChatFormatting.DARK_RED), true);
+            boolean campRaid = ExpeditionCamp.raiseRaidAlert(level, player, selected.threat(), spawned);
+            if (!campRaid) {
+                int tracking = JournalData.skillLevel(player, "TrackingExperience");
+                if (tracking >= 4) {
+                    player.displayClientMessage(
+                            net.minecraft.network.chat.Component.literal(
+                                    "Ты замечаешь свежие следы. Хищники идут на шум.")
+                                    .withStyle(ChatFormatting.GOLD), true);
+                } else {
+                    player.displayClientMessage(
+                            net.minecraft.network.chat.Component.literal(
+                                    "В темноте раздаётся ответный рёв. Кто-то услышал тебя.")
+                                    .withStyle(ChatFormatting.DARK_RED), true);
+                }
             }
         }
     }

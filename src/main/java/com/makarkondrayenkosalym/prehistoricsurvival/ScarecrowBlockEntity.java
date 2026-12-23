@@ -16,6 +16,8 @@ public final class ScarecrowBlockEntity extends BlockEntity {
     public static final int RADIUS = 10;
     private static final int RETARGET_DELAY = 100;
     private static final String REPEL_UNTIL = "prehistoric_survival_scarecrow_repel_until";
+    private int cachedCampLevel = -1;
+    private long nextCampTierScan;
 
     public ScarecrowBlockEntity(BlockPos pos, BlockState state) {
         super(PrimitiveForaging.SCARECROW_BLOCK_ENTITY.get(), pos, state);
@@ -23,9 +25,14 @@ public final class ScarecrowBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, ScarecrowBlockEntity scarecrow) {
         if (level.isClientSide || level.getGameTime() % 20L != 0L) return;
-        AABB ward = new AABB(pos).inflate(RADIUS, 4.0D, RADIUS);
-        List<Mob> nearby = level.getEntitiesOfClass(Mob.class, ward, Mob::isAlive);
         long now = level.getGameTime();
+        if (now >= scarecrow.nextCampTierScan) {
+            scarecrow.cachedCampLevel = ExpeditionCamp.nearbyCoreLevel(level, pos, 8);
+            scarecrow.nextCampTierScan = now + 100L;
+        }
+        int effectiveRadius = RADIUS + Math.max(0, scarecrow.cachedCampLevel) * 2;
+        AABB ward = new AABB(pos).inflate(effectiveRadius, 4.0D, effectiveRadius);
+        List<Mob> nearby = level.getEntitiesOfClass(Mob.class, ward, Mob::isAlive);
 
         for (Mob mob : nearby) {
             if (!ScarecrowProtection.isWardPredator(mob)) continue;
@@ -35,8 +42,8 @@ public final class ScarecrowBlockEntity extends BlockEntity {
             double wardZ = pos.getZ() + 0.5D;
             // A scarecrow protects a nearby player, not every player the predator
             // happens to be targeting from somewhere else in the surrounding area.
-            if (mob.distanceToSqr(wardX, wardY, wardZ) > RADIUS * RADIUS
-                    || target.distanceToSqr(wardX, wardY, wardZ) > RADIUS * RADIUS) continue;
+            if (mob.distanceToSqr(wardX, wardY, wardZ) > effectiveRadius * effectiveRadius
+                    || target.distanceToSqr(wardX, wardY, wardZ) > effectiveRadius * effectiveRadius) continue;
 
             mob.setTarget(null);
             mob.getNavigation().stop();

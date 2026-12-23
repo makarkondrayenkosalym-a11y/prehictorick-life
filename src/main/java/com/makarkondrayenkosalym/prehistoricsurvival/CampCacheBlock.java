@@ -46,7 +46,11 @@ public final class CampCacheBlock extends BaseEntityBlock {
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof CampCacheBlockEntity cache) {
-            player.openMenu(cache);
+            if (player.isCrouching()) {
+                cache.tryUpgradeInsulation(player);
+            } else {
+                player.openMenu(cache);
+            }
         }
         return InteractionResult.CONSUME;
     }
