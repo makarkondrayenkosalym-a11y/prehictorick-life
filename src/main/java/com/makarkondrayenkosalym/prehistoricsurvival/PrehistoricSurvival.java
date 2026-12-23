@@ -308,6 +308,7 @@ public final class PrehistoricSurvival {
                         output.accept(HUNT_TROPHY.get());
                         for (RegistryObject<Item> item : PrimitiveForaging.itemsForCreativeTab()) output.accept(item.get());
                         for (RegistryObject<Item> item : CampExpansion.itemsForCreativeTab()) output.accept(item.get());
+                        for (RegistryObject<Item> item : ArchaeologyExpansion.itemsForCreativeTab()) output.accept(item.get());
                     }).build());
 
     /** Raw and preserved meat, trail food and plant provisions. */
@@ -347,6 +348,7 @@ public final class PrehistoricSurvival {
                         output.accept(CampCacheRegistry.CAMP_CACHE_ITEM.get());
                         for (RegistryObject<Item> item : PrimitiveForaging.blockItemsForCreativeTab()) output.accept(item.get());
                         for (RegistryObject<Item> item : CampExpansion.blockItemsForCreativeTab()) output.accept(item.get());
+                        for (RegistryObject<Item> item : ArchaeologyExpansion.blocksForCreativeTab()) output.accept(item.get());
                     }).build());
 
     static {
@@ -671,6 +673,7 @@ public final class PrehistoricSurvival {
         TrackingParticleTypes.register(modBus);
         PrimitiveForaging.register(modBus);
         CampExpansion.register(modBus);
+        ArchaeologyExpansion.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         CREATIVE_TABS.register(modBus);
