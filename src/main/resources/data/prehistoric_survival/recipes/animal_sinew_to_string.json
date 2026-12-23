@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "prehistoric_survival:animal_sinew"
+    },
+    {
+      "item": "prehistoric_survival:animal_sinew"
+    },
+    {
+      "item": "prehistoric_survival:animal_sinew"
+    }
+  ],
+  "result": {
+    "item": "minecraft:string",
+    "count": 2
+  }
+}
