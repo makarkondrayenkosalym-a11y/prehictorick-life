@@ -3,12 +3,19 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.16.4  
+**Development snapshot:** 1.16.5  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.16.5 — Steel spear and field-ration pass
+
+- Steel spear now uses the established detailed 3D field-spear geometry and its hand transforms, with its own steel-spear texture.
+- Steel spear is the strongest currently registered spear: 9 base melee damage, +1.35 block entity reach, 1,500 durability and a slightly faster recovery than the previous tuning. It remains a late-game craft using an iron sheet, bone armour plate and reinforced spear.
+- Trail rations now restore 11 hunger points with 1.00 saturation modifier, last 50% longer before spoiling, and grant the existing short speed/recovery bonus while sufficiently fresh.
+- Russian localization now names the steel hunting spear and describes the food bonus without calling every qualifying food a delicacy.
 
 ## 1.16.4 — Bedroll inventory model
 
