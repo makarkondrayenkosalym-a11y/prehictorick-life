@@ -388,7 +388,7 @@
   "block.prehistoric_survival.camp_hearth": "Expedition Hearth",
   "item.prehistoric_survival.camp_hearth": "Expedition Hearth",
   "tooltip.prehistoric_survival.block.camp_hearth": "The centre of an expedition camp. Right-click to inspect the camp. Shift-right-click to upgrade it with materials. Tiers improve recovery and defenses.",
-  "message.prehistoric_survival.camp_hearth.status": "Camp tier: %s • defense radius: %s blocks • workstations: %s • defenses: %s • storage: %s",
+  "message.prehistoric_survival.camp_hearth.status": "Camp — tier %s • defense radius %s • workstations %s • defenses %s • storage %s • shelter: %s • fire: %s • rest: %s • drying rack: %s",
   "message.prehistoric_survival.camp_hearth.hint": "Shift-right-click to upgrade the hearth. Higher tiers improve recovery and scarecrow range.",
   "message.prehistoric_survival.camp_hearth.max": "The expedition hearth is already at maximum tier.",
   "message.prehistoric_survival.camp_hearth.materials": "Missing materials: %s.",
@@ -416,5 +416,13 @@
   "tooltip.prehistoric_survival.antiseptic_dressing.use": "Hold right-click to apply the dressing.",
   "message.prehistoric_survival.heat.warning": "The heat is wearing you down. Find shade or a cooler place and drink clean water.",
   "message.prehistoric_survival.antiseptic_dressing.not_needed": "There is no bleeding or wound infection that needs an antiseptic dressing.",
-  "message.prehistoric_survival.illness.wound_treated": "The antiseptic has cleared the wound infection. Symptoms will fade."
+  "message.prehistoric_survival.illness.wound_treated": "The antiseptic has cleared the wound infection. Symptoms will fade.",
+  "message.prehistoric_survival.camp_hearth.roofed": "covered",
+  "message.prehistoric_survival.camp_hearth.open": "open",
+  "message.prehistoric_survival.camp_hearth.fire_lit": "lit",
+  "message.prehistoric_survival.camp_hearth.fire_out": "out",
+  "message.prehistoric_survival.camp_hearth.rest_ready": "comfortable",
+  "message.prehistoric_survival.camp_hearth.rest_poor": "not ready",
+  "message.prehistoric_survival.camp_hearth.drying_yes": "nearby",
+  "message.prehistoric_survival.camp_hearth.drying_no": "none"
 }
