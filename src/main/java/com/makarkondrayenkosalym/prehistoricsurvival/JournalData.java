@@ -690,6 +690,9 @@ public final class JournalData {
                 trackEvidence,
                 completed,
                 expedition,
+                data.getInt("FossilFinds"),
+                data.getList("DiscoveredRuins", Tag.TAG_STRING).size(),
+                data.getInt("SpecimensRestored"),
                 needs.hydration(),
                 needs.stamina(),
                 needs.temperature()
@@ -710,8 +713,9 @@ public final class JournalData {
                            int researchLevel, int trackingLevel, int huntingLevel, int survivalLevel,
                            int researchXpProgress, int trackingXpProgress, int huntingXpProgress,
                            int survivalXpProgress, List<String> discoveredIds, List<String> trackEvidenceIds,
-                           List<String> completedQuests, ExpeditionData.Snapshot expedition, int hydration, int stamina,
-                           int bodyTemperature) {
+                           List<String> completedQuests, ExpeditionData.Snapshot expedition,
+                           int fossilFinds, int ruinDiscoveries, int specimensRestored,
+                           int hydration, int stamina, int bodyTemperature) {
         public Snapshot {
             discoveredIds = List.copyOf(discoveredIds);
             trackEvidenceIds = List.copyOf(trackEvidenceIds);

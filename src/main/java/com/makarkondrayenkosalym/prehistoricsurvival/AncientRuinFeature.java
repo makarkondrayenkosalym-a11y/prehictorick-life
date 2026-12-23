@@ -35,7 +35,7 @@ public final class AncientRuinFeature extends Feature<NoneFeatureConfiguration> 
 
         BlockPos ground = new BlockPos(origin.getX(), surfaceY - 1, origin.getZ());
         BlockState groundState = level.getBlockState(ground);
-        if (!groundState.getMaterial().isSolid() || !level.canSeeSky(ground.above())) return false;
+        if (!groundState.isSolidRender(level, ground) || !level.canSeeSky(ground.above())) return false;
         if (groundState.is(Blocks.SNOW_BLOCK) || groundState.is(Blocks.ICE)
                 || groundState.is(Blocks.PACKED_ICE) || groundState.is(Blocks.BLUE_ICE)) return false;
 
