@@ -30,8 +30,13 @@ public final class ScarecrowBlockEntity extends BlockEntity {
         for (Mob mob : nearby) {
             if (!ScarecrowProtection.isWardPredator(mob)) continue;
             if (!(mob.getTarget() instanceof Player target) || !target.isAlive()) continue;
-            if (mob.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D)
-                    > RADIUS * RADIUS) continue;
+            double wardX = pos.getX() + 0.5D;
+            double wardY = pos.getY() + 0.5D;
+            double wardZ = pos.getZ() + 0.5D;
+            // A scarecrow protects a nearby player, not every player the predator
+            // happens to be targeting from somewhere else in the surrounding area.
+            if (mob.distanceToSqr(wardX, wardY, wardZ) > RADIUS * RADIUS
+                    || target.distanceToSqr(wardX, wardY, wardZ) > RADIUS * RADIUS) continue;
 
             mob.setTarget(null);
             mob.getNavigation().stop();
