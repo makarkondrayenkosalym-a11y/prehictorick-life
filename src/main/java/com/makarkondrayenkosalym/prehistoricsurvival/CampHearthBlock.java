@@ -83,7 +83,7 @@ public final class CampHearthBlock extends Block {
         if (player.isCrouching()) {
             upgrade(level, pos, state, player);
         } else {
-            int radius = 4 + tier * 3;
+            int radius = ScarecrowBlockEntity.RADIUS + tier * 2;
             ExpeditionCamp.CampState camp = ExpeditionCamp.scan(level, pos);
             player.displayClientMessage(Component.translatable(
                     "message.prehistoric_survival.camp_hearth.status", tier, radius,
