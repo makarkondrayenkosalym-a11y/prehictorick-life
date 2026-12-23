@@ -402,5 +402,19 @@
   "message.prehistoric_survival.camp_cache.upgraded": "Cache insulation upgraded: tier %s. Food now spoils at %s%% of the normal rate.",
   "message.prehistoric_survival.camp_raid.warning": "Predators are approaching the camp! Spotted: %s, threat tier: %s.",
   "message.prehistoric_survival.camp_raid.alarm": "The alarm post is ringing! %s predators are approaching the camp, threat tier: %s.",
-  "message.prehistoric_survival.camp_raid.watchtower": "The watchtower spotted an attack! %s predators are approaching the camp, threat tier: %s."
+  "message.prehistoric_survival.camp_raid.watchtower": "The watchtower spotted an attack! %s predators are approaching the camp, threat tier: %s.",
+  "item.prehistoric_survival.fur_hood": "Fur Hood",
+  "item.prehistoric_survival.fur_coat": "Fur Coat",
+  "item.prehistoric_survival.fur_leggings": "Fur Leggings",
+  "item.prehistoric_survival.fur_boots": "Fur Boots",
+  "item.prehistoric_survival.antiseptic_dressing": "Antiseptic Dressing",
+  "tooltip.prehistoric_survival.fur_hood": "Keeps your head warm. Wet fur holds less heat.",
+  "tooltip.prehistoric_survival.fur_coat": "A warm coat made from tanned hide and fur.",
+  "tooltip.prehistoric_survival.fur_leggings": "Keeps your legs warm in cold biomes.",
+  "tooltip.prehistoric_survival.fur_boots": "Insulated boots for long expeditions.",
+  "tooltip.prehistoric_survival.antiseptic_dressing": "Stops bleeding and treats wound infection without clearing food-borne illness.",
+  "tooltip.prehistoric_survival.antiseptic_dressing.use": "Hold right-click to apply the dressing.",
+  "message.prehistoric_survival.heat.warning": "The heat is wearing you down. Find shade or a cooler place and drink clean water.",
+  "message.prehistoric_survival.antiseptic_dressing.not_needed": "There is no bleeding or wound infection that needs an antiseptic dressing.",
+  "message.prehistoric_survival.illness.wound_treated": "The antiseptic has cleared the wound infection. Symptoms will fade."
 }
