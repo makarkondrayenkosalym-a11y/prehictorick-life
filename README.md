@@ -3,12 +3,23 @@
 A Forge addon for a dangerous, living prehistoric world with dinosaurs, herds, hunting, exploration and survival progression.
 
 **Target:** Minecraft 1.20.1 · Forge 47.2.0 · Java 17  
-**Development snapshot:** 1.16.7  
+**Development snapshot:** 1.17.0  
 **Creature mods:** Prehistoric Fauna 2.3.3 · Unearthed Journey 2.2.3 · Alex's Mobs 1.22.9  
 **Optional prehistoric expansions:** Unusual Prehistory 1.5.0.3 · ShineaL's Prehistoric Expansion 1.5.2  
 **World generation:** Terralith 2.5.1 · Tectonic 3.0.6 · Swampier Swamps 4.0.0
 
 See [DEPENDENCIES.md](DEPENDENCIES.md) for selected Forge files and installation roles.
+
+## 1.17.0 — Field butchery and physical carcasses
+
+- Grounded land wildlife can leave a low-profile, visible carcass instead of immediately dropping all harvest materials. Unsafe positions, water, fish and insects keep their existing safe fallback path.
+- Right-click remains with a Field Knife to butcher in stages: meat first, hide second, then bones and animal sinew. The three stages use separate 3D block models and pixel-art textures.
+- Carcass meat shares the same SavedData resource pool used by scavengers. A predator or vulture feeding on it reduces the meat the player can later harvest; the carcass still remains for hides / bones / sinew.
+- Meat taken from an older carcass receives matching spoilage age, so field butchery does not reset freshness. Existing species-specific meats, smoking recipes, food values and hunting permits are preserved.
+- Animal sinew is a new useful crafting material; three sinews can be converted into two vanilla strings.
+- Carcasses never replace blocks, plants, water or structures. Searches and decay are bounded, loaded-chunk only, and carcass records remain dimension-local.
+
+**Validation boundary:** CI verifies compilation and packaged resources. In-game verification is still needed for carcass placement across the species catalogue, multiplayer harvesting, decay / reload, and scavenger competition.
 
 ## 1.16.7 — Steel spear hunt-permit correction
 
