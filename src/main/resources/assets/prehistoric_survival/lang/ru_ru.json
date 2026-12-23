@@ -471,5 +471,6 @@
   "tooltip.prehistoric_survival.palisade_gate": "Ворота лагеря. Улучшения дают защиту рядом с укреплёнными воротами.",
   "tooltip.prehistoric_survival.ironworking_station": "Кузнечный верстак. Улучшения повышают выход железных пластин.",
   "message.prehistoric_survival.tanning.need_sinew": "Для третьей выделанной кожи нужна 1 жила животного.",
-  "tooltip.prehistoric_survival.expedition_ration_effect": "При употреблении восстанавливает 12 единиц воды и ненадолго ускоряет движение и восстановление."
+  "tooltip.prehistoric_survival.expedition_ration_effect": "При употреблении восстанавливает 12 единиц воды и ненадолго ускоряет движение и восстановление.",
+  "message.prehistoric_survival.fletching.done_count": "Изготовлено стрел: %s."
 }

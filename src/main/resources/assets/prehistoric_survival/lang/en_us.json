@@ -471,5 +471,6 @@
   "tooltip.prehistoric_survival.palisade_gate": "Camp gate. Upgrades grant protection while standing near the reinforced gate.",
   "tooltip.prehistoric_survival.ironworking_station": "Ironworking bench. Upgrades increase iron sheet output.",
   "message.prehistoric_survival.tanning.need_sinew": "One animal sinew is needed for the third tanned hide.",
-  "tooltip.prehistoric_survival.expedition_ration_effect": "Restores 12 hydration and briefly boosts movement and recovery when eaten."
+  "tooltip.prehistoric_survival.expedition_ration_effect": "Restores 12 hydration and briefly boosts movement and recovery when eaten.",
+  "message.prehistoric_survival.fletching.done_count": "Crafted arrows: %s."
 }
