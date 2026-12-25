@@ -33,6 +33,14 @@ import java.util.WeakHashMap;
 public final class PredatorHuntingAI {
     private static final String SHARED_TARGET = "prehistoric_survival_shared_prey_target";
     private static final String HUNT_REST_UNTIL = "prehistoric_survival_hunt_rest_until";
+    private static final String HUNT_RETRY_AFTER = "prehistoric_survival_hunt_retry_after";
+    private static final String HUNT_AVOID_PREY_UUID = "prehistoric_survival_hunt_avoid_prey_uuid";
+    private static final String HUNT_AVOID_PREY_UNTIL = "prehistoric_survival_hunt_avoid_prey_until";
+    private static final int UNSEEN_MEMORY_TICKS = 100;
+    private static final int SUITABILITY_RECHECK_TICKS = 20;
+    private static final int NO_PROGRESS_LIMIT_TICKS = 140;
+    private static final int MAX_PURSUIT_TICKS = 1800;
+    private static final int FAILED_HUNT_AVOID_TICKS = 300;
     private static final Set<Mob> GOALS_INSTALLED =
             Collections.newSetFromMap(new WeakHashMap<>());
 
@@ -233,6 +241,11 @@ public final class PredatorHuntingAI {
     }
 
     private static boolean isSuitablePrey(Mob hunter, Mob prey, boolean checkSight, int packCount) {
+        return isSuitablePrey(hunter, prey, checkSight, packCount, true);
+    }
+
+    private static boolean isSuitablePrey(Mob hunter, Mob prey, boolean checkSight,
+                                            int packCount, boolean enforceDetectionRange) {
         if (prey == hunter || !prey.isAlive() || prey.isNoAi()
                 || prey.level() != hunter.level() || prey.isPassenger()
                 || prey.getType().getCategory() == MobCategory.MONSTER
@@ -281,7 +294,7 @@ public final class PredatorHuntingAI {
 
         double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
         double detectionRange = Math.max(18.0D, Math.min(58.0D, followRange * 0.90D));
-        if (hunter.distanceToSqr(prey) > detectionRange * detectionRange) return false;
+        if (enforceDetectionRange && hunter.distanceToSqr(prey) > detectionRange * detectionRange) return false;
         return !checkSight || hunter.hasLineOfSight(prey) || hunter.distanceToSqr(prey) <= 12.0D * 12.0D;
     }
 
@@ -344,17 +357,26 @@ public final class PredatorHuntingAI {
                 }
             }
 
-            // Bleeding prey leaves stronger spoor and is easier to follow after
-            // the initial sighting; avoid changing its health or forcing movement.
-            if (prey.getPersistentData().getLong("prehistoric_survival_bleeding_until")
-                    > prey.level().getGameTime()) {
-                score -= 7.0D;
-            }
         }
 
-        // Prefer prey that has not noticed the hunter yet; this rewards an ambush
-        // opportunity without teleporting the predator or changing its native pathing.
-        if (!prey.hasLineOfSight(hunter)) score -= 4.0D;
+        // Bleeding leaves stronger spoor regardless of whether the species is
+        // classified as a herd animal. The existing injury timer is read-only here.
+        if (prey.getPersistentData().getLong("prehistoric_survival_bleeding_until")
+                > prey.level().getGameTime()) {
+            score -= 7.0D;
+        }
+
+        // Prefer an unaware animal as an ambush opening. This only changes target
+        // selection: native navigation, speed, attack timing and animations remain
+        // entirely owned by the creature mod.
+        boolean preyAware = prey.hasLineOfSight(hunter);
+        boolean hunterSeesPrey = hunter.hasLineOfSight(prey);
+        if (!preyAware) {
+            score -= hunterSeesPrey ? 9.0D : 5.0D;
+            if (hunterSeesPrey && distance <= 16.0D * 16.0D) score -= 2.0D;
+        } else {
+            score += 1.5D;
+        }
         return score;
     }
 
@@ -370,6 +392,11 @@ public final class PredatorHuntingAI {
         private Mob selectedPrey;
         private int nextScanTick;
         private int unseenTicks;
+        private int noProgressTicks;
+        private int pursuitTicks;
+        private int lastSuitabilityCheckTick;
+        private double lastDistanceSqr;
+        private boolean abandoned;
         private final double memoryRange;
 
         private PreyTargetGoal(Mob hunter) {
@@ -382,9 +409,12 @@ public final class PredatorHuntingAI {
         @Override
         public boolean canUse() {
             if (!hunter.isAlive() || hunter.isNoAi()) return false;
-            if (hunter.getPersistentData().getLong(HUNT_REST_UNTIL) > hunter.level().getGameTime()) {
+            long gameTime = hunter.level().getGameTime();
+            if (hunter.getPersistentData().getLong(HUNT_REST_UNTIL) > gameTime
+                    || hunter.getPersistentData().getLong(HUNT_RETRY_AFTER) > gameTime) {
                 return false;
             }
+
             Mob existing = hunter.getTarget() instanceof Mob current ? current : null;
             if (hunter.getTarget() instanceof Player) return false;
             if (existing != null && existing.isAlive()) return false;
@@ -396,13 +426,25 @@ public final class PredatorHuntingAI {
             return selectedPrey != null;
         }
 
+        private boolean isTemporarilyAvoided(Mob candidate) {
+            var data = hunter.getPersistentData();
+            long until = data.getLong(HUNT_AVOID_PREY_UNTIL);
+            if (until <= hunter.level().getGameTime()) {
+                data.remove(HUNT_AVOID_PREY_UUID);
+                data.remove(HUNT_AVOID_PREY_UNTIL);
+                return false;
+            }
+            return candidate.getUUID().toString().equals(data.getString(HUNT_AVOID_PREY_UUID));
+        }
+
         private Mob findPrey() {
             double followRange = hunter.getAttributeValue(Attributes.FOLLOW_RANGE);
             double range = Math.max(18.0D, Math.min(58.0D, followRange * 0.90D));
             AABB area = hunter.getBoundingBox().inflate(range, Math.min(14.0D, range * 0.45D), range);
             int packCount = isPackHunter(hunter) ? nearbyPackCount(hunter) : 1;
             List<Mob> candidates = hunter.level().getEntitiesOfClass(Mob.class, area,
-                    candidate -> isSuitablePrey(hunter, candidate, true, packCount));
+                    candidate -> !isTemporarilyAvoided(candidate)
+                            && isSuitablePrey(hunter, candidate, true, packCount));
             return candidates.stream()
                     .min(Comparator.comparingDouble(candidate -> preyScore(hunter, candidate, range)))
                     .orElse(null);
@@ -411,6 +453,12 @@ public final class PredatorHuntingAI {
         @Override
         public void start() {
             unseenTicks = 0;
+            noProgressTicks = 0;
+            pursuitTicks = 0;
+            abandoned = false;
+            lastSuitabilityCheckTick = hunter.tickCount;
+            lastDistanceSqr = selectedPrey == null ? Double.MAX_VALUE
+                    : hunter.distanceToSqr(selectedPrey);
             if (selectedPrey != null) hunter.setTarget(selectedPrey);
         }
 
@@ -418,19 +466,85 @@ public final class PredatorHuntingAI {
         public boolean canContinueToUse() {
             if (selectedPrey == null || !selectedPrey.isAlive()
                     || selectedPrey.level() != hunter.level()
-                    || hunter.getTarget() != selectedPrey
-                    || hunter.distanceToSqr(selectedPrey) > memoryRange * memoryRange) return false;
+                    || hunter.getTarget() != selectedPrey) return false;
 
-            if (hunter.hasLineOfSight(selectedPrey)) unseenTicks = 0;
-            else unseenTicks++;
-            return unseenTicks <= 100;
+            long gameTime = hunter.level().getGameTime();
+            if (hunter.getPersistentData().getLong(HUNT_REST_UNTIL) > gameTime) return false;
+
+            double distance = hunter.distanceToSqr(selectedPrey);
+            if (distance > memoryRange * memoryRange) {
+                abandoned = true;
+                return false;
+            }
+
+            pursuitTicks++;
+            if (pursuitTicks >= MAX_PURSUIT_TICKS) {
+                abandoned = true;
+                return false;
+            }
+
+            // Re-evaluate the size / threat match periodically. A solo hunter may
+            // have selected a large target while supported by its pack; if the
+            // companions disperse, it can decide that the same target is no longer
+            // worth the risk rather than pursuing indefinitely.
+            if (hunter.tickCount - lastSuitabilityCheckTick >= SUITABILITY_RECHECK_TICKS) {
+                lastSuitabilityCheckTick = hunter.tickCount;
+                int packCount = isPackHunter(hunter) ? nearbyPackCount(hunter) : 1;
+                if (!isSuitablePrey(hunter, selectedPrey, false, packCount, false)) {
+                    abandoned = true;
+                    return false;
+                }
+            }
+
+            if (hunter.hasLineOfSight(selectedPrey)) {
+                unseenTicks = 0;
+            } else {
+                unseenTicks++;
+                if (unseenTicks > UNSEEN_MEMORY_TICKS) {
+                    abandoned = true;
+                    return false;
+                }
+            }
+
+            // If a target remains far away and the hunter makes no measurable
+            // progress for several seconds, release it. Close-range combat is
+            // exempt so a stationary attack animation is not mistaken for a stuck path.
+            if (distance <= 8.0D * 8.0D || distance + 1.0D < lastDistanceSqr) {
+                noProgressTicks = 0;
+            } else {
+                noProgressTicks++;
+            }
+            lastDistanceSqr = distance;
+            if (noProgressTicks >= NO_PROGRESS_LIMIT_TICKS) {
+                abandoned = true;
+                return false;
+            }
+            return true;
         }
 
         @Override
         public void stop() {
             if (hunter.getTarget() == selectedPrey) hunter.setTarget(null);
+
+            // A failed pursuit gets a brief recovery window and avoids the exact
+            // same animal for a short time. A kill uses the separate, longer rest
+            // timer above; ordinary target changes and self-defence are untouched.
+            long gameTime = hunter.level().getGameTime();
+            if (abandoned && selectedPrey != null && selectedPrey.isAlive()
+                    && hunter.isAlive()
+                    && hunter.getPersistentData().getLong(HUNT_REST_UNTIL) <= gameTime) {
+                var data = hunter.getPersistentData();
+                data.putLong(HUNT_RETRY_AFTER,
+                        gameTime + 100L + hunter.getRandom().nextInt(80));
+                data.putString(HUNT_AVOID_PREY_UUID, selectedPrey.getUUID().toString());
+                data.putLong(HUNT_AVOID_PREY_UNTIL, gameTime + FAILED_HUNT_AVOID_TICKS);
+            }
+
             selectedPrey = null;
             unseenTicks = 0;
+            noProgressTicks = 0;
+            pursuitTicks = 0;
+            abandoned = false;
             nextScanTick = hunter.tickCount + 20;
         }
     }
