@@ -60,6 +60,8 @@ public final class HerdEcology {
     private static final String DEFENSE_CHILD_X = "prehistoric_survival_family_child_x";
     private static final String DEFENSE_CHILD_Y = "prehistoric_survival_family_child_y";
     private static final String DEFENSE_CHILD_Z = "prehistoric_survival_family_child_z";
+    private static final String DEFENSE_FORMATION_SLOT = "prehistoric_survival_family_formation_slot";
+    private static final String DEFENSE_FORMATION_COUNT = "prehistoric_survival_family_formation_count";
     private static final String MIGRATION_SEASON = "prehistoric_survival_migration_season";
     private static final String MIGRATION_RETRY_AT = "prehistoric_survival_migration_retry_at";
     private static final String MIGRATION_ACTIVE = "prehistoric_survival_migration_active";
@@ -326,7 +328,11 @@ public final class HerdEcology {
             if (juvenileUnderAttack && member != injured
                     && member instanceof AgeableMob adult && !adult.isBaby()
                     && guardians < MAX_FAMILY_GUARDIANS) {
-                setDefense(adult, injured, attacker);
+                int totalGuardians = Math.min(MAX_FAMILY_GUARDIANS, (int) members.stream()
+                        .filter(AgeableMob.class::isInstance)
+                        .map(AgeableMob.class::cast)
+                        .filter(candidate -> !candidate.isBaby() && candidate.isAlive()).count());
+                setDefense(adult, injured, attacker, guardians, Math.max(1, totalGuardians));
                 guardians++;
             } else {
                 setPanic(member, attacker);
@@ -366,7 +372,8 @@ public final class HerdEcology {
         }
     }
 
-    private static void setDefense(AgeableMob guardian, Mob juvenile, Entity attacker) {
+    private static void setDefense(AgeableMob guardian, Mob juvenile, Entity attacker,
+                                   int formationSlot, int formationCount) {
         CompoundTag tag = guardian.getPersistentData();
         JournalData.Species predator = attacker instanceof Mob hunter
                 ? JournalData.species(registryId(hunter)) : null;
@@ -379,6 +386,8 @@ public final class HerdEcology {
         tag.putDouble(DEFENSE_CHILD_X, juvenile.getX());
         tag.putDouble(DEFENSE_CHILD_Y, juvenile.getY());
         tag.putDouble(DEFENSE_CHILD_Z, juvenile.getZ());
+        tag.putInt(DEFENSE_FORMATION_SLOT, Math.max(0, formationSlot));
+        tag.putInt(DEFENSE_FORMATION_COUNT, Math.max(1, formationCount));
     }
 
     private static void setPanic(Mob member, Entity attacker) {
@@ -423,7 +432,11 @@ public final class HerdEcology {
             if (threatenedJuvenile != null && member != threatenedJuvenile
                     && member instanceof AgeableMob adult && !adult.isBaby()
                     && guardians < MAX_FAMILY_GUARDIANS) {
-                setDefense(adult, threatenedJuvenile, attacker);
+                int totalGuardians = Math.min(MAX_FAMILY_GUARDIANS, (int) members.stream()
+                        .filter(AgeableMob.class::isInstance)
+                        .map(AgeableMob.class::cast)
+                        .filter(candidate -> !candidate.isBaby() && candidate.isAlive()).count());
+                setDefense(adult, threatenedJuvenile, attacker, guardians, Math.max(1, totalGuardians));
                 guardians++;
             } else {
                 setPanic(member, attacker);
@@ -952,8 +965,13 @@ public final class HerdEcology {
             }
             if (direction.horizontalDistanceSqr() < 0.01D) return;
             direction = direction.normalize();
-            // The adult moves to the threat-facing side of the young animal.
-            Vec3 guardPoint = juvenile.add(direction.scale(2.6D));
+            // Adults form a short defensive arc between the threat and the young.
+            // A single guardian holds the centre; two guardians take separate flanks.
+            Vec3 side = new Vec3(-direction.z, 0.0D, direction.x);
+            int formationCount = Math.max(1, Math.min(2, tag.getInt(DEFENSE_FORMATION_COUNT)));
+            int slot = Math.max(0, Math.min(1, tag.getInt(DEFENSE_FORMATION_SLOT)));
+            double lateral = formationCount <= 1 ? 0.0D : (slot == 0 ? -1.55D : 1.55D);
+            Vec3 guardPoint = juvenile.add(direction.scale(2.8D)).add(side.scale(lateral));
             BlockPos destination = BlockPos.containing(guardPoint.x, guardPoint.y, guardPoint.z);
             if (!guardian.level().hasChunkAt(destination)
                     || !guardian.level().getBlockState(destination.below()).blocksMotion()) {
