@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative sync for the field journal and survival HUD. */
 public final class JournalNetwork {
-    private static final String PROTOCOL = "8";
+    private static final String PROTOCOL = "9";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PrehistoricSurvival.MOD_ID, "journal"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -176,6 +176,11 @@ public final class JournalNetwork {
             buffer.writeVarInt(value.hydration());
             buffer.writeVarInt(value.stamina());
             buffer.writeVarInt(value.bodyTemperature());
+            buffer.writeVarInt(value.campaignStage());
+            buffer.writeVarInt(value.tyrannosaurTrophies());
+            buffer.writeVarInt(value.dailyContractType());
+            buffer.writeVarInt(value.dailyContractProgress());
+            buffer.writeBoolean(value.dailyContractComplete());
         }
 
         private static JournalSync decode(FriendlyByteBuf buffer) {
@@ -193,7 +198,9 @@ public final class JournalNetwork {
                             buffer.readVarInt(), readStrings(buffer)),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), readStrings(buffer), readSurveyLocations(buffer),
-                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
+                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readBoolean());
             return new JournalSync(value);
         }
 
