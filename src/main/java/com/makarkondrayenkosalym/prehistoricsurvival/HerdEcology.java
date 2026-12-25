@@ -323,15 +323,17 @@ public final class HerdEcology {
                 && injured instanceof AgeableMob ageable && ageable.isBaby();
         int alerted = 0;
         int guardians = 0;
+        int totalGuardians = juvenileUnderAttack
+                ? Math.min(MAX_FAMILY_GUARDIANS, (int) members.stream()
+                    .filter(AgeableMob.class::isInstance)
+                    .map(AgeableMob.class::cast)
+                    .filter(candidate -> !candidate.isBaby() && candidate.isAlive()).count())
+                : 1;
         for (Mob member : members) {
             if (alerted >= MAX_ALARMED_MEMBERS) break;
             if (juvenileUnderAttack && member != injured
                     && member instanceof AgeableMob adult && !adult.isBaby()
                     && guardians < MAX_FAMILY_GUARDIANS) {
-                int totalGuardians = Math.min(MAX_FAMILY_GUARDIANS, (int) members.stream()
-                        .filter(AgeableMob.class::isInstance)
-                        .map(AgeableMob.class::cast)
-                        .filter(candidate -> !candidate.isBaby() && candidate.isAlive()).count());
                 setDefense(adult, injured, attacker, guardians, Math.max(1, totalGuardians));
                 guardians++;
             } else {
@@ -426,16 +428,17 @@ public final class HerdEcology {
         }
 
         int guardians = 0;
+        int totalGuardians = threatenedJuvenile == null ? 1
+                : Math.min(MAX_FAMILY_GUARDIANS, (int) members.stream()
+                    .filter(AgeableMob.class::isInstance)
+                    .map(AgeableMob.class::cast)
+                    .filter(candidate -> !candidate.isBaby() && candidate.isAlive()).count());
         int alerted = 0;
         for (Mob member : members) {
             if (alerted >= MAX_ALARMED_MEMBERS) break;
             if (threatenedJuvenile != null && member != threatenedJuvenile
                     && member instanceof AgeableMob adult && !adult.isBaby()
                     && guardians < MAX_FAMILY_GUARDIANS) {
-                int totalGuardians = Math.min(MAX_FAMILY_GUARDIANS, (int) members.stream()
-                        .filter(AgeableMob.class::isInstance)
-                        .map(AgeableMob.class::cast)
-                        .filter(candidate -> !candidate.isBaby() && candidate.isAlive()).count());
                 setDefense(adult, threatenedJuvenile, attacker, guardians, Math.max(1, totalGuardians));
                 guardians++;
             } else {
