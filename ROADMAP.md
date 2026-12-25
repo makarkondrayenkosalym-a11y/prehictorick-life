@@ -935,3 +935,18 @@ Feeding priority is calculated from journal threat rating and physical body widt
 
 ### 1.29.0 implementation notes
 Guardian formation uses two transient integer tags alongside the existing defence coordinates. A single adult guards the centre line; when two adults are available they move to separate flanks 1.55 blocks apart, 2.8 blocks ahead of the juvenile toward the threat. Destination checks remain loaded-chunk-only and preserve the existing safe fallback to the juvenile's position. Predator scoring reuses the already-collected nearby same-species list: lone hunters receive a larger score penalty for a juvenile with adult companions than pack hunters do. Bleeding only changes target priority; it does not inflict damage or alter the spoor timer. No new SavedData schema or network packets are introduced.
+
+## 1.30.0 — Predator hunting tactics and failed-pursuit recovery
+
+- [x] Give predators a stronger preference for prey that has not yet detected them, rewarding a clean ambush opening without teleporting animals or replacing native movement / attack goals.
+- [x] Apply the existing bleeding-spoor priority to all eligible prey, not only species classified as herd animals.
+- [x] Re-check prey size and threat compatibility while a hunt is in progress; a lone hunter can abandon a target that is no longer reasonable after its pack disperses.
+- [x] Retain bounded target memory after line of sight is broken, but abandon hunts that exceed the memory range, lose sight for too long, make no meaningful progress at long range, or exceed the maximum pursuit window.
+- [x] Add a short recovery delay after a failed hunt and temporarily avoid reacquiring the exact same prey entity.
+- [x] Preserve the separate longer rest period after a successful kill, player self-defence, source-mod navigation / combat goals, and transient pack coordination.
+- [ ] Playtest ambush target preference, pack dispersal, prey escaping behind terrain, stalled pathfinding, repeat-target avoidance and kill-rest timing.
+- [ ] Verify lone / pack hunters, aquatic hunters, juvenile protection and high-density wildlife on a dedicated server.
+
+### 1.30.0 implementation notes
+The new logic is confined to the existing predator target-selection goal and prey score. It does not force crouching, teleport, change movement speed, replace native pathfinding, or override creature-mod attacks. Pursuit checks reuse the same threat / body-size rules; a local pack count is refreshed every 20 ticks. Failed hunts apply a 100–179 tick retry delay and a 300-tick same-prey avoidance marker. Successful kills continue to use the existing threat-scaled rest timer. Spatial searches remain local to the predator's loaded entity area.
+
