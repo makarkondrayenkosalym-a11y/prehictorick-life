@@ -918,3 +918,20 @@ Carcass searches remain staggered and rate-limited per mob. Each candidate is ch
 
 ### 1.28.0 implementation notes
 Feeding priority is calculated from journal threat rating and physical body width; takeover requires a clear score advantage. Each lease lasts 100 ticks and is refreshed by the active goal. Only the current claimant may consume a carcass unit. Abandoned / dead claimants release naturally through lease expiry, and claims are not serialized. A predator feeding visit scans a single 16-block local volume, filters to visible herds, alerts at most two distinct species groups and applies a 240-tick per-predator cooldown. No chunk forcing, global scans or direct third-party goal replacement is introduced.
+
+
+## 1.29.0 — Herd defence tactics and safer prey selection
+
+- [x] Place up to two adult herd guardians in distinct threat-facing positions around a threatened juvenile instead of sending both adults to the same block.
+- [x] Use a centre guard for a single adult and a two-sided defensive arc when two adults are available.
+- [x] Reuse the existing server-side parent defence movement and per-species alarm system; no attack / retaliation goal replaces source-mod AI.
+- [x] Make predators account for nearby adult guardians when scoring juvenile prey: lone hunters strongly prefer unguarded young, while coordinated packs may still accept the extra risk.
+- [x] Keep group-member counts from triggering additional scans; reuse the single local same-species result for group pressure and guardian counts.
+- [x] Prefer actively bleeding herd prey slightly more, using its existing tracking / injury timer without applying extra damage or forcing movement.
+- [x] Recognise English and Russian predator, pack and aquatic role labels in predator prey classification.
+- [x] Preserve existing entity NBT keys, carcass competition, herd alarms and native source-mod combat AI.
+- [ ] Playtest one / two parent guardians, path collisions, tight terrain fallback, lone hunters vs pack hunters and injured prey selection.
+- [ ] Verify dense herd CPU cost, save / reload during defence, multiplayer and all optional-creature combinations on a dedicated server.
+
+### 1.29.0 implementation notes
+Guardian formation uses two transient integer tags alongside the existing defence coordinates. A single adult guards the centre line; when two adults are available they move to separate flanks 1.55 blocks apart, 2.8 blocks ahead of the juvenile toward the threat. Destination checks remain loaded-chunk-only and preserve the existing safe fallback to the juvenile's position. Predator scoring reuses the already-collected nearby same-species list: lone hunters receive a larger score penalty for a juvenile with adult companions than pack hunters do. Bleeding only changes target priority; it does not inflict damage or alter the spoor timer. No new SavedData schema or network packets are introduced.
