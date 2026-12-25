@@ -828,3 +828,23 @@ The following sequence is the product direction. A milestone is complete only af
 - [ ] Test the sleeping mat in all four orientations, its two parts, night / storm sleep and both hand views.
 - [ ] Test hearth recipe in recipe book / JEI and craft from primitive campfire base materials.
 - [ ] Verify camp hearth status with open/covered shelters, lit/unlit fires, drying rack and all upgrade levels.
+
+## 1.24.0 — Expedition Waypoints and surveyed locations
+
+- [x] Record the exact block coordinates (X/Y/Z) and dimension when a player first surveys a biome with a Field Survey Stake.
+- [x] Keep the existing per-player unique-biome list authoritative; a biome still rewards research only once per player.
+- [x] Store waypoint records in a separate persistent NBT list so older `SurveyedBiomes` string entries remain compatible and are never reset.
+- [x] Add a dedicated immutable waypoint record to the field-journal snapshot and synchronize it with journal protocol 8.
+- [x] Bound waypoint packet transfer to 256 records and validate non-negative decoded list sizes.
+- [x] Display the original survey coordinates and dimension in the Biomes atlas. Old discoveries without a recorded point remain visible with an honest legacy label.
+- [ ] In-game test markers in Overworld, Nether and End; verify the biome ID and saved dimension match the actual stake position.
+- [ ] Confirm coordinate entries persist through death, logout / login, world save / reload and dedicated-server restart.
+- [ ] Verify a player's second survey attempt in the same biome does not overwrite the original waypoint or award repeat XP.
+- [ ] Test multiplayer so each player sees their own first survey point and shared expedition totals remain unchanged.
+- [ ] Check the atlas card text at low GUI scales and with long modded dimension IDs.
+
+### Design guardrails
+- No chunks are loaded or scanned to record a waypoint; the stake's own loaded block position is the only source.
+- No existing biome survey, shared expedition count, reward threshold or generated terrain is changed.
+- Old saves without waypoint records continue to load; they show the biome but cannot reconstruct a historical coordinate.
+- Keep the 1.23.0 Biome Atlas and the 1.22.0 Survey Network as stacked parents; `main` remains untouched.
