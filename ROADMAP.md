@@ -848,3 +848,22 @@ The following sequence is the product direction. A milestone is complete only af
 - No existing biome survey, shared expedition count, reward threshold or generated terrain is changed.
 - Old saves without waypoint records continue to load; they show the biome but cannot reconstruct a historical coordinate.
 - Keep the 1.23.0 Biome Atlas and the 1.22.0 Survey Network as stacked parents; `main` remains untouched.
+
+
+## 1.25.0 — Field waypoint navigation
+
+- [x] Make biome atlas entries selectable by clicking their cards; selected waypoint receives a clear visual highlight.
+- [x] Show live horizontal distance from the player's current position to the selected waypoint, recalculated while the journal is open.
+- [x] Show an eight-point compass bearing (N / NE / E / SE / S / SW / W / NW) for same-dimension waypoints.
+- [x] Handle cross-dimension targets honestly: identify the destination dimension and saved coordinates instead of displaying a misleading local bearing.
+- [x] Keep legacy discoveries selectable but explain that navigation is unavailable when historical coordinates were never recorded.
+- [x] Preserve existing waypoint storage, survey rewards, journal protocol 8 and save compatibility; no teleportation or chunk loading.
+- [ ] Runtime-test bearing and distance while moving in all four quadrants; confirm the target direction updates smoothly.
+- [ ] Verify cross-dimension and legacy entries, long coordinate values, low GUI scales and multiplayer client-side rendering.
+- [ ] Confirm selecting / deselecting cards and switching atlas pages does not alter saved waypoint data.
+
+### Design guardrails
+- Navigation is informational only: it never teleports players, changes blocks, loads chunks or sends extra server requests.
+- Distances are horizontal X/Z distances, rounded to the nearest block; compass direction is world-relative.
+- The server's first-survey waypoint remains the sole authoritative target; no client-side edits to persistent data are made.
+- Keep this feature on top of the 1.24.0 waypoint branch; `main` remains untouched.
