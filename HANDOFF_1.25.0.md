@@ -18,6 +18,6 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
 - In-game testing remains required for compass quadrants, live movement updates, cross-dimension entries, legacy entries, low GUI scales and multiplayer.
 
 ## Compatibility and branch policy
-- Parent: `feature/1.24.0-waypoint-navigation` lineage (actual parent branch: `feature/1.24.0-expedition-waypoints`).
+- Parent branch: `feature/1.24.0-expedition-waypoints`.
 - Existing journal NBT, survey rewards, saved coordinates and packet protocol 8 are unchanged.
 - Keep the PR Draft; do not merge without explicit approval. `main` remains untouched.
