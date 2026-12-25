@@ -388,6 +388,12 @@ public final class JournalData {
         data.putInt("DailyContractType", type);
         data.putInt("DailyContractProgress", 0);
         data.putBoolean("DailyContractComplete", false);
+        String contract = switch (type) {
+            case DAILY_HUNT -> "добудь 3 животных";
+            case DAILY_TRACK -> "изучи 3 следа";
+            default -> "выживи 10 игровых минут";
+        };
+        player.sendSystemMessage(Component.literal("Новый контракт дня: " + contract + "."));
     }
 
     private static int dailyContractGoal(int type) {
