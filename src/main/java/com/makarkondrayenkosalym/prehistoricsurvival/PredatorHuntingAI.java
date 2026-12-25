@@ -1,5 +1,6 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
@@ -36,6 +37,14 @@ public final class PredatorHuntingAI {
     private static final String HUNT_RETRY_AFTER = "prehistoric_survival_hunt_retry_after";
     private static final String HUNT_AVOID_PREY_UUID = "prehistoric_survival_hunt_avoid_prey_uuid";
     private static final String HUNT_AVOID_PREY_UNTIL = "prehistoric_survival_hunt_avoid_prey_until";
+    private static final String PACK_HUNT_ROLE = "prehistoric_survival_pack_hunt_role";
+    private static final String PACK_HUNT_TARGET_UUID = "prehistoric_survival_pack_hunt_target";
+    private static final String PACK_HUNT_LEADER_UUID = "prehistoric_survival_pack_hunt_leader";
+    private static final String PACK_HUNT_UNTIL = "prehistoric_survival_pack_hunt_until";
+    private static final int MAX_PACK_FLANKERS = 2;
+    private static final int MAX_PACK_SUPPORTERS = 4;
+    private static final int PACK_HUNT_LEASE_TICKS = 600;
+    private static final int PACK_FLANK_REPATH_TICKS = 10;
     private static final int UNSEEN_MEMORY_TICKS = 100;
     private static final int SUITABILITY_RECHECK_TICKS = 20;
     private static final int NO_PROGRESS_LIMIT_TICKS = 140;
@@ -158,6 +167,11 @@ public final class PredatorHuntingAI {
         // Player-acquisition goals already have a higher priority in WildlifeTracking.
         // This goal fills the missing prey-selection layer without replacing native AI.
         mob.targetSelector.addGoal(4, new PreyTargetGoal(mob));
+        // Land pack hunters receive a short-lived flank approach goal. It yields
+        // movement as soon as the hunter is close enough for its native attack AI.
+        if (isPackHunter(mob) && !isAquaticHunter(mob) && !isMarineHunter(mob)) {
+            mob.goalSelector.addGoal(1, new PackFlankGoal(mob));
+        }
     }
 
     @SubscribeEvent
@@ -214,6 +228,17 @@ public final class PredatorHuntingAI {
             hunter.getPersistentData().remove(SHARED_TARGET);
             return;
         }
+        // Only the original hunter leads a pack assignment. A flanker must not
+        // recursively recruit another group while it is still assigned to the same prey.
+        // If its target changed or the assignment expired, clear the stale role first.
+        if (hunter.getPersistentData().getInt(PACK_HUNT_ROLE) > 0) {
+            var assignment = hunter.getPersistentData();
+            boolean sameAssignedPrey = prey.getUUID().toString()
+                    .equals(assignment.getString(PACK_HUNT_TARGET_UUID));
+            if (sameAssignedPrey && assignment.getLong(PACK_HUNT_UNTIL)
+                    > hunter.level().getGameTime()) return;
+            clearPackRole(hunter);
+        }
         if (!isSuitablePrey(hunter, prey, false)) return;
 
         String hunterId = registryId(hunter);
@@ -228,8 +253,16 @@ public final class PredatorHuntingAI {
 
         int alerted = 0;
         for (Mob member : pack) {
-            if (alerted >= 4) break;
-            member.getPersistentData().putBoolean(SHARED_TARGET, true);
+            if (alerted >= MAX_PACK_SUPPORTERS) break;
+            var data = member.getPersistentData();
+            // The first two supporters take opposite flanks; any remaining
+            // supporters join the same target using their native direct approach.
+            data.putInt(PACK_HUNT_ROLE, alerted + 1);
+            data.putString(PACK_HUNT_TARGET_UUID, prey.getUUID().toString());
+            data.putString(PACK_HUNT_LEADER_UUID, hunter.getUUID().toString());
+            data.putLong(PACK_HUNT_UNTIL,
+                    hunter.level().getGameTime() + PACK_HUNT_LEASE_TICKS);
+            data.putBoolean(SHARED_TARGET, true);
             member.setTarget(prey);
             alerted++;
         }
@@ -306,6 +339,16 @@ public final class PredatorHuntingAI {
                 member -> member.isAlive() && !member.isNoAi() && !member.isPassenger()
                         && (!(member instanceof AgeableMob ageable) || !ageable.isBaby())
                         && id.equals(registryId(member))).size();
+    }
+
+    private static int activePackHuntCount(Mob hunter, Mob prey) {
+        AABB area = hunter.getBoundingBox().inflate(42.0D, 14.0D, 42.0D);
+        String id = registryId(hunter);
+        return hunter.level().getEntitiesOfClass(Mob.class, area,
+                member -> member.isAlive() && !member.isNoAi() && !member.isPassenger()
+                        && (!(member instanceof AgeableMob ageable) || !ageable.isBaby())
+                        && id.equals(registryId(member))
+                        && (member == hunter || member.getTarget() == prey)).size();
     }
 
     private static boolean isAquaticPrey(Mob prey, JournalData.Species species) {
@@ -385,6 +428,193 @@ public final class PredatorHuntingAI {
         return prey.level().getEntitiesOfClass(Mob.class, area,
                 candidate -> candidate != prey && candidate.isAlive() && !candidate.isNoAi()
                         && candidate.getType() == prey.getType());
+    }
+
+    /**
+     * A non-leading pack member approaches a side angle around the shared prey.
+     * The goal only owns MOVE/LOOK while closing the flank; once the prey is in
+     * striking distance, it yields immediately to the creature mod's attack AI.
+     */
+    private static final class PackFlankGoal extends Goal {
+        private final Mob hunter;
+        private Mob prey;
+        private Mob leader;
+        private int role;
+        private int nextAttemptTick;
+        private int nextPathTick;
+        private int failedRoutes;
+        private boolean reachedEngagementRange;
+        private boolean routeFailed;
+
+        private PackFlankGoal(Mob hunter) {
+            this.hunter = hunter;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean assignmentMatches(Mob target) {
+            var data = hunter.getPersistentData();
+            long until = data.getLong(PACK_HUNT_UNTIL);
+            int assignedRole = data.getInt(PACK_HUNT_ROLE);
+            boolean sameTarget = target.getUUID().toString()
+                    .equals(data.getString(PACK_HUNT_TARGET_UUID));
+            if (until <= hunter.level().getGameTime() || !sameTarget
+                    || assignedRole < 1 || assignedRole > MAX_PACK_FLANKERS) {
+                clearPackRole(hunter);
+                return false;
+            }
+            return true;
+        }
+
+        private Mob findLeader(Mob target) {
+            String leaderId = hunter.getPersistentData().getString(PACK_HUNT_LEADER_UUID);
+            if (leaderId.isEmpty()) return null;
+            AABB area = target.getBoundingBox().inflate(48.0D, 14.0D, 48.0D);
+            return hunter.level().getEntitiesOfClass(Mob.class, area,
+                    candidate -> candidate != hunter && candidate.isAlive() && !candidate.isNoAi()
+                            && candidate.getType() == hunter.getType()
+                            && candidate.getUUID().toString().equals(leaderId)
+                            && candidate.getTarget() == target)
+                    .stream().findFirst().orElse(null);
+        }
+
+        private double attackRange(Mob target) {
+            return Math.max(2.4D,
+                    (hunter.getBbWidth() + target.getBbWidth()) * 0.55D + 0.75D);
+        }
+
+        @Override
+        public boolean canUse() {
+            if (hunter.tickCount < nextAttemptTick) return false;
+            nextAttemptTick = hunter.tickCount + PACK_FLANK_REPATH_TICKS;
+            if (hunter.getPersistentData().getInt(PACK_HUNT_ROLE) > 0) {
+                if (!(hunter.getTarget() instanceof Mob assigned)
+                        || !assigned.getUUID().toString().equals(
+                                hunter.getPersistentData().getString(PACK_HUNT_TARGET_UUID))
+                        || hunter.getPersistentData().getLong(PACK_HUNT_UNTIL)
+                                <= hunter.level().getGameTime()) {
+                    clearPackRole(hunter);
+                }
+            }
+            if (!hunter.isAlive() || hunter.isNoAi() || hunter.isPassenger()
+                    || hunter.isInWaterOrBubble() || hunter.getTarget() instanceof Player
+                    || !(hunter.getTarget() instanceof Mob target)
+                    || !target.isAlive() || target.isInWaterOrBubble()
+                    || !assignmentMatches(target)) return false;
+
+            prey = target;
+            role = hunter.getPersistentData().getInt(PACK_HUNT_ROLE);
+            // Validate the leader even when the follower is already close enough
+            // to attack; otherwise it could keep fighting after the leader retreats.
+            leader = findLeader(prey);
+            if (leader == null) {
+                hunter.setTarget(null);
+                clearPackRole(hunter);
+                prey = null;
+                return false;
+            }
+            double reach = attackRange(prey);
+            return hunter.distanceToSqr(prey) > reach * reach;
+        }
+
+        @Override
+        public void start() {
+            nextPathTick = 0;
+            failedRoutes = 0;
+            routeFailed = false;
+            reachedEngagementRange = false;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (prey == null || !prey.isAlive() || prey.level() != hunter.level()
+                    || hunter.getTarget() != prey || leader == null
+                    || !leader.isAlive() || leader.getTarget() != prey
+                    || hunter.isInWaterOrBubble() || prey.isInWaterOrBubble()
+                    || routeFailed || !assignmentMatches(prey)) return false;
+
+            if (hunter.distanceToSqr(prey) <= attackRange(prey) * attackRange(prey)) {
+                reachedEngagementRange = true;
+                return false;
+            }
+            return true;
+        }
+
+        private boolean isSafeFlankBlock(BlockPos pos) {
+            if (!hunter.level().hasChunkAt(pos)) return false;
+            var feet = hunter.level().getBlockState(pos);
+            var head = hunter.level().getBlockState(pos.above());
+            var floor = hunter.level().getBlockState(pos.below());
+            return feet.getCollisionShape(hunter.level(), pos).isEmpty()
+                    && head.getCollisionShape(hunter.level(), pos.above()).isEmpty()
+                    && !floor.getCollisionShape(hunter.level(), pos.below()).isEmpty();
+        }
+
+        @Override
+        public void tick() {
+            if (hunter.tickCount < nextPathTick || prey == null || leader == null) return;
+            nextPathTick = hunter.tickCount + PACK_FLANK_REPATH_TICKS;
+            hunter.getLookControl().setLookAt(prey, 30.0F, 30.0F);
+
+            double dx = prey.getX() - leader.getX();
+            double dz = prey.getZ() - leader.getZ();
+            double length = Math.sqrt(dx * dx + dz * dz);
+            if (length < 0.001D) return;
+
+            double baseAngle = Math.atan2(dz, dx);
+            double side = role == 1 ? 1.0D : -1.0D;
+            double radius = Math.max(2.0D, attackRange(prey) - 0.35D);
+            boolean moved = false;
+
+            // Try the exact flank first, then two modest angle offsets if terrain
+            // blocks the direct approach. Every candidate must be in a loaded chunk.
+            for (int attempt = 0; attempt < 3; attempt++) {
+                double offset = (attempt - 1) * 0.42D;
+                double angle = baseAngle + side * (Math.PI / 2.0D + offset);
+                double x = prey.getX() + Math.cos(angle) * radius;
+                double z = prey.getZ() + Math.sin(angle) * radius;
+                BlockPos destination = BlockPos.containing(x, prey.getY(), z);
+                if (!isSafeFlankBlock(destination)) continue;
+
+                moved = hunter.getNavigation().moveTo(
+                        destination.getX() + 0.5D, destination.getY(),
+                        destination.getZ() + 0.5D, 1.05D);
+                if (moved) break;
+            }
+
+            if (moved) {
+                failedRoutes = 0;
+            } else if (++failedRoutes >= 3) {
+                routeFailed = true;
+            }
+        }
+
+        @Override
+        public void stop() {
+            hunter.getNavigation().stop();
+            boolean leaderStillHunting = leader != null && leader.isAlive()
+                    && prey != null && prey.isAlive() && leader.getTarget() == prey;
+            if (prey != null && hunter.getTarget() == prey && !leaderStillHunting) {
+                // A flanker must not keep chasing after its pack leader abandons
+                // the hunt. Its own prey-scanning goal can later choose another target.
+                hunter.setTarget(null);
+            }
+
+            // Preserve a valid role when the flanker has reached attack range so
+            // it can resume its side approach if the prey escapes again.
+            if (routeFailed || !leaderStillHunting) {
+                clearPackRole(hunter);
+            }
+            prey = null;
+            leader = null;
+        }
+    }
+
+    private static void clearPackRole(Mob mob) {
+        var data = mob.getPersistentData();
+        data.remove(PACK_HUNT_ROLE);
+        data.remove(PACK_HUNT_TARGET_UUID);
+        data.remove(PACK_HUNT_LEADER_UUID);
+        data.remove(PACK_HUNT_UNTIL);
     }
 
     private static final class PreyTargetGoal extends Goal {
@@ -489,7 +719,7 @@ public final class PredatorHuntingAI {
             // worth the risk rather than pursuing indefinitely.
             if (hunter.tickCount - lastSuitabilityCheckTick >= SUITABILITY_RECHECK_TICKS) {
                 lastSuitabilityCheckTick = hunter.tickCount;
-                int packCount = isPackHunter(hunter) ? nearbyPackCount(hunter) : 1;
+                int packCount = isPackHunter(hunter) ? activePackHuntCount(hunter, selectedPrey) : 1;
                 if (!isSuitablePrey(hunter, selectedPrey, false, packCount, false)) {
                     abandoned = true;
                     return false;

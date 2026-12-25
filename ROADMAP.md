@@ -950,3 +950,18 @@ Guardian formation uses two transient integer tags alongside the existing defenc
 ### 1.30.0 implementation notes
 The new logic is confined to the existing predator target-selection goal and prey score. It does not force crouching, teleport, change movement speed, replace native pathfinding, or override creature-mod attacks. Pursuit checks reuse the same threat / body-size rules; a local pack count is refreshed every 20 ticks. Failed hunts apply a 100–179 tick retry delay and a 300-tick same-prey avoidance marker. Successful kills continue to use the existing threat-scaled rest timer. Spatial searches remain local to the predator's loaded entity area.
 
+## 1.31.0 — Coordinated pack hunting and flanking
+
+- [x] Preserve the existing pack alert size: up to four same-species companions can join the original hunter on one valid prey target.
+- [x] Assign two nearby supporters distinct left / right flank roles; remaining supporters use their creature mod's normal approach.
+- [x] Add a bounded land-only flank approach that uses the leader-to-prey direction to select opposite sides of the target.
+- [x] Recalculate flank paths every 10 ticks, try small angle alternatives around blocked terrain, and accept only safe positions in already-loaded chunks.
+- [x] Yield movement as soon as the flanker enters a size-scaled striking distance so native attack goals regain control.
+- [x] Fall back to the source creature's ordinary pursuit if no flank route can be found; release followers when the leader abandons the shared target.
+- [x] Re-check prey risk against the number of pack members actively committed to the same target, rather than counting idle nearby members as support.
+- [x] Keep aquatic / marine hunters on their existing movement routines; no custom land flank path is installed for them.
+- [ ] Playtest two-sided approach, cramped terrain, elevation changes, route failure fallback, target death, leader loss and pack regrouping.
+- [ ] Verify that native bite / attack goals resume promptly at striking distance and that dense pack populations remain performant.
+
+### 1.31.0 implementation notes
+The pack leader shares one target with up to four eligible members, as before. The first two supporters receive temporary roles and target / leader UUID markers; their flank goal uses a short local loaded-entity search and checks floor / headroom before pathing. It never places blocks, loads chunks, teleports entities, or changes damage. At melee distance it stops navigation and yields to third-party combat goals. If no safe path is found after three path attempts, the role is released and normal native pursuit continues. Ongoing prey suitability uses the active target-sharing group, so unrelated nearby pack members no longer count as help. No new registry entries, dependencies, packets or world SavedData schema are added.
