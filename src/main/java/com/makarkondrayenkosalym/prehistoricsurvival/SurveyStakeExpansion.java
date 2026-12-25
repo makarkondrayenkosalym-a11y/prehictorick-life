@@ -85,7 +85,8 @@ public final class SurveyStakeExpansion {
 
             String biomeId = level.getBiome(pos).unwrapKey()
                     .map(key -> key.location().toString()).orElse("minecraft:unknown");
-            if (JournalData.registerBiomeSurvey(serverPlayer, biomeId)) {
+            String dimensionId = level.dimension().location().toString();
+            if (JournalData.registerBiomeSurvey(serverPlayer, biomeId, dimensionId, pos)) {
                 level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE,
                         SoundSource.BLOCKS, 0.55F, 1.35F);
                 if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
