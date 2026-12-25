@@ -902,3 +902,19 @@ The following sequence is the product direction. A milestone is complete only af
 
 ### 1.27.0 implementation notes
 Carcass searches remain staggered and rate-limited per mob. Each candidate is checked against its own effective scent radius; no world-wide entity scan, chunk ticket, forced chunk load or block mutation is introduced. The maximum scavenger envelope is 42 blocks, and ordinary catalogue predators use a smaller base radius. Freshness and remaining meat scale the radius; rain and thunderstorms reduce it. Existing carcass SavedData format is unchanged.
+
+
+## 1.28.0 — Carcass competition and herd warning
+
+- [x] Add a short-lived exclusive feeding claim to each carcass so nearby scavengers do not all feed at the same time.
+- [x] Let a clearly more dominant animal (species threat plus body size) displace a weaker claimant; equal rivals wait for the lease to expire.
+- [x] Refresh claims while an animal follows a valid loaded-only path and release them when it abandons the feeding goal.
+- [x] Keep claims runtime-only and out of SavedData so no abandoned owner lock survives a world restart.
+- [x] When a recognized predator feeds, alert up to two nearby visible herbivore herd species; reuse existing panic, juvenile protection and regrouping goals.
+- [x] Recognise English and Russian ecological role labels in herd / predator classification.
+- [x] Keep feeding, carcass decay, player butchery, native movement / combat AI and SavedData schema compatible.
+- [ ] Playtest dominance takeovers, equal-rank waiting, carcass depletion, rain / scent interaction and herd flee / guardian response.
+- [ ] Verify dense-population performance and multiplayer behaviour on a dedicated server.
+
+### 1.28.0 implementation notes
+Feeding priority is calculated from journal threat rating and physical body width; takeover requires a clear score advantage. Each lease lasts 100 ticks and is refreshed by the active goal. Only the current claimant may consume a carcass unit. Abandoned / dead claimants release naturally through lease expiry, and claims are not serialized. A predator feeding visit scans a single 16-block local volume, filters to visible herds, alerts at most two distinct species groups and applies a 240-tick per-predator cooldown. No chunk forcing, global scans or direct third-party goal replacement is introduced.
