@@ -548,3 +548,4 @@ public final class PredatorHuntingAI {
             nextScanTick = hunter.tickCount + 20;
         }
     }
+}
