@@ -378,7 +378,8 @@ public final class FoodWebEcology {
             if (target == null) return false;
 
             path = mob.getNavigation().createPath(target.position, 0);
-            return path != null && path.canReach();
+            return path != null && path.canReach()
+                    && data(level).claim(target.id, mob, level, now);
         }
 
         @Override
@@ -390,7 +391,7 @@ public final class FoodWebEcology {
                     || mob.distanceToSqr(target.position.getX() + 0.5D,
                     target.position.getY() + 0.5D, target.position.getZ() + 0.5D)
                     > (MAX_SCAVENGE_RANGE + 4.0D) * (MAX_SCAVENGE_RANGE + 4.0D)) return false;
-            return data(level).contains(target.id);
+            return data(level).refreshClaim(target.id, mob, level, level.getGameTime());
         }
 
         @Override
@@ -408,7 +409,9 @@ public final class FoodWebEcology {
                     target.position.getY() + 0.5D, target.position.getZ() + 0.5D) > 6.25D) return;
 
             mob.getNavigation().stop();
-            if (data(level).consume(target.id, level)) {
+            if (data(level).consume(target.id, level, mob)) {
+                // A visible feeding site is a danger cue for nearby herbivore groups.
+                HerdEcology.notifyCarcassDanger(level, target.position, mob);
                 mob.heal(Math.min(4.0F, Math.max(1.0F, mob.getMaxHealth() * 0.06F)));
                 mob.getPersistentData().putLong(NEXT_CARCASS_FEED,
                         level.getGameTime() + FEED_COOLDOWN_TICKS);
@@ -422,6 +425,9 @@ public final class FoodWebEcology {
         @Override
         public void stop() {
             if (!fed) mob.getNavigation().stop();
+            if (target != null && mob.level() instanceof ServerLevel level) {
+                data(level).releaseClaim(target.id, mob);
+            }
             target = null;
             path = null;
         }
@@ -501,9 +507,55 @@ public final class FoodWebEcology {
             return carcass != null && carcass.meatRemaining > 0;
         }
 
-        private boolean consume(UUID id, ServerLevel level) {
+        /**
+         * A carcass has one temporary feeding claimant. A clearly more dominant
+         * animal may take over; equal-sized scavengers wait for the short lease
+         * to expire instead of all trying to eat the same resource simultaneously.
+         */
+        private boolean claim(UUID id, Mob challenger, ServerLevel level, long now) {
             Carcass carcass = byId(id);
             if (carcass == null || carcass.meatRemaining <= 0) return false;
+            if (carcass.claimedBy == null || carcass.claimUntil <= now
+                    || carcass.claimedBy.equals(challenger.getUUID())) {
+                carcass.claimedBy = challenger.getUUID();
+                carcass.claimUntil = now + 100L;
+                return true;
+            }
+
+            var currentEntity = level.getEntity(carcass.claimedBy);
+            if (!(currentEntity instanceof Mob current) || !current.isAlive()
+                    || current.level() != level) {
+                carcass.claimedBy = challenger.getUUID();
+                carcass.claimUntil = now + 100L;
+                return true;
+            }
+
+            if (dominance(challenger) >= dominance(current) + 6) {
+                carcass.claimedBy = challenger.getUUID();
+                carcass.claimUntil = now + 100L;
+                return true;
+            }
+            return false;
+        }
+
+        private boolean refreshClaim(UUID id, Mob mob, ServerLevel level, long now) {
+            return claim(id, mob, level, now);
+        }
+
+        private void releaseClaim(UUID id, Mob mob) {
+            Carcass carcass = byId(id);
+            if (carcass != null && mob.getUUID().equals(carcass.claimedBy)) {
+                carcass.claimedBy = null;
+                carcass.claimUntil = 0L;
+            }
+        }
+
+        private boolean consume(UUID id, ServerLevel level, Mob feeder) {
+            Carcass carcass = byId(id);
+            if (carcass == null || carcass.meatRemaining <= 0
+                    || carcass.claimedBy == null
+                    || !carcass.claimedBy.equals(feeder.getUUID())
+                    || carcass.claimUntil < level.getGameTime()) return false;
             carcass.meatRemaining--;
             carcass.remaining = carcass.meatRemaining;
             if (carcass.meatRemaining <= 0 && carcass.hideRemaining <= 0
@@ -574,6 +626,13 @@ public final class FoodWebEcology {
         }
     }
 
+    private static int dominance(Mob mob) {
+        JournalData.Species species = JournalData.species(registryId(mob));
+        int threat = species == null ? 3 : Math.max(0, Math.min(10, species.threat()));
+        int size = (int) Math.round(Math.max(0.0D, mob.getBbWidth()) * 5.0D);
+        return threat * 4 + Math.min(20, size);
+    }
+
     private static final class Carcass {
         private final UUID id;
         private final String speciesId;
@@ -593,6 +652,9 @@ public final class FoodWebEcology {
         private boolean butcheryRewardPaid;
         private final boolean aquatic;
         private final boolean harvestAllowed;
+        // Runtime-only lease: intentionally not serialized, so no stale owner can survive a restart.
+        private UUID claimedBy;
+        private long claimUntil;
 
         private Carcass(UUID id, String speciesId, BlockPos position, long createdAt,
                         int meat, int bodyTier, int threat, boolean juvenile,
