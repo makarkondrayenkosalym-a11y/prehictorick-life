@@ -494,10 +494,17 @@ public final class PredatorHuntingAI {
 
             prey = target;
             role = hunter.getPersistentData().getInt(PACK_HUNT_ROLE);
-            double reach = attackRange(prey);
-            if (hunter.distanceToSqr(prey) <= reach * reach) return false;
+            // Validate the leader even when the follower is already close enough
+            // to attack; otherwise it could keep fighting after the leader retreats.
             leader = findLeader(prey);
-            return leader != null;
+            if (leader == null) {
+                hunter.setTarget(null);
+                clearPackRole(hunter);
+                prey = null;
+                return false;
+            }
+            double reach = attackRange(prey);
+            return hunter.distanceToSqr(prey) > reach * reach;
         }
 
         @Override
