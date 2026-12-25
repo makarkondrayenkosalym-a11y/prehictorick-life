@@ -222,9 +222,14 @@ public final class HerdEcology {
             String group = species.group().toLowerCase(java.util.Locale.ROOT);
             if (group.contains("хищ") || group.contains("опасн")
                     || group.contains("водн") || group.contains("морск")
-                    || group.contains("рыб") || group.contains("летающ")) return false;
+                    || group.contains("рыб") || group.contains("летающ")
+                    || group.contains("predator") || group.contains("carnivore")
+                    || group.contains("aquatic") || group.contains("marine")
+                    || group.contains("fish") || group.contains("flying")) return false;
             return group.contains("травояд") || group.contains("стад")
-                    || group.contains("животное") || group.contains("птица");
+                    || group.contains("животное") || group.contains("птица")
+                    || group.contains("herbivore") || group.contains("herd")
+                    || group.contains("animal") || group.contains("bird");
         });
     }
 
@@ -238,7 +243,9 @@ public final class HerdEcology {
             if (species == null || species.threat() < 5) return false;
             String group = species.group().toLowerCase(java.util.Locale.ROOT);
             return group.contains("хищ") || group.contains("опасн")
-                    || group.contains("агрессив");
+                    || group.contains("агрессив") || group.contains("predator")
+                    || group.contains("carnivore") || group.contains("dangerous")
+                    || group.contains("aggressive");
         });
     }
 
