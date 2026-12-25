@@ -504,5 +504,10 @@
   "block.prehistoric_survival.survey_stake": "Полевой маркер",
   "tooltip.prehistoric_survival.block.survey_stake": "Небольшой флажок для отметки нового биома. ПКМ по маркеру записывает биом в личный и общий журнал один раз.",
   "message.prehistoric_survival.survey.complete": "Биом отмечен: %s. Новая запись добавлена в карту экспедиции.",
-  "message.prehistoric_survival.survey.already": "Этот биом уже отмечен в твоём журнале."
+  "message.prehistoric_survival.survey.already": "Этот биом уже отмечен в твоём журнале.",
+  "message.prehistoric_survival.scent.mask_applied": "Вы покрыли одежду грязью: запах заметно ослаблен на 5 минут. Вода смоет маскировку.",
+  "message.prehistoric_survival.scent.mask_washed": "Вода смыла грязевую маскировку. Запах снова может привлечь хищников.",
+  "message.prehistoric_survival.scent.strong": "Сильный запах крови или сырого мяса может привлечь хищников. Присядьте, спрячьте мясо или используйте грязь.",
+  "message.prehistoric_survival.scent.mask_holding": "Грязевая маскировка ещё действует, но сильный запах частично пробивается.",
+  "tooltip.prehistoric_survival.scent.mud_mask": "ПКМ в воздухе: маскирует запах на 5 минут. Вода смывает грязь."
 }

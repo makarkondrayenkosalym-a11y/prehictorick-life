@@ -867,3 +867,25 @@ The following sequence is the product direction. A milestone is complete only af
 - Distances are horizontal X/Z distances, rounded to the nearest block; compass direction is world-relative.
 - The server's first-survey waypoint remains the sole authoritative target; no client-side edits to persistent data are made.
 - Keep this feature on top of the 1.24.0 waypoint branch; `main` remains untouched.
+
+
+## 1.26.0 — Predator scent and field camouflage
+
+- [x] Add server-authoritative scent accumulation from carried raw meat, bleeding and sprinting.
+- [x] Let crouching and rain reduce scent; swimming completely washes away the scent trail.
+- [x] Let nearby catalogued predators occasionally acquire a strong-scent player without requiring direct line of sight; keep checks bounded to a local loaded-entity AABB and rate-limit each predator.
+- [x] Add temporary mud camouflage: right-click with a Mud block in the air to reduce scent for five minutes; entering water washes the mask away.
+- [x] Explain the mud-mask interaction in the vanilla Mud tooltip and add Russian / English feedback messages.
+- [x] Connect the scent mechanic to the existing raw-meat warning tooltip and add a dedicated Field Journal guide section.
+- [x] Make tracking skill progression meaningful: early trackers identify broad animal groups, experienced trackers identify exact species, and previously catalogued species remain recognizable.
+- [x] Keep existing track storage, territory records, predator AI goals and player journal NBT compatible.
+- [ ] Playtest raw meat stacks, vanilla raw food, bleeding, sprinting, crouching, rain, water and mud-mask duration / removal.
+- [ ] Verify predators investigate scent without repeated target flicker, excessive group aggro or targeting creative / spectator players.
+- [ ] Test tracking identification at levels 1, 2 and 3, including species already discovered in the journal.
+- [ ] Run dedicated-server multiplayer and performance checks with dense wildlife populations.
+
+### Design guardrails
+- Scent is an additional predator-awareness cue, not a replacement for native vision, hearing or existing hunting goals.
+- Mud camouflage is temporary and not absolute: carrying a large amount of raw meat can partially overcome it.
+- No global entity scans, chunk tickets, forced chunk loads or persistent world-block changes are introduced.
+- Keep this release on top of the 1.25.0 waypoint-navigation branch; `main` remains untouched.

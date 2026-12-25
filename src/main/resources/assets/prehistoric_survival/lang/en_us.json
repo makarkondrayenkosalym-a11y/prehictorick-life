@@ -504,5 +504,10 @@
   "block.prehistoric_survival.survey_stake": "Field Survey Stake",
   "tooltip.prehistoric_survival.block.survey_stake": "A small field flag for surveying a new biome. Right-click it to record the biome once in your personal and shared expedition journals.",
   "message.prehistoric_survival.survey.complete": "Biome surveyed: %s. A new entry was added to the expedition map.",
-  "message.prehistoric_survival.survey.already": "This biome is already recorded in your journal."
+  "message.prehistoric_survival.survey.already": "This biome is already recorded in your journal.",
+  "message.prehistoric_survival.scent.mask_applied": "You cover yourself in mud. Your scent is reduced for 5 minutes; water will wash it off.",
+  "message.prehistoric_survival.scent.mask_washed": "Water washed away your mud camouflage. Predators can smell you again.",
+  "message.prehistoric_survival.scent.strong": "Blood or raw meat carries a strong scent. Crouch, store the meat, or use mud to mask it.",
+  "message.prehistoric_survival.scent.mask_holding": "Your mud camouflage is holding, but a very strong scent is starting to break through.",
+  "tooltip.prehistoric_survival.scent.mud_mask": "Right-click in the air: masks your scent for 5 minutes. Water washes it off."
 }

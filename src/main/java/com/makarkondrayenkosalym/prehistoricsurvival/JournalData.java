@@ -340,6 +340,12 @@ public final class JournalData {
         return 1 + Math.max(0, data(player).getInt(skillKey)) / 100;
     }
 
+    /** True when the player has independently identified this species in the field journal. */
+    public static boolean hasDiscovered(ServerPlayer player, String speciesId) {
+        if (speciesId == null || speciesId.isBlank()) return false;
+        return contains(data(player).getList("Discovered", Tag.TAG_STRING), speciesId);
+    }
+
     public static int skillProgress(ServerPlayer player, String skillKey) {
         return Math.floorMod(Math.max(0, data(player).getInt(skillKey)), 100);
     }

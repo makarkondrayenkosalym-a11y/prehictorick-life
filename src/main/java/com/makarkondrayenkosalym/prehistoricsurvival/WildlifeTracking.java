@@ -202,7 +202,7 @@ public final class WildlifeTracking {
         return id == null ? "" : id.toString();
     }
 
-    private static boolean isTrackedPredator(String id) {
+    public static boolean isTrackedPredator(String id) {
         if (APEX_SPECIES.contains(id) || PACK_SPECIES.contains(id)
                 || SMALL_SPECIES.contains(id) || AQUATIC_SPECIES.contains(id)) return true;
 
@@ -428,6 +428,7 @@ public final class WildlifeTracking {
 
         TrackingData data = data(level);
         playNearbyPredatorWarning(player, level);
+        WildlifeScent.tick(player, level);
         String previousId = player.getPersistentData().getString(CURRENT_TERRITORY);
         Territory previous = data.territoryById(previousId);
         Territory current = previous != null && previous.contains(player.blockPosition())
@@ -603,9 +604,11 @@ public final class WildlifeTracking {
 
         String size = track.sizeTier <= 2 ? "маленький"
                 : track.sizeTier == 3 ? "средний" : "крупный";
-        // Use normal chat (not the single-line action bar) and split the report.
+        String identification = trackIdentification(event.getEntity(), track.speciesId, trackingLevel);
+        // Early trackers learn the animal group first; journal knowledge or field
+        // experience is needed to identify an unfamiliar species precisely.
         event.getEntity().displayClientMessage(Component.literal(
-                "След: " + speciesName(track.speciesId) + " • " + ageText
+                "След: " + identification + " • " + ageText
                         + " (около " + minutesAgo + " мин.) • размер: " + size), false);
         event.getEntity().displayClientMessage(Component.literal(
                 "Направление: " + DIRECTIONS[Math.floorMod(track.direction, 8)]
@@ -626,6 +629,16 @@ public final class WildlifeTracking {
 
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
+    }
+
+    private static String trackIdentification(Player player, String speciesId, int trackingLevel) {
+        JournalData.Species species = JournalData.species(speciesId);
+        if (species == null) return "неизвестное животное";
+        if (player instanceof ServerPlayer serverPlayer
+                && JournalData.hasDiscovered(serverPlayer, speciesId)) return species.name();
+        if (trackingLevel >= 3) return species.name();
+        if (trackingLevel >= 2) return species.group();
+        return "неизвестное животное";
     }
 
     @SubscribeEvent
