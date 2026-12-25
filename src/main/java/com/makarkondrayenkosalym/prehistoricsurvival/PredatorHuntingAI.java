@@ -229,8 +229,16 @@ public final class PredatorHuntingAI {
             return;
         }
         // Only the original hunter leads a pack assignment. A flanker must not
-        // recursively recruit another group if its own target changes.
-        if (hunter.getPersistentData().getInt(PACK_HUNT_ROLE) > 0) return;
+        // recursively recruit another group while it is still assigned to the same prey.
+        // If its target changed or the assignment expired, clear the stale role first.
+        if (hunter.getPersistentData().getInt(PACK_HUNT_ROLE) > 0) {
+            var assignment = hunter.getPersistentData();
+            boolean sameAssignedPrey = prey.getUUID().toString()
+                    .equals(assignment.getString(PACK_HUNT_TARGET_UUID));
+            if (sameAssignedPrey && assignment.getLong(PACK_HUNT_UNTIL)
+                    > hunter.level().getGameTime()) return;
+            clearPackRole(hunter);
+        }
         if (!isSuitablePrey(hunter, prey, false)) return;
 
         String hunterId = registryId(hunter);
