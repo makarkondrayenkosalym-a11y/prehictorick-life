@@ -37,6 +37,12 @@ public final class JournalData {
     private static final String ROOT = "prehistoric_survival_field_journal";
     private static final long QUEST_SURVIVAL_TICKS = 24_000L;
     private static final long SURVIVAL_REWARD_INTERVAL = 1_200L;
+    private static final int CAMPAIGN_CHAPTERS = 5;
+    private static final int DAILY_HUNT = 0;
+    private static final int DAILY_TRACK = 1;
+    private static final int DAILY_SURVIVAL = 2;
+    private static final int DAILY_CONTRACT_COUNT = 3;
+    private static final int DAILY_CONTRACT_SURVIVAL_TICKS = 12_000;
 
     private static final List<Species> SPECIES = List.of(
             new Species("prehistoricfauna:coelophysis", "Целофизис", "Мелкий хищник", "Лесные опушки, редколесье", "Быстрый охотник, может держаться небольшой группой.", 2),
@@ -372,6 +378,104 @@ public final class JournalData {
         player.sendSystemMessage(Component.literal("Задание выполнено: " + title + " (+" + reward + " опыта)"));
     }
 
+    private static void ensureDailyContract(ServerPlayer player, CompoundTag data) {
+        long day = Math.floorDiv(player.level().getDayTime(), 24_000L);
+        if (data.contains("DailyContractDay", Tag.TAG_LONG)
+                && data.getLong("DailyContractDay") == day) return;
+
+        int type = (int) Math.floorMod(day + player.getUUID().hashCode(), DAILY_CONTRACT_COUNT);
+        data.putLong("DailyContractDay", day);
+        data.putInt("DailyContractType", type);
+        data.putInt("DailyContractProgress", 0);
+        data.putBoolean("DailyContractComplete", false);
+        String contract = switch (type) {
+            case DAILY_HUNT -> "добудь 3 животных";
+            case DAILY_TRACK -> "изучи 3 следа";
+            default -> "выживи 10 игровых минут";
+        };
+        player.sendSystemMessage(Component.literal("Новый контракт дня: " + contract + "."));
+    }
+
+    private static int dailyContractGoal(int type) {
+        return type == DAILY_SURVIVAL ? DAILY_CONTRACT_SURVIVAL_TICKS : DAILY_CONTRACT_COUNT;
+    }
+
+    private static void addDailyContractProgress(ServerPlayer player, CompoundTag data,
+                                                 int type, int amount) {
+        if (amount <= 0) return;
+        ensureDailyContract(player, data);
+        if (data.getBoolean("DailyContractComplete")
+                || data.getInt("DailyContractType") != type) return;
+
+        int goal = dailyContractGoal(type);
+        int progress = Math.min(goal, Math.max(0, data.getInt("DailyContractProgress")) + amount);
+        data.putInt("DailyContractProgress", progress);
+        if (progress < goal) return;
+
+        data.putBoolean("DailyContractComplete", true);
+        String skill = switch (type) {
+            case DAILY_HUNT -> "HuntingExperience";
+            case DAILY_TRACK -> "TrackingExperience";
+            default -> "SurvivalExperience";
+        };
+        addExperience(data, 75, 30, skill);
+        player.sendSystemMessage(Component.literal("Контракт дня выполнен: +75 общего опыта и +30 опыта навыка."));
+    }
+
+    private static void updateCampaign(ServerPlayer player, CompoundTag data) {
+        int stage = Math.max(0, Math.min(CAMPAIGN_CHAPTERS, data.getInt("CampaignStage")));
+        if (stage >= CAMPAIGN_CHAPTERS) return;
+
+        int discoveries = data.getInt("Discoveries");
+        int hunts = data.getInt("Hunts");
+        int tracks = data.getInt("TracksInspected");
+        int fossils = data.getInt("FossilFinds");
+        int ruins = data.getList("DiscoveredRuins", Tag.TAG_STRING).size();
+        int surveys = data.getList("SurveyedBiomes", Tag.TAG_STRING).size();
+        long survival = data.getLong("SurvivalTicks");
+        int specimens = data.getInt("SpecimensRestored");
+        int tyrannosaurTrophies = data.getList("TyrannosaurTrophies", Tag.TAG_STRING).size();
+
+        boolean complete = switch (stage) {
+            case 0 -> discoveries >= 3 && tracks >= 3;
+            case 1 -> surveys >= 5 && survival >= 48_000L;
+            case 2 -> fossils >= 10 && ruins >= 1;
+            case 3 -> discoveries >= 15 && hunts >= 12 && specimens >= 1;
+            case 4 -> tyrannosaurTrophies >= 1 && surveys >= 10;
+            default -> false;
+        };
+        if (!complete) return;
+
+        String[] chapterNames = {
+                "Следы древнего мира", "Карта неизведанных земель",
+                "Тайна окаменелостей", "Вершина пищевой цепи",
+                "Король древнего мира"
+        };
+        int[] rewards = {250, 350, 500, 700, 1_500};
+        int reward = rewards[stage];
+        data.putInt("CampaignStage", stage + 1);
+        addExperience(data, reward, Math.max(1, reward / 4), "ResearchExperience");
+        player.sendSystemMessage(Component.literal("Глава экспедиции завершена: "
+                + chapterNames[stage] + " (+" + reward + " опыта)."));
+        if (stage + 1 == CAMPAIGN_CHAPTERS) {
+            player.sendSystemMessage(Component.literal("Главная цель выполнена: ты добыл доказательство встречи с королём древнего мира."));
+        }
+    }
+
+    private static void registerTyrannosaurTrophy(CompoundTag data, String speciesId) {
+        if (speciesId == null) return;
+        ResourceLocation id = ResourceLocation.tryParse(speciesId);
+        if (id == null) return;
+        String path = id.getPath().toLowerCase(Locale.ROOT);
+        if (!path.contains("tyrannosaurus") && !path.equals("rex")) return;
+
+        ListTag trophies = data.getList("TyrannosaurTrophies", Tag.TAG_STRING);
+        if (!contains(trophies, speciesId)) {
+            trophies.add(StringTag.valueOf(speciesId));
+            data.put("TyrannosaurTrophies", trophies);
+        }
+    }
+
     private static void updateQuests(ServerPlayer player, CompoundTag data) {
         int discoveries = data.getInt("Discoveries");
         int hunts = data.getInt("Hunts");
@@ -402,6 +506,7 @@ public final class JournalData {
         if (biomeSurveys >= 25) completeQuest(player, data, "survey_twentyfive", "Мастер картографии", 900);
         if (tracks >= 3) completeQuest(player, data, "three_tracks", "Следопыт", 40);
         if (survival >= QUEST_SURVIVAL_TICKS) completeQuest(player, data, "one_day", "Первые сутки в дикой природе", 50);
+        updateCampaign(player, data);
     }
 
     private static void awardDiscoveryAdvancement(ServerPlayer player, String path) {
@@ -465,6 +570,7 @@ public final class JournalData {
         data.putLong("LastTrackExperienceTick", now);
         data.putInt("TracksInspected", data.getInt("TracksInspected") + 1);
         addExperience(data, 5, 15, "TrackingExperience");
+        addDailyContractProgress(player, data, DAILY_TRACK, 1);
         updateQuests(player, data);
         ExpeditionData.recordTrackInspection(player);
     }
@@ -481,6 +587,7 @@ public final class JournalData {
         if (next / SURVIVAL_REWARD_INTERVAL > previous / SURVIVAL_REWARD_INTERVAL) {
             addExperience(data, 2, 3, "SurvivalExperience");
         }
+        addDailyContractProgress(player, data, DAILY_SURVIVAL, 20);
         updateQuests(player, data);
         ExpeditionData.recordSurvival(player, 20L);
     }
@@ -586,6 +693,8 @@ public final class JournalData {
 
         CompoundTag data = data(player);
         data.putInt("Hunts", data.getInt("Hunts") + 1);
+        registerTyrannosaurTrophy(data, id.toString());
+        addDailyContractProgress(player, data, DAILY_HUNT, 1);
         int reward = 8 + species.threat() * 2;
         addExperience(data, reward, 20 + species.threat() * 4, "HuntingExperience");
         updateQuests(player, data);
@@ -726,6 +835,7 @@ public final class JournalData {
 
     public static Snapshot snapshot(ServerPlayer player) {
         CompoundTag data = data(player);
+        ensureDailyContract(player, data);
         List<String> discovered = strings(data.getList("Discovered", Tag.TAG_STRING));
         List<String> trackEvidence = strings(data.getList("TrackEvidence", Tag.TAG_STRING));
         List<String> surveyedBiomes = strings(data.getList("SurveyedBiomes", Tag.TAG_STRING));
@@ -764,7 +874,12 @@ public final class JournalData {
                 surveyedBiomeLocations,
                 needs.hydration(),
                 needs.stamina(),
-                needs.temperature()
+                needs.temperature(),
+                Math.max(0, Math.min(CAMPAIGN_CHAPTERS, data.getInt("CampaignStage"))),
+                data.getList("TyrannosaurTrophies", Tag.TAG_STRING).size(),
+                data.getInt("DailyContractType"),
+                data.getInt("DailyContractProgress"),
+                data.getBoolean("DailyContractComplete")
         );
     }
 
@@ -804,7 +919,10 @@ public final class JournalData {
                            int fossilFinds, int ruinDiscoveries, int specimensRestored,
                            int biomeSurveys, List<String> surveyedBiomes,
                            List<SurveyedBiomeLocation> surveyedBiomeLocations,
-                           int hydration, int stamina, int bodyTemperature) {
+                           int hydration, int stamina, int bodyTemperature,
+                           int campaignStage, int tyrannosaurTrophies,
+                           int dailyContractType, int dailyContractProgress,
+                           boolean dailyContractComplete) {
         public Snapshot {
             discoveredIds = List.copyOf(discoveredIds);
             trackEvidenceIds = List.copyOf(trackEvidenceIds);

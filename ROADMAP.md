@@ -965,3 +965,21 @@ The new logic is confined to the existing predator target-selection goal and pre
 
 ### 1.31.0 implementation notes
 The pack leader shares one target with up to four eligible members, as before. The first two supporters receive temporary roles and target / leader UUID markers; their flank goal uses a short local loaded-entity search and checks floor / headroom before pathing. It never places blocks, loads chunks, teleports entities, or changes damage. At melee distance it stops navigation and yields to third-party combat goals. If no safe path is found after three path attempts, the role is released and normal native pursuit continues. Ongoing prey suitability uses the active target-sharing group, so unrelated nearby pack members no longer count as help. No new registry entries, dependencies, packets or world SavedData schema are added.
+
+## 1.32.0 — Expedition campaign, daily field contracts and Tyrannosaurus encounters
+
+- [x] Add a five-chapter personal expedition campaign stored in the existing player journal NBT, with sequential chapter unlocks and global / research XP rewards.
+- [x] Make the chapters progress through the existing survival loops: species discovery and track study; biome surveying and long-term survival; fossil recovery and ruin exploration; hunting and specimen restoration; finally, a Tyrannosaurus trophy plus ten surveyed biomes.
+- [x] Track unique Tyrannosaur proof from either supported registry ID: Prehistoric Fauna Tyrannosaurus or Unusual Prehistory Rex.
+- [x] Add rotating, repeatable field contracts that change with each in-game day: three hunts, three track inspections, or ten minutes of survival. Award global and relevant skill XP once per in-game day.
+- [x] Show the active campaign chapter, current objective progress, and today's field contract at the top of the Field Journal's Quests tab.
+- [x] Announce a newly rolled in-game-day contract once when it changes; preserve progress across save / reload and return to the same day.
+- [x] Raise natural Tyrannosaurus spawn weights in ordinary forests, plains and jungle, improve its warm-land secondary range, and raise its finalization acceptance from 28% to 52%.
+- [x] Keep T. rex as a solitary rare apex: single-spawn group, existing territorial separation, natural mob caps, habitat rules and safe placement checks remain active.
+- [ ] Runtime-test all five campaign chapter transitions on a fresh and existing player save, including reconnect / save reload and reward delivery.
+- [ ] Verify daily contracts roll over only when the in-game day changes, do not double-reward, and work in multiplayer.
+- [ ] Measure Tyrannosaurus natural encounter frequency in ordinary forests / plains / warm secondary biomes and verify it remains a rare solitary apex rather than a common spawn.
+
+### 1.32.0 implementation notes
+Campaign state and unique Tyrannosaurus trophy IDs are stored in the existing player field-journal NBT, so older saves migrate by defaulting to chapter 1 with all previous discovery / hunt / survey evidence preserved. The final chapter accepts either `prehistoricfauna:tyrannosaurus` or `unusualprehistory:rex`. Daily contract rotation is based on the current Minecraft in-game day, not real-world calendar time. Its three contract types use existing hunt, track-inspection and survival events. Tyrannosaurus remains a natural spawn only; there are no forced spawns, chunk tickets, mob-cap bypasses or command-based injection. Its spawn weight increases are still bounded by current population density profiles and the existing 72-block apex territory separation.
+

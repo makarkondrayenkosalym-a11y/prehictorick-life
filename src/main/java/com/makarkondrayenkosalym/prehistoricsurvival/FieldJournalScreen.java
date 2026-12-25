@@ -636,8 +636,65 @@ public final class FieldJournalScreen extends Screen {
                         snapshot.biomeSurveys(), 25, 900)
         };
 
-        graphics.drawString(font, "Задания выполняются автоматически. Прогресс общий для каждого игрока.",
-                left + 14, top + 80, 0xFF624E36, false);
+        String[] chapterNames = {
+                "Следы древнего мира", "Карта неизведанных земель",
+                "Тайна окаменелостей", "Вершина пищевой цепи",
+                "Король древнего мира"
+        };
+        int stage = Math.max(0, Math.min(5, snapshot.campaignStage()));
+        int campaignX = left + 12;
+        int campaignY = top + 80;
+        int campaignWidth = panelWidth() - 24;
+        graphics.fill(campaignX, campaignY - 2, campaignX + campaignWidth, campaignY + 35,
+                0xD6D1BD91);
+        graphics.fill(campaignX, campaignY - 2, campaignX + 4, campaignY + 35, 0xFF52674B);
+
+        String campaignTitle = stage >= 5
+                ? "ГЛАВНАЯ ЦЕЛЬ ЗАВЕРШЕНА • АРХИВ ЗАТЕРЯННОГО МИРА"
+                : "ГЛАВНАЯ ЦЕЛЬ • ГЛАВА " + (stage + 1) + "/5: " + chapterNames[stage].toUpperCase(Locale.ROOT);
+        graphics.drawString(font, trim(campaignTitle, Math.max(36, (campaignWidth - 16) / 6)),
+                campaignX + 8, campaignY + 2, 0xFF3B4B35, false);
+
+        String objective = switch (stage) {
+            case 0 -> "Открой виды " + Math.min(3, snapshot.discoveries()) + "/3"
+                    + "  •  изучи следы " + Math.min(3, snapshot.tracksInspected()) + "/3";
+            case 1 -> "Отметь биомы " + Math.min(5, snapshot.biomeSurveys()) + "/5"
+                    + "  •  выживи два игровых дня "
+                    + Math.min(2, (int) (snapshot.survivalTicks() / 24_000L)) + "/2";
+            case 2 -> "Найди фрагменты " + Math.min(10, snapshot.fossilFinds()) + "/10"
+                    + "  •  исследуй руины " + Math.min(1, snapshot.ruinDiscoveries()) + "/1";
+            case 3 -> "Открой виды " + Math.min(15, snapshot.discoveries()) + "/15"
+                    + "  •  заверши охоты " + Math.min(12, snapshot.hunts()) + "/12"
+                    + "  •  восстанови образец " + Math.min(1, snapshot.specimensRestored()) + "/1";
+            case 4 -> "Добудь тираннозавра " + Math.min(1, snapshot.tyrannosaurTrophies()) + "/1"
+                    + "  •  отметь биомы " + Math.min(10, snapshot.biomeSurveys()) + "/10";
+            default -> "Ты прошёл путь от первых следов до встречи с королём древнего мира.";
+        };
+        graphics.drawString(font, trim(objective, Math.max(36, (campaignWidth - 16) / 6)),
+                campaignX + 8, campaignY + 16, 0xFF5C4932, false);
+
+        String dailyTitle = switch (snapshot.dailyContractType()) {
+            case 0 -> "Контракт дня: добудь 3 животных";
+            case 1 -> "Контракт дня: изучи 3 следа";
+            default -> "Контракт дня: выживи 10 игровых минут";
+        };
+        int dailyGoal = snapshot.dailyContractType() == 2 ? 10 : 3;
+        int dailyProgress = snapshot.dailyContractType() == 2
+                ? snapshot.dailyContractProgress() / 1_200
+                : snapshot.dailyContractProgress();
+        dailyProgress = Math.min(dailyGoal, Math.max(0, dailyProgress));
+        int dailyY = top + 120;
+        graphics.fill(campaignX, dailyY - 1, campaignX + campaignWidth, dailyY + 17,
+                snapshot.dailyContractComplete() ? 0x4D6F8F56 : 0x33806B48);
+        String dailyLine = (snapshot.dailyContractComplete() ? "✓ " : "• ")
+                + dailyTitle + "  " + dailyProgress + "/" + dailyGoal
+                + "  +75 XP" + (snapshot.dailyContractComplete() ? "  •  выполнено" : "");
+        graphics.drawString(font, trim(dailyLine, Math.max(36, (campaignWidth - 16) / 6)),
+                campaignX + 6, dailyY + 4,
+                snapshot.dailyContractComplete() ? 0xFF365B35 : 0xFF49321F, false);
+
+        graphics.drawString(font, "Дополнительные задания дают опыт и выполняются автоматически.",
+                left + 14, top + 141, 0xFF624E36, false);
         int perColumn = (quests.length + 1) / 2;
         int cardWidth = (panelWidth() - 34) / 2;
         for (int i = 0; i < quests.length; i++) {
@@ -645,10 +702,10 @@ public final class FieldJournalScreen extends Screen {
             int column = i / perColumn;
             int row = i % perColumn;
             int x = left + 12 + column * (cardWidth + 10);
-            int y = top + 100 + row * 16;
+            int y = top + 156 + row * 11;
             boolean done = snapshot.completedQuests().contains(quest.id());
             int progress = Math.min(quest.current(), quest.goal());
-            graphics.fill(x, y - 1, x + cardWidth, y + 13,
+            graphics.fill(x, y - 1, x + cardWidth, y + 10,
                     done ? 0x4D6F8F56 : 0x337B6546);
             String line = (done ? "✓ " : "• ") + quest.title()
                     + "  " + progress + "/" + quest.goal() + "  +" + quest.reward() + " XP";

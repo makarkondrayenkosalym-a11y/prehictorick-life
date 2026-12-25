@@ -734,7 +734,7 @@ public final class PopulationDirector {
 
     /** Balanced predator tiers for open grasslands. T. rex remains a rare solo apex. */
     private static int plainsSpeciesWeight(String name) {
-        if (name.contains("tyrannosaurus") || name.equals("rex")) return 3;
+        if (name.contains("tyrannosaurus") || name.equals("rex")) return 6;
         if (containsAnyPath(name, "coelophysis", "megapnosaurus", "kayentavenator",
                 "tanycolagreus", "dilophosaurus", "velociraptor", "veloci",
                 "utahraptor", "dakotaraptor", "austroraptor", "phorusrhac",
@@ -749,7 +749,7 @@ public final class PopulationDirector {
     /** Jungle habitats need their own terrestrial predator ladder. */
     private static int jungleSpeciesWeight(String name) {
         if (name.contains("titanoboa")) return 3;
-        if (name.contains("tyrannosaurus") || name.equals("rex")) return 2;
+        if (name.contains("tyrannosaurus") || name.equals("rex")) return 4;
         if (containsAnyPath(name, "coelophysis", "megapnosaurus", "kayentavenator",
                 "tanycolagreus", "dilophosaurus", "velociraptor", "veloci",
                 "utahraptor", "austroraptor", "byronosaurus", "guanlong")) return 15;
@@ -826,7 +826,7 @@ public final class PopulationDirector {
     }
 
     private static int forestSpeciesWeight(String name) {
-        if (name.contains("tyrannosaurus") || name.equals("rex")) return 3;
+        if (name.contains("tyrannosaurus") || name.equals("rex")) return 6;
         if (name.contains("triceratops")) return 20;
         if (containsAnyPath(name, "ankylosaurus", "stegosaurus", "iguanodon")) return 18;
         if (containsAnyPath(name, "parasaurolophus", "edmontosaurus", "gryposaurus",
@@ -1180,7 +1180,7 @@ public final class PopulationDirector {
         if (name.contains("ammit") && desert) return 2;
         if (name.contains("serpopard")) return 8;
         if (name.contains("titanoboa")) return 4;
-        if (name.contains("tyrannosaurus") || name.equals("rex")) return 6;
+        if (name.contains("tyrannosaurus") || name.equals("rex")) return 8;
         if (isRareApex(id)) return 1;
 
         if (cold && containsAnyPath(name, "changyuraptor", "dilong", "sinosauropteryx",
@@ -1320,8 +1320,10 @@ public final class PopulationDirector {
         boolean disableHippocampus = id != null && spawnPath.contains("hippocampus");
         boolean disableFishOrSquid = isFishOrSquid(id)
                 || type == EntityType.SQUID || type == EntityType.GLOW_SQUID;
+        boolean tyrannosaurSpawn = spawnPath.contains("tyrannosaurus") || spawnPath.equals("rex");
         float rareApexSpawnChance = spawnPath.contains("titanoboa") ? 0.40F
-                : spawnPath.contains("yutyrannus") ? 0.62F : 0.28F;
+                : spawnPath.contains("yutyrannus") ? 0.62F
+                : tyrannosaurSpawn ? 0.52F : 0.28F;
         boolean rareApexRejected = id != null && isRareApex(id)
                 && event.getEntity().getRandom().nextFloat() >= rareApexSpawnChance;
         boolean reduceCreeper = PrehistoricSurvival.isVanillaCreeperNaturalSpawnsReduced()
