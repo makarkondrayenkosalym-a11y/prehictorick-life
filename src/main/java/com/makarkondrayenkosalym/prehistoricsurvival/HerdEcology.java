@@ -328,6 +328,37 @@ public final class HerdEcology {
         }
     }
 
+    /**
+     * A predator feeding on a visible carcass gives nearby same-species herds
+     * an early warning. Only a couple of distinct herds are alerted per visit;
+     * existing panic / family-guardian goals decide how each group reacts.
+     */
+    public static void notifyCarcassDanger(ServerLevel level, BlockPos position, Mob scavenger) {
+        if (!scavenger.isAlive() || !isPredatorSpecies(scavenger)) return;
+        CompoundTag tag = scavenger.getPersistentData();
+        long now = level.getGameTime();
+        if (now < tag.getLong("prehistoric_survival_next_carcass_herd_alarm")) return;
+        tag.putLong("prehistoric_survival_next_carcass_herd_alarm", now + 240L);
+
+        AABB area = new AABB(position).inflate(16.0D, 8.0D, 16.0D);
+        List<Mob> nearby = level.getEntitiesOfClass(Mob.class, area,
+                candidate -> candidate != scavenger && candidate.isAlive()
+                        && isHerdSpecies(candidate)
+                        && candidate.distanceToSqr(position.getX() + 0.5D,
+                        position.getY() + 0.5D, position.getZ() + 0.5D) <= 256.0D
+                        && candidate.hasLineOfSight(scavenger));
+        nearby.sort(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(position.getX() + 0.5D,
+                position.getY() + 0.5D, position.getZ() + 0.5D)));
+
+        Set<net.minecraft.world.entity.EntityType<?>> alertedSpecies = new HashSet<>();
+        int alertedHerds = 0;
+        for (Mob member : nearby) {
+            if (!alertedSpecies.add(member.getType())) continue;
+            broadcastHerdAlarm(member, scavenger);
+            if (++alertedHerds >= 2) break;
+        }
+    }
+
     private static void setDefense(AgeableMob guardian, Mob juvenile, Entity attacker) {
         CompoundTag tag = guardian.getPersistentData();
         JournalData.Species predator = attacker instanceof Mob hunter
