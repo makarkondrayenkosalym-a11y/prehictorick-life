@@ -791,21 +791,24 @@ public final class FieldJournalScreen extends Screen {
                 int column = i / 4;
                 int row = i % 4;
                 int x = left + 14 + column * (cardWidth + 10);
-                int y = top + 135 + row * 28;
-                graphics.fill(x, y - 3, x + cardWidth, y + 23,
+                int y = top + 135 + row * 34;
+                int textLimit = Math.max(18, (cardWidth - 10) / 6);
+                graphics.fill(x, y - 3, x + cardWidth, y + 29,
                         i % 2 == 0 ? 0x337B6546 : 0x227B6546);
                 graphics.drawString(font,
-                        trim((start + i + 1) + ". " + biomeDisplayName(id),
-                                Math.max(18, (cardWidth - 10) / 6)),
+                        trim((start + i + 1) + ". " + biomeDisplayName(id), textLimit),
                         x + 5, y, 0xFF49321F, false);
                 JournalData.SurveyedBiomeLocation location = findSurveyLocation(id);
-                String locationText = location == null
-                        ? "Старое открытие · координаты не записаны"
-                        : "X " + location.x() + "  Y " + location.y() + "  Z " + location.z()
-                                + " · " + dimensionDisplayName(location.dimensionId());
-                graphics.drawString(font,
-                        trim(locationText, Math.max(18, (cardWidth - 10) / 6)),
-                        x + 5, y + 11, 0xFF806744, false);
+                String coordinateText = location == null
+                        ? "Старое открытие"
+                        : location.x() + ", " + location.y() + ", " + location.z();
+                String dimensionText = location == null
+                        ? "Координаты недоступны"
+                        : dimensionDisplayName(location.dimensionId());
+                graphics.drawString(font, trim(coordinateText, textLimit),
+                        x + 5, y + 10, 0xFF806744, false);
+                graphics.drawString(font, trim(dimensionText, textLimit),
+                        x + 5, y + 20, 0xFF806744, false);
             }
         }
         graphics.drawString(font, "Страница " + (biomePage + 1) + "/" + biomePageCount(),
