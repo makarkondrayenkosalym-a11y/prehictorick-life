@@ -54,7 +54,7 @@ public final class FoodWebEcology {
     private static final long DECAY_INTERVAL_TICKS = 1_200L;
     private static final long MAX_CARCASS_AGE_TICKS = 12_000L;
     private static final long FEED_COOLDOWN_TICKS = 1_200L;
-    private static final double MAX_SCAVENGE_RANGE = 34.0D;
+    private static final double MAX_SCAVENGE_RANGE = 42.0D;
 
     private static final Set<String> OPPORTUNISTIC_SCAVENGERS = Set.of(
             "alexsmobs:vulture",
@@ -78,7 +78,9 @@ public final class FoodWebEcology {
         JournalData.Species species = JournalData.species(id);
         if (species == null) return false;
         String group = species.group().toLowerCase(java.util.Locale.ROOT);
-        return group.contains("хищ") || group.contains("опасн");
+        return group.contains("хищ") || group.contains("опасн")
+                || group.contains("predator") || group.contains("carnivore")
+                || group.contains("dangerous");
     }
 
     private static CarcassData data(ServerLevel level) {
@@ -369,7 +371,9 @@ public final class FoodWebEcology {
             persistent.putLong(NEXT_CARCASS_SCAN, now + 80L + mob.getRandom().nextInt(81));
 
             double range = OPPORTUNISTIC_SCAVENGERS.contains(registryId(mob))
-                    ? MAX_SCAVENGE_RANGE : Math.min(28.0D, 16.0D + mob.getBbWidth() * 3.0D);
+                    ? MAX_SCAVENGE_RANGE : Math.min(30.0D, 18.0D + mob.getBbWidth() * 3.0D);
+            // Fresh, large carcasses carry farther on the wind; rain and age
+            // suppress the scent so animals do not path across an entire region.
             target = data(level).nearest(mob, range, now);
             if (target == null) return false;
 
@@ -467,7 +471,7 @@ public final class FoodWebEcology {
 
         private Carcass nearest(Mob mob, double radius, long now) {
             Carcass best = null;
-            double bestDistance = radius * radius;
+            double bestDistance = Double.MAX_VALUE;
             boolean aquatic = mob.isInWaterOrBubble();
             for (int i = carcasses.size() - 1; i >= 0; i--) {
                 Carcass carcass = carcasses.get(i);
@@ -476,7 +480,15 @@ public final class FoodWebEcology {
                         || !mob.level().hasChunkAt(carcass.position)) continue;
                 double distance = mob.distanceToSqr(carcass.position.getX() + 0.5D,
                         carcass.position.getY() + 0.5D, carcass.position.getZ() + 0.5D);
-                if (distance < bestDistance) {
+                double age = Math.max(0L, now - carcass.createdAt);
+                double freshness = Math.max(0.0D, 1.0D - age / (double) MAX_CARCASS_AGE_TICKS);
+                double meatFactor = Math.min(1.0D, carcass.meatRemaining / 4.0D);
+                double sizeFactor = 0.80D + carcass.bodyTier * 0.06D;
+                double scentRange = radius * (0.62D + freshness * 0.23D + meatFactor * 0.15D) * sizeFactor;
+                if (mob.level().isRainingAt(carcass.position)) scentRange *= 0.78D;
+                if (mob.level().isThundering()) scentRange *= 0.88D;
+                scentRange = Math.min(MAX_SCAVENGE_RANGE, scentRange);
+                if (distance <= scentRange * scentRange && distance < bestDistance) {
                     bestDistance = distance;
                     best = carcass;
                 }

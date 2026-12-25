@@ -889,3 +889,16 @@ The following sequence is the product direction. A milestone is complete only af
 - Mud camouflage is temporary and not absolute: carrying a large amount of raw meat can partially overcome it.
 - No global entity scans, chunk tickets, forced chunk loads or persistent world-block changes are introduced.
 - Keep this release on top of the 1.25.0 waypoint-navigation branch; `main` remains untouched.
+
+
+## 1.27.0 — Carcass scent and scavenger ecology
+
+- [x] Increase the maximum local scavenger detection envelope while keeping searches bounded to loaded carcass records.
+- [x] Make detection range depend on carcass size, remaining meat and freshness: large, fresh carcasses are easier to smell than small or depleted remains.
+- [x] Let rain and thunderstorms suppress carcass scent, so weather changes scavenging behaviour without changing world blocks.
+- [x] Recognise English ecological role labels (predator / carnivore / dangerous) as well as Russian journal groups when installing scavenging behaviour.
+- [x] Preserve server-authoritative carcass resources, native navigation, existing decay and field-dressing stages.
+- [ ] Verify actual scavenger arrival distance, rain suppression, pathfinding and dedicated-server performance in a full modpack world.
+
+### 1.27.0 implementation notes
+Carcass searches remain staggered and rate-limited per mob. Each candidate is checked against its own effective scent radius; no world-wide entity scan, chunk ticket, forced chunk load or block mutation is introduced. The maximum scavenger envelope is 42 blocks, and ordinary catalogue predators use a smaller base radius. Freshness and remaining meat scale the radius; rain and thunderstorms reduce it. Existing carcass SavedData format is unchanged.
