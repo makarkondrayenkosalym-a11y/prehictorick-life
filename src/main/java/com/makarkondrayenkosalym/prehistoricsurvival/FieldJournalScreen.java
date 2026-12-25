@@ -729,6 +729,22 @@ public final class FieldJournalScreen extends Screen {
         return values;
     }
 
+    private JournalData.SurveyedBiomeLocation findSurveyLocation(String biomeId) {
+        for (JournalData.SurveyedBiomeLocation location : snapshot.surveyedBiomeLocations()) {
+            if (location.biomeId().equals(biomeId)) return location;
+        }
+        return null;
+    }
+
+    private static String dimensionDisplayName(String dimensionId) {
+        return switch (dimensionId) {
+            case "minecraft:overworld" -> "Верхний мир";
+            case "minecraft:the_nether" -> "Незер";
+            case "minecraft:the_end" -> "Энд";
+            default -> dimensionId;
+        };
+    }
+
     private static String biomeDisplayName(String biomeId) {
         ResourceLocation location = ResourceLocation.tryParse(biomeId);
         if (location == null) return biomeId;
@@ -782,8 +798,13 @@ public final class FieldJournalScreen extends Screen {
                         trim((start + i + 1) + ". " + biomeDisplayName(id),
                                 Math.max(18, (cardWidth - 10) / 6)),
                         x + 5, y, 0xFF49321F, false);
+                JournalData.SurveyedBiomeLocation location = findSurveyLocation(id);
+                String locationText = location == null
+                        ? "Старое открытие · координаты не записаны"
+                        : "X " + location.x() + "  Y " + location.y() + "  Z " + location.z()
+                                + " · " + dimensionDisplayName(location.dimensionId());
                 graphics.drawString(font,
-                        trim(id, Math.max(18, (cardWidth - 10) / 6)),
+                        trim(locationText, Math.max(18, (cardWidth - 10) / 6)),
                         x + 5, y + 11, 0xFF806744, false);
             }
         }
