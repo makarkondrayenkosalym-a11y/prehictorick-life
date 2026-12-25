@@ -429,6 +429,7 @@ public final class PredatorHuntingAI {
         private Mob prey;
         private Mob leader;
         private int role;
+        private int nextAttemptTick;
         private int nextPathTick;
         private int failedRoutes;
         private boolean reachedEngagementRange;
@@ -442,13 +443,15 @@ public final class PredatorHuntingAI {
         private boolean assignmentMatches(Mob target) {
             var data = hunter.getPersistentData();
             long until = data.getLong(PACK_HUNT_UNTIL);
-            if (until <= hunter.level().getGameTime()) {
+            int assignedRole = data.getInt(PACK_HUNT_ROLE);
+            boolean sameTarget = target.getUUID().toString()
+                    .equals(data.getString(PACK_HUNT_TARGET_UUID));
+            if (until <= hunter.level().getGameTime() || !sameTarget
+                    || assignedRole < 1 || assignedRole > MAX_PACK_FLANKERS) {
                 clearPackRole(hunter);
                 return false;
             }
-            int assignedRole = data.getInt(PACK_HUNT_ROLE);
-            return assignedRole >= 1 && assignedRole <= MAX_PACK_FLANKERS
-                    && target.getUUID().toString().equals(data.getString(PACK_HUNT_TARGET_UUID));
+            return true;
         }
 
         private Mob findLeader(Mob target) {
@@ -470,6 +473,8 @@ public final class PredatorHuntingAI {
 
         @Override
         public boolean canUse() {
+            if (hunter.tickCount < nextAttemptTick) return false;
+            nextAttemptTick = hunter.tickCount + PACK_FLANK_REPATH_TICKS;
             if (!hunter.isAlive() || hunter.isNoAi() || hunter.isPassenger()
                     || hunter.isInWaterOrBubble() || hunter.getTarget() instanceof Player
                     || !(hunter.getTarget() instanceof Mob target)
@@ -478,9 +483,10 @@ public final class PredatorHuntingAI {
 
             prey = target;
             role = hunter.getPersistentData().getInt(PACK_HUNT_ROLE);
+            double reach = attackRange(prey);
+            if (hunter.distanceToSqr(prey) <= reach * reach) return false;
             leader = findLeader(prey);
-            return leader != null && hunter.distanceToSqr(prey)
-                    > attackRange(prey) * attackRange(prey);
+            return leader != null;
         }
 
         @Override
