@@ -102,7 +102,9 @@ public final class PredatorHuntingAI {
         if (entry != null) {
             String group = group(entry);
             if (group.contains("хищ") || group.contains("опасн")
-                    || group.contains("агрессив")) return true;
+                    || group.contains("агрессив") || group.contains("predator")
+                    || group.contains("carnivore") || group.contains("dangerous")
+                    || group.contains("aggressive")) return true;
         }
         return pathContains(mob, "tyrannosaur", "rex", "allosaurus", "carnotaurus",
                 "ceratosaurus", "torvosaurus", "spinosaurus", "megalania", "smilodon",
@@ -116,7 +118,8 @@ public final class PredatorHuntingAI {
 
     private static boolean isPackHunter(Mob mob) {
         JournalData.Species entry = species(mob);
-        if (entry != null && group(entry).contains("стай")) return true;
+        if (entry != null && (group(entry).contains("стай")
+                || group(entry).contains("pack"))) return true;
         return pathContains(mob, "velociraptor", "veloci", "utahraptor", "austroraptor",
                 "dakotaraptor", "phorusrhac", "coelophysis", "megapnosaurus",
                 "sinraptor", "byronosaurus", "changyuraptor", "zhenyuanlong", "dilong");
@@ -126,7 +129,9 @@ public final class PredatorHuntingAI {
         JournalData.Species entry = species(mob);
         String speciesGroup = group(entry);
         if (speciesGroup.contains("водн") || speciesGroup.contains("морск")
-                || speciesGroup.contains("полувод") || speciesGroup.contains("болот")) return true;
+                || speciesGroup.contains("полувод") || speciesGroup.contains("болот")
+                || speciesGroup.contains("aquatic") || speciesGroup.contains("marine")
+                || speciesGroup.contains("semi-aquatic") || speciesGroup.contains("swamp")) return true;
         return pathContains(mob, "megalodon", "livyatan", "dunk", "hyneria",
                 "palaeophis", "ophiodon", "purussaurus", "alligator", "caiman",
                 "spinosaurus", "barinasuchus", "kaprosuchus");
@@ -241,7 +246,9 @@ public final class PredatorHuntingAI {
         if (preySpecies != null) {
             String preyGroup = group(preySpecies);
             if (preyGroup.contains("хищ") || preyGroup.contains("опасн")
-                    || preyGroup.contains("агрессив")) return false;
+                    || preyGroup.contains("агрессив") || preyGroup.contains("predator")
+                    || preyGroup.contains("carnivore") || preyGroup.contains("dangerous")
+                    || preyGroup.contains("aggressive")) return false;
         }
 
         boolean aquaticHunter = isAquaticHunter(hunter);
@@ -293,7 +300,8 @@ public final class PredatorHuntingAI {
         if (species == null) return false;
         String group = group(species);
         return group.contains("рыб") || group.contains("морск")
-                || group.contains("водн");
+                || group.contains("водн") || group.contains("fish")
+                || group.contains("marine") || group.contains("aquatic");
     }
 
     private static double preyScore(Mob hunter, Mob prey, double range) {
@@ -315,10 +323,33 @@ public final class PredatorHuntingAI {
         // A lone hunter avoids a dense defensive herd; a coordinated pack is
         // more willing to challenge a guarded target. No prey is spawned or moved.
         if (HerdEcology.isHerdSpecies(prey)) {
-            int companions = nearbySameSpecies(prey);
+            List<Mob> companions = nearbySameSpecies(prey);
+            int companionCount = companions.size();
             double groupPenalty = isPackHunter(hunter) ? 4.5D : 9.0D;
-            score += Math.min(5, companions) * groupPenalty;
-            if (companions >= 4 && predatorThreat(hunter) < 8) score += 10.0D;
+            score += Math.min(5, companionCount) * groupPenalty;
+            if (companionCount >= 4 && predatorThreat(hunter) < 8) score += 10.0D;
+
+            // Young animals travelling close to adults are not easy isolated prey.
+            // A lone hunter strongly avoids the guarded centre of a family group;
+            // a real pack can still challenge it, but the pack must accept the extra risk.
+            if (prey instanceof AgeableMob ageable && ageable.isBaby()) {
+                long nearbyAdults = companions.stream()
+                        .filter(AgeableMob.class::isInstance)
+                        .map(AgeableMob.class::cast)
+                        .filter(adult -> adult.isAlive() && !adult.isBaby())
+                        .count();
+                if (nearbyAdults > 0) {
+                    score += isPackHunter(hunter) ? 8.0D : 19.0D;
+                    if (nearbyAdults >= 2) score += isPackHunter(hunter) ? 4.0D : 9.0D;
+                }
+            }
+
+            // Bleeding prey leaves stronger spoor and is easier to follow after
+            // the initial sighting; avoid changing its health or forcing movement.
+            if (prey.getPersistentData().getLong("prehistoric_survival_bleeding_until")
+                    > prey.level().getGameTime()) {
+                score -= 7.0D;
+            }
         }
 
         // Prefer prey that has not noticed the hunter yet; this rewards an ambush
@@ -327,11 +358,11 @@ public final class PredatorHuntingAI {
         return score;
     }
 
-    private static int nearbySameSpecies(Mob prey) {
+    private static List<Mob> nearbySameSpecies(Mob prey) {
         AABB area = prey.getBoundingBox().inflate(10.0D, 5.0D, 10.0D);
         return prey.level().getEntitiesOfClass(Mob.class, area,
                 candidate -> candidate != prey && candidate.isAlive() && !candidate.isNoAi()
-                        && candidate.getType() == prey.getType()).size();
+                        && candidate.getType() == prey.getType());
     }
 
     private static final class PreyTargetGoal extends Goal {
