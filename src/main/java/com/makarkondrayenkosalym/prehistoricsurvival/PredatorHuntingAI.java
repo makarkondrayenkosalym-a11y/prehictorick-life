@@ -486,6 +486,15 @@ public final class PredatorHuntingAI {
         public boolean canUse() {
             if (hunter.tickCount < nextAttemptTick) return false;
             nextAttemptTick = hunter.tickCount + PACK_FLANK_REPATH_TICKS;
+            if (hunter.getPersistentData().getInt(PACK_HUNT_ROLE) > 0) {
+                if (!(hunter.getTarget() instanceof Mob assigned)
+                        || !assigned.getUUID().toString().equals(
+                                hunter.getPersistentData().getString(PACK_HUNT_TARGET_UUID))
+                        || hunter.getPersistentData().getLong(PACK_HUNT_UNTIL)
+                                <= hunter.level().getGameTime()) {
+                    clearPackRole(hunter);
+                }
+            }
             if (!hunter.isAlive() || hunter.isNoAi() || hunter.isPassenger()
                     || hunter.isInWaterOrBubble() || hunter.getTarget() instanceof Player
                     || !(hunter.getTarget() instanceof Mob target)
@@ -583,7 +592,7 @@ public final class PredatorHuntingAI {
         public void stop() {
             hunter.getNavigation().stop();
             boolean leaderStillHunting = leader != null && leader.isAlive()
-                    && leader.getTarget() == prey;
+                    && prey != null && prey.isAlive() && leader.getTarget() == prey;
             if (prey != null && hunter.getTarget() == prey && !leaderStillHunting) {
                 // A flanker must not keep chasing after its pack leader abandons
                 // the hunt. Its own prey-scanning goal can later choose another target.
@@ -592,7 +601,7 @@ public final class PredatorHuntingAI {
 
             // Preserve a valid role when the flanker has reached attack range so
             // it can resume its side approach if the prey escapes again.
-            if (!reachedEngagementRange && (routeFailed || !leaderStillHunting)) {
+            if (routeFailed || !leaderStillHunting) {
                 clearPackRole(hunter);
             }
             prey = null;
