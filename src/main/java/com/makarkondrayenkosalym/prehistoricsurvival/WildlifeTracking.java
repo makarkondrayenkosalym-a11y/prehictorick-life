@@ -202,7 +202,7 @@ public final class WildlifeTracking {
         return id == null ? "" : id.toString();
     }
 
-    private static boolean isTrackedPredator(String id) {
+    public static boolean isTrackedPredator(String id) {
         if (APEX_SPECIES.contains(id) || PACK_SPECIES.contains(id)
                 || SMALL_SPECIES.contains(id) || AQUATIC_SPECIES.contains(id)) return true;
 
@@ -428,6 +428,7 @@ public final class WildlifeTracking {
 
         TrackingData data = data(level);
         playNearbyPredatorWarning(player, level);
+        WildlifeScent.tick(player, level);
         String previousId = player.getPersistentData().getString(CURRENT_TERRITORY);
         Territory previous = data.territoryById(previousId);
         Territory current = previous != null && previous.contains(player.blockPosition())
