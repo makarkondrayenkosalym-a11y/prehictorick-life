@@ -83,7 +83,7 @@ public final class WildlifeScent {
         if (masked) scent *= 0.22D;
         if (player.isInWaterOrBubble()) scent = 0.0D;
 
-        if (scent >= 3.0D) {
+        if (scent >= (masked ? 2.0D : 3.0D)) {
             attractPredators(player, level, scent, now);
             if (now >= data.getLong(LAST_SNIFF_NOTICE)) {
                 data.putLong(LAST_SNIFF_NOTICE, now + 600L);
