@@ -12,10 +12,13 @@ Target: Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
 - No new item, block, dependency, biome spawn rule, chunk scan, worldgen change or forced chunk load was added.
 
 ## Validation
-- GitHub Actions push and PR builds must pass.
-- Inspect the packaged JAR for mod version 1.24.0, waypoint fields and protocol 8.
-- Parse every JSON resource and decode every PNG from the package.
-- In-game testing remains necessary for markers in all three vanilla dimensions, persistence through save/reload and player death, repeated-biome deduplication, multiplayer isolation and UI readability with modded dimension IDs.
+
+- GitHub Actions push build **#1360** and Pull Request build **#1361** both completed successfully for implementation commit `92fcc0899e38aa7429ff23d919a1e8d6435335ab`; Gradle build and JAR upload passed in both runs.
+- Packaged JAR: `prehistoric_survival-1.24.0.jar`, 1,045,754 bytes.
+- SHA-256: `5c5438d2f7b18edc34f86493ebfea238b2e127b98f4425a5cb23559c9a1452d0`.
+- Archive inspection: mod metadata reports 1.24.0; all 528 JSON resources parse; all 160 PNG resources decode; JournalData, JournalNetwork, FieldJournalScreen and SurveyStakeExpansion classes are present.
+- CI does not replace in-game testing. Markers in Overworld, Nether and End; persistence through save/reload and player death; repeated-biome deduplication; multiplayer isolation; and compact-GUI readability still require runtime verification.
+
 
 ## Compatibility
 - Existing worlds and player journal NBT are retained. The new compound list starts empty for historical biome records; their coordinates cannot be inferred retroactively.
