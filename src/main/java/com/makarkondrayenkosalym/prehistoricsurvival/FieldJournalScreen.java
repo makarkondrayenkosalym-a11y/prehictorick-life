@@ -30,6 +30,7 @@ public final class FieldJournalScreen extends Screen {
     private int speciesPage;
     private int guidePage;
     private int biomePage;
+    private String selectedWaypointBiomeId = "";
     private Button previousPageButton;
     private Button nextPageButton;
     private Button[] tabButtons = new Button[0];
@@ -175,6 +176,7 @@ public final class FieldJournalScreen extends Screen {
         biomePage = 0;
         selectedSpecies = null;
         previewEntity = null;
+        if (next != Tab.BIOMES) selectedWaypointBiomeId = "";
         updatePageButtonVisibility();
     }
 
@@ -212,6 +214,23 @@ public final class FieldJournalScreen extends Screen {
                     previewEntity = null;
                     updatePageButtonVisibility();
                     return true;
+                }
+            } else if (tab == Tab.BIOMES) {
+                List<String> visibleBiomes = sortedSurveyedBiomes();
+                int start = biomePage * 8;
+                int cardWidth = (panelWidth - 38) / 2;
+                for (int i = 0; i < 8 && start + i < visibleBiomes.size(); i++) {
+                    int column = i / 4;
+                    int row = i % 4;
+                    int x = left + 14 + column * (cardWidth + 10);
+                    int y = top + 135 + row * 34;
+                    if (mouseX >= x && mouseX <= x + cardWidth
+                            && mouseY >= y - 3 && mouseY <= y + 29) {
+                        String biomeId = visibleBiomes.get(start + i);
+                        selectedWaypointBiomeId = selectedWaypointBiomeId.equals(biomeId)
+                                ? "" : biomeId;
+                        return true;
+                    }
                 }
             } else if (tab == Tab.BESTIARY) {
                 List<JournalData.Species> visibleSpecies = filteredSpecies();
@@ -775,8 +794,13 @@ public final class FieldJournalScreen extends Screen {
                 : count < 10 ? "10 биомов — 350 XP"
                 : count < 15 ? "15 биомов — 500 XP"
                 : count < 25 ? "25 биомов — 900 XP" : "Все личные цели картографии выполнены";
-        graphics.drawString(font, trim("Следующая награда: " + nextMilestone,
-                Math.max(24, (panelWidth() - 36) / 6)), left + 16, top + 115, 0xFF806744, false);
+        String navigationHint = waypointNavigationHint(selectedWaypointBiomeId);
+        String atlasStatus = navigationHint.isEmpty()
+                ? "Следующая награда: " + nextMilestone
+                : navigationHint;
+        graphics.drawString(font, trim(atlasStatus,
+                Math.max(24, (panelWidth() - 36) / 6)), left + 16, top + 115,
+                navigationHint.isEmpty() ? 0xFF806744 : 0xFF3F6845, false);
 
         if (biomes.isEmpty()) {
             graphics.fill(left + 22, top + 145, left + panelWidth() - 22, top + 207, 0xFFD9C9A6);
@@ -793,8 +817,13 @@ public final class FieldJournalScreen extends Screen {
                 int x = left + 14 + column * (cardWidth + 10);
                 int y = top + 135 + row * 34;
                 int textLimit = Math.max(18, (cardWidth - 10) / 6);
+                boolean selected = id.equals(selectedWaypointBiomeId);
                 graphics.fill(x, y - 3, x + cardWidth, y + 29,
-                        i % 2 == 0 ? 0x337B6546 : 0x227B6546);
+                        selected ? 0x667B9B62 : (i % 2 == 0 ? 0x337B6546 : 0x227B6546));
+                if (selected) {
+                    graphics.fill(x, y - 3, x + 3, y + 29, 0xFF65885A);
+                    graphics.fill(x + cardWidth - 3, y - 3, x + cardWidth, y + 29, 0xFF65885A);
+                }
                 graphics.drawString(font,
                         trim((start + i + 1) + ". " + biomeDisplayName(id), textLimit),
                         x + 5, y, 0xFF49321F, false);
@@ -813,6 +842,28 @@ public final class FieldJournalScreen extends Screen {
         }
         graphics.drawString(font, "Страница " + (biomePage + 1) + "/" + biomePageCount(),
                 left + 82, top + panelHeight() - 22, 0xFF5C452C, false);
+    }
+
+    private String waypointNavigationHint(String biomeId) {
+        if (biomeId == null || biomeId.isEmpty()) return "";
+        JournalData.SurveyedBiomeLocation location = findSurveyLocation(biomeId);
+        if (location == null) return "Старая отметка: координаты для навигации недоступны";
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null) return "Точка: "
+                + location.x() + ", " + location.y() + ", " + location.z();
+        String currentDimension = minecraft.level.dimension().location().toString();
+        if (!currentDimension.equals(location.dimensionId())) {
+            return "Точка в другом измерении: " + dimensionDisplayName(location.dimensionId())
+                    + " (" + location.x() + ", " + location.y() + ", " + location.z() + ")";
+        }
+        double dx = location.x() + 0.5D - minecraft.player.getX();
+        double dz = location.z() + 0.5D - minecraft.player.getZ();
+        int distance = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
+        double angle = Math.toDegrees(Math.atan2(dx, dz));
+        int sector = Math.floorMod((int) Math.round(angle / 45.0D), 8);
+        String[] directions = {"Ю", "ЮЗ", "З", "СЗ", "С", "СВ", "В", "ЮВ"};
+        return "До отметки: " + distance + " блоков · " + directions[sector]
+                + " · " + location.x() + ", " + location.y() + ", " + location.z();
     }
 
     private void renderSurvival(GuiGraphics graphics, int left, int top) {
