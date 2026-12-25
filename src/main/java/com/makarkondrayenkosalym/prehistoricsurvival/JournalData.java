@@ -1,5 +1,6 @@
 package com.makarkondrayenkosalym.prehistoricsurvival;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -654,8 +655,9 @@ public final class JournalData {
         return true;
     }
 
-    /** Records a newly surveyed biome once per player and feeds the shared expedition map. */
-    public static boolean registerBiomeSurvey(ServerPlayer player, String biomeId) {
+    /** Records each player's first surveyed location for a biome, preserving legacy biome IDs. */
+    public static boolean registerBiomeSurvey(ServerPlayer player, String biomeId,
+                                              String dimensionId, BlockPos surveyPos) {
         if (player == null || player.isCreative() || player.isSpectator()
                 || biomeId == null || biomeId.isBlank()) return false;
         CompoundTag journal = data(player);
@@ -664,6 +666,19 @@ public final class JournalData {
 
         surveyed.add(StringTag.valueOf(biomeId));
         journal.put("SurveyedBiomes", surveyed);
+
+        if (surveyPos != null && dimensionId != null && !dimensionId.isBlank()) {
+            ListTag locations = journal.getList("SurveyedBiomeLocations", Tag.TAG_COMPOUND);
+            CompoundTag location = new CompoundTag();
+            location.putString("Biome", biomeId);
+            location.putString("Dimension", dimensionId);
+            location.putInt("X", surveyPos.getX());
+            location.putInt("Y", surveyPos.getY());
+            location.putInt("Z", surveyPos.getZ());
+            locations.add(location);
+            journal.put("SurveyedBiomeLocations", locations);
+        }
+
         int count = surveyed.size();
         addExperience(journal, count == 1 ? 35 : 18, count == 1 ? 45 : 24, "ResearchExperience");
         ExpeditionData.recordBiomeSurvey(player, biomeId);
@@ -708,6 +723,8 @@ public final class JournalData {
         List<String> discovered = strings(data.getList("Discovered", Tag.TAG_STRING));
         List<String> trackEvidence = strings(data.getList("TrackEvidence", Tag.TAG_STRING));
         List<String> surveyedBiomes = strings(data.getList("SurveyedBiomes", Tag.TAG_STRING));
+        List<SurveyedBiomeLocation> surveyedBiomeLocations =
+                surveyLocations(data.getList("SurveyedBiomeLocations", Tag.TAG_COMPOUND));
         List<String> completed = strings(data.getList("CompletedQuests", Tag.TAG_STRING));
         ExpeditionData.Snapshot expedition = ExpeditionData.snapshot(player);
         SurvivalNeeds.Stats needs = SurvivalNeeds.snapshot(player);
@@ -738,6 +755,7 @@ public final class JournalData {
                 data.getInt("SpecimensRestored"),
                 data.getList("SurveyedBiomes", Tag.TAG_STRING).size(),
                 surveyedBiomes,
+                surveyedBiomeLocations,
                 needs.hydration(),
                 needs.stamina(),
                 needs.temperature()
@@ -748,6 +766,24 @@ public final class JournalData {
         List<String> result = new ArrayList<>();
         for (int i = 0; i < tag.size(); i++) result.add(tag.getString(i));
         return result;
+    }
+
+    private static List<SurveyedBiomeLocation> surveyLocations(ListTag tag) {
+        List<SurveyedBiomeLocation> result = new ArrayList<>();
+        for (int i = 0; i < tag.size(); i++) {
+            CompoundTag entry = tag.getCompound(i);
+            String biomeId = entry.getString("Biome");
+            String dimensionId = entry.getString("Dimension");
+            if (biomeId.isBlank() || dimensionId.isBlank()) continue;
+            result.add(new SurveyedBiomeLocation(
+                    biomeId, dimensionId,
+                    entry.getInt("X"), entry.getInt("Y"), entry.getInt("Z")));
+        }
+        return result;
+    }
+
+    public record SurveyedBiomeLocation(String biomeId, String dimensionId,
+                                        int x, int y, int z) {
     }
 
     public record Species(String id, String name, String group, String habitat, String behaviour, int threat) {
@@ -761,12 +797,14 @@ public final class JournalData {
                            List<String> completedQuests, ExpeditionData.Snapshot expedition,
                            int fossilFinds, int ruinDiscoveries, int specimensRestored,
                            int biomeSurveys, List<String> surveyedBiomes,
+                           List<SurveyedBiomeLocation> surveyedBiomeLocations,
                            int hydration, int stamina, int bodyTemperature) {
         public Snapshot {
             discoveredIds = List.copyOf(discoveredIds);
             trackEvidenceIds = List.copyOf(trackEvidenceIds);
             completedQuests = List.copyOf(completedQuests);
             surveyedBiomes = List.copyOf(surveyedBiomes);
+            surveyedBiomeLocations = List.copyOf(surveyedBiomeLocations);
         }
     }
 }
