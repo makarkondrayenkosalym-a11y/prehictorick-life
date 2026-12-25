@@ -604,8 +604,6 @@ public final class WildlifeTracking {
 
         String size = track.sizeTier <= 2 ? "маленький"
                 : track.sizeTier == 3 ? "средний" : "крупный";
-        int trackingLevel = event.getEntity() instanceof ServerPlayer serverPlayer
-                ? JournalData.skillLevel(serverPlayer, "TrackingExperience") : 1;
         String identification = trackIdentification(event.getEntity(), track.speciesId, trackingLevel);
         // Early trackers learn the animal group first; journal knowledge or field
         // experience is needed to identify an unfamiliar species precisely.
