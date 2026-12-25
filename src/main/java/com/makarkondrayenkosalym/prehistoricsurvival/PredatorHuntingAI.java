@@ -42,6 +42,7 @@ public final class PredatorHuntingAI {
     private static final String PACK_HUNT_LEADER_UUID = "prehistoric_survival_pack_hunt_leader";
     private static final String PACK_HUNT_UNTIL = "prehistoric_survival_pack_hunt_until";
     private static final int MAX_PACK_FLANKERS = 2;
+    private static final int MAX_PACK_SUPPORTERS = 4;
     private static final int PACK_HUNT_LEASE_TICKS = 600;
     private static final int PACK_FLANK_REPATH_TICKS = 10;
     private static final int UNSEEN_MEMORY_TICKS = 100;
@@ -244,8 +245,10 @@ public final class PredatorHuntingAI {
 
         int alerted = 0;
         for (Mob member : pack) {
-            if (alerted >= MAX_PACK_FLANKERS) break;
+            if (alerted >= MAX_PACK_SUPPORTERS) break;
             var data = member.getPersistentData();
+            // The first two supporters take opposite flanks; any remaining
+            // supporters join the same target using their native direct approach.
             data.putInt(PACK_HUNT_ROLE, alerted + 1);
             data.putString(PACK_HUNT_TARGET_UUID, prey.getUUID().toString());
             data.putString(PACK_HUNT_LEADER_UUID, hunter.getUUID().toString());
