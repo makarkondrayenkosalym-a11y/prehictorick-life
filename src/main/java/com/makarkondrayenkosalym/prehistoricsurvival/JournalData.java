@@ -416,15 +416,6 @@ public final class JournalData {
         player.sendSystemMessage(Component.literal("Контракт дня выполнен: +75 общего опыта и +30 опыта навыка."));
     }
 
-    private static boolean hasApexDiscovery(CompoundTag data) {
-        ListTag discovered = data.getList("Discovered", Tag.TAG_STRING);
-        for (int i = 0; i < discovered.size(); i++) {
-            Species entry = species(discovered.getString(i));
-            if (entry != null && entry.threat() >= 8) return true;
-        }
-        return false;
-    }
-
     private static void updateCampaign(ServerPlayer player, CompoundTag data) {
         int stage = Math.max(0, Math.min(CAMPAIGN_CHAPTERS, data.getInt("CampaignStage")));
         if (stage >= CAMPAIGN_CHAPTERS) return;
@@ -443,7 +434,7 @@ public final class JournalData {
             case 0 -> discoveries >= 3 && tracks >= 3;
             case 1 -> surveys >= 5 && survival >= 48_000L;
             case 2 -> fossils >= 10 && ruins >= 1;
-            case 3 -> discoveries >= 15 && hunts >= 12 && hasApexDiscovery(data) && specimens >= 1;
+            case 3 -> discoveries >= 15 && hunts >= 12 && specimens >= 1;
             case 4 -> tyrannosaurTrophies >= 1 && surveys >= 10;
             default -> false;
         };
