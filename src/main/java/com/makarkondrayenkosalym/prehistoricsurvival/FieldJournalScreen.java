@@ -861,7 +861,7 @@ public final class FieldJournalScreen extends Screen {
         int distance = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
         double angle = Math.toDegrees(Math.atan2(dx, dz));
         int sector = Math.floorMod((int) Math.round(angle / 45.0D), 8);
-        String[] directions = {"Ю", "ЮЗ", "З", "СЗ", "С", "СВ", "В", "ЮВ"};
+        String[] directions = {"Ю", "ЮВ", "В", "СВ", "С", "СЗ", "З", "ЮЗ"};
         return "До отметки: " + distance + " блоков · " + directions[sector]
                 + " · " + location.x() + ", " + location.y() + ", " + location.z();
     }
