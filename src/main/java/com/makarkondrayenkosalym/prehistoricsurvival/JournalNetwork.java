@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative sync for the field journal and survival HUD. */
 public final class JournalNetwork {
-    private static final String PROTOCOL = "7";
+    private static final String PROTOCOL = "8";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PrehistoricSurvival.MOD_ID, "journal"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -172,6 +172,7 @@ public final class JournalNetwork {
             buffer.writeVarInt(value.specimensRestored());
             buffer.writeVarInt(value.biomeSurveys());
             writeStrings(buffer, value.surveyedBiomes());
+            writeSurveyLocations(buffer, value.surveyedBiomeLocations());
             buffer.writeVarInt(value.hydration());
             buffer.writeVarInt(value.stamina());
             buffer.writeVarInt(value.bodyTemperature());
@@ -191,7 +192,7 @@ public final class JournalNetwork {
                             buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                             buffer.readVarInt(), readStrings(buffer)),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                    buffer.readVarInt(), readStrings(buffer),
+                    buffer.readVarInt(), readStrings(buffer), readSurveyLocations(buffer),
                     buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
             return new JournalSync(value);
         }
@@ -211,9 +212,34 @@ public final class JournalNetwork {
     }
 
     private static List<String> readStrings(FriendlyByteBuf buffer) {
-        int size = Math.min(256, buffer.readVarInt());
+        int size = Math.max(0, Math.min(256, buffer.readVarInt()));
         List<String> values = new ArrayList<>(size);
         for (int i = 0; i < size; i++) values.add(buffer.readUtf(128));
         return values;
+    }
+
+    private static void writeSurveyLocations(FriendlyByteBuf buffer,
+            List<JournalData.SurveyedBiomeLocation> locations) {
+        int size = Math.min(256, locations.size());
+        buffer.writeVarInt(size);
+        for (int i = 0; i < size; i++) {
+            JournalData.SurveyedBiomeLocation location = locations.get(i);
+            buffer.writeUtf(location.biomeId(), 128);
+            buffer.writeUtf(location.dimensionId(), 128);
+            buffer.writeInt(location.x());
+            buffer.writeInt(location.y());
+            buffer.writeInt(location.z());
+        }
+    }
+
+    private static List<JournalData.SurveyedBiomeLocation> readSurveyLocations(FriendlyByteBuf buffer) {
+        int size = Math.max(0, Math.min(256, buffer.readVarInt()));
+        List<JournalData.SurveyedBiomeLocation> locations = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            locations.add(new JournalData.SurveyedBiomeLocation(
+                    buffer.readUtf(128), buffer.readUtf(128),
+                    buffer.readInt(), buffer.readInt(), buffer.readInt()));
+        }
+        return locations;
     }
 }
